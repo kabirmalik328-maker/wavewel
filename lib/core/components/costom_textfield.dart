@@ -1,7 +1,9 @@
+// import 'package:afiawellness/core/utils/app_strings.dart';
 import 'package:flutter/material.dart';
 import 'package:afiawellness/core/utils/app_colors.dart';
-import 'package:afiawellness/core/utils/app_text.dart';
+// import 'package:afiawellness/core/utils/app_text.dart';
 import 'package:afiawellness/core/utils/app_text_styles.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 class AppTextField extends StatelessWidget {
   final String hint;
   final bool obscure;
@@ -27,11 +29,11 @@ class AppTextField extends StatelessWidget {
       decoration: InputDecoration(
         hintText: hint,
         hintStyle: AppTextStyles.inputHint,
-        enabledBorder: const UnderlineInputBorder(
-          borderSide: BorderSide(color: AppColors.underline, width: 1),
+        enabledBorder: UnderlineInputBorder(
+          borderSide: BorderSide(color: AppColors.underline, width: 1.w),
         ),
-        focusedBorder: const UnderlineInputBorder(
-          borderSide: BorderSide(color: AppColors.textPrimary, width: 1.2),
+        focusedBorder: UnderlineInputBorder(
+          borderSide: const BorderSide(color: AppColors.textPrimary, width: 1.2),
         ),
         isDense: true,
         contentPadding: const EdgeInsets.symmetric(vertical: 10),
@@ -47,7 +49,7 @@ class PasswordField extends StatefulWidget {
 
   const PasswordField({
     super.key,
-    this.hint = AppText.passwordHint,
+    this.hint = 'Password',
     this.controller,
   });
 

@@ -1,13 +1,10 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
-import '../config/app_config.dart';
-import '../database/database_queries.dart';
 
 /// Supabase service singleton
-/// Provides centralized access to Supabase client and queries
+/// Provides centralized access to Supabase client
 class SupabaseService {
   static SupabaseService? _instance;
   late final SupabaseClient _client;
-  late final ProfileQueries _profileQueries;
 
   SupabaseService._();
 
@@ -18,20 +15,25 @@ class SupabaseService {
 
   /// Initialize Supabase
   static Future<void> init() async {
-    // Validate configuration
-    AppConfig.validate();
-
     await Supabase.initialize(
-      url: AppConfig.supabaseUrl,
-      anonKey: AppConfig.supabaseAnonKey,
+      url: 'https://dcmetrewawbdfhslhign.supabase.co',
+      anonKey: 'sb_publishable_VG4pYvPoOydbhPsYnvnghQ_M07znWKd',
       authOptions: const FlutterAuthClientOptions(
         authFlowType: AuthFlowType.pkce,
       ),
+      // Enable deep link handling for email verification
+      debug: false,
     );
 
     // Initialize instance
     instance._client = Supabase.instance.client;
-    instance._profileQueries = ProfileQueries(instance._client);
+
+    // Listen to auth state changes
+    auth.onAuthStateChange.listen((data) {
+      if (data.event == AuthChangeEvent.signedIn) {
+        print('User signed in: ${data.session?.user.email}');
+      }
+    });
   }
 
   /// Get Supabase client
@@ -43,9 +45,9 @@ class SupabaseService {
   /// Get storage client
   static SupabaseStorageClient get storage => client.storage;
 
-  /// Get profile queries
-  static ProfileQueries get profileQueries => instance._profileQueries;
+  /// Get current user
+  static User? get currentUser => auth.currentUser;
 
-  // Add more query getters as needed
-  // static PostQueries get postQueries => instance._postQueries;
+  /// Check if user is authenticated
+  static bool get isAuthenticated => currentUser != null;
 }

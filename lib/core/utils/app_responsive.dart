@@ -1,157 +1,84 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-class Responsive {
-  /// Screen breakpoints
-  static const double mobileMaxWidth = 600;
-  static const double tabletMaxWidth = 1024;
-  static const double desktopMinWidth = 1025;
-
-  /// Check if device is mobile
-  static bool isMobile(BuildContext context) =>
-      MediaQuery.of(context).size.width < mobileMaxWidth;
-
-  /// Check if device is tablet
-  static bool isTablet(BuildContext context) =>
-      MediaQuery.of(context).size.width >= mobileMaxWidth &&
-      MediaQuery.of(context).size.width < desktopMinWidth;
-
-  /// Check if device is desktop
-  static bool isDesktop(BuildContext context) =>
-      MediaQuery.of(context).size.width >= desktopMinWidth;
-
-  /// Get screen width
-  static double width(BuildContext context) =>
-      MediaQuery.of(context).size.width;
-
-  /// Get screen height
-  static double height(BuildContext context) =>
-      MediaQuery.of(context).size.height;
-
-  /// Get responsive value based on screen type
-  static T responsiveValue<T>(
-    BuildContext context, {
-    required T mobile,
-    T? tablet,
-    T? desktop,
-  }) {
-    if (isDesktop(context) && desktop != null) {
-      return desktop;
-    } else if (isTablet(context) && tablet != null) {
-      return tablet;
-    }
-    return mobile;
+/// Responsive utility class to handle portrait and landscape orientations
+class AppResponsive {
+  /// Check if device is in landscape orientation
+  static bool isLandscape(BuildContext context) {
+    return MediaQuery.of(context).orientation == Orientation.landscape;
   }
 
-  /// Get percentage of screen width
-  static double widthPercent(BuildContext context, double percent) =>
-      width(context) * (percent / 100);
+  /// Check if device is in portrait orientation
+  static bool isPortrait(BuildContext context) {
+    return MediaQuery.of(context).orientation == Orientation.portrait;
+  }
 
-  /// Get percentage of screen height
-  static double heightPercent(BuildContext context, double percent) =>
-      height(context) * (percent / 100);
-}
+  /// Get responsive height based on orientation
+  /// In landscape, reduces height to 60% of portrait height
+  static double getResponsiveHeight(
+    BuildContext context,
+    double portraitHeight,
+  ) {
+    return isLandscape(context) ? portraitHeight * 0.6 : portraitHeight;
+  }
 
-/// Predefined responsive sizes for different screen types
-class ResponsiveSize {
-  final BuildContext context;
+  /// Get responsive padding based on orientation
+  /// In landscape, adds more horizontal padding to center content
+  static EdgeInsets getResponsivePadding(BuildContext context) {
+    return isLandscape(context)
+        ? EdgeInsets.symmetric(horizontal: 80.w, vertical: 12.h)
+        : EdgeInsets.symmetric(horizontal: 24.w, vertical: 24.h);
+  }
 
-  ResponsiveSize(this.context);
+  /// Get responsive horizontal padding
+  static EdgeInsets getResponsiveHorizontalPadding(BuildContext context) {
+    return isLandscape(context)
+        ? EdgeInsets.symmetric(horizontal: 80.w)
+        : EdgeInsets.symmetric(horizontal: 24.w);
+  }
 
-  /// Spacing sizes
-  double get spacing => Responsive.responsiveValue(
-        context,
-        mobile: 8.0,
-        tablet: 12.0,
-        desktop: 16.0,
-      );
+  /// Get max content width for landscape
+  /// Constrains content to 600.w in landscape for better readability
+  static double getMaxWidth(BuildContext context) {
+    return isLandscape(context) ? 600.w : double.infinity;
+  }
 
-  double get spacingSmall => spacing * 0.5;
-  double get spacingMedium => spacing * 1.5;
-  double get spacingLarge => spacing * 2;
-  double get spacingXLarge => spacing * 3;
+  /// Get responsive spacing multiplier
+  /// Reduces spacing in landscape to fit content
+  static double getSpacingMultiplier(BuildContext context) {
+    return isLandscape(context) ? 0.6 : 1.0;
+  }
 
-  /// Font sizes
-  double get fontSizeSmall => Responsive.responsiveValue(
-        context,
-        mobile: 12.0,
-        tablet: 13.0,
-        desktop: 14.0,
-      );
+  /// Wrap content with responsive constraints
+  /// Centers and constrains content width in landscape
+  static Widget wrapResponsive({
+    required BuildContext context,
+    required Widget child,
+    bool useScroll = true,
+  }) {
+    final content = Center(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxWidth: getMaxWidth(context),
+        ),
+        child: child,
+      ),
+    );
 
-  double get fontSizeBody => Responsive.responsiveValue(
-        context,
-        mobile: 14.0,
-        tablet: 15.0,
-        desktop: 16.0,
-      );
+    if (useScroll && isLandscape(context)) {
+      return SingleChildScrollView(child: content);
+    }
 
-  double get fontSizeTitle => Responsive.responsiveValue(
-        context,
-        mobile: 18.0,
-        tablet: 20.0,
-        desktop: 22.0,
-      );
+    return content;
+  }
 
-  double get fontSizeHeading => Responsive.responsiveValue(
-        context,
-        mobile: 24.0,
-        tablet: 28.0,
-        desktop: 32.0,
-      );
+  /// Get responsive logo size
+  static double getLogoSize(BuildContext context, double defaultSize) {
+    return isLandscape(context) ? defaultSize * 0.7 : defaultSize;
+  }
 
-  /// Icon sizes
-  double get iconSizeSmall => Responsive.responsiveValue(
-        context,
-        mobile: 16.0,
-        tablet: 18.0,
-        desktop: 20.0,
-      );
-
-  double get iconSizeMedium => Responsive.responsiveValue(
-        context,
-        mobile: 24.0,
-        tablet: 28.0,
-        desktop: 32.0,
-      );
-
-  double get iconSizeLarge => Responsive.responsiveValue(
-        context,
-        mobile: 32.0,
-        tablet: 40.0,
-        desktop: 48.0,
-      );
-
-  /// Button sizes
-  double get buttonHeight => Responsive.responsiveValue(
-        context,
-        mobile: 44.0,
-        tablet: 48.0,
-        desktop: 52.0,
-      );
-
-  double get buttonPaddingHorizontal => Responsive.responsiveValue(
-        context,
-        mobile: 16.0,
-        tablet: 20.0,
-        desktop: 24.0,
-      );
-
-  /// Border radius
-  double get borderRadius => Responsive.responsiveValue(
-        context,
-        mobile: 8.0,
-        tablet: 10.0,
-        desktop: 12.0,
-      );
-
-  double get borderRadiusSmall => borderRadius * 0.5;
-  double get borderRadiusLarge => borderRadius * 1.5;
-
-  /// Content width (for centered content on large screens)
-  double get maxContentWidth => Responsive.responsiveValue(
-        context,
-        mobile: double.infinity,
-        tablet: 768.0,
-        desktop: 1200.0,
-      );
+  /// Get responsive icon size
+  static double getIconSize(BuildContext context, double defaultSize) {
+    return isLandscape(context) ? defaultSize * 0.8 : defaultSize;
+  }
 }

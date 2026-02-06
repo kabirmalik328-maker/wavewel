@@ -1,68 +1,217 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'app_colors.dart';
 
 class AppTextStyles {
-  static const heading = TextStyle(
-    fontSize: 22,
+  static const String fontFamily = 'Inter';
+
+  // Headings
+  static TextStyle heading1 = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 32.sp,
     fontWeight: FontWeight.bold,
-    color: AppColors.text,
-  );
-static const TextStyle agreementLine = TextStyle(
-    fontSize: 9,
-    color: AppColors.textPrimary,fontFamily: "pop"
-  );
-  static const TextStyle agreement1Line = TextStyle(
-    fontSize: 10,
-    color: AppColors.black,
-    fontWeight: FontWeight.bold,fontFamily: "pop"
-  );
-  static const body = TextStyle(
-    fontSize: 16,
-    color: AppColors.text,
-  );
-  static const TextStyle screenTitle = TextStyle(
-    fontSize: 24,
-    fontWeight: FontWeight.w600,
-    color: AppColors.textPrimary,fontFamily: "pop"
-
-  );
-
-  static const TextStyle inputHint = TextStyle(
-    fontSize: 14,
-    color: AppColors.textHint,fontFamily: "pop"
-  );
-
-  static const TextStyle checkboxText = TextStyle(
-    fontSize: 13,
     color: AppColors.textPrimary,
-    height: 1.4,fontFamily: "pop"
   );
 
-  static const TextStyle buttonText = TextStyle(
-    fontSize: 16,
+  static TextStyle heading2 = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 30.sp,
     fontWeight: FontWeight.bold,
-    color: AppColors.buttonText,fontFamily: "pop"
+    color: AppColors.textPrimary,
   );
 
-  static const TextStyle smallSubtitle = TextStyle(
-    fontSize: 13,
-    color: AppColors.textSec,fontFamily: "pop"
-  );
-
-  static const TextStyle footerText = TextStyle(
-    fontSize: 13,
-    color: AppColors.textSecondary,fontFamily: "pop"
-  );
-
-  static const TextStyle linkBlue = TextStyle(
-    fontSize: 13,
-    fontWeight: FontWeight.bold,
-    color: AppColors.buttonText,fontFamily: "pop"
-  );
-
-  static const TextStyle guestLink = TextStyle(
-    fontSize: 14,
+  static TextStyle heading3 = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 20.sp,
     fontWeight: FontWeight.w600,
-    color: AppColors.guestGreen,fontFamily: "pop"
+    color: AppColors.textPrimary,
+  );
+  static TextStyle welcome = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 24.sp,
+    letterSpacing: 0.07.sp,
+    height: 32.h / 24.sp,
+    fontWeight: FontWeight.w700,
+    color: AppColors.textPrimary,
+  );
+
+  static TextStyle heading4 = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 18.sp,
+    fontWeight: FontWeight.w600,
+    color: AppColors.textPrimary,
+  );
+
+  // Body Text
+  static TextStyle bodyLarge = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 16.sp,
+    fontWeight: FontWeight.normal,
+    color: AppColors.textPrimary,
+  );
+
+  static TextStyle bodyMedium = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 14.sp,
+    fontWeight: FontWeight.normal,
+    color: AppColors.textPrimary,
+  );
+
+  static TextStyle bodySmall = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 12.sp,
+    fontWeight: FontWeight.normal,
+    color: AppColors.textSecondary,
+  );
+
+  // Button Text
+  static TextStyle button = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 16.sp,
+    fontWeight: FontWeight.w600,
+    color: AppColors.white,
+  );
+
+  static TextStyle buttonSmall = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 14.sp,
+    fontWeight: FontWeight.w600,
+    color: AppColors.white,
+  );
+  static TextStyle subtitle = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 16.sp,
+    fontWeight: FontWeight.normal,
+    color: AppColors.textSecondary,
+  );
+  // Subtitle Text
+  static TextStyle subtitle1 = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 18.sp,
+    fontWeight: FontWeight.normal,
+    color: AppColors.textSecondary,
+  );
+  static TextStyle journey = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 14.sp,
+    fontWeight: FontWeight.w400,
+    color: AppColors.textSecondary,
+  );
+
+  static TextStyle subtitle2 = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 12.sp,
+    fontWeight: FontWeight.normal,
+    color: AppColors.textLight,
+  );
+
+  // Caption Text
+  static TextStyle caption = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 11.sp,
+    fontWeight: FontWeight.normal,
+    color: AppColors.textLight,
+  );
+
+  // Input Field Text
+  static TextStyle inputText = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 14.sp,
+    fontWeight: FontWeight.normal,
+    color: AppColors.textPrimary,
+  );
+
+  static TextStyle inputHint = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 14.sp,
+    fontWeight: FontWeight.normal,
+    color: AppColors.textHint,
+  );
+
+  static TextStyle inputLabel = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 13.sp,
+    fontWeight: FontWeight.w500,
+    color: AppColors.textPrimary,
+  );
+  static TextStyle skip = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 14.sp,
+    fontWeight: FontWeight.w500,
+    color: AppColors.textSecondary,
+  );
+  // Link Text
+  static TextStyle link = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 14.sp,
+    fontWeight: FontWeight.w500,
+    color: AppColors.primaryGreen,
+  );
+
+  static TextStyle linkSmall = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 12.sp,
+    fontWeight: FontWeight.w500,
+    color: AppColors.primaryGreen,
+  );
+
+  // Button Text for existing components
+  static TextStyle buttonText = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 16.sp,
+    fontWeight: FontWeight.w600,
+    color: AppColors.white,
+  );
+
+  // Screen-specific styles
+
+  // Home Screen
+  static TextStyle appBarTitle = heading4.copyWith(color: AppColors.white);
+  static TextStyle emailText = bodyMedium.copyWith(
+    color: AppColors.textSecondary,
+  );
+
+  // Splash Screen
+  static TextStyle splashTitle = heading1.copyWith(
+    fontSize: 48.sp,
+    fontWeight: FontWeight.bold,
+    color: AppColors.textDark,
+  );
+  static TextStyle splashSubtitle = heading3.copyWith(color: AppColors.textDark);
+
+  // Loading Screen
+  static TextStyle loadingTitle = heading1.copyWith(
+    fontSize: 40.sp,
+    fontWeight: FontWeight.bold,
+  );
+
+  // Sign In Screen
+  static TextStyle signInTitle = heading1.copyWith(fontSize: 32.sp);
+
+  // Sign Up Screen
+  static TextStyle signUpTitle = heading1.copyWith(
+    fontSize: 28.sp,
+    fontWeight: FontWeight.bold,
+  );
+  static TextStyle backToSignIn = bodyMedium;
+
+  // Language Selection Screen
+  static TextStyle languageCode = bodyMedium.copyWith(
+    fontWeight: FontWeight.w600,
+  );
+  static TextStyle languageTitle = bodyLarge.copyWith(
+    fontWeight: FontWeight.w600,
+  );
+  static TextStyle languageOption = bodyMedium.copyWith(
+    color: AppColors.textSecondary,
+  );
+  static TextStyle selectedLanguage = bodyLarge.copyWith(
+    color: AppColors.primaryGreen,
+    fontWeight: FontWeight.w600,
+  );
+
+  // Email Verification Screen
+  static TextStyle resendText = bodySmall.copyWith(
+    color: AppColors.primaryGreen,
   );
 }

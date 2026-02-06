@@ -6,7 +6,7 @@ plugins {
 }
 
 android {
-    namespace = "com.example.studybuddy"
+    namespace = "com.afiawellness.app"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -21,7 +21,7 @@ android {
 
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.example.studybuddy"
+        applicationId = "com.afiawellness.app"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
@@ -35,8 +35,22 @@ android {
             // TODO: Add your own signing config for the release build.
             // Signing with the debug keys for now, so `flutter run --release` works.
             signingConfig = signingConfigs.getByName("debug")
+            
+            // Enable code shrinking and obfuscation
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
         }
     }
+}
+
+dependencies {
+    // Add missing annotation libraries required by Tink crypto (used by flutter_secure_storage)
+    compileOnly("com.google.errorprone:error_prone_annotations:2.18.0")
+    compileOnly("javax.annotation:javax.annotation-api:1.3.2")
 }
 
 flutter {

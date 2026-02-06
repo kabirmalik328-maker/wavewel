@@ -1,6 +1,17 @@
 class AppImages {
-  static const logo = 'assets/images/logo.png';
+  // static const logo = 'assets/images/logo.png';
   static const google="assets/images/google.png";
   static const iphone="assets/images/iphone.png";
+  static const gbFlag = 'assets/images/am.png';
+  static const saFlag = 'assets/images/sa.png';
+  static const String logo = 'assets/images/log.png';
+  static const String like = 'assets/images/like.svg';
+  static const String flow = 'assets/images/flow.svg';
+  static const String person = 'assets/images/person.svg';
+  static const String email = 'assets/images/email.svg';
+  static const String lock = 'assets/images/lock.svg';
+  static const String pers = 'assets/images/pers.svg';
+  static const String online = 'assets/images/online.png';
 
+  // static const String google = 'assets/images/google.png';
 }

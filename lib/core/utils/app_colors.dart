@@ -1,38 +1,119 @@
 import 'package:flutter/material.dart';
 
 class AppColors {
-  static const primary = Color(0xFF4A90E2);
-  static const background = Color(0xFFF5F6FA);
-  static const text = Color(0xFF2C3E50);
-  static const error = Colors.red;
-  static const black=Colors.black;
 
-  // Background gradient
-  static  const Color backgroundTop = Color.fromARGB(204, 255, 255, 255);
-  static const Color backgroundBottom = Color(0xFFE3E6F1);
+  static const Color red = Color(0xFFF1F2CC);
+  static const Color red1 = Color(0xFDF2F8CC);
 
-  // Text
-  static const Color textPrimary = Colors.black87;
-  static const Color textSec = Colors.black54;
-  static const Color textSecondary = Colors.black87;
-  static const Color textHint = Color(0xFF9E9E9E);
+  // Primary Colors
+  static const Color primaryGreen = Color(0xFF009966);
+  static const Color primaryBlue = Color(0xFF4A90E2);
+  static const Color primaryTeal = Color(0xFF1ABC9C);
+  
+  // Background Colors
+  static const Color backgroundColor = Color(0xFFFAF9F6);
+  static const Color backgroundLight = Color(0xFFF5F5F5);
+  static const Color white = Color(0xFFFFFFFF);
+  
+  // Text Colors
+  static const Color textPrimary = Color(0xFF1A1A1A);
+  static const Color textSecondary = Color(0xFF6B7280);
+  static const Color textLight = Color(0xFF999999);
+  static const Color textHint = Color(0xFFB0B0B0);
+  static const Color textDark = Color(0xFF2D2D2D);
+  
+  // Icon Colors
+  static const Color iconGreen = Color(0xFF00BFA6);
+  static const Color iconBlue = Color(0xFF5B9FED);
+  
+  // Button Colors
+  static const Color buttonGradientStart = Color(0xFF1ABC9C);
+  static const Color buttonGradientEnd = Color(0xFF4A90E2);
+  static const Color biometricButtonBlue = Color(0xFF5B7BFF);
+  
+  // Border Colors
+  static const Color borderLight = Color(0xFFE8E8E8);
+  static const Color borderGreen = Color(0xFF00BFA6);
+  
+  // Success/Error Colors
+  static const Color success = Color(0xFF00BFA6);
+  static const Color error = Color(0xFFE74C3C);
+  static const Color warning = Color(0xFFF39C12);
+  
+  // Onboarding Colors
+  static const Color onboardingPink = Color(0xFFFF4081);
+  static const Color lightPinkBackground = Color(0xFFFFE5EF);
+  // Onboarding gradients
+  static const Color onboardingOuterPinkStart = Color(0xFFFEE6ED);
+  static const Color onboardingOuterPinkEnd = Color(0xFFFFF0F5);
+  static const Color onboardingInnerPinkStart = Color(0xFFFF2056);
+  static const Color onboardingInnerPinkEnd = Color(0xFFF6339A);
 
-  // Borders / lines
-  static const Color underline = Color.fromARGB(255, 97, 97, 97);
-  static const Color divider = Color(0xFFBDBDBD);
+  static const Color onboardingOuterGreenStart = Color(0xFFD0FAE5);
+  static const Color onboardingOuterGreenEnd = Color(0xFFCBFBF1);
+  static const Color onboardingInnerGreenStart = Color(0xFF00D9A5);
+  static const Color onboardingInnerGreenEnd = Color(0xFF00BF8F);
 
-  // Buttons / links
-  static const Color buttonBg = Colors.white;
-  static const Color buttonText = Colors.black87;
-  static const Color linkBlue = Color(0xFF0047FF);
-  static const Color guestGreen = Color(0xFF00A85A);
+  static const Color onboardingOuterBlueStart = Color(0xFFE3F2FD);
+  static const Color onboardingOuterBlueEnd = Color(0xFFDEEAF8);
+  static const Color onboardingInnerBlueStart = Color(0xFF2196F3);
+  static const Color onboardingInnerBlueEnd = Color(0xFF1976D2);
+  
+  // Gradient
+  static const LinearGradient primaryGradient = LinearGradient(
+    colors: [buttonGradientStart, buttonGradientEnd],
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+  );
 
-  // Card / social icon container
-  static const Color card = Colors.white;
-  static const Color cardShadow = Colors.black;
+  // Globe icon gradient (reused)
+  static const LinearGradient globeGradient = LinearGradient(
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    colors: [onboardingOuterGreenStart, onboardingOuterGreenEnd],
+  );
 
-  // Checkbox
-  static const Color checkboxBorder = Colors.black;
-  static const Color checkboxFill = Colors.black;
-  static const Color checkboxCheck = Colors.white;
+  // Sign-in button gradient and shadow color (from design)
+  static const Color signInGradientStart = Color(0xFF27AE60);
+  static const Color signInGradientEnd = Color(0xFF2D9CDB);
+  static const LinearGradient signInGradient = LinearGradient(
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    colors: [signInGradientStart, signInGradientEnd],
+  );
+  static const Color signInShadow = Color(0xFF00BC7D);
+
+  // Biometric button gradient and shadow color
+  static const Color biometricGradientStart = Color(0xFF2B7FFF);
+  static const Color biometricGradientEnd = Color(0xFF615FFF);
+  static const LinearGradient biometricGradient = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [biometricGradientStart, biometricGradientEnd],
+  );
+  static const Color biometricShadow = Color(0xFF2B7FFF);
+
+  // Language selection option background (selected)
+  static const Color languageSelectedBgStart = Color(0xFFECFDF5);
+  static const Color languageSelectedBgEnd = Color(0xFFF0FDFA);
+  static const LinearGradient languageSelectedGradient = LinearGradient(
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    colors: [languageSelectedBgStart, languageSelectedBgEnd],
+  );
+  
+  // Light Background Colors for Icons/States
+  static const Color lightGreenBackground = Color(0xFFB8F5EC);
+  static const Color lightBlueBackground = Color(0xFFD4E8FB);
+  static const Color lightRedBackground = Color(0xFFFFE5E5);
+  static const Color shadowColor = Color(0x1A000000);
+  static const Color shadowLight = Color(0x0D000000);
+  
+  // 
+  // Additional colors for existing components
+  static const Color primary = primaryGreen;
+  static const Color buttonBg = primaryGreen;
+  static const Color buttonText = white;
+  static const Color cardShadow = Color(0x1A000000);
+  static const Color underline = borderLight;
 }

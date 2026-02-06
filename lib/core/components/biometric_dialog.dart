@@ -1,0 +1,248 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:easy_localization/easy_localization.dart';
+import '../utils/app_colors.dart';
+import '../utils/app_text_styles.dart';
+
+enum BiometricState { scanning, success, failed }
+
+class BiometricDialog extends StatelessWidget {
+  final BiometricState state;
+  final VoidCallback? onTryAgain;
+  final VoidCallback? onCancel;
+  final VoidCallback? onUsePassword;
+
+  const BiometricDialog({
+    super.key,
+    required this.state,
+    this.onTryAgain,
+    this.onCancel,
+    this.onUsePassword,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Dialog(
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(20.r),
+      ),
+      child: Container(
+        padding: EdgeInsets.all(32.w),
+        decoration: BoxDecoration(
+          color: AppColors.white,
+          borderRadius: BorderRadius.circular(20.r),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            _buildIcon(),
+            SizedBox(height: 24.h),
+            _buildTitle(),
+            SizedBox(height: 8.h),
+            _buildDescription(),
+            if (state == BiometricState.scanning) ...[
+              SizedBox(height: 24.h),
+              _buildProgressBar(),
+            ],
+            SizedBox(height: 24.h),
+            _buildButtons(context),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildIcon() {
+    Widget icon;
+    Color backgroundColor;
+
+    switch (state) {
+      case BiometricState.scanning:
+        backgroundColor = AppColors.lightBlueBackground;
+        icon = Icon(
+          Icons.fingerprint,
+          size: 50.sp,
+          color: AppColors.primaryBlue,
+        );
+        break;
+      case BiometricState.success:
+        backgroundColor = AppColors.lightGreenBackground;
+        icon = Icon(
+          Icons.verified_user,
+          size: 50.sp,
+          color: AppColors.primaryGreen,
+        );
+        break;
+      case BiometricState.failed:
+        backgroundColor = AppColors.lightRedBackground;
+        icon = Icon(
+          Icons.fingerprint,
+          size: 50.sp,
+          color: AppColors.error,
+        );
+        break;
+    }
+
+    return Container(
+      height: 100.h,
+      width: 100.w,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: backgroundColor,
+      ),
+      child: Center(child: icon),
+    );
+  }
+
+  Widget _buildTitle() {
+    String title;
+    switch (state) {
+      case BiometricState.scanning:
+        title = 'scanning'.tr();
+        break;
+      case BiometricState.success:
+        title = 'authenticated'.tr();
+        break;
+      case BiometricState.failed:
+        title = 'authentication_failed'.tr();
+        break;
+    }
+
+    return Text(
+      title,
+      style: AppTextStyles.heading3,
+      textAlign: TextAlign.center,
+    );
+  }
+
+  Widget _buildDescription() {
+    String description;
+    switch (state) {
+      case BiometricState.scanning:
+        description = 'scanning_description'.tr();
+        break;
+      case BiometricState.success:
+        description = 'authenticated_description'.tr();
+        break;
+      case BiometricState.failed:
+        description = 'authentication_failed_description'.tr();
+        break;
+    }
+
+    return Text(
+      description,
+      style: AppTextStyles.subtitle1,
+      textAlign: TextAlign.center,
+    );
+  }
+
+  Widget _buildProgressBar() {
+    return SizedBox(
+      width: double.infinity,
+      child: LinearProgressIndicator(
+        backgroundColor: AppColors.borderLight,
+        valueColor: AlwaysStoppedAnimation<Color>(AppColors.primaryBlue),
+        minHeight: 4.h,
+      ),
+    );
+  }
+
+  Widget _buildButtons(BuildContext context) {
+    switch (state) {
+      case BiometricState.scanning:
+        return Column(
+          children: [
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton(
+                onPressed: onCancel,
+                style: OutlinedButton.styleFrom(
+                  padding: EdgeInsets.symmetric(vertical: 16.h),
+                  side: BorderSide(color: AppColors.borderLight),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12.r),
+                  ),
+                ),
+                child: Text(
+                  'cancel'.tr(),
+                  style: AppTextStyles.bodyMedium,
+                ),
+              ),
+            ),
+            SizedBox(height: 16.h),
+            TextButton(
+              onPressed: onUsePassword,
+              child: Text(
+                'sign_in_with_password'.tr(),
+                style: AppTextStyles.link,
+              ),
+            ),
+          ],
+        );
+
+      case BiometricState.failed:
+        return Column(
+          children: [
+            Container(
+              width: double.infinity,
+              height: 56.h,
+              decoration: BoxDecoration(
+                gradient: AppColors.primaryGradient,
+                borderRadius: BorderRadius.circular(12.r),
+              ),
+              child: ElevatedButton(
+                onPressed: onTryAgain,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.transparent,
+                  shadowColor: Colors.transparent,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12.r),
+                  ),
+                ),
+                child: Text(
+                  'try_again'.tr(),
+                  style: AppTextStyles.button,
+                ),
+              ),
+            ),
+            SizedBox(height: 16.h),
+            TextButton(
+              onPressed: onUsePassword,
+              child: Text(
+                'use_password_instead'.tr(),
+                style: AppTextStyles.link,
+              ),
+            ),
+          ],
+        );
+
+      case BiometricState.success:
+        return TextButton(
+          onPressed: onUsePassword,
+          child: Text(
+            'sign_in_with_password'.tr(),
+            style: AppTextStyles.link,
+          ),
+        );
+    }
+  }
+
+  static void show(
+    BuildContext context, {
+    required BiometricState state,
+    VoidCallback? onTryAgain,
+    VoidCallback? onCancel,
+    VoidCallback? onUsePassword,
+  }) {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => BiometricDialog(
+        state: state,
+        onTryAgain: onTryAgain,
+        onCancel: onCancel,
+        onUsePassword: onUsePassword,
+      ),
+    );
+  }
+}
