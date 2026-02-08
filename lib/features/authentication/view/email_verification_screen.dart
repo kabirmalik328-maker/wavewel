@@ -13,6 +13,7 @@ import '../../../core/utils/app_responsive.dart';
 import '../../../core/config/app_routes.dart';
 import '../../../core/components/gradient_button.dart';
 import '../../../core/components/animated_fade_slide.dart';
+import '../../../core/components/responsive_scaffold.dart';
 import '../viewmodel/auth_provider.dart';
 import '../viewmodel/email_verification_provider.dart';
 import 'widgets/email_icon_widget.dart';
@@ -48,135 +49,126 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
           });
         }
 
-        return SafeArea(
-          child: Scaffold(
-            backgroundColor: AppColors.backgroundColor,
-            appBar: AppBar(
-              backgroundColor: Colors.transparent,
-              elevation: 0,
-              leading: IconButton(
-                icon: Icon(
-                  AppIcons.arrowBack,
-                  color: AppColors.textPrimary,
-                  size: 24.sp,
-                ),
-                onPressed: () => context.go(AppRoutes.signup),
+        return ResponsiveScaffold(
+          backgroundColor: AppColors.backgroundColor,
+          appBar: AppBar(
+            backgroundColor: Colors.transparent,
+            elevation: 0,
+            leading: IconButton(
+              icon: Icon(
+                AppIcons.arrowBack,
+                color: AppColors.textPrimary,
+                size: 24.sp,
               ),
+              onPressed: () => context.go(AppRoutes.signup),
             ),
-            body: SafeArea(
-              child: SingleChildScrollView(
-                padding: AppResponsive.getResponsivePadding(context),
-                child: Center(
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(
-                      maxWidth: AppResponsive.getMaxWidth(context),
+          ),
+          body: SafeArea(
+            child: SingleChildScrollView(
+              padding: AppResponsive.getResponsivePadding(context),
+              child: AppFadeSlide(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    SizedBox(height: AppResponsive.getResponsiveHeight(context, 40.h)),
+
+                    const EmailIconWidget(
+                      icon: AppIcons.emailOutlined,
                     ),
-                    child: AppFadeSlide(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: [
-                          SizedBox(height: AppResponsive.getResponsiveHeight(context, 40.h)),
 
-                          const EmailIconWidget(
-                            icon: AppIcons.emailOutlined,
-                          ),
+                    SizedBox(height: 32.h),
 
-                          SizedBox(height: 32.h),
+                    Text(
+                      AppStrings.checkYourEmail.tr(),
+                      style: AppTextStyles.heading2,
+                      textAlign: TextAlign.center,
+                    ),
 
-                          Text(
-                            AppStrings.checkYourEmail.tr(),
-                            style: AppTextStyles.heading2,
+                    SizedBox(height: 16.h),
+
+                    Text(
+                      AppStrings.verificationEmailSent.tr(),
+                      style: AppTextStyles.bodyLarge,
+                      textAlign: TextAlign.center,
+                    ),
+
+                    SizedBox(height: 48.h),
+
+                    TextButton(
+                      onPressed: () {
+                        final verificationProvider = Provider.of<EmailVerificationProvider>(
+                          context,
+                          listen: false,
+                        );
+                        if (!verificationProvider.isResending) {
+                          _resendVerificationEmail();
+                        }
+                      },
+                      child: Consumer<EmailVerificationProvider>(
+                        builder: (context, verificationProvider, child) {
+                          return Text(
+                            verificationProvider.isResending
+                                ? AppStrings.sending.tr()
+                                : '${AppStrings.didntReceiveEmail.tr()} ${AppStrings.resendEmail.tr()}',
+                            style: AppTextStyles.link,
                             textAlign: TextAlign.center,
-                          ),
-
-                          SizedBox(height: 16.h),
-
-                          Text(
-                            AppStrings.verificationEmailSent.tr(),
-                            style: AppTextStyles.bodyLarge,
-                            textAlign: TextAlign.center,
-                          ),
-
-                          SizedBox(height: 48.h),
-
-                          TextButton(
-                            onPressed: () {
-                              final verificationProvider = Provider.of<EmailVerificationProvider>(
-                                context,
-                                listen: false,
-                              );
-                              if (!verificationProvider.isResending) {
-                                _resendVerificationEmail();
-                              }
-                            },
-                            child: Consumer<EmailVerificationProvider>(
-                              builder: (context, verificationProvider, child) {
-                                return Text(
-                                  verificationProvider.isResending
-                                      ? AppStrings.sending.tr()
-                                      : '${AppStrings.didntReceiveEmail.tr()} ${AppStrings.resendEmail.tr()}',
-                                  style: AppTextStyles.link,
-                                  textAlign: TextAlign.center,
-                                );
-                              },
-                            ),
-                          ),
-
-                          SizedBox(height: 48.h),
-
-                          GradientButton(
-                            text: AppStrings.emailVerified.tr(),
-                            isLoading: authProvider.isLoading,
-                            onPressed: () async {
-                              final authProvider = Provider.of<AuthProvider>(context, listen: false);
-
-                              // Try to sign in with pending credentials (for automatic sign-in after verification)
-                              await authProvider.signInPending();
-
-                              // Refresh to ensure latest session/user info
-                              await SupabaseService.auth.refreshSession();
-
-                              final user = SupabaseService.auth.currentUser;
-                              if (user != null && user.emailConfirmedAt != null) {
-                                if (context.mounted) {
-                                  context.go(AppRoutes.home);
-                                }
-                              } else {
-                                if (context.mounted) {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      content: Text(AppStrings.pleaseVerifyEmail.tr()),
-                                      backgroundColor: AppColors.error,
-                                    ),
-                                  );
-                                }
-                              }
-                            },
-                            icon: Icon(
-                              AppIcons.checkCircle,
-                              color: AppColors.white,
-                              size: 20.sp,
-                            ),
-                          ),
-
-                          SizedBox(height: 24.h),
-
-                          Text(
-                            AppStrings.emailVerificationNote.tr(),
-                            style: AppTextStyles.bodySmall,
-                            textAlign: TextAlign.center,
-                          ),
-
-                          SizedBox(height: 32.h),
-                        ],
+                          );
+                        },
                       ),
                     ),
+
+                    SizedBox(height: 48.h),
+
+                    GradientButton(
+                      text: AppStrings.emailVerified.tr(),
+                      isLoading: authProvider.isLoading,
+                      onPressed: () async {
+                        final authProvider = Provider.of<AuthProvider>(context, listen: false);
+
+                        // Try to sign in with pending credentials (for automatic sign-in after verification)
+                        await authProvider.signInPending();
+
+                        // Refresh to ensure latest session/user info
+                        await SupabaseService.auth.refreshSession();
+
+                        final user = SupabaseService.auth.currentUser;
+                        if (user != null && user.emailConfirmedAt != null) {
+                          if (context.mounted) {
+                            context.go(AppRoutes.home);
+                          }
+                        } else {
+                          if (context.mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(AppStrings.pleaseVerifyEmail.tr()),
+                                backgroundColor: AppColors.error,
+                              ),
+                            );
+                          }
+                        }
+                      },
+                      icon: Icon(
+                        AppIcons.checkCircle,
+                        color: AppColors.white,
+                        size: 20.sp,
+                      ),
+                    ),
+
+                    SizedBox(height: 24.h),
+
+                    Text(
+                      AppStrings.emailVerificationNote.tr(),
+                      style: AppTextStyles.bodySmall,
+                      textAlign: TextAlign.center,
+                    ),
+
+                    SizedBox(height: 32.h),
+                  ],
+                ),
               ),
             ),
-          )
           ),
-          )
-          );
+        );
       },
     );
   }

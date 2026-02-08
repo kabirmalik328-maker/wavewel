@@ -18,6 +18,7 @@ import '../../../core/components/gradient_button.dart';
 import '../../../core/components/social_button.dart';
 import '../../../core/components/animated_fade_slide.dart';
 import '../../../core/components/biometric_dialog.dart';
+import '../../../core/components/responsive_scaffold.dart';
 import '../viewmodel/auth_provider.dart';
 import '../viewmodel/biometric_provider.dart';
 import 'widgets/app_logo_widget.dart';
@@ -49,35 +50,29 @@ class _SignInScreenState extends State<SignInScreen> {
   Widget build(BuildContext context) {
     final authProvider = context.watch<AuthProvider>();
 
-    return SafeArea(
-      child: Scaffold(
-        backgroundColor: AppColors.backgroundColor,
-        body: SafeArea(
-          child: SingleChildScrollView(
-            padding: AppResponsive.getResponsivePadding(context),
-            child: Center(
-              child: ConstrainedBox(
-                constraints: BoxConstraints(
-                  maxWidth: AppResponsive.getMaxWidth(context),
+    return ResponsiveScaffold(
+      backgroundColor: AppColors.backgroundColor,
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: AppResponsive.getResponsivePadding(context),
+          child: Form(
+            key: _formKey,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                SizedBox(
+                  height: AppResponsive.getResponsiveHeight(
+                    context,
+                    40.h,
+                  ),
                 ),
-                child: Form(
-                  key: _formKey,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      SizedBox(
-                        height: AppResponsive.getResponsiveHeight(
-                          context,
-                          40.h,
-                        ),
-                      ),
 
-                      AppFadeSlide(child: const AppLogoWidget(showText: true)),
+                AppFadeSlide(child: const AppLogoWidget(showText: true)),
 
-                      SizedBox(
-                        height: AppResponsive.getResponsiveHeight(
-                          context,
-                          32.h,
+                SizedBox(
+                  height: AppResponsive.getResponsiveHeight(
+                    context,
+                    32.h,
                         ),
                       ),
 
@@ -413,10 +408,7 @@ class _SignInScreenState extends State<SignInScreen> {
                 ),
               ),
             ),
-          ),
-        ),
-      ),
-    );
+          );
   }
 
   void _handleBiometricAuth(BuildContext context) async {

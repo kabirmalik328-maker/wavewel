@@ -90,6 +90,34 @@ class AppStrings {
   static const String emailVerifiedSuccessfully = 'email_verified_successfully';
   static const String emailLabel = 'email_label';
   
+  // Home Dashboard
+  static const String currentStatus = 'current_status';
+  static const String stable = 'stable';
+  static const String noConcerningChanges = 'no_concerning_changes';
+  static const String futureOutlook = 'future_outlook';
+  static const String attention = 'attention';
+  static const String validationLikelyAhead = 'validation_likely_ahead';
+  static const String healthScore = 'health_score';
+  static const String good = 'good';
+  static const String wellnessTrend = 'wellness_trend';
+  static const String generallyStable = 'generally_stable';
+  static const String familyCircle = 'family_circle';
+  static const String viewAll = 'view_all';
+  static const String mom = 'mom';
+  static const String dad = 'dad';
+  static const String sister = 'sister';
+  static const String brother = 'brother';
+  static const String todaysActivity = 'todays_activity';
+  static const String connected = 'connected';
+  static const String steps = 'steps';
+  static const String sleep = 'sleep';
+  static const String heartRate = 'heart_rate';
+  static const String calories = 'calories';
+  static const String bpm = 'bpm';
+  static const String home = 'home';
+  static const String profile = 'profile';
+  static const String learning = 'learning';
+  
   // Email Verification Screen
   static const String emailVerificationNote = 'email_verification_note';
   
@@ -100,4 +128,63 @@ class AppStrings {
   static const String emailVerifiedPleaseSignIn = 'email_verified_please_sign_in';
   static const String unexpectedError = 'unexpected_error';
   static const String failedToSignOut = 'failed_to_sign_out';
+  
+  // Menu Drawer
+  static const String plans = 'plans';
+  static const String relatives = 'relatives';
+  static const String devices = 'devices';
+  static const String marketplace = 'marketplace';
+  static const String logout = 'logout';
+  static const String afiaHealthVersion = 'afia_health_version';
+  
+  // Notifications
+  static const String notifications = 'notifications';
+  static const String clearAll = 'clear_all';
+  static const String healthSharingRequest = 'health_sharing_request';
+  static const String wantsToMonitorHealth = 'wants_to_monitor_health';
+  static const String tapToRespond = 'tap_to_respond';
+  static const String dailyGoalAchieved = 'daily_goal_achieved';
+  static const String greatJobSteps = 'great_job_steps';
+  static const String healthAlert = 'health_alert';
+  static const String brotherNeedsAttention = 'brother_needs_attention';
+  static const String weeklyReportReady = 'weekly_report_ready';
+  static const String wellnessSummaryAvailable = 'wellness_summary_available';
+  static const String deviceConnected = 'device_connected';
+  static const String appleWatchSynced = 'apple_watch_synced';
+  static const String justNow = 'just_now';
+  static const String hoursAgo = 'hours_ago';
+  static const String daysAgo = 'days_ago';
+  
+  // Health Sharing Request Dialog
+  static const String healthDataSharingRequest = 'health_data_sharing_request';
+  static const String reviewAndRespond = 'review_and_respond';
+  static const String afiaId = 'afia_id';
+  static const String relationship = 'relationship';
+  static const String mother = 'mother';
+  static const String byAcceptingCanDo = 'by_accepting_can_do';
+  static const String viewHealthMetrics = 'view_health_metrics';
+  static const String seeWellnessScore = 'see_wellness_score';
+  static const String receiveAlerts = 'receive_alerts';
+  static const String monitorDevices = 'monitor_devices';
+  static const String revokeAccessAnytime = 'revoke_access_anytime';
+  static const String decline = 'decline';
+  static const String accept = 'accept';
+  
+  // Profile Screen
+  static const String signOut = 'sign_out';
+  static const String accountSettings = 'account_settings';
+  
+  // Account Settings
+  static const String personalInformation = 'personal_information';
+  static const String name = 'name';
+  static const String email = 'email';
+  static const String phone = 'phone';
+  static const String security = 'security';
+  static const String twoFactorAuth = 'two_factor_auth';
+  static const String enabled = 'enabled';
+  static const String disabled = 'disabled';
+  static const String preferences = 'preferences';
+  static const String language = 'language';
+  static const String dangerZone = 'danger_zone';
+  static const String deleteAccount = 'delete_account';
 }

@@ -1,0 +1,17 @@
+class HealthSharingRequest {
+  final String id;
+  final String requesterName;
+  final String requesterAfiaId;
+  final String relationship;
+  final List<String> permissions;
+  final String privacyNote;
+
+  HealthSharingRequest({
+    required this.id,
+    required this.requesterName,
+    required this.requesterAfiaId,
+    required this.relationship,
+    required this.permissions,
+    required this.privacyNote,
+  });
+}

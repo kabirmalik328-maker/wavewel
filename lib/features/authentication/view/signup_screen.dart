@@ -15,6 +15,7 @@ import '../../../core/components/custom_text_field.dart';
 import '../../../core/components/gradient_button.dart';
 import '../../../core/components/social_button.dart';
 import '../../../core/components/animated_fade_slide.dart';
+import '../../../core/components/responsive_scaffold.dart';
 import '../viewmodel/auth_provider.dart';
 import 'widgets/app_logo_widget.dart';
 import 'widgets/auth_header_widget.dart';
@@ -47,37 +48,31 @@ class _SignUpScreenState extends State<SignUpScreen> {
   Widget build(BuildContext context) {
     final authProvider = context.watch<AuthProvider>();
 
-    return SafeArea(
-      child: Scaffold(
-        backgroundColor: AppColors.backgroundColor,
-        body: SafeArea(
-          child: SingleChildScrollView(
-            padding: AppResponsive.getResponsivePadding(context),
-            child: Center(
-              child: ConstrainedBox(
-                constraints: BoxConstraints(
-                  maxWidth: AppResponsive.getMaxWidth(context),
+    return ResponsiveScaffold(
+      backgroundColor: AppColors.backgroundColor,
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: AppResponsive.getResponsivePadding(context),
+          child: Form(
+            key: _formKey,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SizedBox(
+                  height: AppResponsive.getResponsiveHeight(
+                    context,
+                    24.h,
+                  ),
                 ),
-                child: Form(
-                  key: _formKey,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      SizedBox(
-                        height: AppResponsive.getResponsiveHeight(
-                          context,
-                          24.h,
-                        ),
-                      ),
 
-                      BackButtonWidget(
-                        text: AppStrings.backToSignIn,
-                        onTap: () {
-                          // Safely pop if possible, otherwise route explicitly to Sign In
-                          if (Navigator.of(context).canPop()) {
-                            context.pop();
-                          } else {
-                            context.go(AppRoutes.signin);
+                BackButtonWidget(
+                  text: AppStrings.backToSignIn,
+                  onTap: () {
+                    // Safely pop if possible, otherwise route explicitly to Sign In
+                    if (Navigator.of(context).canPop()) {
+                      context.pop();
+                    } else {
+                      context.go(AppRoutes.signin);
                           }
                         },
                       ),
@@ -400,9 +395,6 @@ class _SignUpScreenState extends State<SignUpScreen> {
                 ),
               ),
             ),
-          ),
-        ),
-      ),
-    );
+          );
   }
 }

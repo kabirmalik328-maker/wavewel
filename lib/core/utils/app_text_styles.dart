@@ -214,4 +214,89 @@ class AppTextStyles {
   static TextStyle resendText = bodySmall.copyWith(
     color: AppColors.primaryGreen,
   );
+  
+  // Home Dashboard Styles
+  static TextStyle statusTitle = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 12.sp,
+    fontWeight: FontWeight.w600,
+    color: AppColors.textSecondary,
+  );
+  
+  static TextStyle statusValue = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 14.sp,
+    fontWeight: FontWeight.w600,
+    color: AppColors.textPrimary,
+  );
+  
+  static TextStyle statusDescription = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 11.sp,
+    fontWeight: FontWeight.w400,
+    color: AppColors.textSecondary,
+  );
+  
+  static TextStyle healthScoreValue = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 32.sp,
+    fontWeight: FontWeight.w700,
+    color: AppColors.stableGreen,
+  );
+  
+  static TextStyle healthScoreLabel = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 14.sp,
+    fontWeight: FontWeight.w500,
+    color: AppColors.textSecondary,
+  );
+  
+  static TextStyle sectionTitle = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 16.sp,
+    fontWeight: FontWeight.w600,
+    color: AppColors.textPrimary,
+  );
+  
+  static TextStyle viewAllLink = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 12.sp,
+    fontWeight: FontWeight.w500,
+    color: AppColors.stableGreen,
+  );
+  
+  static TextStyle familyMemberName = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 11.sp,
+    fontWeight: FontWeight.w500,
+    color: AppColors.textSecondary,
+  );
+  
+  static TextStyle activityValue = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 18.sp,
+    fontWeight: FontWeight.w700,
+    color: AppColors.textPrimary,
+  );
+  
+  static TextStyle activityUnit = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 12.sp,
+    fontWeight: FontWeight.w400,
+    color: AppColors.textSecondary,
+  );
+  
+  static TextStyle activityLabel = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 12.sp,
+    fontWeight: FontWeight.w500,
+    color: AppColors.textSecondary,
+  );
+  
+  static TextStyle connectedBadge = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 10.sp,
+    fontWeight: FontWeight.w500,
+    color: AppColors.stableGreen,
+  );
 }

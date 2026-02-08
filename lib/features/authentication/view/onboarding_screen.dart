@@ -11,6 +11,7 @@ import '../../../core/utils/app_strings.dart';
 import '../../../core/utils/app_icons.dart';
 import '../../../core/config/app_routes.dart';
 import '../../../core/components/gradient_button.dart';
+import '../../../core/components/responsive_scaffold.dart';
 import '../viewmodel/onboarding_provider.dart';
 
 class OnboardingScreen extends StatefulWidget {
@@ -31,11 +32,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      child: Scaffold(
-        backgroundColor: AppColors.backgroundColor,
-        body: SafeArea(
-          child: Consumer<OnboardingProvider>(
+    return ResponsiveScaffold(
+      backgroundColor: AppColors.backgroundColor,
+      body: SafeArea(
+        child: Consumer<OnboardingProvider>(
             builder: (context, onboardingProvider, child) {
               return Column(
                 children: [
@@ -186,8 +186,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             },
           ),
         ),
-      ),
-    );
+      );
   }
 }
 

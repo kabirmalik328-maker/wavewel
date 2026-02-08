@@ -1,6 +1,7 @@
 import 'package:afiawellness/core/utils/app_images.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import '../../../../core/utils/app_colors.dart';
 
 class LogoWithGlowWidget extends StatelessWidget {
@@ -32,7 +33,7 @@ class LogoWithGlowWidget extends StatelessWidget {
           ),
         ],
       ),
-      child: Image.asset(
+      child: SvgPicture.asset(
         AppImages.logo,
         fit: BoxFit.contain,
       ),

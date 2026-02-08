@@ -16,4 +16,48 @@ class AppIcons {
   static const IconData language = Icons.language;
   static const IconData check = Icons.check;
   static const IconData people = Icons.people;
+  
+  // Home Dashboard Icons
+  static const IconData menu = Icons.menu;
+  static const IconData notifications = Icons.notifications_outlined;
+  static const IconData notificationsBell = Icons.notifications;
+  static const IconData accountCircle = Icons.account_circle_outlined;
+  static const IconData checkCircleOutline = Icons.check_circle_outline;
+  static const IconData warningAmber = Icons.warning_amber;
+  static const IconData trendingUp = Icons.trending_up;
+  static const IconData directionsWalk = Icons.directions_walk;
+  static const IconData bedtime = Icons.bedtime;
+  static const IconData favoriteOutlined = Icons.favorite_outline;
+  static const IconData localFireDepartment = Icons.local_fire_department;
+  static const IconData home = Icons.home;
+  static const IconData homeOutlined = Icons.home_outlined;
+  static const IconData person = Icons.person;
+  static const IconData school = Icons.school;
+  static const IconData schoolOutlined = Icons.school_outlined;
+  static const IconData monitorHeart = Icons.monitor_heart;
+  
+  // Menu Drawer Icons
+  static const IconData plans = Icons.description_outlined;
+  static const IconData relatives = Icons.people_outline;
+  static const IconData devices = Icons.devices;
+  static const IconData marketplace = Icons.shopping_bag_outlined;
+  
+  // Notification Icons
+  static const IconData healthSharing = Icons.favorite_border;
+  static const IconData goalAchieved = Icons.emoji_events_outlined;
+  static const IconData healthAlert = Icons.warning_amber_outlined;
+  static const IconData weeklyReport = Icons.show_chart;
+  static const IconData deviceIcon = Icons.watch;
+  static const IconData close = Icons.close;
+  
+  // Profile & Settings Icons
+  static const IconData settings = Icons.settings_outlined;
+  static const IconData phoneIcon = Icons.phone_outlined;
+  static const IconData lockIcon = Icons.lock_outlined;
+  static const IconData shieldIcon = Icons.shield_outlined;
+  static const IconData notificationsIcon = Icons.notifications_outlined;
+  static const IconData deleteIcon = Icons.delete_outline;
+  static const IconData chevronRight = Icons.chevron_right;
+  static const IconData watchIcon = Icons.watch;
+  static const IconData checkIcon = Icons.check;
 }

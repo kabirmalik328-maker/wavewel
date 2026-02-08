@@ -11,6 +11,10 @@ import 'features/authentication/viewmodel/email_verification_provider.dart';
 import 'features/authentication/viewmodel/biometric_provider.dart';
 import 'features/authentication/viewmodel/splash_provider.dart';
 import 'features/authentication/viewmodel/loading_provider.dart';
+import 'features/home/viewmodel/home_provider.dart';
+import 'features/notifications/viewmodel/notification_provider.dart';
+import 'features/profile/viewmodel/profile_provider.dart';
+import 'features/settings/viewmodel/account_settings_provider.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -51,6 +55,10 @@ class MyApp extends StatelessWidget {
             ChangeNotifierProvider(create: (_) => BiometricProvider()),
             ChangeNotifierProvider(create: (_) => SplashProvider()),
             ChangeNotifierProvider(create: (_) => LoadingProvider()),
+            ChangeNotifierProvider(create: (_) => HomeProvider()),
+            ChangeNotifierProvider(create: (_) => NotificationProvider()),
+            ChangeNotifierProvider(create: (_) => ProfileProvider()),
+            ChangeNotifierProvider(create: (_) => AccountSettingsProvider()),
           ],
           child: MaterialApp.router(
             debugShowCheckedModeBanner: false,

@@ -1,7 +1,8 @@
-import 'package:afiawellness/features/authentication/view/home_screen.dart';
+
 import 'package:afiawellness/features/authentication/view/onboarding_screen.dart';
 import 'package:afiawellness/features/authentication/view/signin_screen.dart';
 import 'package:afiawellness/features/authentication/view/signup_screen.dart';
+import 'package:afiawellness/features/home/view/home_screen.dart';
 import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'dart:async';
@@ -77,11 +78,11 @@ class AppRouter {
       ),
       GoRoute(
         path: AppRoutes.signin,
-        builder: (context, state) => SignInScreen(),
+        builder: (context, state) => const SignInScreen(),
       ),
       GoRoute(
         path: AppRoutes.signup,
-        builder: (context, state) => SignUpScreen(),
+        builder: (context, state) => const SignUpScreen(),
       ),
       GoRoute(
         path: AppRoutes.emailVerification,

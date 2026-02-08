@@ -10,6 +10,7 @@ import '../../../core/utils/app_strings.dart';
 import '../../../core/utils/app_icons.dart';
 import '../../../core/config/app_routes.dart';
 import '../../../core/components/animated_fade_slide.dart';
+import '../../../core/components/responsive_scaffold.dart';
 import '../viewmodel/language_provider.dart';
 import 'widgets/globe_icon_widget.dart';
 
@@ -24,12 +25,11 @@ class LanguageSelectionScreen extends StatefulWidget {
 class _LanguageSelectionScreenState extends State<LanguageSelectionScreen> {
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      child: Scaffold(
-        backgroundColor: AppColors.backgroundColor,
-        body: SafeArea(
-          child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: 24.w),
+    return ResponsiveScaffold(
+      backgroundColor: AppColors.backgroundColor,
+      body: SafeArea(
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: 24.w),
             child: AppFadeSlide(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -125,8 +125,7 @@ class _LanguageSelectionScreenState extends State<LanguageSelectionScreen> {
             ),
           ),
         ),
-      ),
-    );
+      );
   }
 }
 

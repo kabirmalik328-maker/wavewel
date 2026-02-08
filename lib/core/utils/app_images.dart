@@ -4,7 +4,7 @@ class AppImages {
   static const iphone="assets/images/iphone.png";
   static const gbFlag = 'assets/images/am.png';
   static const saFlag = 'assets/images/sa.png';
-  static const String logo = 'assets/images/log.png';
+  static const String logo = 'assets/images/logo.svg';
   static const String like = 'assets/images/like.svg';
   static const String flow = 'assets/images/flow.svg';
   static const String person = 'assets/images/person.svg';
