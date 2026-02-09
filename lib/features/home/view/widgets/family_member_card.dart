@@ -20,41 +20,46 @@ class FamilyMemberCard extends StatelessWidget {
             ? AppColors.needsAttentionOrange
             : AppColors.error;
 
-    return Column(
-      children: [
-        Stack(
+    return OrientationBuilder(
+      builder: (context, orientation) {
+        return Column(
           children: [
-            Container(
-              width: 56.w,
-              height: 56.w,
-              decoration: BoxDecoration(
-                color: AppColors.backgroundLight,
-                shape: BoxShape.circle,
-              ),
-              alignment: Alignment.center,
-              child: Text(
-                member.initial,
-                style: AppTextStyles.heading3.copyWith(color: AppColors.textPrimary),
-              ),
-            ),
-            Positioned(
-              bottom: 0,
-              right: 0,
-              child: Container(
-                width: 12.w,
-                height: 12.w,
-                decoration: BoxDecoration(
-                  color: statusColor,
-                  shape: BoxShape.circle,
-                  border: Border.all(color: AppColors.white, width: 2.w),
+            Stack(
+              children: [
+                Container(
+                  width: 56.w,
+                  height: 56.w,
+                  decoration: BoxDecoration(
+                    color: AppColors.backgroundLight,
+                    shape: BoxShape.circle,
+                  ),
+                  alignment: Alignment.center,
+                  child: Text(
+                    member.initial,
+                    style:
+                        AppTextStyles.heading3.copyWith(color: AppColors.textPrimary),
+                  ),
                 ),
-              ),
+                Positioned(
+                  bottom: 0,
+                  right: 0,
+                  child: Container(
+                    width: 12.w,
+                    height: 12.w,
+                    decoration: BoxDecoration(
+                      color: statusColor,
+                      shape: BoxShape.circle,
+                      border: Border.all(color: AppColors.white, width: 2.w),
+                    ),
+                  ),
+                ),
+              ],
             ),
+            SizedBox(height: 4.h),
+            Text(member.relation, style: AppTextStyles.familyMemberName),
           ],
-        ),
-        SizedBox(height: 4.h),
-        Text(member.relation, style: AppTextStyles.familyMemberName),
-      ],
+        );
+      },
     );
   }
 }

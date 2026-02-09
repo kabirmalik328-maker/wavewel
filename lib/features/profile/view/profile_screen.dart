@@ -16,142 +16,55 @@ class ProfileScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.backgroundColor,
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        leading: IconButton(
-          icon: Icon(
-            Icons.menu,
-            color: AppColors.textPrimary,
-            size: 24.sp,
-          ),
-          onPressed: () {
-            // Open menu drawer
-          },
-        ),
-        actions: [
-          IconButton(
-            icon: Icon(
-              AppIcons.notifications,
-              color: AppColors.textPrimary,
-              size: 24.sp,
+    return OrientationBuilder(
+      builder: (context, orientation) {
+        return Scaffold(
+          backgroundColor: AppColors.backgroundColor,
+          appBar: AppBar(
+            backgroundColor: Colors.transparent,
+            elevation: 0,
+            leading: IconButton(
+              icon: Icon(
+                AppIcons.menu,
+                color: AppColors.textPrimary,
+                size: 24.sp,
+              ),
+              onPressed: () {
+                // Open menu drawer
+              },
             ),
-            onPressed: () {
-              // Open notifications drawer
-            },
+            actions: [
+              IconButton(
+                icon: Icon(
+                  AppIcons.notifications,
+                  color: AppColors.textPrimary,
+                  size: 24.sp,
+                ),
+                onPressed: () {
+                  // Open notifications drawer
+                },
+              ),
+              SizedBox(width: 8.w),
+            ],
           ),
-          SizedBox(width: 8.w),
-        ],
-      ),
-      body: Consumer<ProfileProvider>(
-        builder: (context, profileProvider, child) {
-          return SingleChildScrollView(
-            padding: EdgeInsets.all(20.w),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // User profile card
-                Container(
+          body: SafeArea(
+            child: Consumer<ProfileProvider>(
+              builder: (context, profileProvider, child) {
+                return SingleChildScrollView(
                   padding: EdgeInsets.all(20.w),
-                  decoration: BoxDecoration(
-                    color: AppColors.white,
-                    borderRadius: BorderRadius.circular(16.r),
-                    boxShadow: [
-                      BoxShadow(
-                        color: AppColors.shadowLight,
-                        blurRadius: 8,
-                        offset: const Offset(0, 2),
-                      ),
-                    ],
-                  ),
-                  child: Row(
-                    children: [
-                      Container(
-                        width: 60.w,
-                        height: 60.w,
-                        decoration: BoxDecoration(
-                          color: AppColors.primaryGreen.withOpacity(0.1),
-                          shape: BoxShape.circle,
-                        ),
-                        child: Center(
-                          child: Icon(
-                            AppIcons.person,
-                            color: AppColors.primaryGreen,
-                            size: 30.sp,
-                          ),
-                        ),
-                      ),
-                      SizedBox(width: 16.w),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              profileProvider.userName,
-                              style: AppTextStyles.heading2.copyWith(
-                                fontSize: 20.sp,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                            SizedBox(height: 4.h),
-                            Text(
-                              'Afia ID: ${profileProvider.afiaId}',
-                              style: AppTextStyles.bodyMedium.copyWith(
-                                color: AppColors.textSecondary,
-                                fontSize: 14.sp,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                
-                SizedBox(height: 24.h),
-                
-                // Devices section
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      AppStrings.devices.tr(),
-                      style: AppTextStyles.heading2.copyWith(
-                        fontSize: 18.sp,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    TextButton(
-                      onPressed: () {
-                        // Navigate to devices screen
-                      },
-                      child: Text(
-                        AppStrings.viewAll.tr(),
-                        style: AppTextStyles.link.copyWith(
-                          fontSize: 14.sp,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                
-                SizedBox(height: 12.h),
-                
-                // Device card
-                if (profileProvider.devices.isNotEmpty)
-                  ...profileProvider.devices.map(
-                    (device) => Container(
-                      margin: EdgeInsets.only(bottom: 12.h),
-                      padding: EdgeInsets.all(16.w),
+                    // User profile card
+                    Container(
+                      padding: EdgeInsets.all(20.w),
                       decoration: BoxDecoration(
                         color: AppColors.white,
-                        borderRadius: BorderRadius.circular(12.r),
+                        borderRadius: BorderRadius.circular(16.r),
                         boxShadow: [
                           BoxShadow(
                             color: AppColors.shadowLight,
-                            blurRadius: 6,
+                            blurRadius: 8,
                             offset: const Offset(0, 2),
                           ),
                         ],
@@ -159,136 +72,216 @@ class ProfileScreen extends StatelessWidget {
                       child: Row(
                         children: [
                           Container(
-                            width: 40.w,
-                            height: 40.w,
+                            width: 60.w,
+                            height: 60.w,
                             decoration: BoxDecoration(
                               color: AppColors.primaryGreen.withOpacity(0.1),
-                              borderRadius: BorderRadius.circular(8.r),
+                              shape: BoxShape.circle,
                             ),
-                            child: Icon(
-                              AppIcons.watchIcon,
-                              color: AppColors.primaryGreen,
-                              size: 24.sp,
+                            child: Center(
+                              child: Icon(
+                                AppIcons.person,
+                                color: AppColors.primaryGreen,
+                                size: 30.sp,
+                              ),
                             ),
                           ),
-                          SizedBox(width: 12.w),
+                          SizedBox(width: 16.w),
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  device.name,
-                                  style: AppTextStyles.bodyLarge.copyWith(
-                                    fontWeight: FontWeight.w600,
-                                  ),
+                                  profileProvider.userName,
+                                  style: AppTextStyles.profileName,
                                 ),
-                                if (device.description != null) ...[
-                                  SizedBox(height: 2.h),
-                                  Text(
-                                    device.description!,
-                                    style: AppTextStyles.bodySmall.copyWith(
-                                      color: AppColors.textSecondary,
-                                      fontSize: 13.sp,
-                                    ),
-                                  ),
-                                ],
+                                SizedBox(height: 4.h),
+                                Text(
+                                  '${AppStrings.afiaIdLabel.tr()} ${profileProvider.afiaId}',
+                                  style: AppTextStyles.profileSubtitle,
+                                ),
                               ],
                             ),
-                          ),
-                          Icon(
-                            AppIcons.chevronRight,
-                            color: AppColors.textSecondary,
-                            size: 20.sp,
                           ),
                         ],
                       ),
                     ),
-                  ),
-                
-                SizedBox(height: 12.h),
-                
-                // Account Settings
-                InkWell(
-                  onTap: () {
-                    // Navigate to account settings
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => const AccountSettingsScreen(),
-                      ),
-                    );
-                  },
-                  child: Container(
-                    padding: EdgeInsets.all(16.w),
-                    decoration: BoxDecoration(
-                      color: AppColors.white,
-                      borderRadius: BorderRadius.circular(12.r),
-                      boxShadow: [
-                        BoxShadow(
-                          color: AppColors.shadowLight,
-                          blurRadius: 6,
-                          offset: const Offset(0, 2),
-                        ),
-                      ],
-                    ),
-                    child: Row(
+
+                    SizedBox(height: 24.h),
+
+                    // Devices section
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Container(
-                          width: 40.w,
-                          height: 40.w,
-                          decoration: BoxDecoration(
-                            color: AppColors.primaryBlue.withOpacity(0.1),
-                            borderRadius: BorderRadius.circular(8.r),
-                          ),
-                          child: Icon(
-                            AppIcons.settings,
-                            color: AppColors.primaryBlue,
-                            size: 24.sp,
-                          ),
+                        Text(
+                          AppStrings.devices.tr(),
+                          style: AppTextStyles.sectionHeader,
                         ),
-                        SizedBox(width: 12.w),
-                        Expanded(
+                        TextButton(
+                          onPressed: () {
+                            // Navigate to devices screen
+                          },
                           child: Text(
-                            AppStrings.accountSettings.tr(),
-                            style: AppTextStyles.bodyLarge.copyWith(
-                              fontWeight: FontWeight.w600,
-                            ),
+                            AppStrings.viewAll.tr(),
+                            style: AppTextStyles.sectionLink,
                           ),
-                        ),
-                        Icon(
-                          AppIcons.chevronRight,
-                          color: AppColors.textSecondary,
-                          size: 20.sp,
                         ),
                       ],
                     ),
-                  ),
-                ),
-                
-                SizedBox(height: 24.h),
-                
-                // Sign Out button
-                Center(
-                  child: TextButton(
-                    onPressed: () {
-                      profileProvider.signOut(context);
-                      context.go(AppRoutes.signin);
-                    },
-                    child: Text(
-                      AppStrings.signOut.tr(),
-                      style: AppTextStyles.link.copyWith(
-                        color: AppColors.error,
-                        fontSize: 16.sp,
-                        fontWeight: FontWeight.w600,
+
+                    SizedBox(height: 12.h),
+
+                    // Device card
+                    if (profileProvider.devices.isNotEmpty)
+                      ...profileProvider.devices.map(
+                        (device) => Container(
+                          margin: EdgeInsets.only(bottom: 12.h),
+                          padding: EdgeInsets.all(16.w),
+                          decoration: BoxDecoration(
+                            color: AppColors.white,
+                            borderRadius: BorderRadius.circular(12.r),
+                            boxShadow: [
+                              BoxShadow(
+                                color: AppColors.shadowLight,
+                                blurRadius: 6,
+                                offset: const Offset(0, 2),
+                              ),
+                            ],
+                          ),
+                          child: Row(
+                            children: [
+                              Container(
+                                width: 40.w,
+                                height: 40.w,
+                                decoration: BoxDecoration(
+                                  color:
+                                      AppColors.primaryGreen.withOpacity(0.1),
+                                  borderRadius: BorderRadius.circular(8.r),
+                                ),
+                                child: Icon(
+                                  AppIcons.watchIcon,
+                                  color: AppColors.primaryGreen,
+                                  size: 24.sp,
+                                ),
+                              ),
+                              SizedBox(width: 12.w),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      device.name,
+                                      style: AppTextStyles.bodyLarge.copyWith(
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                    if (device.description != null) ...[
+                                      SizedBox(height: 2.h),
+                                      Text(
+                                        device.description!,
+                                        style: AppTextStyles.settingsSubtitle,
+                                      ),
+                                    ],
+                                  ],
+                                ),
+                              ),
+                              Icon(
+                                AppIcons.chevronRight,
+                                color: AppColors.textSecondary,
+                                size: 20.sp,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+
+                    SizedBox(height: 12.h),
+
+                    // Account Settings
+                    InkWell(
+                      onTap: () {
+                        // Navigate to account settings
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => const AccountSettingsScreen(),
+                          ),
+                        );
+                      },
+                      child: Container(
+                        padding: EdgeInsets.all(16.w),
+                        decoration: BoxDecoration(
+                          color: AppColors.white,
+                          borderRadius: BorderRadius.circular(12.r),
+                          boxShadow: [
+                            BoxShadow(
+                              color: AppColors.shadowLight,
+                              blurRadius: 6,
+                              offset: const Offset(0, 2),
+                            ),
+                          ],
+                        ),
+                        child: Row(
+                          children: [
+                            Container(
+                              width: 40.w,
+                              height: 40.w,
+                              decoration: BoxDecoration(
+                                color: AppColors.primaryBlue.withOpacity(0.1),
+                                borderRadius: BorderRadius.circular(8.r),
+                              ),
+                              child: Icon(
+                                AppIcons.settings,
+                                color: AppColors.primaryBlue,
+                                size: 24.sp,
+                              ),
+                            ),
+                            SizedBox(width: 12.w),
+                            Expanded(
+                              child: Text(
+                                AppStrings.accountSettings.tr(),
+                                style: AppTextStyles.bodyLarge.copyWith(
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                            Icon(
+                              AppIcons.chevronRight,
+                              color: AppColors.textSecondary,
+                              size: 20.sp,
+                            ),
+                          ],
+                        ),
                       ),
                     ),
-                  ),
+
+                    SizedBox(height: 24.h),
+
+                    // Sign Out button
+                    Center(
+                      child: TextButton(
+                        onPressed: () {
+                          profileProvider.signOut(context);
+                          context.go(AppRoutes.signin);
+                        },
+                        child: Text(
+                          AppStrings.signOut.tr(),
+                          style: AppTextStyles.sectionLink.copyWith(
+                            color: AppColors.error,
+                            fontSize: 16.sp,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-              ],
-            ),
-          );
-        },
-      ),
+              );
+            },
+          ),
+        ),
+        );
+      },
     );
   }
 }

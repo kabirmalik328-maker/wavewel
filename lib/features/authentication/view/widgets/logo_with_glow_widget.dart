@@ -18,25 +18,30 @@ class LogoWithGlowWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: size.w,
-      height: size.h,
-      padding: EdgeInsets.all(16.w),
-      decoration: BoxDecoration(
-        // color: AppColors.white,
-        shape: BoxShape.circle,
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.primaryGreen.withAlpha(30),
-            blurRadius: blurRadius.r,
-            spreadRadius: spreadRadius.r,
+    return OrientationBuilder(
+      builder: (context, orientation) {
+        return Container(
+          width: size.w,
+          height: size.h,
+          padding: EdgeInsets.all(16.w),
+          decoration: BoxDecoration(
+            // color: AppColors.white,
+            shape: BoxShape.circle,
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.primaryGreen.withAlpha(30),
+                blurRadius: blurRadius.r,
+                spreadRadius: spreadRadius.r,
+              ),
+            ],
           ),
-        ],
-      ),
-      child: SvgPicture.asset(
-        AppImages.logo,
-        fit: BoxFit.contain,
-      ),
+          child: SvgPicture.asset(
+            AppImages.logo,
+            fit: BoxFit.contain,
+            color: Color(0xff27AE60),
+          ),
+        );
+      },
     );
   }
 }

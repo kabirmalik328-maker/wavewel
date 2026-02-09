@@ -14,19 +14,23 @@ class LegendItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Container(
-          width: 8.w,
-          height: 8.w,
-          decoration: BoxDecoration(
-            color: color,
-            shape: BoxShape.circle,
-          ),
-        ),
-        SizedBox(width: 4.w),
-        Text(label, style: AppTextStyles.bodySmall),
-      ],
+    return OrientationBuilder(
+      builder: (context, orientation) {
+        return Row(
+          children: [
+            Container(
+              width: 8.w,
+              height: 8.w,
+              decoration: BoxDecoration(
+                color: color,
+                shape: BoxShape.circle,
+              ),
+            ),
+            SizedBox(width: 4.w),
+            Text(label, style: AppTextStyles.bodySmall),
+          ],
+        );
+      },
     );
   }
 }

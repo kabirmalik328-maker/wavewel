@@ -15,91 +15,91 @@ class NotificationsDrawer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Drawer(
-      backgroundColor: AppColors.backgroundColor,
-      child: SafeArea(
-        child: Column(
-          children: [
-            // Header
-            Padding(
-              padding: EdgeInsets.all(16.w),
-              child: Row(
-                children: [
-                  Text(
-                    AppStrings.notifications.tr(),
-                    style: AppTextStyles.heading2.copyWith(
-                      fontSize: 20.sp,
-                      fontWeight: FontWeight.bold,
-                    ),
+    return OrientationBuilder(
+      builder: (context, orientation) {
+        return Drawer(
+          backgroundColor: AppColors.backgroundColor,
+          child: SafeArea(
+            child: Column(
+              children: [
+                // Header
+                Padding(
+                  padding: EdgeInsets.all(16.w),
+                  child: Row(
+                    children: [
+                      Text(
+                        AppStrings.notifications.tr(),
+                        style: AppTextStyles.drawerTitle,
+                      ),
+                      const Spacer(),
+                      IconButton(
+                        icon: Icon(AppIcons.close, size: 24.sp),
+                        onPressed: () => Navigator.pop(context),
+                      ),
+                    ],
                   ),
-                  const Spacer(),
-                  IconButton(
-                    icon: Icon(AppIcons.close, size: 24.sp),
-                    onPressed: () => Navigator.pop(context),
+                ),
+
+                Divider(height: 1.h, color: AppColors.borderLight),
+
+                // Notifications List
+                Expanded(
+                  child: Consumer<NotificationProvider>(
+                    builder: (context, notificationProvider, child) {
+                      if (notificationProvider.notifications.isEmpty) {
+                        return Center(
+                          child: Text(
+                            AppStrings.noNotifications.tr(),
+                            style: AppTextStyles.bodyLarge.copyWith(
+                              color: AppColors.textSecondary,
+                            ),
+                          ),
+                        );
+                      }
+
+                      return ListView.builder(
+                        padding: EdgeInsets.symmetric(vertical: 8.h),
+                        itemCount: notificationProvider.notifications.length,
+                        itemBuilder: (context, index) {
+                          final notification =
+                              notificationProvider.notifications[index];
+                          return _buildNotificationItem(
+                            context,
+                            notification,
+                            notificationProvider,
+                          );
+                        },
+                      );
+                    },
                   ),
-                ],
-              ),
-            ),
-            
-            Divider(height: 1.h, color: AppColors.borderLight),
-            
-            // Notifications List
-            Expanded(
-              child: Consumer<NotificationProvider>(
-                builder: (context, notificationProvider, child) {
-                  if (notificationProvider.notifications.isEmpty) {
-                    return Center(
-                      child: Text(
-                        'No notifications',
-                        style: AppTextStyles.bodyLarge.copyWith(
-                          color: AppColors.textSecondary,
+                ),
+
+                // Clear All Button
+                Consumer<NotificationProvider>(
+                  builder: (context, notificationProvider, child) {
+                    if (notificationProvider.notifications.isEmpty) {
+                      return const SizedBox.shrink();
+                    }
+
+                    return Padding(
+                      padding: EdgeInsets.all(16.w),
+                      child: TextButton(
+                        onPressed: () {
+                          notificationProvider.clearAllNotifications();
+                        },
+                        child: Text(
+                          AppStrings.clearAll.tr(),
+                          style: AppTextStyles.sectionLink,
                         ),
                       ),
                     );
-                  }
-                  
-                  return ListView.builder(
-                    padding: EdgeInsets.symmetric(vertical: 8.h),
-                    itemCount: notificationProvider.notifications.length,
-                    itemBuilder: (context, index) {
-                      final notification = notificationProvider.notifications[index];
-                      return _buildNotificationItem(
-                        context,
-                        notification,
-                        notificationProvider,
-                      );
-                    },
-                  );
-                },
-              ),
+                  },
+                ),
+              ],
             ),
-            
-            // Clear All Button
-            Consumer<NotificationProvider>(
-              builder: (context, notificationProvider, child) {
-                if (notificationProvider.notifications.isEmpty) {
-                  return const SizedBox.shrink();
-                }
-                
-                return Padding(
-                  padding: EdgeInsets.all(16.w),
-                  child: TextButton(
-                    onPressed: () {
-                      notificationProvider.clearAllNotifications();
-                    },
-                    child: Text(
-                      AppStrings.clearAll.tr(),
-                      style: AppTextStyles.link.copyWith(
-                        fontSize: 16.sp,
-                      ),
-                    ),
-                  ),
-                );
-              },
-            ),
-          ],
-        ),
-      ),
+          ),
+        );
+      },
     );
   }
 
@@ -112,17 +112,12 @@ class NotificationsDrawer extends StatelessWidget {
       onTap: () {
         provider.markAsRead(notification.id);
         provider.onNotificationTap(notification);
-        
-        if (notification.type == NotificationType.healthSharingRequest) {
-          // Close drawer first
-          Navigator.pop(context);
-          
-          // Then show dialog
-          showDialog(
-            context: context,
-            builder: (context) => const HealthSharingRequestDialog(),
-          );
-        }
+
+        // Then show dialog
+        showDialog(
+          context: context,
+          builder: (context) => const HealthSharingRequestDialog(),
+        );
       },
       child: Container(
         padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
@@ -148,9 +143,9 @@ class NotificationsDrawer extends StatelessWidget {
                 ),
               ),
             ),
-            
+
             SizedBox(width: 12.w),
-            
+
             // Content
             Expanded(
               child: Column(
@@ -161,41 +156,31 @@ class NotificationsDrawer extends StatelessWidget {
                       Expanded(
                         child: Text(
                           notification.title.tr(),
-                          style: AppTextStyles.bodyLarge.copyWith(
-                            fontWeight: FontWeight.w600,
-                            fontSize: 15.sp,
-                          ),
+                          style: AppTextStyles.notificationTitle,
                         ),
                       ),
                       Text(
                         notification.timestamp.tr(),
-                        style: AppTextStyles.bodySmall.copyWith(
-                          color: AppColors.textSecondary,
-                          fontSize: 12.sp,
-                        ),
+                        style: AppTextStyles.notificationTimestamp,
                       ),
                     ],
                   ),
-                  
+
                   SizedBox(height: 4.h),
-                  
+
                   Text(
                     notification.subtitle.tr(),
-                    style: AppTextStyles.bodyMedium.copyWith(
-                      color: AppColors.textSecondary,
-                      fontSize: 14.sp,
-                    ),
+                    style: AppTextStyles.notificationSubtitle,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  
-                  if (notification.type == NotificationType.healthSharingRequest) ...[
+
+                  if (notification.type ==
+                      NotificationType.healthSharingRequest) ...[
                     SizedBox(height: 6.h),
                     Text(
                       AppStrings.tapToRespond.tr(),
-                      style: AppTextStyles.link.copyWith(
-                        fontSize: 13.sp,
-                      ),
+                      style: AppTextStyles.notificationAction,
                     ),
                   ],
                 ],

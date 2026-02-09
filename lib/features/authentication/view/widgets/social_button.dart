@@ -19,48 +19,52 @@ class SocialButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      height: 56.h,
-      decoration: BoxDecoration(
-        color: backgroundColor,
-        borderRadius: BorderRadius.circular(12.r),
-        border: Border.all(
-          color: backgroundColor == AppColors.white
-              ? AppColors.borderLight
-              : Colors.transparent,
-          width: 1.w,
-        ),
-      ),
-      child: ElevatedButton(
-        onPressed: onPressed,
-        style: ElevatedButton.styleFrom(
-          backgroundColor: backgroundColor,
-          shadowColor: Colors.transparent,
-          elevation: 0,
-          shape: RoundedRectangleBorder(
+    return OrientationBuilder(
+      builder: (context, orientation) {
+        return Container(
+          height: 56.h,
+          decoration: BoxDecoration(
+            color: backgroundColor,
             borderRadius: BorderRadius.circular(12.r),
-          ),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Image.asset(
-              icon,
-              height: 24.h,
-              width: 24.w,
+            border: Border.all(
+              color: backgroundColor == AppColors.white
+                  ? AppColors.borderLight
+                  : Colors.transparent,
+              width: 1.w,
             ),
-            SizedBox(width: 12.w),
-            Text(
-              text,
-              style: AppTextStyles.bodyMedium.copyWith(
-                color: backgroundColor == AppColors.white
-                    ? AppColors.textPrimary
-                    : AppColors.white,
+          ),
+          child: ElevatedButton(
+            onPressed: onPressed,
+            style: ElevatedButton.styleFrom(
+              backgroundColor: backgroundColor,
+              shadowColor: Colors.transparent,
+              elevation: 0,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12.r),
               ),
             ),
-          ],
-        ),
-      ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Image.asset(
+                  icon,
+                  height: 24.h,
+                  width: 24.w,
+                ),
+                SizedBox(width: 12.w),
+                Text(
+                  text,
+                  style: AppTextStyles.bodyMedium.copyWith(
+                    color: backgroundColor == AppColors.white
+                        ? AppColors.textPrimary
+                        : AppColors.white,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 }

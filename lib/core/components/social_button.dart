@@ -22,16 +22,31 @@ class SocialButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 56.h,
+      height: 49.17.h,
+      width: 166.47.w,
       decoration: BoxDecoration(
         color: backgroundColor,
-        borderRadius: BorderRadius.circular(12.r),
+        borderRadius: BorderRadius.circular(16.r),
         border: Border.all(
           color: backgroundColor == AppColors.white
-              ? AppColors.borderLight
+              ? const Color(0xFFE5E7EB)
               : Colors.transparent,
-          width: 1.w,
+          width: 0.6.w,
         ),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.shadowColor,
+            offset: Offset(0, 1.h),
+            blurRadius: 2.r,
+            spreadRadius: -1.r,
+          ),
+          BoxShadow(
+            color: AppColors.shadowColor,
+            offset: Offset(0, 1.h),
+            blurRadius: 3.r,
+            spreadRadius: 0,
+          ),
+        ],
       ),
       child: ElevatedButton(
         onPressed: isLoading ? null : onPressed,
@@ -39,9 +54,9 @@ class SocialButton extends StatelessWidget {
           backgroundColor: backgroundColor,
           shadowColor: Colors.transparent,
           elevation: 0,
-          minimumSize: Size(double.infinity, 56.h), // Full width with minimum height
+          minimumSize: Size(double.infinity, 49.17.h), // match container height
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12.r),
+            borderRadius: BorderRadius.circular(16.r),
           ),
         ),
         child: isLoading

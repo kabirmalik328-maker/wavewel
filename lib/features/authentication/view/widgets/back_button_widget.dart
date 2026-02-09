@@ -17,26 +17,36 @@ class BackButtonWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap ?? () {
-        if (Navigator.of(context).canPop()) {
-          Navigator.of(context).pop();
-        }
+    return OrientationBuilder(
+      builder: (context, orientation) {
+        return GestureDetector(
+          onTap: onTap ?? () {
+            if (Navigator.of(context).canPop()) {
+              Navigator.of(context).pop();
+            }
+          },
+          child: Row(
+            children: [
+              Icon(
+                AppIcons.arrowBack,
+                size: 20.sp,
+                                  color: Color(0xff6B7280)
+
+              ),
+              SizedBox(width: 8.w),
+              Text(
+                text.tr(),
+                style: TextStyle(
+                  fontFamily: AppTextStyles.fontFamily,
+                  fontSize: 16.sp,
+                  fontWeight: FontWeight.w400,
+                  color: Color(0xff6B7280)
+                ),
+              ),
+            ],
+          ),
+        );
       },
-      child: Row(
-        children: [
-          Icon(
-            AppIcons.arrowBack,
-            size: 24.sp,
-            color: AppColors.textPrimary,
-          ),
-          SizedBox(width: 8.w),
-          Text(
-            text.tr(),
-            style: AppTextStyles.bodyMedium,
-          ),
-        ],
-      ),
     );
   }
 }

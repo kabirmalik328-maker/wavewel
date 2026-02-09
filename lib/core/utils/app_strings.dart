@@ -96,10 +96,12 @@ class AppStrings {
   static const String noConcerningChanges = 'no_concerning_changes';
   static const String futureOutlook = 'future_outlook';
   static const String attention = 'attention';
+  static const String attentionCount = 'attention_count';
   static const String validationLikelyAhead = 'validation_likely_ahead';
   static const String healthScore = 'health_score';
   static const String good = 'good';
   static const String wellnessTrend = 'wellness_trend';
+  static const String past15Days = 'past_15_days';
   static const String generallyStable = 'generally_stable';
   static const String familyCircle = 'family_circle';
   static const String viewAll = 'view_all';
@@ -114,9 +116,12 @@ class AppStrings {
   static const String heartRate = 'heart_rate';
   static const String calories = 'calories';
   static const String bpm = 'bpm';
-  static const String home = 'home';
-  static const String profile = 'profile';
-  static const String learning = 'learning';
+  
+  // Bottom Navigation
+  static const String home = 'Home';
+  static const String profile = 'Profile';
+  static const String learning = 'Learning';
+  static const String exercise = 'Exercise';
   
   // Email Verification Screen
   static const String emailVerificationNote = 'email_verification_note';
@@ -139,6 +144,7 @@ class AppStrings {
   
   // Notifications
   static const String notifications = 'notifications';
+  static const String noNotifications = 'no_notifications';
   static const String clearAll = 'clear_all';
   static const String healthSharingRequest = 'health_sharing_request';
   static const String wantsToMonitorHealth = 'wants_to_monitor_health';
@@ -159,6 +165,7 @@ class AppStrings {
   static const String healthDataSharingRequest = 'health_data_sharing_request';
   static const String reviewAndRespond = 'review_and_respond';
   static const String afiaId = 'afia_id';
+  static const String afiaIdLabel = 'afia_id_label';
   static const String relationship = 'relationship';
   static const String mother = 'mother';
   static const String byAcceptingCanDo = 'by_accepting_can_do';
@@ -180,6 +187,7 @@ class AppStrings {
   static const String email = 'email';
   static const String phone = 'phone';
   static const String security = 'security';
+  static const String passwordHidden = 'password_hidden';
   static const String twoFactorAuth = 'two_factor_auth';
   static const String enabled = 'enabled';
   static const String disabled = 'disabled';

@@ -58,56 +58,60 @@ class _SplashScreenState extends State<SplashScreen>
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      child: Scaffold(
-        backgroundColor: AppColors.backgroundColor,
-        body: Center(
-          child: AnimatedBuilder(
-            animation: _controller,
-            builder: (context, child) {
-              return FadeTransition(
-                opacity: _fadeAnimation,
-                child: ScaleTransition(
-                  scale: _scaleAnimation,
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      const LogoWithGlowWidget(),
+    return OrientationBuilder(
+      builder: (context, orientation) {
+        return SafeArea(
+          child: Scaffold(
+            backgroundColor: AppColors.backgroundColor,
+            body: Center(
+              child: AnimatedBuilder(
+                animation: _controller,
+                builder: (context, child) {
+                  return FadeTransition(
+                    opacity: _fadeAnimation,
+                    child: ScaleTransition(
+                      scale: _scaleAnimation,
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const LogoWithGlowWidget(),
 
-                      SizedBox(height: 32.h),
+                          SizedBox(height: 32.h),
 
-                      Text(
-                        AppStrings.afia.tr(),
-                        style: AppTextStyles.splashTitle,
+                          Text(
+                            AppStrings.afia.tr(),
+                            style: AppTextStyles.splashTitle,
+                          ),
+
+                          // SizedBox(height: 8.h),
+                          Text(
+                            AppStrings.beWell.tr(),
+                            style: AppTextStyles.splashSubtitle,
+                          ),
+
+                          // SizedBox(height: 4.h),
+                          Text(
+                            AppStrings.yourWellnessCompanion.tr(),
+                            style: AppTextStyles.subtitle1,
+                          ),
+
+                          SizedBox(height: 56.h),
+
+                          ThreeDotLoader(
+                            dotSize: 8.sp,
+                            spacing: 12.w,
+                            color: AppColors.primaryGreen.withAlpha(220),
+                          ),
+                        ],
                       ),
-
-                      // SizedBox(height: 8.h),
-                      Text(
-                        AppStrings.beWell.tr(),
-                        style: AppTextStyles.splashSubtitle,
-                      ),
-
-                      // SizedBox(height: 4.h),
-                      Text(
-                        AppStrings.yourWellnessCompanion.tr(),
-                        style: AppTextStyles.subtitle1,
-                      ),
-
-                      SizedBox(height: 56.h),
-
-                      ThreeDotLoader(
-                        dotSize: 8.sp,
-                        spacing: 12.w,
-                        color: AppColors.primaryGreen.withAlpha(220),
-                      ),
-                    ],
-                  ),
-                ),
-              );
-            },
+                    ),
+                  );
+                },
+              ),
+            ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }

@@ -17,22 +17,26 @@ class AuthHeaderWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Center(
-          child: Text(
-            title.tr(),
-            style: AppTextStyles.welcome,
-            textAlign: textAlign,
-          ),
-        ),
-        SizedBox(height: 6.h),
-        Text(
-          subtitle.tr(),
-          style: AppTextStyles.journey,
-          textAlign: textAlign,
-        ),
-      ],
+    return OrientationBuilder(
+      builder: (context, orientation) {
+        return Column(
+          children: [
+            Center(
+              child: Text(
+                title.tr(),
+                style: AppTextStyles.welcome,
+                textAlign: textAlign,
+              ),
+            ),
+            SizedBox(height: 6.h),
+            Text(
+              subtitle.tr(),
+              style: AppTextStyles.journey,
+              textAlign: textAlign,
+            ),
+          ],
+        );
+      },
     );
   }
 }

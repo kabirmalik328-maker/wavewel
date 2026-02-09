@@ -12,11 +12,15 @@ class OrDividerWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: Text(
-        text.tr(),
-        style: AppTextStyles.subtitle1,
-      ),
+    return OrientationBuilder(
+      builder: (context, orientation) {
+        return Center(
+          child: Text(
+            text.tr(),
+            style: AppTextStyles.subtitle1,
+          ),
+        );
+      },
     );
   }
 }

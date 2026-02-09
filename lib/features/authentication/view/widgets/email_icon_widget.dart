@@ -14,18 +14,22 @@ class EmailIconWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      height: size.h,
-      width: size.w,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: AppColors.primaryGreen.withAlpha((0.1 * 255).round()),
-      ),
-      child: Icon(
-        icon,
-        size: (size * 0.5).sp,
-        color: AppColors.primaryGreen,
-      ),
+    return OrientationBuilder(
+      builder: (context, orientation) {
+        return Container(
+          height: size.h,
+          width: size.w,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: AppColors.primaryGreen.withAlpha((0.1 * 255).round()),
+          ),
+          child: Icon(
+            icon,
+            size: (size * 0.5).sp,
+            color: AppColors.primaryGreen,
+          ),
+        );
+      },
     );
   }
 }

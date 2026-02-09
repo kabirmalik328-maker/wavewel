@@ -40,43 +40,47 @@ class ActivityCard extends StatelessWidget {
         iconColor = AppColors.stableGreen;
     }
 
-    return Container(
-      padding: EdgeInsets.all(12.w),
-      decoration: BoxDecoration(
-        color: AppColors.cardBackground,
-        borderRadius: BorderRadius.circular(12.r),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.shadowLight,
-            blurRadius: 8,
-            offset: Offset(0, 2),
+    return OrientationBuilder(
+      builder: (context, orientation) {
+        return Container(
+          padding: EdgeInsets.all(12.w),
+          decoration: BoxDecoration(
+            color: AppColors.cardBackground,
+            borderRadius: BorderRadius.circular(12.r),
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.shadowLight,
+                blurRadius: 8,
+                offset: Offset(0, 2),
+              ),
+            ],
           ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Icon(icon, size: 24.sp, color: iconColor),
-          Column(
+          child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(metric.label, style: AppTextStyles.activityLabel),
-              SizedBox(height: 4.h),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.end,
+              Icon(icon, size: 24.sp, color: iconColor),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(metric.value, style: AppTextStyles.activityValue),
-                  if (metric.unit != null) ...[
-                    SizedBox(width: 4.w),
-                    Text(metric.unit!, style: AppTextStyles.activityUnit),
-                  ],
+                  Text(metric.label, style: AppTextStyles.activityLabel),
+                  SizedBox(height: 4.h),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Text(metric.value, style: AppTextStyles.activityValue),
+                      if (metric.unit != null) ...[
+                        SizedBox(width: 4.w),
+                        Text(metric.unit!, style: AppTextStyles.activityUnit),
+                      ],
+                    ],
+                  ),
                 ],
               ),
             ],
           ),
-        ],
-      ),
+        );
+      },
     );
   }
 }

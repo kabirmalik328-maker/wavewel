@@ -2,9 +2,9 @@ import 'package:afiawellness/core/models/device_item.dart';
 import 'package:flutter/material.dart';
 
 class ProfileProvider with ChangeNotifier {
-  String _userName = 'Mohammad';
-  String _userEmail = 'mohammad@example.com';
-  String _afiaId = '8829-102';
+  final String _userName = 'Mohammad';
+  final String _userEmail = 'mohammad@example.com';
+  final String _afiaId = '8829-102';
   List<DeviceItem> _devices = [];
 
   String get userName => _userName;

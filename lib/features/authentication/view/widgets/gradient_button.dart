@@ -25,50 +25,54 @@ class GradientButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      height: 56.h,
-      decoration: BoxDecoration(
-        gradient: gradient ?? AppColors.primaryGradient,
-        borderRadius: BorderRadius.circular(12.r),
-        boxShadow: boxShadow,
-      ),
-      child: ElevatedButton(
-        onPressed: isLoading ? null : onPressed,
-        style: ElevatedButton.styleFrom(
-          backgroundColor: Colors.transparent,
-          shadowColor: Colors.transparent,
-          shape: RoundedRectangleBorder(
+    return OrientationBuilder(
+      builder: (context, orientation) {
+        return Container(
+          width: double.infinity,
+          height: 56.h,
+          decoration: BoxDecoration(
+            gradient: gradient ?? AppColors.primaryGradient,
             borderRadius: BorderRadius.circular(12.r),
+            boxShadow: boxShadow,
           ),
-        ),
-        child: isLoading
-            ? SizedBox(
-                height: 24.h,
-                width: 24.w,
-                child: CircularProgressIndicator(
-                  color: AppColors.white,
-                  strokeWidth: 2.w,
-                ),
-              )
-            : Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  if (!iconTrailing && icon != null) ...[
-                    icon!,
-                    SizedBox(width: 8.w),
-                  ],
-                  Text(
-                    text,
-                    style: AppTextStyles.button,
-                  ),
-                  if (iconTrailing && icon != null) ...[
-                    SizedBox(width: 8.w),
-                    icon!,
-                  ],
-                ],
+          child: ElevatedButton(
+            onPressed: isLoading ? null : onPressed,
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.transparent,
+              shadowColor: Colors.transparent,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12.r),
               ),
-      ),
+            ),
+            child: isLoading
+                ? SizedBox(
+                    height: 24.h,
+                    width: 24.w,
+                    child: CircularProgressIndicator(
+                      color: AppColors.white,
+                      strokeWidth: 2.w,
+                    ),
+                  )
+                : Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      if (!iconTrailing && icon != null) ...[
+                        icon!,
+                        SizedBox(width: 8.w),
+                      ],
+                      Text(
+                        text,
+                        style: AppTextStyles.button,
+                      ),
+                      if (iconTrailing && icon != null) ...[
+                        SizedBox(width: 8.w),
+                        icon!,
+                      ],
+                    ],
+                  ),
+          ),
+        );
+      },
     );
   }
 }

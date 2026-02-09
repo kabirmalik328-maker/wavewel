@@ -12,39 +12,44 @@ class AppLogoWidget extends StatelessWidget {
 
   const AppLogoWidget({
     super.key,
-    this.size = 140,
+    this.size = 80,
     this.showText = true,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Container(
-          height: size.h,
-          width: size.w,
-          padding: EdgeInsets.all(6.w),
-          child: SvgPicture.asset(
-            AppImages.logo,
-            fit: BoxFit.contain,
-          ),
-        ),
-        if (showText) ...[
-          // SizedBox(height: 16.h),
-          Text(
-            AppStrings.afia.tr(),
-            style: AppTextStyles.signInTitle,
-          ),
-          Text(
-            AppStrings.beWell.tr(),
-            style: AppTextStyles.bodyMedium,
-          ),
-          Text(
-            AppStrings.yourWellnessCompanion.tr(),
-            style: AppTextStyles.subtitle1,
-          ),
-        ],
-      ],
+    return OrientationBuilder(
+      builder: (context, orientation) {
+        return Column(
+          children: [
+            Container(
+              height: size.h,
+              width: size.w,
+              padding: EdgeInsets.all(6.w),
+              child: SvgPicture.asset(
+                AppImages.logo,
+                fit: BoxFit.contain,
+                color: Color(0xff27AE60),
+              ),
+            ),
+            if (showText) ...[
+              // SizedBox(height: 16.h),
+              Text(
+                AppStrings.afia.tr(),
+                style: AppTextStyles.signInTitle,
+              ),
+              Text(
+                AppStrings.beWell.tr(),
+                style: AppTextStyles.bodyMedium,
+              ),
+              Text(
+                AppStrings.yourWellnessCompanion.tr(),
+                style: AppTextStyles.subtitle1,
+              ),
+            ],
+          ],
+        );
+      },
     );
   }
 }

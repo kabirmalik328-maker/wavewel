@@ -87,7 +87,7 @@ class AuthProvider extends ChangeNotifier {
         email: email,
         password: password,
         data: {'full_name': fullName},
-        emailRedirectTo: 'afiawellness://login-callback',
+        emailRedirectTo: SupabaseService.authRedirectUrl,
       );
 
       // Don't set _user here since email verification is required
@@ -176,7 +176,7 @@ class AuthProvider extends ChangeNotifier {
 
       final response = await SupabaseService.client.auth.signInWithOAuth(
         OAuthProvider.google,
-        redirectTo: 'afiawellness://login-callback',
+        redirectTo: SupabaseService.authRedirectUrl,
       );
 
       _setLoading(false);
@@ -200,7 +200,7 @@ class AuthProvider extends ChangeNotifier {
 
       final response = await SupabaseService.client.auth.signInWithOAuth(
         OAuthProvider.apple,
-        redirectTo: 'afiawellness://login-callback',
+        redirectTo: SupabaseService.authRedirectUrl,
       );
 
       _setLoading(false);

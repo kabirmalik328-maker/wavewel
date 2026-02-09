@@ -1,4 +1,7 @@
+import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../config/app_routes.dart';
 
 /// Supabase service singleton
 /// Provides centralized access to Supabase client
@@ -50,4 +53,12 @@ class SupabaseService {
 
   /// Check if user is authenticated
   static bool get isAuthenticated => currentUser != null;
+
+  /// OAuth redirect URL for web or native deep links.
+  static String get authRedirectUrl {
+    if (kIsWeb) {
+      return '${Uri.base.origin}${AppRoutes.loginCallback}';
+    }
+    return 'afiawellness://login-callback';
+  }
 }

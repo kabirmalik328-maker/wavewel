@@ -18,31 +18,44 @@ class FamilyCircleSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    return OrientationBuilder(
+      builder: (context, orientation) {
+        return Column(
           children: [
-            Text(AppStrings.familyCircle.tr(), style: AppTextStyles.sectionTitle),
-            Text(AppStrings.viewAll.tr(), style: AppTextStyles.viewAllLink),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  AppStrings.familyCircle.tr(),
+                  style: AppTextStyles.sectionTitle,
+                ),
+                Text(AppStrings.viewAll.tr(), style: AppTextStyles.viewAllLink),
+              ],
+            ),
+            SizedBox(height: 12.h),
+            Row(
+              children: [
+                LegendItem(
+                  color: AppColors.stableGreen,
+                  label: AppStrings.stable.tr(),
+                ),
+                SizedBox(width: 16.w),
+                LegendItem(
+                  color: AppColors.needsAttentionOrange,
+                  label: AppStrings.attentionCount.tr(),
+                ),
+              ],
+            ),
+            SizedBox(height: 12.h),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceAround,
+              children: provider.familyMembers.map((member) {
+                return FamilyMemberCard(member: member);
+              }).toList(),
+            ),
           ],
-        ),
-        SizedBox(height: 12.h),
-        Row(
-          children: [
-            LegendItem(color: AppColors.stableGreen, label: AppStrings.stable.tr()),
-            SizedBox(width: 16.w),
-            LegendItem(color: AppColors.needsAttentionOrange, label: '1 ${AppStrings.attention.tr()}'),
-          ],
-        ),
-        SizedBox(height: 12.h),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceAround,
-          children: provider.familyMembers.map((member) {
-            return FamilyMemberCard(member: member);
-          }).toList(),
-        ),
-      ],
+        );
+      },
     );
   }
 }

@@ -4,6 +4,8 @@ import 'package:afiawellness/core/utils/app_colors.dart';
 // import 'package:afiawellness/core/utils/app_text.dart';
 import 'package:afiawellness/core/utils/app_text_styles.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:provider/provider.dart';
+import '../viewmodel/password_visibility_provider.dart';
 class AppTextField extends StatelessWidget {
   final String hint;
   final bool obscure;
@@ -33,17 +35,17 @@ class AppTextField extends StatelessWidget {
           borderSide: BorderSide(color: AppColors.underline, width: 1.w),
         ),
         focusedBorder: UnderlineInputBorder(
-          borderSide: const BorderSide(color: AppColors.textPrimary, width: 1.2),
+          borderSide: BorderSide(color: AppColors.textPrimary, width: 1.2.w),
         ),
         isDense: true,
-        contentPadding: const EdgeInsets.symmetric(vertical: 10),
+        contentPadding: EdgeInsets.symmetric(vertical: 10.h),
         suffixIcon: suffixIcon,
       ),
     );
   }
 }
 
-class PasswordField extends StatefulWidget {
+class PasswordField extends StatelessWidget {
   final String hint;
   final TextEditingController? controller;
 
@@ -54,26 +56,29 @@ class PasswordField extends StatefulWidget {
   });
 
   @override
-  State<PasswordField> createState() => _PasswordFieldState();
-}
-
-class _PasswordFieldState extends State<PasswordField> {
-  bool _obscure = true;
-
-  @override
   Widget build(BuildContext context) {
-    return AppTextField(
-      controller: widget.controller,
-      hint: widget.hint,
-      obscure: _obscure,
-      suffixIcon: IconButton(
-        icon: Icon(
-          _obscure ? Icons.visibility_off_outlined : Icons.visibility_outlined,
-          size: 20,
-          color: AppColors.textHint,
-        ),
-        onPressed: () => setState(() => _obscure = !_obscure),
+    return ChangeNotifierProvider(
+      create: (_) => PasswordVisibilityProvider(),
+      child: Consumer<PasswordVisibilityProvider>(
+        builder: (context, provider, child) {
+          return AppTextField(
+            controller: controller,
+            hint: hint,
+            obscure: provider.obscure,
+            suffixIcon: IconButton(
+              icon: Icon(
+                provider.obscure
+                    ? Icons.visibility_off_outlined
+                    : Icons.visibility_outlined,
+                size: 20.sp,
+                color: AppColors.textHint,
+              ),
+              onPressed: provider.toggle,
+            ),
+          );
+        },
       ),
     );
   }
 }
+

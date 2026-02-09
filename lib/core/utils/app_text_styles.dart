@@ -52,8 +52,8 @@ class AppTextStyles {
 
   static TextStyle bodyMedium = TextStyle(
     fontFamily: fontFamily,
-    fontSize: 14.sp,
-    fontWeight: FontWeight.normal,
+    fontSize: 16.sp,
+    fontWeight: FontWeight.w700,
     color: AppColors.textPrimary,
   );
 
@@ -87,9 +87,9 @@ class AppTextStyles {
   // Subtitle Text
   static TextStyle subtitle1 = TextStyle(
     fontFamily: fontFamily,
-    fontSize: 18.sp,
-    fontWeight: FontWeight.normal,
-    color: AppColors.textSecondary,
+    fontSize: 16.sp,
+    fontWeight: FontWeight.w700,
+    color: AppColors.textPrimary,
   );
   static TextStyle journey = TextStyle(
     fontFamily: fontFamily,
@@ -130,9 +130,9 @@ class AppTextStyles {
 
   static TextStyle inputLabel = TextStyle(
     fontFamily: fontFamily,
-    fontSize: 13.sp,
+    fontSize: 14.sp,
     fontWeight: FontWeight.w500,
-    color: AppColors.textPrimary,
+    color: Color(0xff4B5563),
   );
   static TextStyle skip = TextStyle(
     fontFamily: fontFamily,
@@ -237,6 +237,42 @@ class AppTextStyles {
     color: AppColors.textSecondary,
   );
   
+  // Status Card Title Styles (with specific colors)
+  static TextStyle statusCardTitleGreen = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 14.sp,
+    fontWeight: FontWeight.w600,
+    color: AppColors.primaryGreen,
+  );
+  
+  static TextStyle statusCardValueGreen = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 14.sp,
+    fontWeight: FontWeight.w600,
+    color: AppColors.primaryGreen,
+  );
+  
+  static TextStyle statusCardTitleOrange = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 14.sp,
+    fontWeight: FontWeight.w600,
+    color: AppColors.statusOrangeBrown,
+  );
+  
+  static TextStyle statusCardValueOrange = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 14.sp,
+    fontWeight: FontWeight.w600,
+    color: AppColors.statusOrangeBrown,
+  );
+  
+  static TextStyle statusCardDescription = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 12.sp,
+    fontWeight: FontWeight.w400,
+    color: AppColors.textSecondary,
+  );
+  
   static TextStyle healthScoreValue = TextStyle(
     fontFamily: fontFamily,
     fontSize: 32.sp,
@@ -298,5 +334,150 @@ class AppTextStyles {
     fontSize: 10.sp,
     fontWeight: FontWeight.w500,
     color: AppColors.stableGreen,
+  );
+  
+  // Card Text Styles
+  static TextStyle cardTitle = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 14.sp,
+    fontWeight: FontWeight.w600,
+    color: AppColors.slateText,
+  );
+
+  static TextStyle cardSubtitle = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 12.sp,
+    fontWeight: FontWeight.w400,
+    color: AppColors.slateTextSecondary,
+  );
+
+  static TextStyle cardValue = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 16.sp,
+    fontWeight: FontWeight.w600,
+    color: AppColors.slateText,
+  );
+
+  static TextStyle cardScoreValue = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 32.sp,
+    fontWeight: FontWeight.w700,
+    color: AppColors.slateText,
+    height: 1.0,
+  );
+
+  static TextStyle cardScoreLabel = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 14.sp,
+    fontWeight: FontWeight.w500,
+    color: AppColors.slateTextSecondary,
+    height: 1.0,
+  );
+
+  // Drawer and Screen Text Styles
+  static TextStyle drawerTitle = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 20.sp,
+    fontWeight: FontWeight.bold,
+    color: AppColors.textPrimary,
+  );
+
+  static TextStyle drawerUserName = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 18.sp,
+    fontWeight: FontWeight.w600,
+    color: AppColors.textPrimary,
+  );
+
+  static TextStyle drawerUserEmail = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 13.sp,
+    fontWeight: FontWeight.w400,
+    color: AppColors.textSecondary,
+  );
+
+  static TextStyle menuItem = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 16.sp,
+    fontWeight: FontWeight.w500,
+    color: AppColors.textPrimary,
+  );
+
+  static TextStyle menuVersion = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 12.sp,
+    fontWeight: FontWeight.w400,
+    color: AppColors.textSecondary,
+  );
+
+  static TextStyle profileName = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 20.sp,
+    fontWeight: FontWeight.bold,
+    color: AppColors.textPrimary,
+  );
+
+  static TextStyle profileSubtitle = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 14.sp,
+    fontWeight: FontWeight.w400,
+    color: AppColors.textSecondary,
+  );
+
+  static TextStyle sectionHeader = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 18.sp,
+    fontWeight: FontWeight.w600,
+    color: AppColors.textPrimary,
+  );
+
+  static TextStyle sectionLink = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 14.sp,
+    fontWeight: FontWeight.w500,
+    color: AppColors.primaryGreen,
+  );
+
+  static TextStyle settingsSectionHeader = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 12.sp,
+    fontWeight: FontWeight.w600,
+    color: AppColors.textSecondary,
+    letterSpacing: 0.5,
+  );
+
+  static TextStyle settingsSubtitle = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 13.sp,
+    fontWeight: FontWeight.w400,
+    color: AppColors.textSecondary,
+  );
+
+  static TextStyle notificationTitle = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 15.sp,
+    fontWeight: FontWeight.w600,
+    color: AppColors.textPrimary,
+  );
+
+  static TextStyle notificationTimestamp = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 12.sp,
+    fontWeight: FontWeight.w400,
+    color: AppColors.textSecondary,
+  );
+
+  static TextStyle notificationSubtitle = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 14.sp,
+    fontWeight: FontWeight.w400,
+    color: AppColors.textSecondary,
+  );
+
+  static TextStyle notificationAction = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 13.sp,
+    fontWeight: FontWeight.w500,
+    color: AppColors.primaryGreen,
   );
 }

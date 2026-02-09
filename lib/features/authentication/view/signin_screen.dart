@@ -1,4 +1,5 @@
 import 'package:afiawellness/core/utils/app_images.dart';
+import 'package:afiawellness/features/authentication/view/widgets/app_logo_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -21,7 +22,6 @@ import '../../../core/components/biometric_dialog.dart';
 import '../../../core/components/responsive_scaffold.dart';
 import '../viewmodel/auth_provider.dart';
 import '../viewmodel/biometric_provider.dart';
-import 'widgets/app_logo_widget.dart';
 import 'widgets/auth_header_widget.dart';
 import 'widgets/auth_footer_widget.dart';
 import 'widgets/remember_me_widget.dart';
@@ -50,31 +50,31 @@ class _SignInScreenState extends State<SignInScreen> {
   Widget build(BuildContext context) {
     final authProvider = context.watch<AuthProvider>();
 
-    return ResponsiveScaffold(
-      backgroundColor: AppColors.backgroundColor,
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: AppResponsive.getResponsivePadding(context),
-          child: Form(
-            key: _formKey,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                SizedBox(
-                  height: AppResponsive.getResponsiveHeight(
-                    context,
-                    40.h,
-                  ),
-                ),
-
-                AppFadeSlide(child: const AppLogoWidget(showText: true)),
-
-                SizedBox(
-                  height: AppResponsive.getResponsiveHeight(
-                    context,
-                    32.h,
+    return OrientationBuilder(
+      builder: (context, orientation) {
+        return SafeArea(
+          child: ResponsiveScaffold(
+            backgroundColor: AppColors.backgroundColor,
+            body: SafeArea(
+              child: SingleChildScrollView(
+                padding: AppResponsive.getResponsivePadding(context),
+                child: Form(
+                  key: _formKey,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      SizedBox(
+                        height: AppResponsive.getResponsiveHeight(
+                          context,
+                          0.h,
                         ),
                       ),
+                      AppFadeSlide(
+                        child: const Center(
+                          child: AppLogoWidget(showText: true),
+                        ),
+                      ),
+                      SizedBox(height: 32.h),
 
                       AuthHeaderWidget(
                         title: AppStrings.welcomeToYourWellness,
@@ -228,10 +228,7 @@ class _SignInScreenState extends State<SignInScreen> {
                               icon: Icon(
                                 AppIcons.arrowForward,
                                 color: AppColors.white,
-                                size: AppResponsive.getIconSize(
-                                  context,
-                                  20.sp,
-                                ),
+                                size: AppResponsive.getIconSize(context, 20.sp),
                               ),
                             ),
                           );
@@ -373,10 +370,11 @@ class _SignInScreenState extends State<SignInScreen> {
                                 }
                               },
                               child: Container(
-                                height: 56.h,
+                                height: 49.17.h,
+                                width: 190.43.w,
                                 decoration: BoxDecoration(
                                   color: Colors.black,
-                                  borderRadius: BorderRadius.circular(12.r),
+                                  borderRadius: BorderRadius.circular(16.r),
                                 ),
                                 child: Center(
                                   child: Icon(
@@ -408,10 +406,13 @@ class _SignInScreenState extends State<SignInScreen> {
                 ),
               ),
             ),
-          );
+          ),
+        );
+      },
+    );
   }
 
-  void _handleBiometricAuth(BuildContext context) async {
+  Future<void> _handleBiometricAuth(BuildContext context) async {
     final biometricProvider = Provider.of<BiometricProvider>(
       context,
       listen: false,

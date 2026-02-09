@@ -10,42 +10,67 @@ import 'line_chart_painter.dart';
 class WellnessTrendCard extends StatelessWidget {
   final HomeProvider provider;
 
-  const WellnessTrendCard({
-    super.key,
-    required this.provider,
-  });
+  const WellnessTrendCard({super.key, required this.provider});
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.all(16.w),
-      decoration: BoxDecoration(
-        color: AppColors.cardBackground,
-        borderRadius: BorderRadius.circular(12.r),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.shadowLight,
-            blurRadius: 8,
-            offset: Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(AppStrings.wellnessTrend.tr(), style: AppTextStyles.statusTitle),
-          SizedBox(height: 8.h),
-          Text(provider.wellnessTrend, style: AppTextStyles.statusValue),
-          SizedBox(height: 12.h),
-          SizedBox(
-            height: 60.h,
-            child: CustomPaint(
-              painter: LineChartPainter(provider.wellnessChartData),
-              size: Size(double.infinity, 60.h),
+    return OrientationBuilder(
+      builder: (context, orientation) {
+        return Container(
+          height: 226.44.h,
+          width: 194.44.w,
+          padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 20.h),
+          decoration: BoxDecoration(
+            color: AppColors.white,
+            borderRadius: BorderRadius.circular(24.r),
+            border: Border.all(
+              color: AppColors.cardBorderGray.withOpacity(0.5),
+              width: 0.6,
             ),
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.cardShadowDark.withOpacity(0.1),
+                blurRadius: 2,
+                spreadRadius: -1,
+                offset: const Offset(0, 1),
+              ),
+              BoxShadow(
+                color: AppColors.cardShadowDark.withOpacity(0.1),
+                blurRadius: 3,
+                spreadRadius: 0,
+                offset: const Offset(0, 1),
+              ),
+            ],
           ),
-        ],
-      ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.start,
+            children: [
+              Text(
+                AppStrings.wellnessTrend.tr(),
+                style: AppTextStyles.cardTitle,
+              ),
+              SizedBox(height: 4.h),
+              Text(
+                AppStrings.past15Days.tr(),
+                style: AppTextStyles.cardSubtitle,
+              ),
+              SizedBox(height: 8.h),
+              Text(
+                provider.wellnessTrend,
+                style: AppTextStyles.cardValue,
+              ),
+              SizedBox(height: 16.h),
+              Expanded(
+                child: CustomPaint(
+                  painter: LineChartPainter(provider.wellnessChartData),
+                  size: Size(double.infinity, double.infinity),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 }

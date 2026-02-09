@@ -2,82 +2,88 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
 import '../../../core/utils/app_colors.dart';
 import '../../../core/utils/app_text_styles.dart';
 import '../../../core/utils/app_strings.dart';
 import '../../../core/config/app_routes.dart';
 import '../../../core/components/animated_fade_slide.dart';
+import '../viewmodel/loading_screen_providers.dart';
 import 'widgets/logo_with_glow_widget.dart';
 
-class LoadingScreen extends StatefulWidget {
+class LoadingScreen extends StatelessWidget {
   const LoadingScreen({super.key});
 
   @override
-  State<LoadingScreen> createState() => _LoadingScreenState();
-}
-
-class _LoadingScreenState extends State<LoadingScreen> {
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    
-    Future.delayed(const Duration(seconds: 3), () {
-      if (mounted) {
-        context.go(AppRoutes.onboarding);
-      }
-    });
-  }
-
-  @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      child: Scaffold(
-        backgroundColor: AppColors.backgroundColor,
-        body: Center(
-          child: AppFadeSlide(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const LogoWithGlowWidget(),
-                
-                SizedBox(height: 24.h),
-                
-                Text(
-                  AppStrings.afia.tr(),
-                  style: AppTextStyles.loadingTitle,
+    return ChangeNotifierProvider(
+      create: (_) => LoadingScreenProvider()..start(),
+      child: Consumer<LoadingScreenProvider>(
+        builder: (context, provider, child) {
+          if (provider.shouldNavigate) {
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (!context.mounted) {
+                return;
+              }
+              context.go(AppRoutes.onboarding);
+            });
+          }
+
+          return OrientationBuilder(
+            builder: (context, orientation) {
+              return SafeArea(
+                child: Scaffold(
+                  backgroundColor: AppColors.backgroundColor,
+                  body: Center(
+                    child: AppFadeSlide(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const LogoWithGlowWidget(),
+
+                          SizedBox(height: 24.h),
+
+                          Text(
+                            AppStrings.afia.tr(),
+                            style: AppTextStyles.loadingTitle,
+                          ),
+
+                          SizedBox(height: 8.h),
+
+                          Text(
+                            AppStrings.beWell.tr(),
+                            style: AppTextStyles.heading4,
+                          ),
+
+                          SizedBox(height: 4.h),
+
+                          Text(
+                            AppStrings.yourWellnessCompanion.tr(),
+                            style: AppTextStyles.subtitle1,
+                          ),
+
+                          SizedBox(height: 48.h),
+
+                          ThreeDotLoader(
+                            dotSize: 10.sp,
+                            spacing: 12.w,
+                            color: AppColors.primaryGreen,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
                 ),
-                
-                SizedBox(height: 8.h),
-                
-                Text(
-                  AppStrings.beWell.tr(),
-                  style: AppTextStyles.heading4,
-                ),
-                
-                SizedBox(height: 4.h),
-                
-                Text(
-                  AppStrings.yourWellnessCompanion.tr(),
-                  style: AppTextStyles.subtitle1,
-                ),
-                
-                SizedBox(height: 48.h),
-                
-                ThreeDotLoader(
-                  dotSize: 10.sp,
-                  spacing: 12.w,
-                  color: AppColors.primaryGreen,
-                ),
-              ],
-            ),
-          ),
-        ),
+              );
+            },
+          );
+        },
       ),
     );
   }
 }
 
-class ThreeDotLoader extends StatefulWidget {
+class ThreeDotLoader extends StatelessWidget {
   final double dotSize;
   final double spacing;
   final Color? color;
@@ -90,55 +96,65 @@ class ThreeDotLoader extends StatefulWidget {
   });
 
   @override
-  State<ThreeDotLoader> createState() => _ThreeDotLoaderState();
+  Widget build(BuildContext context) {
+    final baseColor = color ?? AppColors.primaryGreen;
+    return ChangeNotifierProvider(
+      create: (_) => DotLoaderProvider()..start(),
+      child: Consumer<DotLoaderProvider>(
+        builder: (context, provider, child) {
+          return SizedBox(
+            width: (dotSize * 3) + (spacing * 2),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                _AnimatedDot(
+                  active: provider.activeIndex == 0,
+                  size: dotSize,
+                  color: baseColor,
+                ),
+                SizedBox(width: spacing),
+                _AnimatedDot(
+                  active: provider.activeIndex == 1,
+                  size: dotSize,
+                  color: baseColor,
+                ),
+                SizedBox(width: spacing),
+                _AnimatedDot(
+                  active: provider.activeIndex == 2,
+                  size: dotSize,
+                  color: baseColor,
+                ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
 }
 
-class _ThreeDotLoaderState extends State<ThreeDotLoader>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller;
-  late final Animation<double> _a1;
-  late final Animation<double> _a2;
-  late final Animation<double> _a3;
+class _AnimatedDot extends StatelessWidget {
+  final bool active;
+  final double size;
+  final Color color;
 
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 1200),
-    )..repeat();
-
-    _a1 = Tween(begin: 0.4, end: 1.0).animate(
-      CurvedAnimation(parent: _controller, curve: const Interval(0.0, 0.6, curve: Curves.easeInOut)),
-    );
-    _a2 = Tween(begin: 0.4, end: 1.0).animate(
-      CurvedAnimation(parent: _controller, curve: const Interval(0.2, 0.8, curve: Curves.easeInOut)),
-    );
-    _a3 = Tween(begin: 0.4, end: 1.0).animate(
-      CurvedAnimation(parent: _controller, curve: const Interval(0.4, 1.0, curve: Curves.easeInOut)),
-    );
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
+  const _AnimatedDot({
+    required this.active,
+    required this.size,
+    required this.color,
+  });
 
   @override
   Widget build(BuildContext context) {
-    final color = widget.color ?? AppColors.primaryGreen;
-    return SizedBox(
-      width: (widget.dotSize * 3) + (widget.spacing * 2),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          ScaleTransition(scale: _a1, child: DotWidget(size: widget.dotSize, color: color)),
-          SizedBox(width: widget.spacing),
-          ScaleTransition(scale: _a2, child: DotWidget(size: widget.dotSize, color: color)),
-          SizedBox(width: widget.spacing),
-          ScaleTransition(scale: _a3, child: DotWidget(size: widget.dotSize, color: color)),
-        ],
+    return AnimatedScale(
+      scale: active ? 1.0 : 0.4,
+      duration: const Duration(milliseconds: 300),
+      curve: Curves.easeInOut,
+      child: AnimatedOpacity(
+        opacity: active ? 1.0 : 0.5,
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeInOut,
+        child: DotWidget(size: size, color: color),
       ),
     );
   }
@@ -166,3 +182,4 @@ class DotWidget extends StatelessWidget {
     );
   }
 }
+

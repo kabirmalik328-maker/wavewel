@@ -29,18 +29,23 @@ class ResponsiveScaffold extends StatelessWidget {
     final screenWidth = MediaQuery.of(context).size.width;
     final maxWidth = 600.w; // Maximum width for landscape mode
 
-    return Scaffold(
-      backgroundColor: backgroundColor,
-      appBar: appBar,
-      resizeToAvoidBottomInset: resizeToAvoidBottomInset,
-      body: isLandscape && screenWidth > maxWidth
+    // Wrap body with SafeArea so all screens remain within safe display bounds
+    final Widget safeBody = SafeArea(
+      child: isLandscape && screenWidth > maxWidth
           ? Center(
-              child: Container(
+              child: SizedBox(
                 width: maxWidth,
                 child: body,
               ),
             )
           : body,
+    );
+
+    return Scaffold(
+      backgroundColor: backgroundColor,
+      appBar: appBar,
+      resizeToAvoidBottomInset: resizeToAvoidBottomInset,
+      body: safeBody,
       bottomNavigationBar: bottomNavigationBar,
       floatingActionButton: floatingActionButton,
       floatingActionButtonLocation: floatingActionButtonLocation,

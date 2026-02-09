@@ -8,18 +8,18 @@ class HomeProvider extends ChangeNotifier {
   String _healthScoreLabel = 'Good';
   
   // Status
-  String _currentStatus = 'Stable';
-  String _currentStatusDescription = 'No concerning changes.';
+  final String _currentStatus = 'Stable';
+  final String _currentStatusDescription = 'No concerning changes.';
   
-  String _futureOutlook = 'Attention';
-  String _futureOutlookDescription = 'Validation likely ahead.';
+  final String _futureOutlook = 'Attention';
+  final String _futureOutlookDescription = 'Validation likely ahead.';
   
   // Wellness Trend
-  String _wellnessTrend = 'Generally Stable';
-  List<double> _wellnessChartData = [65, 70, 68, 75, 72, 78, 80, 77, 82, 85];
+  final String _wellnessTrend = 'Generally Stable';
+  final List<double> _wellnessChartData = [65, 70, 68, 75, 72, 78, 80, 77, 82, 85];
   
   // Family Members
-  List<FamilyMember> _familyMembers = [
+  final List<FamilyMember> _familyMembers = [
     FamilyMember(
       id: '1',
       name: 'Mom',
@@ -51,7 +51,7 @@ class HomeProvider extends ChangeNotifier {
   ];
   
   // Activity Metrics
-  List<ActivityMetric> _activityMetrics = [
+  final List<ActivityMetric> _activityMetrics = [
     ActivityMetric(
       label: 'Steps',
       value: '8,240',
@@ -78,7 +78,7 @@ class HomeProvider extends ChangeNotifier {
     ),
   ];
   
-  bool _isActivityConnected = true;
+  final bool _isActivityConnected = true;
   int _selectedBottomNavIndex = 1; // Home selected by default
   
   // Getters
