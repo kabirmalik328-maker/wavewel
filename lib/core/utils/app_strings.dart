@@ -74,6 +74,8 @@ class AppStrings {
   static const String pleaseEnterPassword = 'please_enter_password';
   static const String pleaseEnterFullName = 'please_enter_full_name';
   static const String pleaseAgreeToTerms = 'please_agree_to_terms';
+  static const String pleaseSignUpFirst = 'please_sign_up_first';
+  static const String invalidLoginCredentials = 'invalid_login_credentials';
 
   // Additional validation / messages
   static const String pleaseEnterEmailAndPassword = 'please_enter_email_and_password';

@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../../../core/utils/app_colors.dart';
 import '../../../core/utils/app_text_styles.dart';
 import '../../../core/utils/app_strings.dart';
@@ -25,7 +26,7 @@ class LoadingScreen extends StatelessWidget {
               if (!context.mounted) {
                 return;
               }
-              context.go(AppRoutes.onboarding);
+              _navigateFromLoading(context);
             });
           }
 
@@ -42,7 +43,6 @@ class LoadingScreen extends StatelessWidget {
                           const LogoWithGlowWidget(),
 
                           // SizedBox(height: 8.h),
-
                           Text(
                             AppStrings.afia.tr(),
                             style: AppTextStyles.loadingTitle,
@@ -80,6 +80,17 @@ class LoadingScreen extends StatelessWidget {
         },
       ),
     );
+  }
+
+  Future<void> _navigateFromLoading(BuildContext context) async {
+    final prefs = await SharedPreferences.getInstance();
+    final isFirstTime = prefs.getBool('first_time_user') ?? true;
+
+    if (isFirstTime) {
+      context.go(AppRoutes.onboarding);
+    } else {
+      context.go(AppRoutes.signin);
+    }
   }
 }
 

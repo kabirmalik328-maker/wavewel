@@ -66,10 +66,7 @@ class MyApp extends StatelessWidget {
             supportedLocales: context.supportedLocales,
             localizationsDelegates: context.localizationDelegates,
             routerConfig: AppRouter.router,
-            theme: ThemeData(
-              fontFamily: 'Inter',
-              useMaterial3: true,
-            ),
+            theme: ThemeData(fontFamily: 'Inter', useMaterial3: true),
           ),
         );
       },

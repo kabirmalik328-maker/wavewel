@@ -41,17 +41,6 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
       builder: (context, orientation) {
         return Consumer<AuthProvider>(
           builder: (context, authProvider, child) {
-            // Check if email is verified and redirect to home
-            if (authProvider.user != null &&
-                authProvider.user!.emailConfirmedAt != null) {
-              WidgetsBinding.instance.addPostFrameCallback((_) {
-                if (context.mounted) {
-                  _pollTimer?.cancel();
-                  context.go(AppRoutes.home);
-                }
-              });
-            }
-
             return ResponsiveScaffold(
               backgroundColor: AppColors.backgroundColor,
               appBar: AppBar(
@@ -228,10 +217,11 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
       var current = SupabaseService.auth.currentUser;
       debugPrint('EmailVerification _checkVerification -> currentUser: ${current?.email}, emailConfirmedAt: ${current?.emailConfirmedAt}');
 
+      final authProvider = Provider.of<AuthProvider>(context, listen: false);
+
       // If the session/user isn't present or email isn't marked verified yet,
       // attempt to sign in with the pending credentials saved during signup.
       if (current == null || current.emailConfirmedAt == null) {
-        final authProvider = Provider.of<AuthProvider>(context, listen: false);
         debugPrint('Attempting signInPending to complete sign-in after verification');
         await authProvider.signInPending();
 
@@ -243,11 +233,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
 
       if (current != null && current.emailConfirmedAt != null) {
         _pollTimer?.cancel();
-        debugPrint('Email verified! Navigating to home...');
-
-        if (context.mounted) {
-          context.go(AppRoutes.home);
-        }
+        debugPrint('Email verified! Waiting for user confirmation.');
       }
     } catch (e) {
       debugPrint('EmailVerification _checkVerification error: $e');

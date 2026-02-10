@@ -329,7 +329,9 @@ class _SignUpScreenState extends State<SignUpScreen> {
                                   final authProvider = context
                                       .read<AuthProvider>();
                                   final success = await authProvider
-                                      .signInWithGoogle();
+                                      .signInWithGoogle(
+                                        intent: OAuthIntent.signup,
+                                      );
                                   if (!success &&
                                       context.mounted &&
                                       authProvider.errorMessage != null) {

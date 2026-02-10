@@ -38,6 +38,7 @@ class _SignInScreenState extends State<SignInScreen> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   final _secureStorage = const FlutterSecureStorage();
+  bool _snackShown = false;
 
   @override
   void dispose() {
@@ -49,6 +50,29 @@ class _SignInScreenState extends State<SignInScreen> {
   @override
   Widget build(BuildContext context) {
     final authProvider = context.watch<AuthProvider>();
+
+    if (authProvider.errorMessage == null) {
+      _snackShown = false;
+    } else if (!_snackShown) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        final message = authProvider.errorMessage == AppStrings.pleaseSignUpFirst
+            ? AppStrings.pleaseSignUpFirst.tr()
+            : authProvider.errorMessage == AppStrings.invalidLoginCredentials
+            ? AppStrings.invalidLoginCredentials.tr()
+            : authProvider.errorMessage == AppStrings.pleaseVerifyEmail
+            ? AppStrings.pleaseVerifyEmail.tr()
+            : authProvider.errorMessage!;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(message),
+            backgroundColor: AppColors.error,
+          ),
+        );
+        authProvider.clearError();
+      });
+      _snackShown = true;
+    }
 
     return OrientationBuilder(
       builder: (context, orientation) {
@@ -336,7 +360,9 @@ class _SignInScreenState extends State<SignInScreen> {
                                 final authProvider = context
                                     .read<AuthProvider>();
                                 final success = await authProvider
-                                    .signInWithGoogle();
+                                    .signInWithGoogle(
+                                      intent: OAuthIntent.signin,
+                                    );
                                 if (!success &&
                                     context.mounted &&
                                     authProvider.errorMessage != null) {
@@ -489,7 +515,7 @@ class _SignInScreenState extends State<SignInScreen> {
           email = _emailController.text.trim();
           password = _passwordController.text;
 
-          // Save credentials for next time
+          // Credentials save
           await _secureStorage.write(key: 'biometric_email', value: email);
           await _secureStorage.write(
             key: 'biometric_password',
@@ -507,14 +533,14 @@ class _SignInScreenState extends State<SignInScreen> {
           return;
         }
 
-        // Sign in with credentials
+        // Auto-login
         final signInSuccess = await authProvider.signInWithEmail(
           email: email,
           password: password,
         );
 
         if (signInSuccess && context.mounted) {
-          context.go(AppRoutes.home);
+          context.go(AppRoutes.home); // ✅ Home
         } else if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(

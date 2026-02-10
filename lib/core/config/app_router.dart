@@ -112,6 +112,18 @@ class AppRouter {
         // ignore logging failures
       }
 
+      // Always allow the OAuth callback route to resolve first.
+      if (currentPath == AppRoutes.loginCallback) {
+        return null;
+      }
+
+      // If authenticated but email not verified, always redirect to verification.
+      if (isAuthenticated &&
+          !isEmailVerified &&
+          currentPath != AppRoutes.emailVerification) {
+        return AppRoutes.emailVerification;
+      }
+
       // Allow access to public routes (include email verification so
       // users can be shown the verification screen immediately after signup)
       if (currentPath == AppRoutes.splash ||
@@ -120,21 +132,13 @@ class AppRouter {
           currentPath == AppRoutes.onboarding ||
           currentPath == AppRoutes.signin ||
           currentPath == AppRoutes.signup ||
-          currentPath == AppRoutes.emailVerification ||
-          currentPath == AppRoutes.loginCallback) {
+          currentPath == AppRoutes.emailVerification) {
         return null;
       }
 
       // If not authenticated, redirect to sign in
       if (!isAuthenticated) {
         return AppRoutes.signin;
-      }
-
-      // If authenticated but email not verified, redirect to email verification
-      if (isAuthenticated &&
-          !isEmailVerified &&
-          currentPath != AppRoutes.emailVerification) {
-        return AppRoutes.emailVerification;
       }
 
       // If authenticated and email verified, allow access to protected routes
