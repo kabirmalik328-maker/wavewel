@@ -67,6 +67,8 @@
   "please_enter_password": "Please enter your password",
   "please_enter_full_name": "Please enter your full name",
   "please_agree_to_terms": "Please agree to terms and conditions",
+  "please_enter_email_and_password": "Please enter email and password first",
+  "sign_in_failed": "Sign in failed",
   "biometric_not_available": "Biometric authentication not available on this device",
   
   "error_occurred": "An error occurred",

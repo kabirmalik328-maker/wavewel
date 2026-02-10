@@ -61,6 +61,8 @@
   "please_enter_password": "براہ کرم اپنا پاس ورڈ درج کریں",
   "please_enter_full_name": "براہ کرم اپنا پورا نام درج کریں",
   "please_agree_to_terms": "براہ کرم شرائط و ضوابط سے اتفاق کریں",
+  "please_enter_email_and_password": "براہ کرم پہلے ای میل اور پاس ورڈ درج کریں",
+  "sign_in_failed": "سائن ان ناکام",
   
   "error_occurred": "ایک خرابی پیش آگئی",
   "try_again": "دوبارہ کوشش کریں",

@@ -149,7 +149,7 @@ class _SignInScreenState extends State<SignInScreen> {
                         },
                       ),
 
-                      SizedBox(height: 16.h),
+                      SizedBox(height: 8.h),
 
                       Row(
                         children: [
@@ -172,7 +172,7 @@ class _SignInScreenState extends State<SignInScreen> {
                         ],
                       ),
 
-                      SizedBox(height: 24.h),
+                      SizedBox(height: 10.h),
 
                       Consumer<AuthProvider>(
                         builder: (context, authProvider, child) {
@@ -236,7 +236,7 @@ class _SignInScreenState extends State<SignInScreen> {
                       ),
 
                       // SizedBox(height: 24.h),
-                      SizedBox(height: 32.h),
+                      SizedBox(height: 20.h),
 
                       Row(
                         children: [
@@ -263,7 +263,7 @@ class _SignInScreenState extends State<SignInScreen> {
                           ),
                         ],
                       ),
-                      SizedBox(height: 24.h),
+                      SizedBox(height: 20.h),
 
                       Consumer<BiometricProvider>(
                         builder: (context, biometricProvider, child) {

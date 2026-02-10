@@ -2,8 +2,8 @@ class AppImages {
   // static const logo = 'assets/images/logo.png';
   static const google="assets/images/google.png";
   static const iphone="assets/images/iphone.png";
-  static const gbFlag = 'assets/images/am.png';
-  static const saFlag = 'assets/images/sa.png';
+  static const gbFlag = 'assets/images/gbflag.png';
+  static const saFlag = 'assets/images/saflag.png';
   static const String logo = 'assets/images/logo.svg';
   static const String like = 'assets/images/like.svg';
   static const String flow = 'assets/images/flow.svg';
@@ -17,6 +17,8 @@ class AppImages {
   static const String bell = 'assets/images/bell.svg';
   static const String menu = 'assets/images/menu.svg';
   static const String exercise = 'assets/images/exercise.svg';
+  static const String global = 'assets/images/global.svg';
+  static const String tick = 'assets/images/tick.svg';
 
 
 

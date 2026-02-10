@@ -4,10 +4,10 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import '../../../core/utils/app_colors.dart';
 import '../../../core/utils/app_text_styles.dart';
 import '../../../core/utils/app_strings.dart';
-import '../../../core/utils/app_icons.dart';
 import '../../../core/config/app_routes.dart';
 import '../../../core/components/animated_fade_slide.dart';
 import '../../../core/components/responsive_scaffold.dart';
@@ -37,92 +37,95 @@ class _LanguageSelectionScreenState extends State<LanguageSelectionScreen> {
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const GlobeIconWidget(icon: AppIcons.language),
-          
-                    SizedBox(height: 32.h),
-          
-                    Text(
-                      AppStrings.chooseLanguage.tr(),
-                      style: AppTextStyles.heading1.copyWith(
-                        fontWeight: FontWeight.w700,
+                      const GlobeIconWidget(),
+                      SizedBox(height: 30.h),
+                      Text(
+                        AppStrings.chooseLanguage.tr(),
+                        style: AppTextStyles.heading1.copyWith(
+                          fontWeight: FontWeight.w700,
+                          fontFamily: AppTextStyles.fontFamily,
+                          fontSize: 30.sp,
+                          color: Color(0xFF2D2D2D),
+                        ),
+                        textAlign: TextAlign.center,
                       ),
-                      textAlign: TextAlign.center,
-                    ),
-          
-                    SizedBox(height: 8.h),
-          
-                    Text(
-                      AppStrings.selectYourLanguage.tr(),
-                      style: AppTextStyles.subtitle,
-                      textAlign: TextAlign.center,
-                    ),
-          
-                    SizedBox(height: 48.h),
-          
-                    Consumer<LanguageProvider>(
-                      builder: (context, languageProvider, child) {
-                        return _LanguageOption(
-                          code: 'GB',
-                          title: AppStrings.english.tr(),
-                          subtitle: AppStrings.international.tr(),
-                          isSelected: languageProvider.selectedLanguage == 'en',
-                          onTap: () async {
-                            if (languageProvider.selectedLanguage == 'en') {
-                              // Already selected, proceed to next screen
-                              await context.setLocale(const Locale('en'));
-                              if (!mounted) return;
-                              context.go(AppRoutes.loading);
-                            } else {
-                              // First click - just select
-                              await languageProvider.setLanguage('en');
-                            }
-                          },
-                        );
-                      },
-                    ),
-          
-                    // SizedBox(height: 16.h),
-          
-                    // Consumer<LanguageProvider>(
-                    //   builder: (context, languageProvider, child) {
-                    //     return _LanguageOption(
-                    //       code: 'PK',
-                    //       title: 'اردو',
-                    //       subtitle: 'Urdu',
-                    //       isSelected: languageProvider.selectedLanguage == 'ur',
-                    //       onTap: () async {
-                    //         await languageProvider.setLanguage('ur');
-                    //         if (!mounted) return;
-                    //         await context.setLocale(const Locale('ur'));
-                    //         if (!mounted) return;
-                    //         context.go(AppRoutes.loading);
-                    //       },
-                    //     );
-                    //   },
-                    // ),
-                    SizedBox(height: 16.h),
-          
-                    Consumer<LanguageProvider>(
-                      builder: (context, languageProvider, child) {
-                        return _LanguageOption(
-                          code: 'SA',
-                          title: AppStrings.arabic.tr(),
-                          subtitle: AppStrings.arabic.tr(),
-                          isSelected: languageProvider.selectedLanguage == 'ar',
-                          onTap: () async {
-                            if (languageProvider.selectedLanguage == 'ar') {
-                              // Already selected, proceed to next screen
-                              await context.setLocale(const Locale('ar'));
-                              if (!mounted) return;
-                              context.go(AppRoutes.loading);
-                            } else {
-                              // First click - just select
-                              await languageProvider.setLanguage('ar');
-                            }
-                          },
-                        );
-                      },
-                    ),
+
+                      SizedBox(height: 6.h),
+
+                      Text(
+                        AppStrings.selectYourLanguage.tr(),
+                        style: AppTextStyles.subtitle,
+                        textAlign: TextAlign.center,
+                      ),
+
+                      SizedBox(height: 30.h),
+
+                      Consumer<LanguageProvider>(
+                        builder: (context, languageProvider, child) {
+                          return _LanguageOption(
+                            code: 'GB',
+                            title: AppStrings.english.tr(),
+                            subtitle: AppStrings.international.tr(),
+                            isSelected:
+                                languageProvider.selectedLanguage == 'en',
+                            onTap: () async {
+                              if (languageProvider.selectedLanguage == 'en') {
+                                // Already selected, proceed to next screen
+                                await context.setLocale(const Locale('en'));
+                                if (!mounted) return;
+                                context.go(AppRoutes.loading);
+                              } else {
+                                // First click - just select
+                                await languageProvider.setLanguage('en');
+                              }
+                            },
+                          );
+                        },
+                      ),
+
+                      // SizedBox(height: 16.h),
+
+                      // Consumer<LanguageProvider>(
+                      //   builder: (context, languageProvider, child) {
+                      //     return _LanguageOption(
+                      //       code: 'PK',
+                      //       title: 'اردو',
+                      //       subtitle: 'Urdu',
+                      //       isSelected: languageProvider.selectedLanguage == 'ur',
+                      //       onTap: () async {
+                      //         await languageProvider.setLanguage('ur');
+                      //         if (!mounted) return;
+                      //         await context.setLocale(const Locale('ur'));
+                      //         if (!mounted) return;
+                      //         context.go(AppRoutes.loading);
+                      //       },
+                      //     );
+                      //   },
+                      // ),
+                      SizedBox(height: 16.h),
+
+                      Consumer<LanguageProvider>(
+                        builder: (context, languageProvider, child) {
+                          return _LanguageOption(
+                            code: 'SA',
+                            title: AppStrings.arabic.tr(),
+                            subtitle: AppStrings.arabic.tr(),
+                            isSelected:
+                                languageProvider.selectedLanguage == 'ar',
+                            onTap: () async {
+                              if (languageProvider.selectedLanguage == 'ar') {
+                                // Already selected, proceed to next screen
+                                await context.setLocale(const Locale('ar'));
+                                if (!mounted) return;
+                                context.go(AppRoutes.loading);
+                              } else {
+                                // First click - just select
+                                await languageProvider.setLanguage('ar');
+                              }
+                            },
+                          );
+                        },
+                      ),
                     ],
                   ),
                 ),
@@ -169,7 +172,7 @@ class _LanguageOption extends StatelessWidget {
                       color: AppColors.signInGradientStart,
                       width: 1.8.w,
                     )
-                  : Border.all(color: AppColors.borderLight, width: 1.w),
+                  : Border.all(color: Color(0xFFE2E8F0), width: 1.8.w),
               // two-layered shadows for selected state to match design
               boxShadow: isSelected
                   ? [
@@ -187,27 +190,34 @@ class _LanguageOption extends StatelessWidget {
                       ),
                     ]
                   : [
-                      BoxShadow(
-                        color: AppColors.cardShadow,
-                        blurRadius: 8.r,
-                        spreadRadius: 2.r,
-                        offset: Offset(0, 6.h),
-                      ),
+                      // BoxShadow(
+                      //   color: AppColors.cardShadow,
+                      //   blurRadius: 8.r,
+                      //   spreadRadius: 2.r,
+                      //   offset: Offset(0, 6.h),
+                      // ),
                     ],
             ),
             child: Row(
               children: [
                 Container(
-                  width: 52.w,
-                  height: 52.h,
+                  width: 47.99.w,
+                  height: 47.99.h,
                   decoration: BoxDecoration(
                     color: AppColors.white,
                     borderRadius: BorderRadius.circular(12.r),
                     boxShadow: [
                       BoxShadow(
-                        color: AppColors.cardShadow,
-                        blurRadius: 10.r,
-                        offset: Offset(0, 6.h),
+                        color: Colors.black.withOpacity(0.10),
+                        offset: Offset(0, 1.h),
+                        blurRadius: 2.r,
+                        spreadRadius: -1.r,
+                      ),
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.10),
+                        offset: Offset(0, 1.h),
+                        blurRadius: 3.r,
+                        spreadRadius: 0.r,
                       ),
                     ],
                   ),
@@ -226,8 +236,24 @@ class _LanguageOption extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(title, style: AppTextStyles.languageTitle),
-                      Text(subtitle, style: AppTextStyles.subtitle1),
+                      Text(
+                        title,
+                        style: AppTextStyles.bodyMedium.copyWith(
+                          fontWeight: FontWeight.w700,
+                          fontFamily: AppTextStyles.fontFamily,
+                          fontSize: 17.sp,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                      Text(
+                        subtitle,
+                        style: TextStyle(
+                          fontSize: 14.sp,
+                          fontWeight: FontWeight.w400,
+                          fontFamily: AppTextStyles.fontFamily,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -247,10 +273,19 @@ class _LanguageOption extends StatelessWidget {
                         ),
                       ],
                     ),
-                    child: Icon(
-                      AppIcons.check,
-                      color: AppColors.white,
-                      size: 20.sp,
+                    child: Center(
+                      child: SizedBox(
+                        width: 14.w,
+                        height: 10.h,
+                        child: SvgPicture.asset(
+                          AppImages.tick,
+                          fit: BoxFit.contain,
+                          colorFilter: const ColorFilter.mode(
+                            AppColors.white,
+                            BlendMode.srcIn,
+                          ),
+                        ),
+                      ),
                     ),
                   ),
               ],

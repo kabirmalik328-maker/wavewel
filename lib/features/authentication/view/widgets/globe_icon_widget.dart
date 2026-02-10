@@ -1,12 +1,13 @@
+import 'package:afiawellness/core/utils/app_images.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import '../../../../core/utils/app_colors.dart';
 
 class GlobeIconWidget extends StatelessWidget {
-  final IconData icon;
   final double size;
 
-  const GlobeIconWidget({super.key, required this.icon, this.size = 96});
+  const GlobeIconWidget({super.key, this.size = 96});
 
   @override
   Widget build(BuildContext context) {
@@ -33,8 +34,20 @@ class GlobeIconWidget extends StatelessWidget {
               ),
             ],
           ),
-          child:
-              Icon(icon, size: (size * 0.48).sp, color: AppColors.primaryGreen),
+          child: Center(
+            child: SizedBox(
+              width: 47.99.w,
+              height: 47.99.w,
+              child: SvgPicture.asset(
+                AppImages.global,
+                fit: BoxFit.contain,
+                colorFilter: const ColorFilter.mode(
+                  Color(0xff009966),
+                  BlendMode.srcIn,
+                ),
+              ),
+            ),
+          ),
         );
       },
     );

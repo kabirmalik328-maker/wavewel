@@ -53,35 +53,35 @@ class CustomTextField extends StatelessWidget {
               vertical: 16.h,
             ),
             border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12.r),
+              borderRadius: BorderRadius.circular(16.r),
               borderSide: BorderSide(
                 color: AppColors.borderLight,
                 width: 1.w,
               ),
             ),
             enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12.r),
+              borderRadius: BorderRadius.circular(16.r),
               borderSide: BorderSide(
                 color: AppColors.borderLight,
                 width: 1.w,
               ),
             ),
             focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12.r),
+              borderRadius: BorderRadius.circular(16.r),
               borderSide: BorderSide(
                 color: AppColors.primaryGreen,
                 width: 1.5.w,
               ),
             ),
             errorBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12.r),
+              borderRadius: BorderRadius.circular(16.r),
               borderSide: BorderSide(
                 color: AppColors.error,
                 width: 1.w,
               ),
             ),
             focusedErrorBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12.r),
+              borderRadius: BorderRadius.circular(16.r),
               borderSide: BorderSide(
                 color: AppColors.error,
                 width: 1.5.w,

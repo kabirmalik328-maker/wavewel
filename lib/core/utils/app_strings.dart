@@ -16,12 +16,12 @@ class AppStrings {
   static const String skip = 'skip';
   static const String continue_ = 'continue';
   static const String getStarted = 'get_started';
-  static const String monitorYourHealth = 'Monitor Your Health';
-  static const String monitorYourHealthDesc = 'Track your vital signs, activity levels, and wellness metrics in real-time with connected devices.';
-  static const String stayActiveHealthy = 'Stay Active & Healthy';
-  static const String stayActiveHealthyDesc = 'Get personalized insights and recommendations to maintain your wellness journey every day.';
-  static const String careForFamily = 'Care for Your Family';
-  static const String careForFamilyDesc = "Keep track of your loved ones' health and get notified when they need attention.";
+  static const String monitorYourHealth = 'monitor_your_health';
+  static const String monitorYourHealthDesc = 'monitor_your_health_desc';
+  static const String stayActiveHealthy = 'stay_active_healthy';
+  static const String stayActiveHealthyDesc = 'stay_active_healthy_desc';
+  static const String careForFamily = 'care_for_family';
+  static const String careForFamilyDesc = 'care_for_family_desc';
   
   // Sign In
   static const String welcomeBack = 'welcome_back';
@@ -76,8 +76,8 @@ class AppStrings {
   static const String pleaseAgreeToTerms = 'please_agree_to_terms';
 
   // Additional validation / messages
-  static const String pleaseEnterEmailAndPassword = 'Please enter email and password first';
-  static const String signInFailed = 'Sign in failed';
+  static const String pleaseEnterEmailAndPassword = 'please_enter_email_and_password';
+  static const String signInFailed = 'sign_in_failed';
   static const String biometricNotAvailable = 'biometric_not_available';
   
   // Error Messages
@@ -118,10 +118,10 @@ class AppStrings {
   static const String bpm = 'bpm';
   
   // Bottom Navigation
-  static const String home = 'Home';
-  static const String profile = 'Profile';
-  static const String learning = 'Learning';
-  static const String exercise = 'Exercise';
+  static const String home = 'home';
+  static const String profile = 'profile';
+  static const String learning = 'learning';
+  static const String exercise = 'exercise';
   
   // Email Verification Screen
   static const String emailVerificationNote = 'email_verification_note';

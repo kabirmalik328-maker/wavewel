@@ -41,7 +41,7 @@ class LoadingScreen extends StatelessWidget {
                         children: [
                           const LogoWithGlowWidget(),
 
-                          SizedBox(height: 24.h),
+                          // SizedBox(height: 8.h),
 
                           Text(
                             AppStrings.afia.tr(),
@@ -164,22 +164,14 @@ class DotWidget extends StatelessWidget {
   final double size;
   final Color color;
 
-  const DotWidget({
-    super.key,
-    required this.size,
-    required this.color,
-  });
+  const DotWidget({super.key, required this.size, required this.color});
 
   @override
   Widget build(BuildContext context) {
     return Container(
       width: size,
       height: size,
-      decoration: BoxDecoration(
-        color: color,
-        shape: BoxShape.circle,
-      ),
+      decoration: BoxDecoration(color: color, shape: BoxShape.circle),
     );
   }
 }
-

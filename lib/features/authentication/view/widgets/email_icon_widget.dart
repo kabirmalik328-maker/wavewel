@@ -23,11 +23,11 @@ class EmailIconWidget extends StatelessWidget {
             shape: BoxShape.circle,
             color: AppColors.primaryGreen.withAlpha((0.1 * 255).round()),
           ),
-          child: Icon(
-            icon,
-            size: (size * 0.5).sp,
-            color: AppColors.primaryGreen,
-          ),
+            child: Icon(
+              icon,
+              size: (size * 0.5).sp,
+              color: AppColors.primaryGreen,
+            ),
         );
       },
     );

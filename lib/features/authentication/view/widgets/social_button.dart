@@ -52,12 +52,16 @@ class SocialButton extends StatelessWidget {
                   width: 24.w,
                 ),
                 SizedBox(width: 12.w),
-                Text(
-                  text,
-                  style: AppTextStyles.bodyMedium.copyWith(
-                    color: backgroundColor == AppColors.white
-                        ? AppColors.textPrimary
-                        : AppColors.white,
+                Flexible(
+                  child: Text(
+                    text,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTextStyles.bodyMedium.copyWith(
+                      color: backgroundColor == AppColors.white
+                          ? AppColors.textPrimary
+                          : AppColors.white,
+                    ),
                   ),
                 ),
               ],

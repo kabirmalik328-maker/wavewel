@@ -67,6 +67,8 @@
   "please_enter_password": "يرجى إدخال كلمة المرور",
   "please_enter_full_name": "يرجى إدخال اسمك الكامل",
   "please_agree_to_terms": "يرجى الموافقة على الشروط والأحك ام",
+  "please_enter_email_and_password": "يرجى إدخال البريد الإلكتروني وكلمة المرور أولاً",
+  "sign_in_failed": "فشل تسجيل الدخول",
   "biometric_not_available": "المصادقة البيومترية غير متوفرة على هذا العهاز",
   
   "error_occurred": "حدث خطأ",

@@ -21,6 +21,7 @@ class AppLogoWidget extends StatelessWidget {
     return OrientationBuilder(
       builder: (context, orientation) {
         return Column(
+          mainAxisSize: MainAxisSize.min,
           children: [
             Container(
               height: size.h,
