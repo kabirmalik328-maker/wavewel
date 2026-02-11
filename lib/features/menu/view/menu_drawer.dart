@@ -1,203 +1,356 @@
+import 'package:afiawellness/core/config/app_routes.dart';
+import 'package:afiawellness/features/authentication/viewmodel/auth_provider.dart';
+import 'package:afiawellness/features/authentication/viewmodel/biometric_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:easy_localization/easy_localization.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:local_auth/local_auth.dart';
+
+import '../../../core/components/biometric_dialog.dart';
 import '../../../core/utils/app_colors.dart';
 import '../../../core/utils/app_text_styles.dart';
 import '../../../core/utils/app_strings.dart';
 import '../../../core/utils/app_icons.dart';
 import '../../../core/utils/app_images.dart';
-import '../../profile/viewmodel/profile_provider.dart';
 
 class MenuDrawer extends StatelessWidget {
   const MenuDrawer({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return OrientationBuilder(
-      builder: (context, orientation) {
-        return Drawer(
-          backgroundColor: AppColors.white,
-          child: SafeArea(
-            child: Column(
-              children: [
-                // Header with close button and logo
-                Padding(
-                  padding: EdgeInsets.all(16.w),
-                  child: Row(
+    return Drawer(
+      backgroundColor: AppColors.white,
+      child: SafeArea(
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final authProvider = context.watch<AuthProvider>();
+            final user = authProvider.user;
+
+            final String email = user?.email ?? '';
+            final String fullNameFromMeta =
+                (user?.userMetadata?['full_name'])?.toString().trim() ?? '';
+
+            final String fallbackName =
+                email.contains('@') ? email.split('@').first : 'User';
+
+            final String displayName =
+                fullNameFromMeta.isNotEmpty ? fullNameFromMeta : fallbackName;
+
+            return SingleChildScrollView(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                child: IntrinsicHeight(
+                  child: Column(
                     children: [
-                      SvgPicture.asset(
-                        AppImages.logo,
-                        height: 32.h,
-                        width: 32.w,
-                      ),
-                      SizedBox(width: 8.w),
-                      Expanded(
-                        child: Text(
-                          AppStrings.afia.toUpperCase(),
-                          style: AppTextStyles.drawerTitle,
-                          overflow: TextOverflow.ellipsis,
+                      // Header
+                      Padding(
+                        padding: EdgeInsets.all(16.w),
+                        child: Row(
+                          children: [
+                            SvgPicture.asset(
+                              AppImages.logo,
+                              height: 32.h,
+                              width: 32.w,
+                            ),
+                            SizedBox(width: 8.w),
+                            Expanded(
+                              child: Text(
+                                AppStrings.afia.toUpperCase(),
+                                style: AppTextStyles.drawerTitle,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                            IconButton(
+                              icon: Icon(AppIcons.close, size: 24.sp),
+                              onPressed: () => Navigator.pop(context),
+                            ),
+                          ],
                         ),
                       ),
-                      IconButton(
-                        icon: Icon(AppIcons.close, size: 24.sp),
-                        onPressed: () => Navigator.pop(context),
+
+                      Divider(height: 1.h, color: AppColors.borderLight),
+                      SizedBox(height: 24.h),
+
+                      // User Profile
+                      Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 16.w),
+                        child: Row(
+                          children: [
+                            Container(
+                              width: 48.w,
+                              height: 48.w,
+                              decoration: BoxDecoration(
+                                color:
+                                    AppColors.primaryGreen.withOpacity(0.1),
+                                shape: BoxShape.circle,
+                              ),
+                              child: Center(
+                                child: Icon(
+                                  AppIcons.person,
+                                  color: AppColors.primaryGreen,
+                                  size: 24.sp,
+                                ),
+                              ),
+                            ),
+                            SizedBox(width: 12.w),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment:
+                                    CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    displayName,
+                                    style: AppTextStyles.drawerUserName,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                  SizedBox(height: 2.h),
+                                  Text(
+                                    email,
+                                    style: AppTextStyles.drawerUserEmail,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+
+                      SizedBox(height: 32.h),
+
+                      // Menu Items
+                      _buildMenuItem(
+                        context,
+                        icon: AppIcons.person,
+                        label: AppStrings.profile.tr(),
+                        onTap: () => Navigator.pop(context),
+                      ),
+                      _buildMenuItem(
+                        context,
+                        icon: AppIcons.plans,
+                        label: AppStrings.plans.tr(),
+                        onTap: () => Navigator.pop(context),
+                      ),
+                      _buildMenuItem(
+                        context,
+                        icon: AppIcons.relatives,
+                        label: AppStrings.relatives.tr(),
+                        onTap: () => Navigator.pop(context),
+                      ),
+                      _buildMenuItem(
+                        context,
+                        icon: AppIcons.devices,
+                        label: AppStrings.devices.tr(),
+                        onTap: () => Navigator.pop(context),
+                      ),
+                      _buildMenuItem(
+                        context,
+                        icon: AppIcons.marketplace,
+                        label: AppStrings.marketplace.tr(),
+                        onTap: () => Navigator.pop(context),
+                      ),
+
+                      // ✅ Biometric Switch Row
+                      Consumer<BiometricProvider>(
+                        builder: (context, bioProvider, _) {
+                          return Padding(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 16.w,
+                              vertical: 6.h,
+                            ),
+                            child: Row(
+                              children: [
+                                SvgPicture.asset(
+                                  AppImages.bio,
+                                  width: 24.w,
+                                  height: 24.h,
+                                  colorFilter: const ColorFilter.mode(
+                                    AppColors.textPrimary,
+                                    BlendMode.srcIn,
+                                  ),
+                                ),
+                                SizedBox(width: 12.w),
+                                Expanded(
+                                  child: Text(
+                                    'biometric_login'.tr(),
+                                    style: AppTextStyles.menuItem,
+                                  ),
+                                ),
+                                Switch(
+                                  value: bioProvider.enabled,
+                                  activeColor: AppColors.primaryGreen,
+                                  activeTrackColor: AppColors.primaryGreen
+                                      .withOpacity(0.35),
+                                  onChanged: bioProvider.isLoading
+                                      ? null
+                                      : (value) async {
+                                          if (value) {
+                                            await _enableBiometricFromDrawer(
+                                              context,
+                                            );
+                                          } else {
+                                            await bioProvider.setEnabled(false);
+                                          }
+                                        },
+                                ),
+                              ],
+                            ),
+                          );
+                        },
+                      ),
+
+                      const Spacer(),
+
+                      // Logout
+                      Padding(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 16.w,
+                          vertical: 16.h,
+                        ),
+                        child: Row(
+                          children: [
+                            TextButton(
+                              onPressed: () async {
+                                Navigator.pop(context);
+
+                                final auth = context.read<AuthProvider>();
+                                await auth.signOut();
+
+                                if (!context.mounted) return;
+                                context.push(AppRoutes.signin);
+                              },
+                              child: Row(
+                                children: [
+                                  Icon(
+                                    AppIcons.logout,
+                                    color: AppColors.error,
+                                    size: 24.sp,
+                                  ),
+                                  SizedBox(width: 12.w),
+                                  Text(
+                                    AppStrings.logout.tr(),
+                                    style: AppTextStyles.menuItem.copyWith(
+                                      color: AppColors.error,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+
+                      SizedBox(height: 16.h),
+
+                      Padding(
+                        padding: EdgeInsets.only(bottom: 16.h),
+                        child: Text(
+                          AppStrings.afiaHealthVersion.tr(),
+                          style: AppTextStyles.menuVersion,
+                        ),
                       ),
                     ],
                   ),
                 ),
-
-                Divider(height: 1.h, color: AppColors.borderLight),
-
-                SizedBox(height: 24.h),
-
-                // User Profile Section
-                Consumer<ProfileProvider>(
-                  builder: (context, profileProvider, child) {
-                    return Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 16.w),
-                      child: Row(
-                        children: [
-                          Container(
-                            width: 48.w,
-                            height: 48.w,
-                            decoration: BoxDecoration(
-                              color: AppColors.primaryGreen.withOpacity(0.1),
-                              shape: BoxShape.circle,
-                            ),
-                            child: Center(
-                              child: Icon(
-                                AppIcons.person,
-                                color: AppColors.primaryGreen,
-                                size: 24.sp,
-                              ),
-                            ),
-                          ),
-                          SizedBox(width: 12.w),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  profileProvider.userName,
-                                  style: AppTextStyles.drawerUserName,
-                                ),
-                                SizedBox(height: 2.h),
-                                Text(
-                                  profileProvider.userEmail,
-                                  style: AppTextStyles.drawerUserEmail,
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    );
-                  },
-                ),
-
-                SizedBox(height: 32.h),
-
-                // Menu Items
-                _buildMenuItem(
-                  context,
-                  icon: AppIcons.person,
-                  label: AppStrings.profile.tr(),
-                  onTap: () {
-                    Navigator.pop(context);
-                    // Navigate to profile screen
-                  },
-                ),
-
-                _buildMenuItem(
-                  context,
-                  icon: AppIcons.plans,
-                  label: AppStrings.plans.tr(),
-                  onTap: () {
-                    Navigator.pop(context);
-                    // Navigate to plans screen
-                  },
-                ),
-
-                _buildMenuItem(
-                  context,
-                  icon: AppIcons.relatives,
-                  label: AppStrings.relatives.tr(),
-                  onTap: () {
-                    Navigator.pop(context);
-                    // Navigate to relatives screen
-                  },
-                ),
-
-                _buildMenuItem(
-                  context,
-                  icon: AppIcons.devices,
-                  label: AppStrings.devices.tr(),
-                  onTap: () {
-                    Navigator.pop(context);
-                    // Navigate to devices screen
-                  },
-                ),
-
-                _buildMenuItem(
-                  context,
-                  icon: AppIcons.marketplace,
-                  label: AppStrings.marketplace.tr(),
-                  onTap: () {
-                    Navigator.pop(context);
-                    // Navigate to marketplace screen
-                  },
-                ),
-
-                const Spacer(),
-
-                // Logout Button
-                Padding(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: 16.w,
-                    vertical: 16.h,
-                  ),
-                  child: InkWell(
-                    onTap: () {
-                      // Handle logout
-                      Navigator.pop(context);
-                    },
-                    child: Row(
-                      children: [
-                        Icon(
-                          AppIcons.logout,
-                          color: AppColors.error,
-                          size: 24.sp,
-                        ),
-                        SizedBox(width: 12.w),
-                        Text(
-                          AppStrings.logout.tr(),
-                          style: AppTextStyles.menuItem.copyWith(
-                            color: AppColors.error,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-
-                SizedBox(height: 16.h),
-
-                // Version Info
-                Padding(
-                  padding: EdgeInsets.only(bottom: 16.h),
-                  child: Text(
-                    AppStrings.afiaHealthVersion.tr(),
-                    style: AppTextStyles.menuVersion,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        );
-      },
+              ),
+            );
+          },
+        ),
+      ),
     );
+  }
+
+  // ----------------------------
+  // Enable biometrics from drawer
+  // ----------------------------
+  Future<void> _enableBiometricFromDrawer(BuildContext context) async {
+    final bioProvider = context.read<BiometricProvider>();
+    final authProvider = context.read<AuthProvider>();
+
+    bioProvider.setLoading(true);
+
+    bool dialogOpen = false;
+    void safePop() {
+      if (dialogOpen && Navigator.of(context).canPop()) {
+        Navigator.of(context).pop();
+        dialogOpen = false;
+      }
+    }
+
+    try {
+      // scanning
+      BiometricDialog.show(
+        context,
+        state: BiometricState.scanning,
+        onCancel: () => Navigator.of(context).pop(),
+        onUsePassword: () => Navigator.of(context).pop(),
+      );
+      dialogOpen = true;
+
+      final localAuth = LocalAuthentication();
+      final canCheck = await localAuth.canCheckBiometrics;
+      final supported = await localAuth.isDeviceSupported();
+
+      if (!context.mounted) return;
+
+      if (!canCheck || !supported) {
+        safePop();
+        return;
+      }
+
+      final ok = await localAuth.authenticate(
+        localizedReason: 'biometric_login'.tr(),
+        options: const AuthenticationOptions(
+          stickyAuth: true,
+          biometricOnly: true,
+        ),
+      );
+
+      if (!context.mounted) return;
+
+      safePop();
+
+      if (!ok) {
+        BiometricDialog.show(
+          context,
+          state: BiometricState.failed,
+          onTryAgain: () {
+            Navigator.of(context).pop();
+            _enableBiometricFromDrawer(context);
+          },
+          onUsePassword: () => Navigator.of(context).pop(),
+        );
+        return;
+      }
+
+      BiometricDialog.show(
+        context,
+        state: BiometricState.success,
+        onUsePassword: () => Navigator.of(context).pop(),
+      );
+      dialogOpen = true;
+
+      await Future.delayed(const Duration(milliseconds: 600));
+      if (!context.mounted) return;
+      safePop();
+
+      // ✅ enable biometric
+      await bioProvider.setEnabled(true);
+
+      // ✅ save pending email/password for biometric login
+      await bioProvider.saveIfAvailable(
+        email: authProvider.pendingEmail,
+        password: authProvider.pendingPassword,
+      );
+
+      // optional debug
+      await bioProvider.debugPrintStored();
+    } finally {
+      if (context.mounted) bioProvider.setLoading(false);
+    }
   }
 
   Widget _buildMenuItem(
@@ -212,16 +365,9 @@ class MenuDrawer extends StatelessWidget {
         padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
         child: Row(
           children: [
-            Icon(
-              icon,
-              color: AppColors.textPrimary,
-              size: 24.sp,
-            ),
+            Icon(icon, color: AppColors.textPrimary, size: 24.sp),
             SizedBox(width: 12.w),
-            Text(
-              label,
-              style: AppTextStyles.menuItem,
-            ),
+            Text(label, style: AppTextStyles.menuItem),
             const Spacer(),
             Icon(
               AppIcons.chevronRight,

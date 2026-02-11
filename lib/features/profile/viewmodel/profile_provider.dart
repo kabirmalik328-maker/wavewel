@@ -31,7 +31,9 @@ class ProfileProvider with ChangeNotifier {
   }
 
   void signOut(BuildContext context) {
-    // Handle sign out logic
-    // In a real app, this would call the auth service
+    // Clear user session, tokens, etc.
+    _devices = [];
+    notifyListeners();
+    // If you use any auth service, log out there as well
   }
 }

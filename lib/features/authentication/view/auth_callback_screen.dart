@@ -1,65 +1,52 @@
-import 'package:afiawellness/core/utils/app_text_styles.dart';
 import 'package:flutter/material.dart';
-import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
-import '../../../core/utils/app_colors.dart';
-import '../../../core/utils/app_strings.dart';
-import '../viewmodel/auth_provider.dart';
-import '../viewmodel/auth_callback_provider.dart';
-import '../../../core/components/animated_fade_slide.dart';
 
-class AuthCallbackScreen extends StatelessWidget {
+import '../../../core/config/app_routes.dart';
+import '../../../core/services/supabase_service.dart';
+
+class AuthCallbackScreen extends StatefulWidget {
   const AuthCallbackScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return ChangeNotifierProvider(
-      create: (context) => AuthCallbackProvider(
-        authProvider: context.read<AuthProvider>(),
-      )..start(),
-      child: Consumer<AuthCallbackProvider>(
-        builder: (context, provider, child) {
-          final target = provider.target;
-          if (target != null) {
-            WidgetsBinding.instance.addPostFrameCallback((_) {
-              if (!context.mounted) {
-                return;
-              }
-              context.push(target);
-            });
-          }
+  State<AuthCallbackScreen> createState() => _AuthCallbackScreenState();
+}
 
-          return OrientationBuilder(
-            builder: (context, orientation) {
-              return SafeArea(
-                child: Scaffold(
-                  backgroundColor: AppColors.backgroundColor,
-                  body: Center(
-                    child: AppFadeSlide(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          CircularProgressIndicator(
-                            color: AppColors.primaryGreen,
-                          ),
-                          SizedBox(height: 16.h),
-                          Text(
-                            AppStrings.loading.tr(),
-                            style: AppTextStyles.bodySmall.copyWith(
-                              color: AppColors.textSecondary,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              );
-            },
-          );
-        },
+class _AuthCallbackScreenState extends State<AuthCallbackScreen> {
+  bool _started = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_started) return;
+    _started = true;
+    _handle();
+  }
+
+  Future<void> _handle() async {
+    // 1) Read tokens from callback url (reliable)
+    try {
+      final uri = GoRouterState.of(context).uri;
+      await SupabaseService.client.auth.getSessionFromUrl(uri);
+    } catch (_) {}
+
+    // 2) Refresh session so currentUser is available immediately
+    try {
+      await SupabaseService.auth.refreshSession();
+    } catch (_) {}
+
+    if (!mounted) return;
+
+    // 3) If user exists => HOME else SIGNIN
+    final user = SupabaseService.auth.currentUser;
+    context.go(user != null ? AppRoutes.home : AppRoutes.signin);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      child: const Scaffold(
+        backgroundColor: Colors.white,
+        body: Center(child: CircularProgressIndicator(color: Colors.green)),
       ),
     );
   }

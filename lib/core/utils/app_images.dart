@@ -19,6 +19,7 @@ class AppImages {
   static const String exercise = 'assets/images/exercise.svg';
   static const String global = 'assets/images/global.svg';
   static const String tick = 'assets/images/tick.svg';
+  static const String bio = 'assets/images/bio.svg';
 
 
 

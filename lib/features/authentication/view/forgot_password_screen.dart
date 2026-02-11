@@ -1,13 +1,27 @@
+import 'package:afiawellness/core/components/animated_fade_slide.dart';
+import 'package:afiawellness/core/components/custom_text_field.dart';
+import 'package:afiawellness/core/components/gradient_button.dart';
+import 'package:afiawellness/core/components/responsive_scaffold.dart';
+import 'package:afiawellness/core/config/app_routes.dart';
+import 'package:afiawellness/core/utils/app_colors.dart';
+import 'package:afiawellness/core/utils/app_images.dart';
+import 'package:afiawellness/core/utils/app_strings.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
-
-import '../../../core/config/app_routes.dart';
-import '../../../core/utils/app_colors.dart';
-import '../../../core/utils/app_strings.dart';
-import '../viewmodel/auth_provider.dart';
 import 'package:easy_localization/easy_localization.dart';
 
+import '../viewmodel/auth_provider.dart';
+import 'widgets/app_logo_widget.dart';
+import 'widgets/auth_header_widget.dart';
+import 'widgets/back_button_widget.dart';
+
+/// ✅ NOTE:
+/// - Theme/layout bilkul ForgotPassword jaisi rakhi gayi hai
+/// - Social login buttons remove kar diye (Forgot password screen par usually nahi hotay)
+/// - Only reset-link flow + back to signin
 class ForgotPasswordScreen extends StatefulWidget {
   const ForgotPasswordScreen({super.key});
 
@@ -25,74 +39,142 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     super.dispose();
   }
 
+  void _showSnackBar(String message, {Color? bgColor}) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        backgroundColor: bgColor ?? AppColors.error,
+      ),
+    );
+  }
+
+  Future<void> _onResetPressed() async {
+    if (!_formKey.currentState!.validate()) return;
+
+    final authProvider = context.read<AuthProvider>();
+
+    final ok = await authProvider.sendPasswordResetEmail(
+      _emailController.text.trim(),
+    );
+
+    if (!context.mounted) return;
+
+    _showSnackBar(
+      ok
+          ? AppStrings.resetLinkSent.tr()
+          : (authProvider.errorMessage ?? AppStrings.failed.tr()),
+      bgColor: ok ? AppColors.primaryGreen : AppColors.error,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final auth = context.watch<AuthProvider>();
+    final authProvider = context.watch<AuthProvider>();
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(AppStrings.forgotPassword.tr()),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          onPressed: () => context.push(AppRoutes.signin),
-        ),
-      ),
-      body: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Form(
-          key: _formKey,
-          child: Column(
-            children: [
-              TextFormField(
-                controller: _emailController,
-                keyboardType: TextInputType.emailAddress,
-                decoration: InputDecoration(
-                  labelText: AppStrings.emailAddress.tr(),
-                ),
-                validator: (v) {
-                  if (v == null || v.trim().isEmpty) {
-                    return AppStrings.pleaseEnterEmail.tr();
-                  }
-                  if (!v.contains('@')) {
-                    return AppStrings.pleaseEnterValidEmail.tr();
-                  }
-                  return null;
-                },
-              ),
-              const SizedBox(height: 16),
-              ElevatedButton(
-                onPressed: auth.isLoading
-                    ? null
-                    : () async {
-                        if (!_formKey.currentState!.validate()) return;
+    return OrientationBuilder(
+      builder: (context, orientation) {
+        return SafeArea(
+          child: ResponsiveScaffold(
+            backgroundColor: AppColors.backgroundColor,
+            body: SingleChildScrollView(
+              padding: EdgeInsets.symmetric(horizontal: 24.w),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SizedBox(height: 24.h),
 
-                        final ok = await auth.sendPasswordResetEmail(
-                          _emailController.text.trim(),
-                        );
+                  BackButtonWidget(
+                    text: AppStrings.backToSignIn.tr(),
+                    onTap: () => context.push(AppRoutes.signin),
+                  ),
 
-                        if (!context.mounted) return;
+                  SizedBox(height: 32.h),
 
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(
-                              ok
-                                  ? 'Reset link sent to your email'
-                                  : (auth.errorMessage ?? 'Failed'),
+                  AppFadeSlide(
+                    child: const Center(
+                      child: AppLogoWidget(showText: true),
+                    ),
+                  ),
+
+                  SizedBox(height: 32.h),
+
+                  AuthHeaderWidget(
+                    title: AppStrings.forgotPassword.tr(),
+                    subtitle: AppStrings.enterYourEmailToResetPassword.tr(),
+                  ),
+
+                  SizedBox(height: 32.h),
+
+                  Form(
+                    key: _formKey,
+                    child: Column(
+                      children: [
+                        CustomTextField(
+                          label: AppStrings.emailAddress.tr(),
+                          hint: AppStrings.enterYourEmail.tr(),
+                          controller: _emailController,
+                          keyboardType: TextInputType.emailAddress,
+                          prefixIcon: Padding(
+                            padding: EdgeInsets.all(14.w),
+                            child: SvgPicture.asset(
+                              AppImages.email,
+                              width: 18.w,
+                              height: 18.h,
+                              colorFilter: const ColorFilter.mode(
+                                AppColors.textHint,
+                                BlendMode.srcIn,
+                              ),
                             ),
-                            backgroundColor: ok
-                                ? AppColors.primaryGreen
-                                : AppColors.error,
                           ),
-                        );
+                          validator: (value) {
+                            if (value == null || value.trim().isEmpty) {
+                              return AppStrings.pleaseEnterEmail.tr();
+                            }
+                            if (!value.contains('@')) {
+                              return AppStrings.pleaseEnterValidEmail.tr();
+                            }
+                            return null;
+                          },
+                        ),
 
-                        // user email open karega -> callback -> update password screen
-                      },
-                child: Text(auth.isLoading ? 'Sending...' : 'Send reset link'),
+                        SizedBox(height: 24.h),
+
+                        AppFadeSlide(
+                          delay: const Duration(milliseconds: 140),
+                          child: GradientButton(
+                            text: AppStrings.sendResetLink.tr(),
+                            isLoading: authProvider.isLoading,
+                            gradient: AppColors.signInGradient,
+                            onPressed: () async {
+                              if (authProvider.isLoading) return;
+                              await _onResetPressed();
+                            },
+                          ),
+                        ),
+
+                        SizedBox(height: 24.h),
+
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text(AppStrings.rememberedYourPassword.tr()),
+                            TextButton(
+                              onPressed: () => context.push(AppRoutes.signin),
+                              child: Text(AppStrings.signIn.tr()),
+                            ),
+                          ],
+                        ),
+
+                        SizedBox(height: 24.h),
+                      ],
+                    ),
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }

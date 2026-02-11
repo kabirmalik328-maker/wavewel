@@ -1,6 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
-
 import '../../../core/config/app_routes.dart';
 import '../../../core/services/supabase_service.dart';
 import 'auth_provider.dart';
@@ -19,37 +17,37 @@ class AuthCallbackProvider extends ChangeNotifier {
     if (_started) return;
     _started = true;
 
-    // Ensure latest session
+    // 1) Ensure latest session after OAuth deep-link / app resume
     try {
       await SupabaseService.auth.refreshSession();
     } catch (_) {}
 
-    // If email signup verification just happened, try pending sign-in
     var user = SupabaseService.auth.currentUser;
+
+    // 2) If user is still null, try pending email sign-in (verification flow)
     if (user == null) {
       await _authProvider.signInPending();
+
       try {
         await SupabaseService.auth.refreshSession();
       } catch (_) {}
+
       user = SupabaseService.auth.currentUser;
     }
 
-    // If still null => back to signin
+    // 3) If STILL null => go signin
     if (user == null) {
       _target = AppRoutes.signin;
       notifyListeners();
       return;
     }
 
+    // Detect provider type
     final provider = user.appMetadata['provider']?.toString();
     final isOAuthUser = provider != null && provider != 'email';
     final isEmailProvider = !isOAuthUser;
 
-    // Password recovery handling:
-    // Supabase sets a session when opening recovery link.
-    // If event exists: passwordRecovery => updatePassword
-    // We'll detect via onAuthStateChange stream last event (simple approach below).
-    // More reliable approach: check currentSession != null + user != null + intent == null
+    // 4) Password recovery handling (email provider only)
     final session = SupabaseService.auth.currentSession;
     if (session != null && _authProvider.oauthIntent == null && isEmailProvider) {
       _target = AppRoutes.updatePassword;
@@ -57,14 +55,31 @@ class AuthCallbackProvider extends ChangeNotifier {
       return;
     }
 
-    // Email provider but not verified => show verification
+    // 5) Email provider but not verified => verification screen
     if (isEmailProvider && user.emailConfirmedAt == null) {
       _target = AppRoutes.emailVerification;
       notifyListeners();
       return;
     }
 
-    // ✅ OAuth signin OR OAuth signup => HOME (as you want)
+    // 6) Resume last route ONLY when authenticated (user is not null already)
+    // Also: don't resume to auth routes by mistake.
+    final last = _authProvider.lastRoute;
+    final isLastAuthRoute = last == AppRoutes.signin ||
+        last == AppRoutes.signup ||
+        last == AppRoutes.onboarding ||
+        last == AppRoutes.splash ||
+        last == AppRoutes.loginCallback ||
+        last == AppRoutes.emailVerification ||
+        last == AppRoutes.updatePassword;
+
+    if (last != null && !isLastAuthRoute) {
+      _target = last;
+      notifyListeners();
+      return;
+    }
+
+    // 7) Default => HOME
     _target = AppRoutes.home;
     notifyListeners();
   }

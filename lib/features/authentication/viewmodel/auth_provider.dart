@@ -1,14 +1,16 @@
-import '../../../core/services/supabase_service.dart';
-import '../../../core/utils/app_strings.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../../../core/services/supabase_service.dart';
+import '../../../core/utils/app_strings.dart';
 
 enum OAuthIntent { signin, signup }
 
 class AuthProvider extends ChangeNotifier {
   static const String _pendingEmailKey = 'pending_email';
   static const String _pendingPasswordKey = 'pending_password';
+  static const String _lastRouteKey = 'last_route';
 
   final FlutterSecureStorage _secureStorage = const FlutterSecureStorage();
 
@@ -16,43 +18,117 @@ class AuthProvider extends ChangeNotifier {
   String? _errorMessage;
   User? _user;
   OAuthIntent? _oauthIntent;
-
   String? _pendingEmail;
   String? _pendingPassword;
+  String? _lastRoute;
 
-  // UI state for sign-in/sign-up screens
   bool _obscurePasswordSignIn = true;
   bool _obscurePasswordSignUp = true;
   bool _rememberMe = false;
   bool _acceptedTerms = false;
 
+  String? get lastRoute => _lastRoute;
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;
   User? get user => _user;
   bool get isAuthenticated => _user != null;
   OAuthIntent? get oauthIntent => _oauthIntent;
-
-  // UI state getters
   bool get obscurePasswordSignIn => _obscurePasswordSignIn;
   bool get obscurePasswordSignUp => _obscurePasswordSignUp;
   bool get rememberMe => _rememberMe;
   bool get acceptedTerms => _acceptedTerms;
 
+  // ✅ NEW: expose pending creds (for biometric enable flow)
+  String? get pendingEmail => _pendingEmail;
+  String? get pendingPassword => _pendingPassword;
+
   AuthProvider() {
     _user = SupabaseService.currentUser;
     _listenToAuthChanges();
     _loadPendingCredentials();
+    _loadLastRoute();
+    _syncSessionOnStart();
   }
 
   void _listenToAuthChanges() {
     SupabaseService.auth.onAuthStateChange.listen((data) {
       _user = data.session?.user;
+      if (_user != null) _oauthIntent = null;
       notifyListeners();
     });
   }
 
+  Future<void> _syncSessionOnStart() async {
+    try {
+      await SupabaseService.auth.refreshSession();
+    } catch (_) {}
+    _user = SupabaseService.auth.currentUser;
+    notifyListeners();
+  }
+
+  Future<void> setLastRoute(String route) async {
+    _lastRoute = route;
+    notifyListeners();
+    await _secureStorage.write(key: _lastRouteKey, value: route);
+  }
+
+  Future<void> _loadLastRoute() async {
+    final stored = await _secureStorage.read(key: _lastRouteKey);
+    if (stored != null) {
+      _lastRoute = stored;
+      notifyListeners();
+    }
+  }
+
+  Future<void> _clearLastRoute() async {
+    _lastRoute = null;
+    await _secureStorage.delete(key: _lastRouteKey);
+  }
+
   // -------------------------
-  // Email/Password Sign In
+// SignUp (FIXED)
+// -------------------------
+Future<bool> signUpWithEmail({
+  required String email,
+  required String password,
+  required String fullName,
+}) async {
+  try {
+    _setLoading(true);
+    _errorMessage = null;
+
+    final response = await SupabaseService.auth.signUp(
+      email: email,
+      password: password,
+      data: {'full_name': fullName},
+      emailRedirectTo: SupabaseService.authRedirectUrl,
+    );
+
+    // ✅ store pending creds for verification + biometric later
+    _pendingEmail = email;
+    _pendingPassword = password;
+    await _persistPendingCredentials();
+
+    // ✅ If session exists, user is authenticated.
+    // If session is null => email confirmation is required (normal behavior).
+    _user = response.session?.user;
+
+    _setLoading(false);
+
+    // user created?
+    return response.user != null;
+  } on AuthException catch (e) {
+    _errorMessage = e.message;
+    _setLoading(false);
+    return false;
+  } catch (_) {
+    _errorMessage = AppStrings.unexpectedError;
+    _setLoading(false);
+    return false;
+  }
+}
+  // -------------------------
+  // SignIn
   // -------------------------
   Future<bool> signInWithEmail({
     required String email,
@@ -68,6 +144,13 @@ class AuthProvider extends ChangeNotifier {
       );
 
       _user = response.user;
+      _oauthIntent = null;
+
+      // ✅ also keep as pending for biometric enabling
+      _pendingEmail = email;
+      _pendingPassword = password;
+      await _persistPendingCredentials();
+
       _setLoading(false);
       return true;
     } on AuthException catch (e) {
@@ -76,6 +159,7 @@ class AuthProvider extends ChangeNotifier {
       if (_pendingEmail == null || _pendingPassword == null) {
         await _loadPendingCredentials();
       }
+
       final isPendingMatch =
           _pendingEmail != null &&
           _pendingEmail!.toLowerCase() == email.toLowerCase();
@@ -101,65 +185,21 @@ class AuthProvider extends ChangeNotifier {
   }
 
   // -------------------------
-  // Email/Password Sign Up
-  // -------------------------
-  Future<bool> signUpWithEmail({
-    required String email,
-    required String password,
-    required String fullName,
-  }) async {
-    try {
-      _setLoading(true);
-      _errorMessage = null;
-
-      // ✅ IMPORTANT FIX:
-      // This makes the verification link open your app (login-callback)
-      final response = await SupabaseService.auth.signUp(
-        email: email,
-        password: password,
-        data: {'full_name': fullName},
-        emailRedirectTo: SupabaseService.authRedirectUrl, // ✅ MUST
-      );
-
-      // If Supabase returns a session, sign out to force verification flow
-      if (response.session != null) {
-        try {
-          await SupabaseService.auth.signOut();
-          _user = null;
-        } catch (_) {}
-      }
-
-      // Save pending credentials for auto sign-in after verification
-      _pendingEmail = email;
-      _pendingPassword = password;
-      await _persistPendingCredentials();
-
-      _setLoading(false);
-      return response.user != null;
-    } on AuthException catch (e) {
-      _errorMessage = e.message;
-      _setLoading(false);
-      return false;
-    } catch (_) {
-      _errorMessage = AppStrings.unexpectedError;
-      _setLoading(false);
-      return false;
-    }
-  }
-
-  // -------------------------
-  // Sign Out
+  // SignOut
   // -------------------------
   Future<void> signOut() async {
     try {
       _setLoading(true);
+
       await SupabaseService.auth.signOut();
 
       _user = null;
       _oauthIntent = null;
-      _pendingEmail = null;
-      _pendingPassword = null;
-      await _clearPendingCredentials();
+
+      // keep pending creds if you want biometric after logout
+      // (DON'T clear pending here)
+
+      await _clearLastRoute();
 
       _setLoading(false);
     } catch (_) {
@@ -168,54 +208,18 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 
-  // -------------------------
-  // Pending (after verification)
-  // -------------------------
   Future<bool> signInPending() async {
     if (_pendingEmail == null || _pendingPassword == null) {
       await _loadPendingCredentials();
     }
     if (_pendingEmail == null || _pendingPassword == null) return false;
 
-    debugPrint('Attempting signInPending for $_pendingEmail');
-
     final success = await signInWithEmail(
       email: _pendingEmail!,
       password: _pendingPassword!,
     );
 
-    debugPrint('signInPending result: $success');
-
-    if (success) {
-      _pendingEmail = null;
-      _pendingPassword = null;
-      await _clearPendingCredentials();
-    }
     return success;
-  }
-
-  Future<void> _persistPendingCredentials() async {
-    if (_pendingEmail == null || _pendingPassword == null) return;
-    await _secureStorage.write(key: _pendingEmailKey, value: _pendingEmail);
-    await _secureStorage.write(
-      key: _pendingPasswordKey,
-      value: _pendingPassword,
-    );
-  }
-
-  Future<void> _loadPendingCredentials() async {
-    if (_pendingEmail != null && _pendingPassword != null) return;
-    final storedEmail = await _secureStorage.read(key: _pendingEmailKey);
-    final storedPassword = await _secureStorage.read(key: _pendingPasswordKey);
-    if (storedEmail != null && storedPassword != null) {
-      _pendingEmail = storedEmail;
-      _pendingPassword = storedPassword;
-    }
-  }
-
-  Future<void> _clearPendingCredentials() async {
-    await _secureStorage.delete(key: _pendingEmailKey);
-    await _secureStorage.delete(key: _pendingPasswordKey);
   }
 
   // -------------------------
@@ -265,7 +269,7 @@ class AuthProvider extends ChangeNotifier {
   }
 
   // -------------------------
-  // Forgot Password / Update
+  // Forgot / Update
   // -------------------------
   Future<bool> sendPasswordResetEmail(String email) async {
     try {
@@ -315,9 +319,7 @@ class AuthProvider extends ChangeNotifier {
   Future<bool> resendSignupVerification(String email) async {
     try {
       _errorMessage = null;
-
       await SupabaseService.auth.resend(type: OtpType.signup, email: email);
-
       return true;
     } on AuthException catch (e) {
       _errorMessage = e.message;
@@ -329,15 +331,10 @@ class AuthProvider extends ChangeNotifier {
   }
 
   // -------------------------
-  // Helpers
+  // Helpers / UI
   // -------------------------
   void clearError() {
     _errorMessage = null;
-    notifyListeners();
-  }
-
-  void setErrorMessage(String message) {
-    _errorMessage = message;
     notifyListeners();
   }
 
@@ -364,5 +361,27 @@ class AuthProvider extends ChangeNotifier {
   void _setLoading(bool value) {
     _isLoading = value;
     notifyListeners();
+  }
+
+  // -------------------------
+  // Secure Storage Helpers
+  // -------------------------
+  Future<void> _persistPendingCredentials() async {
+    if (_pendingEmail == null || _pendingPassword == null) return;
+    await _secureStorage.write(key: _pendingEmailKey, value: _pendingEmail);
+    await _secureStorage.write(
+      key: _pendingPasswordKey,
+      value: _pendingPassword,
+    );
+  }
+
+  Future<void> _loadPendingCredentials() async {
+    if (_pendingEmail != null && _pendingPassword != null) return;
+    final storedEmail = await _secureStorage.read(key: _pendingEmailKey);
+    final storedPassword = await _secureStorage.read(key: _pendingPasswordKey);
+    if (storedEmail != null && storedPassword != null) {
+      _pendingEmail = storedEmail;
+      _pendingPassword = storedPassword;
+    }
   }
 }

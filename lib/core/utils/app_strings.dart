@@ -58,13 +58,19 @@ class AppStrings {
   static const String alreadyHaveAccount = 'already_have_account';
   static const String backToSignIn = 'back_to_sign_in';
   
+  // Forgot Password
+  static const String enterYourEmailToResetPassword = 'enter_your_email_to_reset_password';
+  static const String sendResetLink = 'send_reset_link';
+  static const String resetLinkSent = 'reset_link_sent';
+  static const String failed = 'failed';
+  
   // Email Verification
   static const String checkYourEmail = 'check_your_email';
   static const String verificationEmailSent = 'verification_email_sent';
   static const String didntReceiveEmail = 'didnt_receive_email';
   static const String resendEmail = 'resend_email';
   static const String emailVerified = 'email_verified';
-  
+    
   // Welcome to Wellness
   static const String welcomeToWellness = 'welcome_to_wellness';
   
@@ -197,4 +203,8 @@ class AppStrings {
   static const String language = 'language';
   static const String dangerZone = 'danger_zone';
   static const String deleteAccount = 'delete_account';
+
+  static get rememberedYourPassword => null;
+
+  static get biometricLogin => null;
 }

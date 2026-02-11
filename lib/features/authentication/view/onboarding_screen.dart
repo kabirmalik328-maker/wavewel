@@ -1,5 +1,4 @@
 import 'package:afiawellness/core/utils/app_images.dart';
-import 'package:afiawellness/features/authentication/services/onboarding_storage.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -7,6 +6,7 @@ import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
 import '../../../core/utils/app_colors.dart';
 import '../../../core/utils/app_text_styles.dart';
 import '../../../core/utils/app_strings.dart';
@@ -32,6 +32,16 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     super.dispose();
   }
 
+  Future<void> _completeOnboardingAndGoToSignIn() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('first_time_user', false);
+
+    if (!context.mounted) return;
+
+    // If you don't want user to go back to onboarding, use go()
+    context.push(AppRoutes.signin);
+  }
+
   @override
   Widget build(BuildContext context) {
     return OrientationBuilder(
@@ -39,163 +49,147 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         return SafeArea(
           child: ResponsiveScaffold(
             backgroundColor: AppColors.backgroundColor,
-            body: SafeArea(
-              child: Consumer<OnboardingProvider>(
-                builder: (context, onboardingProvider, child) {
-                  return Column(
-                    children: [
-                      Align(
-                        alignment: Alignment.topRight,
-                        child: TextButton(
-                          onPressed: () async {
-                            if (onboardingProvider.currentPage < 2) {
-                              _pageController.nextPage(
-                                duration: const Duration(milliseconds: 300),
-                                curve: Curves.easeInOut,
-                              );
-                            } else {
-                              final prefs =
-                                  await SharedPreferences.getInstance();
-                              await prefs.setBool('first_time_user', false);
-                              if (!context.mounted) return;
-                              context.push(AppRoutes.signin);
-                            }
-                          },
-                          child: Text(
-                            AppStrings.skip.tr(),
-                            style: AppTextStyles.skip,
+            body: Consumer<OnboardingProvider>(
+              builder: (context, onboardingProvider, child) {
+                return Column(
+                  children: [
+                    Align(
+                      alignment: Alignment.topRight,
+                      child: TextButton(
+                        // ✅ Skip always goes to SignIn
+                        onPressed: _completeOnboardingAndGoToSignIn,
+                        child: Text(
+                          AppStrings.skip.tr(),
+                          style: AppTextStyles.skip,
+                        ),
+                      ),
+                    ),
+
+                    SizedBox(height: 40.h),
+
+                    Expanded(
+                      child: PageView(
+                        controller: _pageController,
+                        onPageChanged: onboardingProvider.setPage,
+                        children: const [
+                          _OnboardingPage(
+                            svgAsset: AppImages.like,
+                            iconColor: AppColors.onboardingPink,
+                            backgroundColor: AppColors.lightPinkBackground,
+                            title: AppStrings.monitorYourHealth,
+                            description: AppStrings.monitorYourHealthDesc,
+                            outerGradientColors: [
+                              AppColors.onboardingOuterPinkStart,
+                              AppColors.onboardingOuterPinkEnd,
+                            ],
+                            innerGradientColors: [
+                              AppColors.onboardingInnerPinkStart,
+                              AppColors.onboardingInnerPinkEnd,
+                            ],
+                          ),
+                          _OnboardingPage(
+                            svgAsset: AppImages.flow,
+                            iconColor: AppColors.primaryGreen,
+                            backgroundColor: AppColors.lightGreenBackground,
+                            title: AppStrings.stayActiveHealthy,
+                            description: AppStrings.stayActiveHealthyDesc,
+                            outerGradientColors: [
+                              AppColors.onboardingOuterGreenStart,
+                              AppColors.onboardingOuterGreenEnd,
+                            ],
+                            innerGradientColors: [
+                              AppColors.onboardingInnerGreenStart,
+                              AppColors.onboardingInnerGreenEnd,
+                            ],
+                          ),
+                          _OnboardingPage(
+                            svgAsset: AppImages.person,
+                            iconColor: AppColors.primaryBlue,
+                            backgroundColor: AppColors.lightBlueBackground,
+                            title: AppStrings.careForFamily,
+                            description: AppStrings.careForFamilyDesc,
+                            outerGradientColors: [
+                              AppColors.onboardingOuterBlueStart,
+                              AppColors.onboardingOuterBlueEnd,
+                            ],
+                            innerGradientColors: [
+                              AppColors.onboardingInnerBlueStart,
+                              AppColors.onboardingInnerBlueEnd,
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+
+                    SizedBox(height: 24.h),
+
+                    // Page indicators
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: List.generate(
+                        3,
+                        (index) => Container(
+                          margin: EdgeInsets.symmetric(horizontal: 4.w),
+                          height: 8.h,
+                          width: onboardingProvider.currentPage == index
+                              ? 24.w
+                              : 8.w,
+                          decoration: BoxDecoration(
+                            color: onboardingProvider.currentPage == index
+                                ? AppColors.primaryGreen
+                                : AppColors.textSecondary.withOpacity(0.2),
+                            borderRadius: BorderRadius.circular(4.r),
                           ),
                         ),
                       ),
+                    ),
 
-                      SizedBox(height: 40.h),
+                    SizedBox(height: 32.h),
 
-                      Expanded(
-                        child: PageView(
-                          controller: _pageController,
-                          onPageChanged: (index) {
-                            onboardingProvider.setPage(index);
-                          },
-                          children: const [
-                            _OnboardingPage(
-                              svgAsset: AppImages.like,
-                              iconColor: AppColors.onboardingPink,
-                              backgroundColor: AppColors.lightPinkBackground,
-                              title: AppStrings.monitorYourHealth,
-                              description: AppStrings.monitorYourHealthDesc,
-                              outerGradientColors: [
-                                AppColors.onboardingOuterPinkStart,
-                                AppColors.onboardingOuterPinkEnd,
-                              ],
-                              innerGradientColors: [
-                                AppColors.onboardingInnerPinkStart,
-                                AppColors.onboardingInnerPinkEnd,
-                              ],
-                            ),
-                            _OnboardingPage(
-                              svgAsset: AppImages.flow,
-                              iconColor: AppColors.primaryGreen,
-                              backgroundColor: AppColors.lightGreenBackground,
-                              title: AppStrings.stayActiveHealthy,
-                              description: AppStrings.stayActiveHealthyDesc,
-                              outerGradientColors: [
-                                AppColors.onboardingOuterGreenStart,
-                                AppColors.onboardingOuterGreenEnd,
-                              ],
-                              innerGradientColors: [
-                                AppColors.onboardingInnerGreenStart,
-                                AppColors.onboardingInnerGreenEnd,
-                              ],
-                            ),
-                            _OnboardingPage(
-                              svgAsset: AppImages.person,
-                              iconColor: AppColors.primaryBlue,
-                              backgroundColor: AppColors.lightBlueBackground,
-                              title: AppStrings.careForFamily,
-                              description: AppStrings.careForFamilyDesc,
-                              outerGradientColors: [
-                                AppColors.onboardingOuterBlueStart,
-                                AppColors.onboardingOuterBlueEnd,
-                              ],
-                              innerGradientColors: [
-                                AppColors.onboardingInnerBlueStart,
-                                AppColors.onboardingInnerBlueEnd,
-                              ],
-                            ),
-                          ],
+                    Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 24.w),
+                      child: GradientButton(
+                        text: onboardingProvider.currentPage == 2
+                            ? AppStrings.getStarted.tr()
+                            : AppStrings.continue_.tr(),
+                        onPressed: () {
+                          if (onboardingProvider.currentPage < 2) {
+                            _pageController.nextPage(
+                              duration: const Duration(milliseconds: 300),
+                              curve: Curves.easeInOut,
+                            );
+                          } else {
+                            _completeOnboardingAndGoToSignIn();
+                          }
+                        },
+                        icon: Icon(
+                          AppIcons.arrowForward,
+                          color: AppColors.white,
+                          size: 18.sp,
                         ),
-                      ),
-
-                      SizedBox(height: 24.h),
-
-                      // Page indicators
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: List.generate(
-                          3,
-                          (index) => Container(
-                            margin: EdgeInsets.symmetric(horizontal: 4.w),
-                            height: 8.h,
-                            width: onboardingProvider.currentPage == index
-                                ? 24.w
-                                : 8.w,
-                            decoration: BoxDecoration(
-                              color: onboardingProvider.currentPage == index
-                                  ? AppColors.primaryGreen
-                                  : AppColors.textSecondary.withOpacity(0.2),
-                              borderRadius: BorderRadius.circular(4.r),
-                            ),
+                        iconTrailing: true,
+                        gradient: AppColors.signInGradient,
+                        boxShadow: [
+                          BoxShadow(
+                            color: AppColors.signInShadow.withOpacity(0.20),
+                            offset: Offset(0, 4.h),
+                            blurRadius: 6.r,
+                            spreadRadius: -4.r,
                           ),
-                        ),
-                      ),
-
-                      SizedBox(height: 32.h),
-
-                      Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 24.w),
-                        child: GradientButton(
-                          text: onboardingProvider.currentPage == 2
-                              ? AppStrings.getStarted.tr()
-                              : AppStrings.continue_.tr(),
-                          onPressed: () {
-                            if (onboardingProvider.currentPage < 2) {
-                              _pageController.nextPage(
-                                duration: const Duration(milliseconds: 300),
-                                curve: Curves.easeInOut,
-                              );
-                            } else {
-                              context.push(AppRoutes.signin);
-                            }
-                          },
-                          icon: Icon(
-                            AppIcons.arrowForward,
-                            color: AppColors.white,
-                            size: 18.sp,
+                          BoxShadow(
+                            color: AppColors.signInShadow.withOpacity(0.20),
+                            offset: Offset(0, 10.h),
+                            blurRadius: 15.r,
+                            spreadRadius: -3.r,
                           ),
-                          iconTrailing: true,
-                          gradient: AppColors.signInGradient,
-                          boxShadow: [
-                            BoxShadow(
-                              color: AppColors.signInShadow.withOpacity(0.20),
-                              offset: Offset(0, 4.h),
-                              blurRadius: 6.r,
-                              spreadRadius: -4.r,
-                            ),
-                            BoxShadow(
-                              color: AppColors.signInShadow.withOpacity(0.20),
-                              offset: Offset(0, 10.h),
-                              blurRadius: 15.r,
-                              spreadRadius: -3.r,
-                            ),
-                          ],
-                        ),
+                        ],
                       ),
+                    ),
 
-                      SizedBox(height: 24.h),
-                    ],
-                  );
-                },
-              ),
+                    SizedBox(height: 24.h),
+                  ],
+                );
+              },
             ),
           ),
         );
@@ -231,20 +225,20 @@ class _OnboardingPage extends StatelessWidget {
         builder: (context, constraints) {
           final availableHeight =
               (constraints.maxHeight.isFinite && constraints.maxHeight > 0)
-              ? constraints.maxHeight
-              : MediaQuery.of(context).size.height;
+                  ? constraints.maxHeight
+                  : MediaQuery.of(context).size.height;
           final availableWidth =
               (constraints.maxWidth.isFinite && constraints.maxWidth > 0)
-              ? constraints.maxWidth
-              : MediaQuery.of(context).size.width;
+                  ? constraints.maxWidth
+                  : MediaQuery.of(context).size.width;
 
-          final double baseOuter = (availableHeight * 0.40).clamp(
-            80.0,
-            availableWidth * 0.6,
-          );
+          final double baseOuter =
+              (availableHeight * 0.40).clamp(80.0, availableWidth * 0.6);
           final double outerSize = baseOuter.clamp(80.0, 128.0);
-          final double innerSize = (outerSize * 0.66).clamp(56.0, outerSize);
-          final double iconSize = (innerSize * 0.50).clamp(28.0, 120.0);
+          final double innerSize =
+              (outerSize * 0.66).clamp(56.0, outerSize);
+          final double iconSize =
+              (innerSize * 0.50).clamp(28.0, 120.0);
 
           return SingleChildScrollView(
             child: ConstrainedBox(
@@ -262,8 +256,10 @@ class _OnboardingPage extends StatelessWidget {
                           boxShadow: [
                             BoxShadow(
                               color: AppColors.shadowColor,
-                              blurRadius: (outerSize * 0.03).clamp(2.0, 12.0),
-                              spreadRadius: -(outerSize * 0.01).clamp(0.5, 6.0),
+                              blurRadius:
+                                  (outerSize * 0.03).clamp(2.0, 12.0),
+                              spreadRadius:
+                                  -(outerSize * 0.01).clamp(0.5, 6.0),
                               offset: Offset(
                                 0,
                                 (outerSize * 0.013).clamp(2.0, 12.0),
@@ -271,11 +267,10 @@ class _OnboardingPage extends StatelessWidget {
                             ),
                             BoxShadow(
                               color: AppColors.shadowColor,
-                              blurRadius: (outerSize * 0.04).clamp(4.0, 20.0),
-                              spreadRadius: -(outerSize * 0.005).clamp(
-                                0.5,
-                                4.0,
-                              ),
+                              blurRadius:
+                                  (outerSize * 0.04).clamp(4.0, 20.0),
+                              spreadRadius:
+                                  -(outerSize * 0.005).clamp(0.5, 4.0),
                               offset: Offset(
                                 0,
                                 (outerSize * 0.026).clamp(4.0, 20.0),
@@ -297,8 +292,10 @@ class _OnboardingPage extends StatelessWidget {
                           boxShadow: [
                             BoxShadow(
                               color: AppColors.shadowColor,
-                              blurRadius: (innerSize * 0.04).clamp(2.0, 16.0),
-                              spreadRadius: -(innerSize * 0.04).clamp(0.5, 6.0),
+                              blurRadius:
+                                  (innerSize * 0.04).clamp(2.0, 16.0),
+                              spreadRadius:
+                                  -(innerSize * 0.04).clamp(0.5, 6.0),
                               offset: Offset(
                                 0,
                                 (innerSize * 0.04).clamp(4.0, 16.0),
@@ -306,8 +303,10 @@ class _OnboardingPage extends StatelessWidget {
                             ),
                             BoxShadow(
                               color: AppColors.shadowColor,
-                              blurRadius: (innerSize * 0.15).clamp(6.0, 40.0),
-                              spreadRadius: -(innerSize * 0.03).clamp(0.5, 6.0),
+                              blurRadius:
+                                  (innerSize * 0.15).clamp(6.0, 40.0),
+                              spreadRadius:
+                                  -(innerSize * 0.03).clamp(0.5, 6.0),
                               offset: Offset(
                                 0,
                                 (innerSize * 0.10).clamp(6.0, 40.0),
@@ -332,9 +331,9 @@ class _OnboardingPage extends StatelessWidget {
                       ),
                     ],
                   ),
-
-                  SizedBox(height: (availableHeight * 0.04).clamp(8.0, 48.0)),
-
+                  SizedBox(
+                    height: (availableHeight * 0.04).clamp(8.0, 48.0),
+                  ),
                   Text(
                     title.tr(),
                     style: AppTextStyles.heading1.copyWith(
@@ -343,7 +342,6 @@ class _OnboardingPage extends StatelessWidget {
                     ),
                     textAlign: TextAlign.center,
                   ),
-
                   Padding(
                     padding: EdgeInsets.symmetric(horizontal: 44.w),
                     child: Text(

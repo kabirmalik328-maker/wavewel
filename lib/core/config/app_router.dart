@@ -1,4 +1,14 @@
 import 'dart:async';
+
+import 'package:afiawellness/features/authentication/view/auth_callback_screen.dart';
+import 'package:afiawellness/features/authentication/view/email_verification_screen.dart';
+import 'package:afiawellness/features/authentication/view/language_selection_screen.dart';
+import 'package:afiawellness/features/authentication/view/loading_screen.dart';
+import 'package:afiawellness/features/authentication/view/onboarding_screen.dart';
+import 'package:afiawellness/features/authentication/view/signin_screen.dart';
+import 'package:afiawellness/features/authentication/view/signup_screen.dart';
+import 'package:afiawellness/features/authentication/view/splash_screen.dart';
+import 'package:afiawellness/features/home/view/home_screen.dart';
 import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -6,28 +16,16 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../services/supabase_service.dart';
 import 'app_routes.dart';
 
-import '../../features/authentication/view/splash_screen.dart';
-import '../../features/authentication/view/language_selection_screen.dart';
-import '../../features/authentication/view/loading_screen.dart';
-import '../../features/authentication/view/onboarding_screen.dart';
-import '../../features/authentication/view/signin_screen.dart';
-import '../../features/authentication/view/signup_screen.dart';
-import '../../features/authentication/view/email_verification_screen.dart';
-import '../../features/authentication/view/auth_callback_screen.dart';
-import '../../features/authentication/view/forgot_password_screen.dart';
-import '../../features/authentication/view/update_password_screen.dart';
-import '../../features/home/view/home_screen.dart';
-
 class _AuthRefresh extends ChangeNotifier {
   StreamSubscription<AuthState>? _sub;
   Timer? _pollTimer;
   String? _lastUserId;
 
   _AuthRefresh() {
-    _attach();
+    _attachListenerOrPoll();
   }
 
-  void _attach() {
+  void _attachListenerOrPoll() {
     try {
       _sub = Supabase.instance.client.auth.onAuthStateChange.listen((_) {
         notifyListeners();
@@ -59,98 +57,89 @@ class AppRouter {
   static final GoRouter router = GoRouter(
     initialLocation: AppRoutes.splash,
     refreshListenable: _authRefresh,
+
     routes: [
-      GoRoute(path: AppRoutes.splash, builder: (c, s) => const SplashScreen()),
+      GoRoute(
+        path: AppRoutes.splash,
+        builder: (context, state) => const SplashScreen(),
+      ),
       GoRoute(
         path: AppRoutes.language,
-        builder: (c, s) => const LanguageSelectionScreen(),
+        builder: (context, state) => const LanguageSelectionScreen(),
       ),
       GoRoute(
         path: AppRoutes.loading,
-        builder: (c, s) => const LoadingScreen(),
+        builder: (context, state) => const LoadingScreen(),
       ),
       GoRoute(
         path: AppRoutes.onboarding,
-        builder: (c, s) => const OnboardingScreen(),
-      ),
-
-      GoRoute(path: AppRoutes.signin, builder: (c, s) => const SignInScreen()),
-      GoRoute(path: AppRoutes.signup, builder: (c, s) => const SignUpScreen()),
-
-      GoRoute(
-        path: AppRoutes.forgotPassword,
-        builder: (c, s) => const ForgotPasswordScreen(),
+        builder: (context, state) => const OnboardingScreen(),
       ),
       GoRoute(
-        path: AppRoutes.updatePassword,
-        builder: (c, s) => const UpdatePasswordScreen(),
+        path: AppRoutes.signin,
+        builder: (context, state) => const SignInScreen(),
       ),
-
+      GoRoute(
+        path: AppRoutes.signup,
+        builder: (context, state) => const SignUpScreen(),
+      ),
       GoRoute(
         path: AppRoutes.emailVerification,
-        builder: (c, s) => const EmailVerificationScreen(),
+        builder: (context, state) => const EmailVerificationScreen(),
       ),
-
       GoRoute(
         path: AppRoutes.loginCallback,
-        builder: (c, s) => const AuthCallbackScreen(),
+        builder: (context, state) => const AuthCallbackScreen(),
       ),
-
-      GoRoute(path: AppRoutes.home, builder: (c, s) => const HomeScreen()),
+      GoRoute(
+        path: AppRoutes.home,
+        builder: (context, state) => const HomeScreen(),
+      ),
     ],
+
     redirect: (context, state) {
+      // ✅ FIX #1: Use matchedLocation (more reliable than uri.path)
+      final currentPath = state.matchedLocation;
+
+      // ✅ Always allow callback route to resolve first
+      if (currentPath == AppRoutes.loginCallback) return null;
+
+      // Current user/session
       final user = SupabaseService.auth.currentUser;
-      final isAuthed = user != null;
+      final isAuthenticated = user != null;
 
-      final provider = user?.appMetadata['provider']?.toString();
-      final isEmailProvider = (provider == null || provider == 'email');
+      // Public routes
+      final isPublicRoute =
+          currentPath == AppRoutes.splash ||
+          currentPath == AppRoutes.language ||
+          currentPath == AppRoutes.loading ||
+          currentPath == AppRoutes.onboarding ||
+          currentPath == AppRoutes.signin ||
+          currentPath == AppRoutes.signup ||
+          currentPath == AppRoutes.emailVerification;
 
-      final isEmailVerified = user?.emailConfirmedAt != null;
-      final path = state.uri.path;
+      // Auth screens where logged-in user should not stay
+      final isAuthScreen =
+          currentPath == AppRoutes.signin ||
+          currentPath == AppRoutes.signup ||
+          currentPath == AppRoutes.onboarding ||
+          currentPath == AppRoutes.splash;
 
-      try {
+      if (kDebugMode) {
         debugPrint(
-          '[Router] path=$path authed=$isAuthed provider=$provider verified=$isEmailVerified email=${user?.email}',
+          'redirect -> path=$currentPath auth=$isAuthenticated user=${user?.email}',
         );
-      } catch (_) {}
-
-      // Always allow callback to resolve
-      if (path == AppRoutes.loginCallback) return null;
-
-      // Public routes (always accessible)
-      final isPublic =
-          path == AppRoutes.splash ||
-          path == AppRoutes.language ||
-          path == AppRoutes.loading ||
-          path == AppRoutes.onboarding ||
-          path == AppRoutes.signin ||
-          path == AppRoutes.signup ||
-          path == AppRoutes.forgotPassword ||
-          path == AppRoutes.updatePassword ||
-          path == AppRoutes.emailVerification;
-
-      // If not authenticated
-      if (!isAuthed) {
-        return isPublic ? null : AppRoutes.signin;
       }
 
-      // If authenticated with EMAIL provider but not verified => force verification
-      // if (isEmailProvider &&
-      //     !isEmailVerified &&
-      //     path != AppRoutes.emailVerification) {
-      //   return AppRoutes.emailVerification;
-      // }
+      // ✅ FIX #2: If authenticated, never stay on auth screens -> HOME
+      if (isAuthenticated && isAuthScreen) {
+        return AppRoutes.home;
+      }
 
-      // If authenticated & verified => don't allow staying on auth screens
-      final shouldGoHome =
-          (path == AppRoutes.signin ||
-              path == AppRoutes.signup ||
-              path == AppRoutes.emailVerification ||
-              path == AppRoutes.forgotPassword ||
-              path == AppRoutes.updatePassword) &&
-          (!isEmailProvider || isEmailVerified);
-
-      if (shouldGoHome) return AppRoutes.home;
+      // ✅ If not authenticated, block protected routes
+      if (!isAuthenticated && !isPublicRoute) {
+        return AppRoutes.signin;
+      }
 
       return null;
     },
