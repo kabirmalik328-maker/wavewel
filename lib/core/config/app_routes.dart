@@ -1,12 +1,19 @@
 class AppRoutes {
-  // Route Names
-  static const String splash = '/';
-  static const String language = '/language';
-  static const String loading = '/loading';
-  static const String onboarding = '/onboarding';
-  static const String signin = '/signin';
-  static const String signup = '/signup';
-  static const String emailVerification = '/email-verification';
-  static const String loginCallback = '/login-callback';
-  static const String home = '/home';
+  static const splash = '/';
+  static const language = '/language';
+  static const loading = '/loading';
+  static const onboarding = '/onboarding';
+
+  static const signin = '/signin';
+  static const signup = '/signup';
+
+  static const forgotPassword = '/forgot-password';
+  static const updatePassword = '/update-password';
+
+  static const emailVerification = '/email-verification';
+
+  // Supabase OAuth / magic link / recovery callback
+  static const loginCallback = '/login-callback';
+
+  static const home = '/home';
 }

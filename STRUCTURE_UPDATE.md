@@ -99,13 +99,14 @@ lib/
 Before:
 ```dart
 import '../widgets/gradient_button.dart';  // ❌ Relative path
-context.go('/signin');  // ❌ Hardcoded string
+context.push('/signin');  // ❌ Hardcoded string
 ```
 
 After:
 ```dart
 import '../../../core/components/gradient_button.dart';  // ✅ From core
-context.go(AppRoutes.signin);  // ✅ Named constant
+context.push
+(AppRoutes.signin);  // ✅ Named constant
 ```
 
 ## 🔄 How to Use
@@ -116,7 +117,7 @@ context.go(AppRoutes.signin);  // ✅ Named constant
 import 'package:afiawellness/core/config/app_routes.dart';
 
 // Use in navigation
-context.go(AppRoutes.signin);
+context.push(AppRoutes.signin);
 context.push(AppRoutes.signup);
 ```
 
@@ -131,7 +132,7 @@ import 'package:afiawellness/core/components/components.dart';
 // Then use
 GradientButton(
   text: 'Continue',
-  onPressed: () => context.go(AppRoutes.home),
+  onPressed: () => context.push(AppRoutes.home),
 )
 ```
 

@@ -1,82 +1,71 @@
 import 'package:flutter/material.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/config/app_routes.dart';
 import '../../../core/services/supabase_service.dart';
-import '../../../core/utils/app_strings.dart';
 import 'auth_provider.dart';
 
 class AuthCallbackProvider extends ChangeNotifier {
   AuthCallbackProvider({required AuthProvider authProvider})
-    : _authProvider = authProvider;
+      : _authProvider = authProvider;
 
   final AuthProvider _authProvider;
 
   bool _started = false;
   String? _target;
-
   String? get target => _target;
 
   Future<void> start() async {
-    if (_started) {
-      return;
-    }
+    if (_started) return;
     _started = true;
 
+    // Ensure latest session
     try {
       await SupabaseService.auth.refreshSession();
-    } catch (_) {
-      // Ignore refresh failures and keep checking auth state below.
-    }
+    } catch (_) {}
 
+    // If email signup verification just happened, try pending sign-in
     var user = SupabaseService.auth.currentUser;
-    if (user == null || user.emailConfirmedAt == null) {
+    if (user == null) {
       await _authProvider.signInPending();
       try {
         await SupabaseService.auth.refreshSession();
-      } catch (_) {
-        // Ignore refresh failures.
-      }
+      } catch (_) {}
       user = SupabaseService.auth.currentUser;
     }
 
-    if (user != null) {
-      final provider = user.appMetadata['provider']?.toString();
-      final isOAuthUser = provider != null && provider != 'email';
-
-      // Treat first-time OAuth sign-in as a "signup" to show verification screen.
-      bool isFirstOAuthSignIn = false;
-      if (isOAuthUser) {
-        final createdAt = DateTime.tryParse(user.createdAt);
-        final lastSignInAtStr = user.lastSignInAt;
-        final lastSignInAt = lastSignInAtStr != null
-            ? DateTime.tryParse(lastSignInAtStr)
-            : null;
-        if (createdAt != null && lastSignInAt != null) {
-          final diff = lastSignInAt.difference(createdAt).abs();
-          isFirstOAuthSignIn = diff < const Duration(minutes: 1);
-        }
-      }
-
-      final intent = _authProvider.oauthIntent;
-      if (isOAuthUser && isFirstOAuthSignIn && intent == OAuthIntent.signin) {
-        await _authProvider.signOut();
-        _authProvider.setErrorMessage(AppStrings.pleaseSignUpFirst);
-        _target = AppRoutes.signin;
-      } else if (isOAuthUser && intent == OAuthIntent.signup) {
-        // Always show verification screen first for OAuth signup
-        _target = AppRoutes.emailVerification;
-      } else if (isOAuthUser) {
-        // OAuth sign-in for existing users
-        _target = AppRoutes.home;
-      } else if (user.emailConfirmedAt != null) {
-        _target = AppRoutes.home;
-      } else {
-        _target = AppRoutes.emailVerification;
-      }
-    } else {
+    // If still null => back to signin
+    if (user == null) {
       _target = AppRoutes.signin;
+      notifyListeners();
+      return;
     }
 
+    final provider = user.appMetadata['provider']?.toString();
+    final isOAuthUser = provider != null && provider != 'email';
+    final isEmailProvider = !isOAuthUser;
+
+    // Password recovery handling:
+    // Supabase sets a session when opening recovery link.
+    // If event exists: passwordRecovery => updatePassword
+    // We'll detect via onAuthStateChange stream last event (simple approach below).
+    // More reliable approach: check currentSession != null + user != null + intent == null
+    final session = SupabaseService.auth.currentSession;
+    if (session != null && _authProvider.oauthIntent == null && isEmailProvider) {
+      _target = AppRoutes.updatePassword;
+      notifyListeners();
+      return;
+    }
+
+    // Email provider but not verified => show verification
+    if (isEmailProvider && user.emailConfirmedAt == null) {
+      _target = AppRoutes.emailVerification;
+      notifyListeners();
+      return;
+    }
+
+    // ✅ OAuth signin OR OAuth signup => HOME (as you want)
+    _target = AppRoutes.home;
     notifyListeners();
   }
 }

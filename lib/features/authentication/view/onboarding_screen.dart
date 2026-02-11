@@ -1,10 +1,12 @@
 import 'package:afiawellness/core/utils/app_images.dart';
+import 'package:afiawellness/features/authentication/services/onboarding_storage.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../../../core/utils/app_colors.dart';
 import '../../../core/utils/app_text_styles.dart';
 import '../../../core/utils/app_strings.dart';
@@ -45,7 +47,20 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       Align(
                         alignment: Alignment.topRight,
                         child: TextButton(
-                          onPressed: () => context.go(AppRoutes.signin),
+                          onPressed: () async {
+                            if (onboardingProvider.currentPage < 2) {
+                              _pageController.nextPage(
+                                duration: const Duration(milliseconds: 300),
+                                curve: Curves.easeInOut,
+                              );
+                            } else {
+                              final prefs =
+                                  await SharedPreferences.getInstance();
+                              await prefs.setBool('first_time_user', false);
+                              if (!context.mounted) return;
+                              context.push(AppRoutes.signin);
+                            }
+                          },
                           child: Text(
                             AppStrings.skip.tr(),
                             style: AppTextStyles.skip,
@@ -149,7 +164,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                 curve: Curves.easeInOut,
                               );
                             } else {
-                              context.go(AppRoutes.signin);
+                              context.push(AppRoutes.signin);
                             }
                           },
                           icon: Icon(

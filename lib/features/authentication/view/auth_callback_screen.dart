@@ -27,7 +27,7 @@ class AuthCallbackScreen extends StatelessWidget {
               if (!context.mounted) {
                 return;
               }
-              context.go(target);
+              context.push(target);
             });
           }
 

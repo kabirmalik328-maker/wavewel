@@ -1,19 +1,22 @@
-import 'package:afiawellness/core/services/supabase_service.dart';
 import 'dart:async';
+
+import 'package:afiawellness/core/services/supabase_service.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:easy_localization/easy_localization.dart';
-import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../../../core/components/animated_fade_slide.dart';
+import '../../../core/components/gradient_button.dart';
+import '../../../core/components/responsive_scaffold.dart';
+import '../../../core/config/app_routes.dart';
 import '../../../core/utils/app_colors.dart';
-import '../../../core/utils/app_text_styles.dart';
-import '../../../core/utils/app_strings.dart';
 import '../../../core/utils/app_icons.dart';
 import '../../../core/utils/app_responsive.dart';
-import '../../../core/config/app_routes.dart';
-import '../../../core/components/gradient_button.dart';
-import '../../../core/components/animated_fade_slide.dart';
-import '../../../core/components/responsive_scaffold.dart';
+import '../../../core/utils/app_strings.dart';
+import '../../../core/utils/app_text_styles.dart';
 import '../viewmodel/auth_provider.dart';
 import '../viewmodel/email_verification_provider.dart';
 import 'widgets/email_icon_widget.dart';
@@ -31,8 +34,10 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    // Start polling every 2 seconds for faster verification detection
-    _pollTimer ??= Timer.periodic(const Duration(seconds: 2), (_) => _checkVerification());
+    _pollTimer ??= Timer.periodic(
+      const Duration(seconds: 2),
+      (_) => _checkVerification(),
+    );
   }
 
   @override
@@ -52,7 +57,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
                     color: AppColors.textPrimary,
                     size: 24.sp,
                   ),
-                  onPressed: () => context.go(AppRoutes.signup),
+                  onPressed: () => context.push(AppRoutes.signup),
                 ),
               ),
               body: SafeArea(
@@ -68,11 +73,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
                             40.h,
                           ),
                         ),
-
-                        const EmailIconWidget(
-                          icon: AppIcons.emailOutlined,
-                        ),
-
+                        const EmailIconWidget(icon: AppIcons.emailOutlined),
                         SizedBox(height: 32.h),
 
                         Text(
@@ -80,7 +81,6 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
                           style: AppTextStyles.heading2,
                           textAlign: TextAlign.center,
                         ),
-
                         SizedBox(height: 16.h),
 
                         Text(
@@ -94,10 +94,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
                         TextButton(
                           onPressed: () {
                             final verificationProvider =
-                                Provider.of<EmailVerificationProvider>(
-                              context,
-                              listen: false,
-                            );
+                                context.read<EmailVerificationProvider>();
                             if (!verificationProvider.isResending) {
                               _resendVerificationEmail();
                             }
@@ -121,34 +118,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
                           text: AppStrings.emailVerified.tr(),
                           isLoading: authProvider.isLoading,
                           onPressed: () async {
-                            final authProvider = Provider.of<AuthProvider>(
-                              context,
-                              listen: false,
-                            );
-
-                            // Try to sign in with pending credentials (for automatic sign-in after verification)
-                            await authProvider.signInPending();
-
-                            // Refresh to ensure latest session/user info
-                            await SupabaseService.auth.refreshSession();
-
-                            final user = SupabaseService.auth.currentUser;
-                            if (user != null && user.emailConfirmedAt != null) {
-                              if (context.mounted) {
-                                context.go(AppRoutes.home);
-                              }
-                            } else {
-                              if (context.mounted) {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(
-                                    content: Text(
-                                      AppStrings.pleaseVerifyEmail.tr(),
-                                    ),
-                                    backgroundColor: AppColors.error,
-                                  ),
-                                );
-                              }
-                            }
+                            await _checkVerification(forceSnackIfNotVerified: true);
                           },
                           icon: Icon(
                             AppIcons.checkCircle,
@@ -179,11 +149,26 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
   }
 
   Future<void> _resendVerificationEmail() async {
-    final verificationProvider = Provider.of<EmailVerificationProvider>(context, listen: false);
+    final verificationProvider =
+        Provider.of<EmailVerificationProvider>(context, listen: false);
+    final authProvider = Provider.of<AuthProvider>(context, listen: false);
+
     verificationProvider.setResending(true);
 
     try {
-      await Future.delayed(const Duration(seconds: 2));
+      // Try to resend from current user email first, else pending email (stored)
+      final email =
+          SupabaseService.auth.currentUser?.email ?? authProvider.user?.email;
+
+      // If still null, we can only show failure (or you can read pending_email from storage)
+      if (email == null) {
+        throw Exception('No email found to resend verification.');
+      }
+
+      await SupabaseService.auth.resend(
+        type: OtpType.signup,
+        email: email,
+      );
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -203,40 +188,62 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
         );
       }
     } finally {
-      if (mounted) {
-        verificationProvider.setResending(false);
-      }
+      if (mounted) verificationProvider.setResending(false);
     }
   }
 
-  Future<void> _checkVerification() async {
+  /// Main fix:
+  /// - verified detect hote hi Home par auto navigate (no blank / no waiting)
+  /// - email/password signup case me pending credentials se signInPending try
+  Future<void> _checkVerification({bool forceSnackIfNotVerified = false}) async {
     try {
-      // Refresh session to get latest auth state
       await SupabaseService.auth.refreshSession();
 
       var current = SupabaseService.auth.currentUser;
-      debugPrint('EmailVerification _checkVerification -> currentUser: ${current?.email}, emailConfirmedAt: ${current?.emailConfirmedAt}');
+      debugPrint(
+        'EmailVerification _checkVerification -> currentUser: ${current?.email}, emailConfirmedAt: ${current?.emailConfirmedAt}',
+      );
 
       final authProvider = Provider.of<AuthProvider>(context, listen: false);
 
-      // If the session/user isn't present or email isn't marked verified yet,
-      // attempt to sign in with the pending credentials saved during signup.
+      // If not present or not verified, try pending sign-in (email/password flow)
       if (current == null || current.emailConfirmedAt == null) {
-        debugPrint('Attempting signInPending to complete sign-in after verification');
+        debugPrint('Attempting signInPending...');
         await authProvider.signInPending();
 
-        // Refresh again after attempting sign in
         await SupabaseService.auth.refreshSession();
         current = SupabaseService.auth.currentUser;
-        debugPrint('After signInPending -> currentUser: ${current?.email}, emailConfirmedAt: ${current?.emailConfirmedAt}');
+        debugPrint(
+          'After signInPending -> currentUser: ${current?.email}, emailConfirmedAt: ${current?.emailConfirmedAt}',
+        );
       }
 
+      // ✅ If verified => go home immediately
       if (current != null && current.emailConfirmedAt != null) {
         _pollTimer?.cancel();
-        debugPrint('Email verified! Waiting for user confirmation.');
+        if (!mounted) return;
+        context.push(AppRoutes.home);
+        return;
+      }
+
+      if (forceSnackIfNotVerified && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(AppStrings.pleaseVerifyEmail.tr()),
+            backgroundColor: AppColors.error,
+          ),
+        );
       }
     } catch (e) {
       debugPrint('EmailVerification _checkVerification error: $e');
+      if (forceSnackIfNotVerified && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(AppStrings.pleaseVerifyEmail.tr()),
+            backgroundColor: AppColors.error,
+          ),
+        );
+      }
     }
   }
 

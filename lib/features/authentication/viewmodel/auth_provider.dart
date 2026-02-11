@@ -4,10 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-enum OAuthIntent {
-  signin,
-  signup,
-}
+enum OAuthIntent { signin, signup }
 
 class AuthProvider extends ChangeNotifier {
   static const String _pendingEmailKey = 'pending_email';
@@ -54,6 +51,9 @@ class AuthProvider extends ChangeNotifier {
     });
   }
 
+  // -------------------------
+  // Email/Password Sign In
+  // -------------------------
   Future<bool> signInWithEmail({
     required String email,
     required String password,
@@ -72,11 +72,14 @@ class AuthProvider extends ChangeNotifier {
       return true;
     } on AuthException catch (e) {
       final message = e.message.toLowerCase();
+
       if (_pendingEmail == null || _pendingPassword == null) {
         await _loadPendingCredentials();
       }
-      final isPendingMatch = _pendingEmail != null &&
+      final isPendingMatch =
+          _pendingEmail != null &&
           _pendingEmail!.toLowerCase() == email.toLowerCase();
+
       if (message.contains('invalid login credentials')) {
         _errorMessage = isPendingMatch
             ? AppStrings.pleaseVerifyEmail
@@ -87,15 +90,19 @@ class AuthProvider extends ChangeNotifier {
       } else {
         _errorMessage = e.message;
       }
+
       _setLoading(false);
       return false;
-    } catch (e) {
+    } catch (_) {
       _errorMessage = AppStrings.unexpectedError;
       _setLoading(false);
       return false;
     }
   }
 
+  // -------------------------
+  // Email/Password Sign Up
+  // -------------------------
   Future<bool> signUpWithEmail({
     required String email,
     required String password,
@@ -105,10 +112,13 @@ class AuthProvider extends ChangeNotifier {
       _setLoading(true);
       _errorMessage = null;
 
+      // ✅ IMPORTANT FIX:
+      // This makes the verification link open your app (login-callback)
       final response = await SupabaseService.auth.signUp(
         email: email,
         password: password,
         data: {'full_name': fullName},
+        emailRedirectTo: SupabaseService.authRedirectUrl, // ✅ MUST
       );
 
       // If Supabase returns a session, sign out to force verification flow
@@ -116,58 +126,66 @@ class AuthProvider extends ChangeNotifier {
         try {
           await SupabaseService.auth.signOut();
           _user = null;
-        } catch (_) {
-          // ignore sign-out failures and continue
-        }
+        } catch (_) {}
       }
 
-      // Don't set _user here since email verification is required
-      // The user will be signed in automatically after email verification
-      _setLoading(false);
-
+      // Save pending credentials for auto sign-in after verification
       _pendingEmail = email;
       _pendingPassword = password;
       await _persistPendingCredentials();
 
+      _setLoading(false);
       return response.user != null;
     } on AuthException catch (e) {
       _errorMessage = e.message;
       _setLoading(false);
       return false;
-    } catch (e) {
+    } catch (_) {
       _errorMessage = AppStrings.unexpectedError;
       _setLoading(false);
       return false;
     }
   }
 
+  // -------------------------
+  // Sign Out
+  // -------------------------
   Future<void> signOut() async {
     try {
       _setLoading(true);
       await SupabaseService.auth.signOut();
+
       _user = null;
       _oauthIntent = null;
       _pendingEmail = null;
       _pendingPassword = null;
       await _clearPendingCredentials();
+
       _setLoading(false);
-    } catch (e) {
+    } catch (_) {
       _errorMessage = AppStrings.failedToSignOut;
       _setLoading(false);
     }
   }
 
+  // -------------------------
+  // Pending (after verification)
+  // -------------------------
   Future<bool> signInPending() async {
     if (_pendingEmail == null || _pendingPassword == null) {
       await _loadPendingCredentials();
     }
     if (_pendingEmail == null || _pendingPassword == null) return false;
+
     debugPrint('Attempting signInPending for $_pendingEmail');
+
     final success = await signInWithEmail(
       email: _pendingEmail!,
       password: _pendingPassword!,
     );
+
     debugPrint('signInPending result: $success');
+
     if (success) {
       _pendingEmail = null;
       _pendingPassword = null;
@@ -200,53 +218,119 @@ class AuthProvider extends ChangeNotifier {
     await _secureStorage.delete(key: _pendingPasswordKey);
   }
 
-  /// Sign in with Google OAuth
+  // -------------------------
+  // OAuth
+  // -------------------------
   Future<bool> signInWithGoogle({required OAuthIntent intent}) async {
     try {
       _errorMessage = null;
       _oauthIntent = intent;
 
-      final response = await SupabaseService.client.auth.signInWithOAuth(
+      final ok = await SupabaseService.client.auth.signInWithOAuth(
         OAuthProvider.google,
         redirectTo: SupabaseService.authRedirectUrl,
         authScreenLaunchMode: LaunchMode.externalApplication,
-        // Force Google to show account chooser instead of auto-redirecting
-        queryParams: const {
-          'prompt': 'select_account',
-        },
+        queryParams: const {'prompt': 'select_account'},
       );
 
-      return response;
+      return ok;
     } on AuthException catch (e) {
       _errorMessage = e.message;
       return false;
-    } catch (e) {
+    } catch (_) {
       _errorMessage = AppStrings.unexpectedError;
       return false;
     }
   }
 
-  /// Sign in with Apple OAuth
-  Future<bool> signInWithApple() async {
+  Future<bool> signInWithApple({required OAuthIntent intent}) async {
     try {
       _errorMessage = null;
+      _oauthIntent = intent;
 
-      final response = await SupabaseService.client.auth.signInWithOAuth(
+      final ok = await SupabaseService.client.auth.signInWithOAuth(
         OAuthProvider.apple,
         redirectTo: SupabaseService.authRedirectUrl,
         authScreenLaunchMode: LaunchMode.externalApplication,
       );
 
-      return response;
+      return ok;
     } on AuthException catch (e) {
       _errorMessage = e.message;
       return false;
-    } catch (e) {
+    } catch (_) {
       _errorMessage = AppStrings.unexpectedError;
       return false;
     }
   }
 
+  // -------------------------
+  // Forgot Password / Update
+  // -------------------------
+  Future<bool> sendPasswordResetEmail(String email) async {
+    try {
+      _setLoading(true);
+      _errorMessage = null;
+
+      await SupabaseService.auth.resetPasswordForEmail(
+        email,
+        redirectTo: SupabaseService.authRedirectUrl,
+      );
+
+      _setLoading(false);
+      return true;
+    } on AuthException catch (e) {
+      _errorMessage = e.message;
+      _setLoading(false);
+      return false;
+    } catch (_) {
+      _errorMessage = AppStrings.unexpectedError;
+      _setLoading(false);
+      return false;
+    }
+  }
+
+  Future<bool> updatePassword(String newPassword) async {
+    try {
+      _setLoading(true);
+      _errorMessage = null;
+
+      await SupabaseService.auth.updateUser(
+        UserAttributes(password: newPassword),
+      );
+
+      _setLoading(false);
+      return true;
+    } on AuthException catch (e) {
+      _errorMessage = e.message;
+      _setLoading(false);
+      return false;
+    } catch (_) {
+      _errorMessage = AppStrings.unexpectedError;
+      _setLoading(false);
+      return false;
+    }
+  }
+
+  Future<bool> resendSignupVerification(String email) async {
+    try {
+      _errorMessage = null;
+
+      await SupabaseService.auth.resend(type: OtpType.signup, email: email);
+
+      return true;
+    } on AuthException catch (e) {
+      _errorMessage = e.message;
+      return false;
+    } catch (_) {
+      _errorMessage = AppStrings.unexpectedError;
+      return false;
+    }
+  }
+
+  // -------------------------
+  // Helpers
+  // -------------------------
   void clearError() {
     _errorMessage = null;
     notifyListeners();
@@ -257,7 +341,6 @@ class AuthProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  // UI state togglers
   void toggleObscurePasswordSignIn() {
     _obscurePasswordSignIn = !_obscurePasswordSignIn;
     notifyListeners();

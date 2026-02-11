@@ -73,7 +73,7 @@ class _LanguageSelectionScreenState extends State<LanguageSelectionScreen> {
                                 // Already selected, proceed to next screen
                                 await context.setLocale(const Locale('en'));
                                 if (!mounted) return;
-                                context.go(AppRoutes.loading);
+                                context.push(AppRoutes.loading);
                               } else {
                                 // First click - just select
                                 await languageProvider.setLanguage('en');
@@ -97,7 +97,7 @@ class _LanguageSelectionScreenState extends State<LanguageSelectionScreen> {
                       //         if (!mounted) return;
                       //         await context.setLocale(const Locale('ur'));
                       //         if (!mounted) return;
-                      //         context.go(AppRoutes.loading);
+                      //         context.push(AppRoutes.loading);
                       //       },
                       //     );
                       //   },
@@ -117,7 +117,7 @@ class _LanguageSelectionScreenState extends State<LanguageSelectionScreen> {
                                 // Already selected, proceed to next screen
                                 await context.setLocale(const Locale('ar'));
                                 if (!mounted) return;
-                                context.go(AppRoutes.loading);
+                                context.push(AppRoutes.loading);
                               } else {
                                 // First click - just select
                                 await languageProvider.setLanguage('ar');

@@ -1,3 +1,4 @@
+import 'package:afiawellness/core/services/supabase_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -82,16 +83,35 @@ class LoadingScreen extends StatelessWidget {
     );
   }
 
-  Future<void> _navigateFromLoading(BuildContext context) async {
-    final prefs = await SharedPreferences.getInstance();
-    final isFirstTime = prefs.getBool('first_time_user') ?? true;
+ Future<void> _navigateFromLoading(BuildContext context) async {
+  final prefs = await SharedPreferences.getInstance();
+  final isFirstTime = prefs.getBool('first_time_user') ?? true;
 
-    if (isFirstTime) {
-      context.go(AppRoutes.onboarding);
-    } else {
-      context.go(AppRoutes.signin);
-    }
+  // ✅ first time => onboarding
+  if (isFirstTime) {
+    context.push(AppRoutes.onboarding);
+    return;
   }
+
+  // ✅ not first time => decide by auth
+  final user = SupabaseService.auth.currentUser;
+  if (user == null) {
+    context.push(AppRoutes.signin);
+    return;
+  }
+
+  final provider = user.appMetadata['provider']?.toString();
+  final isEmailProvider = (provider == null || provider == 'email');
+  final verified = user.emailConfirmedAt != null;
+
+  if (isEmailProvider && !verified) {
+    context.push(AppRoutes.emailVerification);
+  } else {
+    context.push(AppRoutes.home);
+  }
+}
+
+
 }
 
 class ThreeDotLoader extends StatelessWidget {

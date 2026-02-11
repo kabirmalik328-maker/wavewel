@@ -75,7 +75,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                       if (Navigator.of(context).canPop()) {
                         context.pop();
                       } else {
-                        context.go(AppRoutes.signin);
+                        context.push(AppRoutes.signin);
                             }
                           },
                         ),
@@ -261,7 +261,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
                                         );
           
                                     if (success && context.mounted) {
-                                      context.go(AppRoutes.emailVerification);
+                                      // context.go(AppRoutes.emailVerification);
+                                      context.push(AppRoutes.home);
                                     } else if (authProvider.errorMessage !=
                                             null &&
                                         context.mounted) {
@@ -352,7 +353,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                                   final authProvider = context
                                       .read<AuthProvider>();
                                   final success = await authProvider
-                                      .signInWithApple();
+                                      .signInWithApple(intent: OAuthIntent.signup);
                                   if (!success &&
                                       context.mounted &&
                                       authProvider.errorMessage != null) {
@@ -391,7 +392,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                         AuthFooterWidget(
                           questionText: AppStrings.alreadyHaveAccount,
                           actionText: AppStrings.signIn,
-                          onActionTap: () => context.go(AppRoutes.signin),
+                          onActionTap: () => context.push(AppRoutes.signin),
                         ),
           
                         SizedBox(height: 24.h),

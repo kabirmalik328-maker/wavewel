@@ -4,7 +4,6 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../config/app_routes.dart';
 
 /// Supabase service singleton
-/// Provides centralized access to Supabase client
 class SupabaseService {
   static SupabaseService? _instance;
   late final SupabaseClient _client;
@@ -22,19 +21,19 @@ class SupabaseService {
       url: 'https://dcmetrewawbdfhslhign.supabase.co',
       anonKey: 'sb_publishable_VG4pYvPoOydbhPsYnvnghQ_M07znWKd',
       authOptions: const FlutterAuthClientOptions(
-        authFlowType: AuthFlowType.pkce,
+        authFlowType: AuthFlowType.pkce, // ✅ recommended for mobile OAuth
       ),
-      // Enable deep link handling for email verification
-      debug: false,
+      debug: kDebugMode,
     );
 
-    // Initialize instance
     instance._client = Supabase.instance.client;
 
-    // Listen to auth state changes
+    // Optional logging
     auth.onAuthStateChange.listen((data) {
-      if (data.event == AuthChangeEvent.signedIn) {
-        print('User signed in: ${data.session?.user.email}');
+      if (kDebugMode) {
+        debugPrint(
+          'Auth event: ${data.event}, user=${data.session?.user.email}',
+        );
       }
     });
   }
@@ -54,11 +53,19 @@ class SupabaseService {
   /// Check if user is authenticated
   static bool get isAuthenticated => currentUser != null;
 
-  /// OAuth redirect URL for web or native deep links.
+  /// ✅ Redirect URL used for:
+  /// - Google/Apple OAuth callback
+  /// - Email verification link redirect
+  /// - Forgot password recovery redirect
   static String get authRedirectUrl {
     if (kIsWeb) {
       return '${Uri.base.origin}${AppRoutes.loginCallback}';
     }
-    return 'afiawellness://login-callback';
+    return 'afiawellness:///login-callback';
+  }
+
+  /// Sign out
+  static Future<void> signOut() async {
+    await auth.signOut();
   }
 }

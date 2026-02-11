@@ -262,7 +262,7 @@ class ProfileScreen extends StatelessWidget {
                       child: TextButton(
                         onPressed: () {
                           profileProvider.signOut(context);
-                          context.go(AppRoutes.signin);
+                          context.push(AppRoutes.signin);
                         },
                         child: Text(
                           AppStrings.signOut.tr(),

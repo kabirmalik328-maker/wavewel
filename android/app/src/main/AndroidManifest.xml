@@ -41,7 +41,7 @@
                 <!-- Accepts URIs that begin with YOUR_SCHEME://YOUR_HOST -->
                 <data
                     android:scheme="afiawellness"
-                    android:host="login-callback" />
+        android:pathPrefix="/login-callback" />
             </intent-filter>
         </activity>
         <!-- Don't delete the meta-data below.

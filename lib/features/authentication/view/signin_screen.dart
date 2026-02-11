@@ -1,3 +1,4 @@
+import 'package:afiawellness/core/services/supabase_service.dart';
 import 'package:afiawellness/core/utils/app_images.dart';
 import 'package:afiawellness/features/authentication/view/widgets/app_logo_widget.dart';
 import 'package:flutter/material.dart';
@@ -56,7 +57,8 @@ class _SignInScreenState extends State<SignInScreen> {
     } else if (!_snackShown) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
-        final message = authProvider.errorMessage == AppStrings.pleaseSignUpFirst
+        final message =
+            authProvider.errorMessage == AppStrings.pleaseSignUpFirst
             ? AppStrings.pleaseSignUpFirst.tr()
             : authProvider.errorMessage == AppStrings.invalidLoginCredentials
             ? AppStrings.invalidLoginCredentials.tr()
@@ -64,10 +66,7 @@ class _SignInScreenState extends State<SignInScreen> {
             ? AppStrings.pleaseVerifyEmail.tr()
             : authProvider.errorMessage!;
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(message),
-            backgroundColor: AppColors.error,
-          ),
+          SnackBar(content: Text(message), backgroundColor: AppColors.error),
         );
         authProvider.clearError();
       });
@@ -88,10 +87,7 @@ class _SignInScreenState extends State<SignInScreen> {
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
                       SizedBox(
-                        height: AppResponsive.getResponsiveHeight(
-                          context,
-                          0.h,
-                        ),
+                        height: AppResponsive.getResponsiveHeight(context, 0.h),
                       ),
                       AppFadeSlide(
                         child: const Center(
@@ -185,9 +181,8 @@ class _SignInScreenState extends State<SignInScreen> {
                           ),
                           const Spacer(),
                           TextButton(
-                            onPressed: () {
-                              // TODO: Implement forgot password
-                            },
+                            onPressed: () =>
+                                context.push(AppRoutes.forgotPassword),
                             child: Text(
                               AppStrings.forgotPassword.tr(),
                               style: AppTextStyles.link,
@@ -234,7 +229,7 @@ class _SignInScreenState extends State<SignInScreen> {
                                       );
 
                                   if (success && context.mounted) {
-                                    context.go(AppRoutes.home);
+                                    context.push(AppRoutes.home);
                                   } else if (authProvider.errorMessage !=
                                           null &&
                                       context.mounted) {
@@ -383,7 +378,7 @@ class _SignInScreenState extends State<SignInScreen> {
                                 final authProvider = context
                                     .read<AuthProvider>();
                                 final success = await authProvider
-                                    .signInWithApple();
+                                    .signInWithApple(intent: OAuthIntent.signin);
                                 if (!success &&
                                     context.mounted &&
                                     authProvider.errorMessage != null) {
@@ -423,7 +418,7 @@ class _SignInScreenState extends State<SignInScreen> {
                       AuthFooterWidget(
                         questionText: AppStrings.dontHaveAccount,
                         actionText: AppStrings.signUp,
-                        onActionTap: () => context.go(AppRoutes.signup),
+                        onActionTap: () => context.push(AppRoutes.signup),
                       ),
 
                       SizedBox(height: 24.h),
@@ -438,134 +433,143 @@ class _SignInScreenState extends State<SignInScreen> {
     );
   }
 
-  Future<void> _handleBiometricAuth(BuildContext context) async {
-    final biometricProvider = Provider.of<BiometricProvider>(
-      context,
-      listen: false,
-    );
-    final authProvider = Provider.of<AuthProvider>(context, listen: false);
+Future<void> _handleBiometricAuth(BuildContext context) async {
+  final biometricProvider = Provider.of<BiometricProvider>(
+    context,
+    listen: false,
+  );
+  final authProvider = Provider.of<AuthProvider>(context, listen: false);
 
-    biometricProvider.setLoading(true);
+  biometricProvider.setLoading(true);
 
-    try {
-      BiometricDialog.show(
-        context,
-        state: BiometricState.scanning,
-        onCancel: () => Navigator.of(context).pop(),
-        onUsePassword: () => Navigator.of(context).pop(),
-      );
-
-      await Future.delayed(const Duration(seconds: 2));
-
-      // Real biometric authentication
-      final localAuth = LocalAuthentication();
-      final canCheckBiometrics = await localAuth.canCheckBiometrics;
-
-      if (!canCheckBiometrics && context.mounted) {
-        Navigator.of(context).pop();
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(AppStrings.biometricNotAvailable.tr()),
-            backgroundColor: AppColors.error,
-          ),
-        );
-        biometricProvider.setLoading(false);
-        return;
-      }
-
-      final isSuccess = await localAuth.authenticate(
-        localizedReason: AppStrings.signInWithBiometrics.tr(),
-        options: const AuthenticationOptions(
-          stickyAuth: true,
-          biometricOnly: true,
-        ),
-      );
-
-      if (!context.mounted) return;
+  // Helpers to safely close dialogs
+  bool dialogOpen = false;
+  void safePopDialog() {
+    if (dialogOpen && Navigator.of(context).canPop()) {
       Navigator.of(context).pop();
-
-      if (isSuccess) {
-        BiometricDialog.show(
-          context,
-          state: BiometricState.success,
-          onUsePassword: () => Navigator.of(context).pop(),
-        );
-
-        await Future.delayed(const Duration(seconds: 1));
-        if (!context.mounted) return;
-        Navigator.of(context).pop();
-
-        // Try to get saved credentials first
-        String? savedEmail = await _secureStorage.read(key: 'biometric_email');
-        String? savedPassword = await _secureStorage.read(
-          key: 'biometric_password',
-        );
-
-        String email;
-        String password;
-
-        // If saved credentials exist, use them
-        if (savedEmail != null && savedPassword != null) {
-          email = savedEmail;
-          password = savedPassword;
-        }
-        // Otherwise, use current text field values
-        else if (_emailController.text.isNotEmpty &&
-            _passwordController.text.isNotEmpty) {
-          email = _emailController.text.trim();
-          password = _passwordController.text;
-
-          // Credentials save
-          await _secureStorage.write(key: 'biometric_email', value: email);
-          await _secureStorage.write(
-            key: 'biometric_password',
-            value: password,
-          );
-        } else if (context.mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(AppStrings.pleaseEnterEmailAndPassword.tr()),
-              backgroundColor: AppColors.error,
-            ),
-          );
-          return;
-        } else {
-          return;
-        }
-
-        // Auto-login
-        final signInSuccess = await authProvider.signInWithEmail(
-          email: email,
-          password: password,
-        );
-
-        if (signInSuccess && context.mounted) {
-          context.go(AppRoutes.home); // ✅ Home
-        } else if (context.mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(
-                authProvider.errorMessage ?? AppStrings.signInFailed.tr(),
-              ),
-              backgroundColor: AppColors.error,
-            ),
-          );
-        }
-      } else {
-        BiometricDialog.show(
-          context,
-          state: BiometricState.failed,
-          onTryAgain: () {
-            Navigator.of(context).pop();
-            _handleBiometricAuth(context);
-          },
-          onUsePassword: () => Navigator.of(context).pop(),
-        );
-      }
-    } finally {
-      if (mounted) {
-        biometricProvider.setLoading(false);
-      }
+      dialogOpen = false;
     }
   }
+
+  try {
+    // 1) Show scanning dialog
+    BiometricDialog.show(
+      context,
+      state: BiometricState.scanning,
+      onCancel: () => Navigator.of(context).pop(),
+      onUsePassword: () => Navigator.of(context).pop(),
+    );
+    dialogOpen = true;
+
+    // 2) Real biometric auth
+    final localAuth = LocalAuthentication();
+
+    final canCheck = await localAuth.canCheckBiometrics;
+    final isDeviceSupported = await localAuth.isDeviceSupported();
+
+    if (!context.mounted) return;
+
+    if (!canCheck || !isDeviceSupported) {
+      safePopDialog();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(AppStrings.biometricNotAvailable.tr()),
+          backgroundColor: AppColors.error,
+        ),
+      );
+      return;
+    }
+
+    final isSuccess = await localAuth.authenticate(
+      localizedReason: AppStrings.signInWithBiometrics.tr(),
+      options: const AuthenticationOptions(
+        stickyAuth: true,
+        biometricOnly: true,
+      ),
+    );
+
+    if (!context.mounted) return;
+
+    // close scanning dialog
+    safePopDialog();
+
+    if (!isSuccess) {
+      // failed dialog
+      BiometricDialog.show(
+        context,
+        state: BiometricState.failed,
+        onTryAgain: () {
+          Navigator.of(context).pop();
+          _handleBiometricAuth(context);
+        },
+        onUsePassword: () => Navigator.of(context).pop(),
+      );
+      return;
+    }
+
+    // success dialog
+    BiometricDialog.show(
+      context,
+      state: BiometricState.success,
+      onUsePassword: () => Navigator.of(context).pop(),
+    );
+    dialogOpen = true;
+
+    await Future.delayed(const Duration(milliseconds: 700));
+    if (!context.mounted) return;
+
+    // close success dialog
+    safePopDialog();
+
+    // ✅ IMPORTANT: if user already has session => go Home directly
+    try {
+      await SupabaseService.auth.refreshSession();
+    } catch (_) {}
+
+    final existingUser = SupabaseService.auth.currentUser;
+    if (existingUser != null) {
+      context.push(AppRoutes.home);
+      return;
+    }
+
+    // Otherwise try saved credentials
+    final savedEmail = await _secureStorage.read(key: 'biometric_email');
+    final savedPassword = await _secureStorage.read(key: 'biometric_password');
+
+    if (savedEmail == null || savedPassword == null) {
+      // No session + no saved creds => cannot login with biometric only
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'Please sign in once with email & password to enable biometric login.',
+          ),
+          backgroundColor: AppColors.error,
+        ),
+      );
+      return;
+    }
+
+    final signInSuccess = await authProvider.signInWithEmail(
+      email: savedEmail,
+      password: savedPassword,
+    );
+
+    if (!context.mounted) return;
+
+    if (signInSuccess) {
+      context.push(AppRoutes.home);
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            authProvider.errorMessage ?? AppStrings.signInFailed.tr(),
+          ),
+          backgroundColor: AppColors.error,
+        ),
+      );
+    }
+  } finally {
+    if (mounted) biometricProvider.setLoading(false);
+  }
+}
 }

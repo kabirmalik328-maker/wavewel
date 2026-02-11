@@ -67,8 +67,8 @@ class AppTextStyles {
   // Button Text
   static TextStyle button = TextStyle(
     fontFamily: fontFamily,
-    fontSize: 16.sp,
-    fontWeight: FontWeight.w600,
+    fontSize: 18.sp,
+    fontWeight: FontWeight.w700,
     color: AppColors.white,
   );
 

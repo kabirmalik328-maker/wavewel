@@ -45,7 +45,7 @@ class _SplashScreenState extends State<SplashScreen>
 
     Future.delayed(const Duration(seconds: 3), () {
       if (mounted) {
-        context.go(AppRoutes.language);
+        context.push(AppRoutes.language);
       }
     });
   }
