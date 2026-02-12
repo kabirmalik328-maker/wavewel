@@ -205,6 +205,24 @@ class AppTextStyles {
     fontFamily: fontFamily,
   );
   static TextStyle backToSignIn = bodyMedium;
+  static TextStyle backButton = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 16.sp,
+    fontWeight: FontWeight.w400,
+    color: AppColors.textSecondary,
+  );
+  static TextStyle authFooterQuestion = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 14.sp,
+    fontWeight: FontWeight.w400,
+    color: AppColors.textSecondary,
+  );
+  static TextStyle authFooterAction = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 16.sp,
+    fontWeight: FontWeight.w600,
+    color: AppColors.primaryGreen,
+  );
 
   // Language Selection Screen
   static TextStyle languageCode = bodyMedium.copyWith(
@@ -214,6 +232,24 @@ class AppTextStyles {
     fontWeight: FontWeight.w600,
   );
   static TextStyle languageOption = bodyMedium.copyWith(
+    color: AppColors.textSecondary,
+  );
+  static TextStyle languageScreenTitle = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 30.sp,
+    fontWeight: FontWeight.w700,
+    color: AppColors.textDark,
+  );
+  static TextStyle languageOptionTitle = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 17.sp,
+    fontWeight: FontWeight.w700,
+    color: AppColors.textPrimary,
+  );
+  static TextStyle languageOptionSubtitle = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 14.sp,
+    fontWeight: FontWeight.w400,
     color: AppColors.textSecondary,
   );
   static TextStyle selectedLanguage = bodyLarge.copyWith(

@@ -26,6 +26,7 @@ class AuthProvider extends ChangeNotifier {
   bool _obscurePasswordSignUp = true;
   bool _rememberMe = false;
   bool _acceptedTerms = false;
+  bool _isPasswordRecovery = false;
 
   String? get lastRoute => _lastRoute;
   bool get isLoading => _isLoading;
@@ -37,6 +38,7 @@ class AuthProvider extends ChangeNotifier {
   bool get obscurePasswordSignUp => _obscurePasswordSignUp;
   bool get rememberMe => _rememberMe;
   bool get acceptedTerms => _acceptedTerms;
+  bool get isPasswordRecovery => _isPasswordRecovery;
 
   // ✅ NEW: expose pending creds (for biometric enable flow)
   String? get pendingEmail => _pendingEmail;
@@ -52,10 +54,30 @@ class AuthProvider extends ChangeNotifier {
 
   void _listenToAuthChanges() {
     SupabaseService.auth.onAuthStateChange.listen((data) {
+      if (kDebugMode) {
+        debugPrint('Auth event: ${data.event}, user=${data.session?.user.email}');
+      }
+      
+      // Handle password recovery event
+      if (data.event == AuthChangeEvent.passwordRecovery) {
+        _isPasswordRecovery = true;
+        _user = data.session?.user;
+        notifyListeners();
+        return;
+      }
+      
       _user = data.session?.user;
-      if (_user != null) _oauthIntent = null;
+      if (_user != null) {
+        _oauthIntent = null;
+        _isPasswordRecovery = false;
+      }
       notifyListeners();
     });
+  }
+  
+  void clearPasswordRecoveryFlag() {
+    _isPasswordRecovery = false;
+    notifyListeners();
   }
 
   Future<void> _syncSessionOnStart() async {

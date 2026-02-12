@@ -41,12 +41,7 @@ class _LanguageSelectionScreenState extends State<LanguageSelectionScreen> {
                       SizedBox(height: 30.h),
                       Text(
                         AppStrings.chooseLanguage.tr(),
-                        style: AppTextStyles.heading1.copyWith(
-                          fontWeight: FontWeight.w700,
-                          fontFamily: AppTextStyles.fontFamily,
-                          fontSize: 30.sp,
-                          color: Color(0xFF2D2D2D),
-                        ),
+                        style: AppTextStyles.languageScreenTitle,
                         textAlign: TextAlign.center,
                       ),
 
@@ -172,7 +167,7 @@ class _LanguageOption extends StatelessWidget {
                       color: AppColors.signInGradientStart,
                       width: 1.8.w,
                     )
-                  : Border.all(color: Color(0xFFE2E8F0), width: 1.8.w),
+                  : Border.all(color: AppColors.cardBorderGray, width: 1.8.w),
               // two-layered shadows for selected state to match design
               boxShadow: isSelected
                   ? [
@@ -208,13 +203,13 @@ class _LanguageOption extends StatelessWidget {
                     borderRadius: BorderRadius.circular(12.r),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withOpacity(0.10),
+                        color: AppColors.black.withOpacity(0.10),
                         offset: Offset(0, 1.h),
                         blurRadius: 2.r,
                         spreadRadius: -1.r,
                       ),
                       BoxShadow(
-                        color: Colors.black.withOpacity(0.10),
+                        color: AppColors.black.withOpacity(0.10),
                         offset: Offset(0, 1.h),
                         blurRadius: 3.r,
                         spreadRadius: 0.r,
@@ -238,21 +233,11 @@ class _LanguageOption extends StatelessWidget {
                     children: [
                       Text(
                         title,
-                        style: AppTextStyles.bodyMedium.copyWith(
-                          fontWeight: FontWeight.w700,
-                          fontFamily: AppTextStyles.fontFamily,
-                          fontSize: 17.sp,
-                          color: AppColors.textPrimary,
-                        ),
+                        style: AppTextStyles.languageOptionTitle,
                       ),
                       Text(
                         subtitle,
-                        style: TextStyle(
-                          fontSize: 14.sp,
-                          fontWeight: FontWeight.w400,
-                          fontFamily: AppTextStyles.fontFamily,
-                          color: AppColors.textSecondary,
-                        ),
+                        style: AppTextStyles.languageOptionSubtitle,
                       ),
                     ],
                   ),

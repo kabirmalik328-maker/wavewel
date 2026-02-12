@@ -18,8 +18,8 @@ class SupabaseService {
   /// Initialize Supabase
   static Future<void> init() async {
     await Supabase.initialize(
-      url: 'https://dcmetrewawbdfhslhign.supabase.co',
-      anonKey: 'sb_publishable_VG4pYvPoOydbhPsYnvnghQ_M07znWKd',
+      url: 'https://pcufexqjjvmtwcsrqezt.supabase.co',
+      anonKey: 'sb_publishable_Jvz4wQLKChhbxV061Rjrcg_EKtr9gam',
       authOptions: const FlutterAuthClientOptions(
         authFlowType: AuthFlowType.pkce, // ✅ recommended for mobile OAuth
       ),

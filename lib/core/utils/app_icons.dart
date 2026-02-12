@@ -11,6 +11,7 @@ class AppIcons {
   static const IconData visibilityOffOutlined = Icons.visibility_off_outlined;
   static const IconData arrowForward = Icons.arrow_forward;
   static const IconData fingerprint = Icons.fingerprint;
+  static const IconData apple = Icons.apple;
   static const IconData arrowBack = Icons.arrow_back;
   static const IconData personOutline = Icons.person_outline;
   static const IconData language = Icons.language;
@@ -49,6 +50,8 @@ class AppIcons {
   static const IconData weeklyReport = Icons.show_chart;
   static const IconData deviceIcon = Icons.watch;
   static const IconData close = Icons.close;
+  static const IconData infoOutline = Icons.info_outline;
+  static const IconData verifiedUser = Icons.verified_user;
   
   // Profile & Settings Icons
   static const IconData settings = Icons.settings_outlined;

@@ -1,7 +1,8 @@
-// import 'package:afiawellness/core/utils/app_strings.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:afiawellness/core/utils/app_colors.dart';
-// import 'package:afiawellness/core/utils/app_text.dart';
+import 'package:afiawellness/core/utils/app_icons.dart';
+import 'package:afiawellness/core/utils/app_strings.dart';
 import 'package:afiawellness/core/utils/app_text_styles.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
@@ -51,7 +52,7 @@ class PasswordField extends StatelessWidget {
 
   const PasswordField({
     super.key,
-    this.hint = 'Password',
+    this.hint = AppStrings.password,
     this.controller,
   });
 
@@ -63,13 +64,13 @@ class PasswordField extends StatelessWidget {
         builder: (context, provider, child) {
           return AppTextField(
             controller: controller,
-            hint: hint,
+            hint: hint.tr(),
             obscure: provider.obscure,
             suffixIcon: IconButton(
               icon: Icon(
                 provider.obscure
-                    ? Icons.visibility_off_outlined
-                    : Icons.visibility_outlined,
+                    ? AppIcons.visibilityOffOutlined
+                    : AppIcons.visibilityOutlined,
                 size: 20.sp,
                 color: AppColors.textHint,
               ),

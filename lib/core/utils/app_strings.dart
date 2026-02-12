@@ -63,6 +63,19 @@ class AppStrings {
   static const String sendResetLink = 'send_reset_link';
   static const String resetLinkSent = 'reset_link_sent';
   static const String failed = 'failed';
+  static const String rememberedYourPassword = 'remembered_your_password';
+
+  // Update Password
+  static const String updatePassword = 'update_password';
+  static const String updatePasswordTitle = 'update_password_title';
+  static const String updatePasswordSubtitle = 'update_password_subtitle';
+  static const String newPassword = 'new_password';
+  static const String confirmPassword = 'confirm_password';
+  static const String enterPassword = 'enter_password';
+  static const String minEightCharacters = 'min_8_characters';
+  static const String passwordsDoNotMatch = 'passwords_do_not_match';
+  static const String passwordUpdated = 'password_updated';
+  static const String updatingPassword = 'updating_password';
   
   // Email Verification
   static const String checkYourEmail = 'check_your_email';
@@ -87,6 +100,25 @@ class AppStrings {
   static const String pleaseEnterEmailAndPassword = 'please_enter_email_and_password';
   static const String signInFailed = 'sign_in_failed';
   static const String biometricNotAvailable = 'biometric_not_available';
+
+  // Biometric Dialog
+  static const String scanning = 'scanning';
+  static const String scanningDescription = 'scanning_description';
+  static const String authenticated = 'authenticated';
+  static const String authenticatedDescription = 'authenticated_description';
+  static const String authenticationFailed = 'authentication_failed';
+  static const String authenticationFailedDescription =
+      'authentication_failed_description';
+
+    // Biometric Actions
+    static const String cancel = 'cancel';
+    static const String signInWithPassword = 'sign_in_with_password';
+    static const String usePasswordInstead = 'use_password_instead';
+    static const String biometricNoSavedCredentials =
+      'biometric_no_saved_credentials';
+    static const String biometricSignInFailed = 'biometric_sign_in_failed';
+    static const String loginSucceededNoSession =
+      'login_succeeded_no_session';
   
   // Error Messages
   static const String errorOccurred = 'error_occurred';
@@ -157,6 +189,7 @@ class AppStrings {
   static const String healthSharingRequest = 'health_sharing_request';
   static const String wantsToMonitorHealth = 'wants_to_monitor_health';
   static const String tapToRespond = 'tap_to_respond';
+  static const String healthSharingAccepted = 'health_sharing_request_accepted';
   static const String dailyGoalAchieved = 'daily_goal_achieved';
   static const String greatJobSteps = 'great_job_steps';
   static const String healthAlert = 'health_alert';
@@ -204,7 +237,4 @@ class AppStrings {
   static const String dangerZone = 'danger_zone';
   static const String deleteAccount = 'delete_account';
 
-  static get rememberedYourPassword => null;
-
-  static get biometricLogin => null;
 }

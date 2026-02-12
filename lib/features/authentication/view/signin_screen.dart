@@ -1,5 +1,6 @@
 import 'package:afiawellness/core/services/supabase_service.dart';
 import 'package:afiawellness/core/utils/app_images.dart';
+import 'package:afiawellness/features/authentication/view/forgot_password_screen.dart';
 import 'package:afiawellness/features/authentication/view/widgets/app_logo_widget.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -51,6 +52,22 @@ class _SignInScreenState extends State<SignInScreen> {
   @override
   Widget build(BuildContext context) {
     final authProvider = context.watch<AuthProvider>();
+
+    // ✅ Handle password recovery event
+    if (authProvider.isPasswordRecovery) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          authProvider.clearPasswordRecoveryFlag();
+          context.go(AppRoutes.updatePassword);
+        }
+      });
+    }
+    // ✅ Handle OAuth authentication
+    else if (authProvider.isAuthenticated && authProvider.user != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) context.go(AppRoutes.home);
+      });
+    }
 
     if (authProvider.errorMessage == null) {
       _snackShown = false;
@@ -184,8 +201,9 @@ class _SignInScreenState extends State<SignInScreen> {
                           ),
                           const Spacer(),
                           TextButton(
-                            onPressed: () =>
-                                context.push(AppRoutes.forgotPassword),
+                            onPressed: () => GoRouter.of(
+                              context,
+                            ).push(AppRoutes.forgotPassword),
                             child: Text(
                               AppStrings.forgotPassword.tr(),
                               style: AppTextStyles.link,

@@ -1,10 +1,23 @@
+import 'package:afiawellness/core/components/animated_fade_slide.dart';
+import 'package:afiawellness/core/components/custom_text_field.dart';
+import 'package:afiawellness/core/components/gradient_button.dart';
+import 'package:afiawellness/core/components/responsive_scaffold.dart';
+import 'package:afiawellness/core/services/supabase_service.dart';
+import 'package:afiawellness/core/utils/app_images.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+import 'package:easy_localization/easy_localization.dart';
 
 import '../../../core/config/app_routes.dart';
 import '../../../core/utils/app_colors.dart';
+import '../../../core/utils/app_strings.dart';
+import '../../../core/utils/app_icons.dart';
 import '../viewmodel/auth_provider.dart';
+import 'widgets/app_logo_widget.dart';
+import 'widgets/auth_header_widget.dart';
 
 class UpdatePasswordScreen extends StatefulWidget {
   const UpdatePasswordScreen({super.key});
@@ -25,80 +38,185 @@ class _UpdatePasswordScreenState extends State<UpdatePasswordScreen> {
     super.dispose();
   }
 
+  void _showSnackBar(String message, {Color? bgColor}) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        backgroundColor: bgColor ?? AppColors.error,
+      ),
+    );
+  }
+
+  Future<void> _onUpdatePressed() async {
+    if (!(_formKey.currentState?.validate() ?? false)) return;
+
+    final authProvider = context.read<AuthProvider>();
+
+    final ok = await authProvider.updatePassword(_pass1.text);
+
+    if (!context.mounted) return;
+
+    if (ok) {
+      _showSnackBar(
+        AppStrings.passwordUpdated.tr(),
+        bgColor: AppColors.primaryGreen,
+      );
+      
+      // Wait a bit to show success message
+      await Future.delayed(const Duration(seconds: 1));
+      
+      if (!context.mounted) return;
+      
+      // Sign out the user so they must login with new password
+      await SupabaseService.signOut();
+      
+      if (!context.mounted) return;
+      
+      // Navigate to signin for user to login with new password
+      context.go(AppRoutes.signin);
+    } else {
+      _showSnackBar(
+        authProvider.errorMessage ?? AppStrings.failed.tr(),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    final auth = context.watch<AuthProvider>();
+    final authProvider = context.watch<AuthProvider>();
 
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Update Password'),
-      ),
-      body: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Form(
-          key: _formKey,
-          child: Column(
-            children: [
-              TextFormField(
-                controller: _pass1,
-                obscureText: true,
-                decoration: const InputDecoration(labelText: 'New password'),
-                validator: (v) {
-                  if (v == null || v.isEmpty) return 'Enter password';
-                  if (v.length < 8) return 'Min 8 characters';
-                  return null;
-                },
-              ),
-              const SizedBox(height: 12),
-              TextFormField(
-                controller: _pass2,
-                obscureText: true,
-                decoration: const InputDecoration(labelText: 'Confirm password'),
-                validator: (v) {
-                  if (v == null || v.isEmpty) return 'Confirm password';
-                  if (v != _pass1.text) return 'Passwords do not match';
-                  return null;
-                },
-              ),
-              const SizedBox(height: 16),
-              ElevatedButton(
-                onPressed: auth.isLoading
-                    ? null
-                    : () async {
-                        if (!_formKey.currentState!.validate()) return;
+    return OrientationBuilder(
+      builder: (context, orientation) {
+        return SafeArea(
+          child: ResponsiveScaffold(
+            backgroundColor: AppColors.backgroundColor,
+            body: SingleChildScrollView(
+              padding: EdgeInsets.symmetric(horizontal: 24.w),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  SizedBox(height: 24.h),
 
-                        final ok = await auth.updatePassword(_pass1.text);
+                  AppFadeSlide(
+                    child: const Center(child: AppLogoWidget(showText: true)),
+                  ),
 
-                        if (!context.mounted) return;
+                  SizedBox(height: 32.h),
 
-                        if (ok) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text('Password updated'),
-                              backgroundColor: AppColors.primaryGreen,
+                  AuthHeaderWidget(
+                    title: AppStrings.updatePasswordTitle,
+                    subtitle: AppStrings.updatePasswordSubtitle,
+                  ),
+
+                  SizedBox(height: 32.h),
+
+                  Form(
+                    key: _formKey,
+                    autovalidateMode: AutovalidateMode.onUserInteraction,
+                    child: Column(
+                      children: [
+                        CustomTextField(
+                          label: AppStrings.newPassword.tr(),
+                          hint: AppStrings.enterPassword.tr(),
+                          controller: _pass1,
+                          obscureText: authProvider.obscurePasswordSignUp,
+                          keyboardType: TextInputType.visiblePassword,
+                          textInputAction: TextInputAction.next,
+                          autofillHints: const [AutofillHints.newPassword],
+                          prefixIcon: Padding(
+                            padding: EdgeInsets.all(14.w),
+                            child: SvgPicture.asset(
+                              AppImages.lock,
+                              width: 18.w,
+                              height: 18.h,
+                              colorFilter: const ColorFilter.mode(
+                                AppColors.textHint,
+                                BlendMode.srcIn,
+                              ),
                             ),
-                          );
-                          context.push(AppRoutes.home);
-                        } else {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(auth.errorMessage ?? 'Failed'),
-                              backgroundColor: AppColors.error,
+                          ),
+                          suffixIcon: IconButton(
+                            icon: Icon(
+                              authProvider.obscurePasswordSignUp
+                                  ? AppIcons.visibilityOutlined
+                                  : AppIcons.visibilityOffOutlined,
+                              color: AppColors.textHint,
                             ),
-                          );
-                        }
-                      },
-                child: Text(auth.isLoading ? 'Updating...' : 'Update password'),
+                            onPressed: authProvider.toggleObscurePasswordSignUp,
+                          ),
+                          validator: (v) {
+                            if (v == null || v.trim().isEmpty) {
+                              return AppStrings.pleaseEnterPassword.tr();
+                            }
+                            if (v.length < 8) {
+                              return AppStrings.minEightCharacters.tr();
+                            }
+                            return null;
+                          },
+                        ),
+
+                        SizedBox(height: 16.h),
+
+                        CustomTextField(
+                          label: AppStrings.confirmPassword.tr(),
+                          hint: AppStrings.confirmPassword.tr(),
+                          controller: _pass2,
+                          obscureText: true,
+                          keyboardType: TextInputType.visiblePassword,
+                          textInputAction: TextInputAction.done,
+                          autofillHints: const [AutofillHints.newPassword],
+                          onFieldSubmitted: (_) async {
+                            if (authProvider.isLoading) return;
+                            await _onUpdatePressed();
+                          },
+                          prefixIcon: Padding(
+                            padding: EdgeInsets.all(14.w),
+                            child: SvgPicture.asset(
+                              AppImages.lock,
+                              width: 18.w,
+                              height: 18.h,
+                              colorFilter: const ColorFilter.mode(
+                                AppColors.textHint,
+                                BlendMode.srcIn,
+                              ),
+                            ),
+                          ),
+                          validator: (v) {
+                            if (v == null || v.trim().isEmpty) {
+                              return AppStrings.confirmPassword.tr();
+                            }
+                            if (v != _pass1.text) {
+                              return AppStrings.passwordsDoNotMatch.tr();
+                            }
+                            return null;
+                          },
+                        ),
+
+                        SizedBox(height: 24.h),
+
+                        AppFadeSlide(
+                          delay: const Duration(milliseconds: 140),
+                          child: GradientButton(
+                            text: AppStrings.updatePassword.tr(),
+                            isLoading: authProvider.isLoading,
+                            gradient: AppColors.signInGradient,
+                            onPressed: () async {
+                              if (authProvider.isLoading) return;
+                              await _onUpdatePressed();
+                            },
+                          ),
+                        ),
+
+                        SizedBox(height: 24.h),
+                      ],
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(height: 8),
-              TextButton(
-                onPressed: () => context.push(AppRoutes.signin),
-                child: const Text('Back to Sign In'),
-              )
-            ],
+            ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }

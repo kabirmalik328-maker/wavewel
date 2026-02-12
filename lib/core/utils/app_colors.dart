@@ -23,6 +23,7 @@ class AppColors {
   // Icon Colors
   static const Color iconGreen = Color(0xFF00BFA6);
   static const Color iconBlue = Color(0xFF5B9FED);
+  static const Color globeIconGreen = Color(0xFF009966);
 
   // Button Colors
   static const Color buttonGradientStart = Color(0xFF1ABC9C);
@@ -32,6 +33,7 @@ class AppColors {
   // Border Colors
   static const Color borderLight = Color(0xFFE8E8E8);
   static const Color borderGreen = Color(0xFF00BFA6);
+  static const Color socialButtonBorder = Color(0xFFE5E7EB);
 
   // Success/Error Colors
   static const Color success = Color(0xFF00BFA6);

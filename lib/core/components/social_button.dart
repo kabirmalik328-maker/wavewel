@@ -29,7 +29,7 @@ class SocialButton extends StatelessWidget {
         borderRadius: BorderRadius.circular(16.r),
         border: Border.all(
           color: backgroundColor == AppColors.white
-              ? const Color(0xFFE5E7EB)
+              ? AppColors.socialButtonBorder
               : Colors.transparent,
           width: 0.6.w,
         ),

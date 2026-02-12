@@ -6,6 +6,7 @@ import 'package:afiawellness/core/config/app_routes.dart';
 import 'package:afiawellness/core/utils/app_colors.dart';
 import 'package:afiawellness/core/utils/app_images.dart';
 import 'package:afiawellness/core/utils/app_strings.dart';
+import 'package:afiawellness/core/utils/app_text_styles.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -49,7 +50,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   }
 
   Future<void> _onResetPressed() async {
-    if (!_formKey.currentState!.validate()) return;
+    if (!(_formKey.currentState?.validate() ?? false)) return;
 
     final authProvider = context.read<AuthProvider>();
 
@@ -79,28 +80,27 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
             body: SingleChildScrollView(
               padding: EdgeInsets.symmetric(horizontal: 24.w),
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   SizedBox(height: 24.h),
 
-                  BackButtonWidget(
-                    text: AppStrings.backToSignIn.tr(),
-                    onTap: () => context.push(AppRoutes.signin),
-                  ),
-
-                  SizedBox(height: 32.h),
-
-                  AppFadeSlide(
-                    child: const Center(
-                      child: AppLogoWidget(showText: true),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: BackButtonWidget(
+                      text: AppStrings.backToSignIn,
+                      onTap: () => Navigator.of(context).pop(),
                     ),
                   ),
-
+                  SizedBox(height: 24.h),
+                  AppFadeSlide(
+                    child: const Center(child: AppLogoWidget(showText: true)),
+                  ),
+                  
                   SizedBox(height: 32.h),
 
                   AuthHeaderWidget(
-                    title: AppStrings.forgotPassword.tr(),
-                    subtitle: AppStrings.enterYourEmailToResetPassword.tr(),
+                    title: AppStrings.forgotPassword,
+                    subtitle: AppStrings.enterYourEmailToResetPassword,
                   ),
 
                   SizedBox(height: 32.h),
@@ -159,8 +159,11 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                           children: [
                             Text(AppStrings.rememberedYourPassword.tr()),
                             TextButton(
-                              onPressed: () => context.push(AppRoutes.signin),
-                              child: Text(AppStrings.signIn.tr()),
+                              onPressed: () => Navigator.of(context).pop(),
+                              child: Text(
+                                AppStrings.signIn.tr(),
+                                style: AppTextStyles.link,
+                              ),
                             ),
                           ],
                         ),

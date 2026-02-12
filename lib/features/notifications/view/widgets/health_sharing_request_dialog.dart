@@ -233,7 +233,7 @@ class HealthSharingRequestDialog extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Icon(
-                        Icons.info_outline,
+                        AppIcons.infoOutline,
                         color: AppColors.attentionOrange,
                         size: 18.sp,
                       ),
@@ -273,7 +273,7 @@ class HealthSharingRequestDialog extends StatelessWidget {
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Icon(
-                              Icons.close,
+                              AppIcons.close,
                               color: AppColors.textPrimary,
                               size: 20.sp,
                             ),
@@ -301,7 +301,9 @@ class HealthSharingRequestDialog extends StatelessWidget {
                           // Show success message
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
-                              content: Text('Health sharing request accepted'),
+                              content: Text(
+                                AppStrings.healthSharingAccepted.tr(),
+                              ),
                               backgroundColor: AppColors.stableGreen,
                             ),
                           );

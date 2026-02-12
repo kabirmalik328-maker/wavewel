@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:easy_localization/easy_localization.dart';
+import '../utils/app_icons.dart';
+import '../utils/app_strings.dart';
 import '../utils/app_colors.dart';
 import '../utils/app_text_styles.dart';
 
@@ -60,7 +62,7 @@ class BiometricDialog extends StatelessWidget {
       case BiometricState.scanning:
         backgroundColor = AppColors.lightBlueBackground;
         icon = Icon(
-          Icons.fingerprint,
+          AppIcons.fingerprint,
           size: 50.sp,
           color: AppColors.primaryBlue,
         );
@@ -68,7 +70,7 @@ class BiometricDialog extends StatelessWidget {
       case BiometricState.success:
         backgroundColor = AppColors.lightGreenBackground;
         icon = Icon(
-          Icons.verified_user,
+          AppIcons.verifiedUser,
           size: 50.sp,
           color: AppColors.primaryGreen,
         );
@@ -76,7 +78,7 @@ class BiometricDialog extends StatelessWidget {
       case BiometricState.failed:
         backgroundColor = AppColors.lightRedBackground;
         icon = Icon(
-          Icons.fingerprint,
+          AppIcons.fingerprint,
           size: 50.sp,
           color: AppColors.error,
         );
@@ -98,13 +100,13 @@ class BiometricDialog extends StatelessWidget {
     String title;
     switch (state) {
       case BiometricState.scanning:
-        title = 'scanning'.tr();
+        title = AppStrings.scanning.tr();
         break;
       case BiometricState.success:
-        title = 'authenticated'.tr();
+        title = AppStrings.authenticated.tr();
         break;
       case BiometricState.failed:
-        title = 'authentication_failed'.tr();
+        title = AppStrings.authenticationFailed.tr();
         break;
     }
 
@@ -119,13 +121,13 @@ class BiometricDialog extends StatelessWidget {
     String description;
     switch (state) {
       case BiometricState.scanning:
-        description = 'scanning_description'.tr();
+        description = AppStrings.scanningDescription.tr();
         break;
       case BiometricState.success:
-        description = 'authenticated_description'.tr();
+        description = AppStrings.authenticatedDescription.tr();
         break;
       case BiometricState.failed:
-        description = 'authentication_failed_description'.tr();
+        description = AppStrings.authenticationFailedDescription.tr();
         break;
     }
 
@@ -164,7 +166,7 @@ class BiometricDialog extends StatelessWidget {
                   ),
                 ),
                 child: Text(
-                  'cancel'.tr(),
+                  AppStrings.cancel.tr(),
                   style: AppTextStyles.bodyMedium,
                 ),
               ),
@@ -173,7 +175,7 @@ class BiometricDialog extends StatelessWidget {
             TextButton(
               onPressed: onUsePassword,
               child: Text(
-                'sign_in_with_password'.tr(),
+                AppStrings.signInWithPassword.tr(),
                 style: AppTextStyles.link,
               ),
             ),
@@ -200,7 +202,7 @@ class BiometricDialog extends StatelessWidget {
                   ),
                 ),
                 child: Text(
-                  'try_again'.tr(),
+                  AppStrings.tryAgain.tr(),
                   style: AppTextStyles.button,
                 ),
               ),
@@ -209,7 +211,7 @@ class BiometricDialog extends StatelessWidget {
             TextButton(
               onPressed: onUsePassword,
               child: Text(
-                'use_password_instead'.tr(),
+                AppStrings.usePasswordInstead.tr(),
                 style: AppTextStyles.link,
               ),
             ),
@@ -220,7 +222,7 @@ class BiometricDialog extends StatelessWidget {
         return TextButton(
           onPressed: onUsePassword,
           child: Text(
-            'sign_in_with_password'.tr(),
+            AppStrings.signInWithPassword.tr(),
             style: AppTextStyles.link,
           ),
         );

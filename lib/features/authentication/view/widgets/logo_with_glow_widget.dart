@@ -2,9 +2,11 @@ import 'package:afiawellness/core/utils/app_images.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:provider/provider.dart';
 import '../../../../core/utils/app_colors.dart';
+import '../../viewmodel/logo_glow_provider.dart';
 
-class LogoWithGlowWidget extends StatefulWidget {
+class LogoWithGlowWidget extends StatelessWidget {
   final double size;
   final double blurRadius;
   final double spreadRadius;
@@ -17,83 +19,50 @@ class LogoWithGlowWidget extends StatefulWidget {
   });
 
   @override
-  State<LogoWithGlowWidget> createState() => _LogoWithGlowWidgetState();
-}
-
-class _LogoWithGlowWidgetState extends State<LogoWithGlowWidget>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller;
-  late final Animation<double> _rotation;
-  late final Animation<double> _translation;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 3000),
-    )..repeat();
-
-    _rotation = TweenSequence<double>([
-      TweenSequenceItem(tween: Tween(begin: 0.0, end: -0.15), weight: 20),
-      TweenSequenceItem(tween: Tween(begin: -0.15, end: 0.15), weight: 30),
-      TweenSequenceItem(tween: Tween(begin: 0.15, end: -0.08), weight: 20),
-      TweenSequenceItem(tween: Tween(begin: -0.08, end: 0.0), weight: 30),
-    ]).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut));
-
-    _translation = TweenSequence<double>([
-      TweenSequenceItem(tween: Tween(begin: 0.0, end: -2.0), weight: 20),
-      TweenSequenceItem(tween: Tween(begin: -2.0, end: 2.0), weight: 30),
-      TweenSequenceItem(tween: Tween(begin: 2.0, end: -1.0), weight: 20),
-      TweenSequenceItem(tween: Tween(begin: -1.0, end: 0.0), weight: 30),
-    ]).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut));
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final size = widget.size;
-    return OrientationBuilder(
-      builder: (context, orientation) {
-        return AnimatedBuilder(
-          animation: _controller,
-          builder: (context, child) {
-            return Transform.translate(
-              offset: Offset(_translation.value.w, 0),
-              child: Transform.rotate(
-                angle: _rotation.value,
+    return ChangeNotifierProvider(
+      create: (_) => LogoGlowProvider(),
+      child: Consumer<LogoGlowProvider>(
+        builder: (context, provider, child) {
+          return OrientationBuilder(
+            builder: (context, orientation) {
+              return AnimatedBuilder(
+                animation: provider.controller,
+                builder: (context, animatedChild) {
+                  return Transform.translate(
+                    offset: Offset(provider.translation.value.w, 0),
+                    child: Transform.rotate(
+                      angle: provider.rotation.value,
+                      child: animatedChild,
+                    ),
+                  );
+                },
                 child: child,
+              );
+            },
+          );
+        },
+        child: Container(
+          width: size.w,
+          height: size.h,
+          padding: EdgeInsets.all(16.w),
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.primaryGreen.withAlpha(30),
+                blurRadius: blurRadius.r,
+                spreadRadius: spreadRadius.r,
               ),
-            );
-          },
-          child: Container(
-            width: size.w,
-            height: size.h,
-            padding: EdgeInsets.all(16.w),
-            decoration: BoxDecoration(
-              // color: AppColors.white,
-              shape: BoxShape.circle,
-              boxShadow: [
-                BoxShadow(
-                  color: AppColors.primaryGreen.withAlpha(30),
-                  blurRadius: widget.blurRadius.r,
-                  spreadRadius: widget.spreadRadius.r,
-                ),
-              ],
-            ),
-            child: SvgPicture.asset(
-              AppImages.logo,
-              fit: BoxFit.contain,
-              color: const Color(0xff27AE60),
-            ),
+            ],
           ),
-        );
-      },
+          child: SvgPicture.asset(
+            AppImages.logo,
+            fit: BoxFit.contain,
+            color: AppColors.primaryGreen,
+          ),
+        ),
+      ),
     );
   }
 }

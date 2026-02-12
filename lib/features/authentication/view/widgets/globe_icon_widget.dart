@@ -42,7 +42,7 @@ class GlobeIconWidget extends StatelessWidget {
                 AppImages.global,
                 fit: BoxFit.contain,
                 colorFilter: const ColorFilter.mode(
-                  Color(0xff009966),
+                  AppColors.globeIconGreen,
                   BlendMode.srcIn,
                 ),
               ),

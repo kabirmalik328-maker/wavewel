@@ -24,23 +24,13 @@ class AuthFooterWidget extends StatelessWidget {
           children: [
             Text(
               questionText.tr(),
-              style: TextStyle(
-                fontFamily: AppTextStyles.fontFamily,
-                fontSize: 14.sp,
-                fontWeight: FontWeight.w400,
-                color: Color(0xff6B7280)
-              ),
+              style: AppTextStyles.authFooterQuestion,
             ),
             TextButton(
               onPressed: onActionTap,
               child: Text(
                 actionText.tr(),
-                style: TextStyle(
-                  fontFamily: AppTextStyles.fontFamily,
-                  fontSize: 16.sp,
-                  fontWeight: FontWeight.w600,
-                  color: Color(0xff27AE60)
-                ),
+                style: AppTextStyles.authFooterAction,
               ),
             ),
           ],

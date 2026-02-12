@@ -59,9 +59,6 @@ class MyApp extends StatelessWidget {
             ChangeNotifierProvider(create: (_) => NotificationProvider()),
             ChangeNotifierProvider(create: (_) => ProfileProvider()),
             ChangeNotifierProvider(create: (_) => AccountSettingsProvider()),
-            ChangeNotifierProvider(create: (_) => BiometricProvider()),
-            ChangeNotifierProvider(create: (_) => BiometricProvider()),
-            ChangeNotifierProvider(create: (_) => AuthProvider()),
           ],
           child: MaterialApp.router(
             debugShowCheckedModeBanner: false,

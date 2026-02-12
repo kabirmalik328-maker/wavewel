@@ -2,12 +2,14 @@ import 'dart:async';
 
 import 'package:afiawellness/features/authentication/view/auth_callback_screen.dart';
 import 'package:afiawellness/features/authentication/view/email_verification_screen.dart';
+import 'package:afiawellness/features/authentication/view/forgot_password_screen.dart';
 import 'package:afiawellness/features/authentication/view/language_selection_screen.dart';
 import 'package:afiawellness/features/authentication/view/loading_screen.dart';
 import 'package:afiawellness/features/authentication/view/onboarding_screen.dart';
 import 'package:afiawellness/features/authentication/view/signin_screen.dart';
 import 'package:afiawellness/features/authentication/view/signup_screen.dart';
 import 'package:afiawellness/features/authentication/view/splash_screen.dart';
+import 'package:afiawellness/features/authentication/view/update_password_screen.dart';
 import 'package:afiawellness/features/home/view/home_screen.dart';
 import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
@@ -95,6 +97,14 @@ class AppRouter {
         path: AppRoutes.home,
         builder: (context, state) => const HomeScreen(),
       ),
+      GoRoute(
+        path: AppRoutes.forgotPassword,
+        builder: (context, state) => const ForgotPasswordScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.updatePassword,
+        builder: (context, state) => const UpdatePasswordScreen(),
+      ),
     ],
 
     redirect: (context, state) {
@@ -116,7 +126,9 @@ class AppRouter {
           currentPath == AppRoutes.onboarding ||
           currentPath == AppRoutes.signin ||
           currentPath == AppRoutes.signup ||
-          currentPath == AppRoutes.emailVerification;
+          currentPath == AppRoutes.emailVerification ||
+          currentPath == AppRoutes.forgotPassword ||
+          currentPath == AppRoutes.updatePassword;
 
       // Auth screens where logged-in user should not stay
       final isAuthScreen =
@@ -132,6 +144,7 @@ class AppRouter {
       }
 
       // ✅ FIX #2: If authenticated, never stay on auth screens -> HOME
+      // EXCEPT: Allow updatePassword even when authenticated (for password recovery)
       if (isAuthenticated && isAuthScreen) {
         return AppRoutes.home;
       }

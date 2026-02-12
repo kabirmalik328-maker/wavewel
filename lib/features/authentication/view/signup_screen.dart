@@ -55,6 +55,22 @@ class _SignUpScreenState extends State<SignUpScreen> {
   Widget build(BuildContext context) {
     final authProvider = context.watch<AuthProvider>();
 
+    // ✅ Handle password recovery event
+    if (authProvider.isPasswordRecovery) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          authProvider.clearPasswordRecoveryFlag();
+          context.go(AppRoutes.updatePassword);
+        }
+      });
+    }
+    // ✅ Handle OAuth authentication
+    else if (authProvider.isAuthenticated && authProvider.user != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) context.go(AppRoutes.home);
+      });
+    }
+
     return OrientationBuilder(
       builder: (context, orientation) {
         return SafeArea(
