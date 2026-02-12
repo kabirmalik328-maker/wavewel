@@ -5,6 +5,7 @@ import '../../../../core/utils/app_colors.dart';
 import '../../../../core/utils/app_text_styles.dart';
 import '../../../../core/utils/app_strings.dart';
 import '../../viewmodel/home_provider.dart';
+import '../../model/family_member.dart';
 import 'family_member_card.dart';
 import 'legend_item.dart';
 
@@ -20,40 +21,66 @@ class FamilyCircleSection extends StatelessWidget {
   Widget build(BuildContext context) {
     return OrientationBuilder(
       builder: (context, orientation) {
-        return Column(
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  AppStrings.familyCircle.tr(),
-                  style: AppTextStyles.sectionTitle,
-                ),
-                Text(AppStrings.viewAll.tr(), style: AppTextStyles.viewAllLink),
-              ],
-            ),
-            SizedBox(height: 12.h),
-            Row(
-              children: [
-                LegendItem(
-                  color: AppColors.stableGreen,
-                  label: AppStrings.stable.tr(),
-                ),
-                SizedBox(width: 16.w),
-                LegendItem(
-                  color: AppColors.needsAttentionOrange,
-                  label: AppStrings.attentionCount.tr(),
-                ),
-              ],
-            ),
-            SizedBox(height: 12.h),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
-              children: provider.familyMembers.map((member) {
-                return FamilyMemberCard(member: member);
-              }).toList(),
-            ),
-          ],
+        // Compute counts for legend
+        final stableCount = provider.familyMembers
+            .where((m) => m.status == HealthStatus.stable)
+            .length;
+        final attentionCount = provider.familyMembers
+            .where((m) => m.status == HealthStatus.needsAttention)
+            .length;
+
+        return Container(
+          padding: EdgeInsets.all(16.w),
+          decoration: BoxDecoration(
+            color: AppColors.white,
+            borderRadius: BorderRadius.circular(16.r),
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.shadowLight,
+                blurRadius: 12.r,
+                offset: Offset(0, 6.h),
+              ),
+            ],
+          ),
+          child: Column(
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    AppStrings.familyCircle.tr(),
+                    style: AppTextStyles.sectionTitle,
+                  ),
+                  Text(AppStrings.viewAll.tr(), style: AppTextStyles.viewAllLink),
+                ],
+              ),
+
+              SizedBox(height: 12.h),
+
+              Row(
+                children: [
+                  LegendItem(
+                    color: AppColors.stableGreen,
+                    label: '\$stableCount ${AppStrings.stable.tr()}',
+                  ),
+                  SizedBox(width: 16.w),
+                  LegendItem(
+                    color: AppColors.needsAttentionOrange,
+                    label: '\$attentionCount ${AppStrings.attention.tr()}',
+                  ),
+                ],
+              ),
+
+              SizedBox(height: 12.h),
+
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceAround,
+                children: provider.familyMembers.map((member) {
+                  return FamilyMemberCard(member: member);
+                }).toList(),
+              ),
+            ],
+          ),
         );
       },
     );

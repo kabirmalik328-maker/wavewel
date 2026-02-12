@@ -187,6 +187,9 @@
   
   "sign_out": "سائن آؤٹ",
   "account_settings": "اکاؤنٹ کی ترتیبات",
+  "biometric_auth": "بایومیٹرک تصدیق",
+  "enable_fingerprint_login": "فنگر پرنٹ لاگ ان فعال کریں",
+  "please_select_language": "براہ کرم ایک زبان منتخب کریں",
   
   "personal_information": "ذاتی معلومات",
   "name": "نام",

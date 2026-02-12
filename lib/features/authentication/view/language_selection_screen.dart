@@ -1,4 +1,6 @@
+import 'package:afiawellness/core/utils/app_icons.dart';
 import 'package:afiawellness/core/utils/app_images.dart';
+import 'package:afiawellness/core/utils/app_responsive.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -11,6 +13,7 @@ import '../../../core/utils/app_strings.dart';
 import '../../../core/config/app_routes.dart';
 import '../../../core/components/animated_fade_slide.dart';
 import '../../../core/components/responsive_scaffold.dart';
+import '../../../core/components/gradient_button.dart';
 import '../viewmodel/language_provider.dart';
 import 'widgets/globe_icon_widget.dart';
 
@@ -64,15 +67,9 @@ class _LanguageSelectionScreenState extends State<LanguageSelectionScreen> {
                             isSelected:
                                 languageProvider.selectedLanguage == 'en',
                             onTap: () async {
-                              if (languageProvider.selectedLanguage == 'en') {
-                                // Already selected, proceed to next screen
-                                await context.setLocale(const Locale('en'));
-                                if (!mounted) return;
-                                context.push(AppRoutes.loading);
-                              } else {
-                                // First click - just select
-                                await languageProvider.setLanguage('en');
-                              }
+                              // Select and apply immediately (no navigation)
+                              await languageProvider.setLanguage('en');
+                              await context.setLocale(const Locale('en'));
                             },
                           );
                         },
@@ -108,16 +105,65 @@ class _LanguageSelectionScreenState extends State<LanguageSelectionScreen> {
                             isSelected:
                                 languageProvider.selectedLanguage == 'ar',
                             onTap: () async {
-                              if (languageProvider.selectedLanguage == 'ar') {
-                                // Already selected, proceed to next screen
-                                await context.setLocale(const Locale('ar'));
-                                if (!mounted) return;
-                                context.push(AppRoutes.loading);
-                              } else {
-                                // First click - just select
-                                await languageProvider.setLanguage('ar');
-                              }
+                              // Select and apply immediately (no navigation)
+                              await languageProvider.setLanguage('ar');
+                              await context.setLocale(const Locale('ar'));
                             },
+                          );
+                        },
+                      ),
+                      SizedBox(height: 28.h),
+
+                      // Next button — applies selected language and proceeds
+                      Consumer<LanguageProvider>(
+                        builder: (context, languageProvider, child) {
+                          return AppFadeSlide(
+                            delay: const Duration(milliseconds: 120),
+                            child: GradientButton(
+                              text: AppStrings.next.tr(),
+                              iconTrailing: true,
+                              icon: Icon(
+                                AppIcons.arrowForward,
+                                color: AppColors.white,
+                                size: AppResponsive.getIconSize(context, 20.sp),
+                              ),
+                              gradient: AppColors.signInGradient,
+                              boxShadow: [
+                                BoxShadow(
+                                  color: AppColors.signInShadow.withOpacity(
+                                    0.20,
+                                  ),
+                                  offset: Offset(0, 4.h),
+                                  blurRadius: 6.r,
+                                  spreadRadius: -4.r,
+                                ),
+                                BoxShadow(
+                                  color: AppColors.signInShadow.withOpacity(
+                                    0.20,
+                                  ),
+                                  offset: Offset(0, 10.h),
+                                  blurRadius: 15.r,
+                                  spreadRadius: -3.r,
+                                ),
+                              ],
+                              onPressed: () async {
+                                final selected =
+                                    languageProvider.selectedLanguage;
+                                if (selected == 'en' || selected == 'ar') {
+                                  // already applied on tap; just navigate
+                                  if (!mounted) return;
+                                  context.push(AppRoutes.loading);
+                                } else {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text(
+                                        'please_select_language'.tr(),
+                                      ),
+                                    ),
+                                  );
+                                }
+                              },
+                            ),
                           );
                         },
                       ),
@@ -231,10 +277,7 @@ class _LanguageOption extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        title,
-                        style: AppTextStyles.languageOptionTitle,
-                      ),
+                      Text(title, style: AppTextStyles.languageOptionTitle),
                       Text(
                         subtitle,
                         style: AppTextStyles.languageOptionSubtitle,

@@ -18,7 +18,6 @@ import '../../../core/utils/app_icons.dart';
 import '../viewmodel/home_provider.dart';
 import '../../menu/view/menu_drawer.dart';
 import '../../notifications/view/notifications_drawer.dart';
-import '../../profile/view/profile_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -41,11 +40,6 @@ class _HomeScreenContent extends StatelessWidget {
       builder: (context, orientation) {
         return Consumer<HomeProvider>(
           builder: (context, provider, child) {
-            // Handle navigation based on bottom nav index
-            if (provider.selectedBottomNavIndex == 0) {
-              return const ProfileScreen();
-            }
-
             return SafeArea(
               child: Scaffold(
                 backgroundColor: AppColors.backgroundColor,

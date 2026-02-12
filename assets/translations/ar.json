@@ -193,6 +193,9 @@
   
   "sign_out": "تسجيل الخروج",
   "account_settings": "إعدادات الحساب",
+  "biometric_auth": "المصادقة البيومترية",
+  "enable_fingerprint_login": "تمكين تسجيل الدخول ببصمة الإصبع",
+  "please_select_language": "يرجى اختيار لغة",
   
   "personal_information": "المعلومات الشخصية",
   "name": "الاسم",

@@ -35,8 +35,8 @@ class HomeFloatingActionButton extends StatelessWidget {
               child: Center(
                 child: SvgPicture.asset(
                   AppImages.logo,
-                  width: 32.w,
-                  height: 32.h,
+                  width: 28.w,
+                  height: 28.h,
                   colorFilter: const ColorFilter.mode(
                     Colors.white,
                     BlendMode.srcIn,

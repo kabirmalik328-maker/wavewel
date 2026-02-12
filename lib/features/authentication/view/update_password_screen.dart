@@ -200,6 +200,20 @@ class _UpdatePasswordScreenState extends State<UpdatePasswordScreen> {
                             text: AppStrings.updatePassword.tr(),
                             isLoading: authProvider.isLoading,
                             gradient: AppColors.signInGradient,
+                            boxShadow: [
+                              BoxShadow(
+                                color: AppColors.signInShadow.withOpacity(0.20),
+                                offset: Offset(0, 4.h),
+                                blurRadius: 6.r,
+                                spreadRadius: -4.r,
+                              ),
+                              BoxShadow(
+                                color: AppColors.signInShadow.withOpacity(0.20),
+                                offset: Offset(0, 10.h),
+                                blurRadius: 15.r,
+                                spreadRadius: -3.r,
+                              ),
+                            ],
                             onPressed: () async {
                               if (authProvider.isLoading) return;
                               await _onUpdatePressed();

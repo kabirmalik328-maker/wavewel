@@ -68,4 +68,33 @@ class SupabaseService {
   static Future<void> signOut() async {
     await auth.signOut();
   }
+
+  /// Upsert profile row in 'profiles' table.
+  /// Expects a `profiles` table with primary key `id` (user id).
+  static Future<void> upsertProfile({
+    required String id,
+    String? fullName,
+    String? email,
+    String? avatarUrl,
+    bool? biometricEnabled,
+  }) async {
+    final row = <String, dynamic>{'id': id};
+    if (fullName != null) row['full_name'] = fullName;
+    if (email != null) row['email'] = email;
+    if (avatarUrl != null) row['avatar_url'] = avatarUrl;
+    if (biometricEnabled != null) row['biometric_enabled'] = biometricEnabled;
+
+    try {
+      await client.from('profiles').upsert(row);
+    } catch (e) {
+      if (kDebugMode) debugPrint('Failed to upsert profile: $e');
+    }
+  }
+
+  /// Convenience to save biometric preference for current user
+  static Future<void> saveBiometricPreference(bool enabled) async {
+    final u = currentUser;
+    if (u == null) return;
+    await upsertProfile(id: u.id, biometricEnabled: enabled, email: u.email);
+  }
 }

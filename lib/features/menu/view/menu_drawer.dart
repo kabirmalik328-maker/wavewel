@@ -79,22 +79,41 @@ class MenuDrawer extends StatelessWidget {
                         padding: EdgeInsets.symmetric(horizontal: 16.w),
                         child: Row(
                           children: [
-                            Container(
-                              width: 48.w,
-                              height: 48.w,
-                              decoration: BoxDecoration(
-                                color:
-                                    AppColors.primaryGreen.withOpacity(0.1),
-                                shape: BoxShape.circle,
-                              ),
-                              child: Center(
-                                child: Icon(
-                                  AppIcons.person,
-                                  color: AppColors.primaryGreen,
-                                  size: 24.sp,
+                              Container(
+                                width: 48.w,
+                                height: 48.w,
+                                decoration: BoxDecoration(
+                                  color:
+                                      AppColors.primaryGreen.withOpacity(0.1),
+                                  shape: BoxShape.circle,
+                                ),
+                                child: Center(
+                                  child: Builder(builder: (_) {
+                                    final avatar = user?.userMetadata?["avatar_url"] ?? user?.userMetadata?["picture"];
+                                    if (avatar != null && avatar.toString().trim().isNotEmpty) {
+                                      return ClipOval(
+                                        child: Image.network(
+                                          avatar.toString(),
+                                          width: 48.w,
+                                          height: 48.w,
+                                          fit: BoxFit.cover,
+                                          errorBuilder: (_, __, ___) => Icon(
+                                            AppIcons.person,
+                                            color: AppColors.primaryGreen,
+                                            size: 24.sp,
+                                          ),
+                                        ),
+                                      );
+                                    }
+
+                                    return Icon(
+                                      AppIcons.person,
+                                      color: AppColors.primaryGreen,
+                                      size: 24.sp,
+                                    );
+                                  }),
                                 ),
                               ),
-                            ),
                             SizedBox(width: 12.w),
                             Expanded(
                               child: Column(

@@ -6,6 +6,7 @@ import '../../../../core/utils/app_colors.dart';
 import '../../../../core/utils/app_images.dart';
 import '../../../../core/utils/app_strings.dart';
 import '../../viewmodel/home_provider.dart';
+// import '../../../profile/view/widgets/profile_bottom_sheet.dart';
 
 class HomeBottomNavBar extends StatelessWidget {
   final HomeProvider provider;
@@ -32,9 +33,14 @@ class HomeBottomNavBar extends StatelessWidget {
           ),
           child: BottomNavigationBar(
             currentIndex: provider.selectedBottomNavIndex,
-            onTap: (index) {
-              provider.updateBottomNavIndex(index);
-            },
+            // onTap: (index) {
+            //   if (index == 0) {
+            //     // Show profile bottom sheet instead of navigating
+            //     ProfileBottomSheet.show(context);
+            //   } else {
+            //     provider.updateBottomNavIndex(index);
+            //   }
+            // },
             backgroundColor: AppColors.white,
             selectedItemColor: AppColors.stableGreen,
             unselectedItemColor: AppColors.textSecondary,

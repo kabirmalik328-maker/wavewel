@@ -310,13 +310,28 @@ class _SignInScreenState extends State<SignInScreen> {
                               ),
                               child: Center(
                                 child: biometricProvider.isLoading
-                                    ? const CircularProgressIndicator(
-                                        color: Colors.white,
-                                      )
-                                    : Text(
-                                        AppStrings.signInWithBiometrics.tr(),
-                                        style: AppTextStyles.button,
-                                      ),
+                                      ? const CircularProgressIndicator(
+                                          color: Colors.white,
+                                        )
+                                      : Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            SvgPicture.asset(
+                                              AppImages.bio,
+                                              width: 20.w,
+                                              height: 20.h,
+                                              colorFilter: const ColorFilter.mode(
+                                                Colors.white,
+                                                BlendMode.srcIn,
+                                              ),
+                                            ),
+                                            SizedBox(width: 8.w),
+                                            Text(
+                                              AppStrings.signInWithBiometrics.tr(),
+                                              style: AppTextStyles.button,
+                                            ),
+                                          ],
+                                        ),
                               ),
                             ),
                           );
@@ -483,7 +498,7 @@ class _SignInScreenState extends State<SignInScreen> {
         // Nothing to sign-in with
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('No saved credentials for biometric login.'),
+            content: Text(AppStrings.biometricNoSavedCredentials.tr()),
             backgroundColor: AppColors.error,
           ),
         );
@@ -512,8 +527,8 @@ class _SignInScreenState extends State<SignInScreen> {
       // ✅ now user should NOT be null
       if (SupabaseService.auth.currentUser == null) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Login succeeded but session not found.'),
+          SnackBar(
+            content: Text(AppStrings.loginSucceededNoSession.tr()),
           ),
         );
         return;

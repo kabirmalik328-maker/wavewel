@@ -1,3 +1,4 @@
+import 'package:afiawellness/core/services/supabase_service.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -34,6 +35,13 @@ class BiometricProvider extends ChangeNotifier {
     _enabled = value;
     notifyListeners();
     await _storage.write(key: _keyEnabled, value: value ? 'true' : 'false');
+
+    // Also save biometric preference to backend for the authenticated user
+    try {
+      await SupabaseService.saveBiometricPreference(value);
+    } catch (e) {
+      if (kDebugMode) debugPrint('Failed to save biometric preference to DB: $e');
+    }
   }
 
   Future<void> saveCredentials({

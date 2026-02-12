@@ -1,7 +1,9 @@
+import 'package:afiawellness/core/utils/app_images.dart';
 import 'package:afiawellness/features/authentication/viewmodel/auth_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter_svg/svg.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/utils/app_colors.dart';
@@ -49,8 +51,8 @@ class ProfileScreen extends StatelessWidget {
             ],
           ),
           body: SafeArea(
-            child: Consumer<ProfileProvider>(
-              builder: (context, profileProvider, child) {
+            child: Consumer2<ProfileProvider, AuthProvider>(
+              builder: (context, profileProvider, authProvider, child) {
                 return SingleChildScrollView(
                   padding: EdgeInsets.all(20.w),
                   child: Column(
@@ -80,11 +82,32 @@ class ProfileScreen extends StatelessWidget {
                                 shape: BoxShape.circle,
                               ),
                               child: Center(
-                                child: Icon(
-                                  AppIcons.person,
-                                  color: AppColors.primaryGreen,
-                                  size: 30.sp,
-                                ),
+                                child: Builder(builder: (ctx) {
+                                  final avatar = authProvider.user?.userMetadata?["avatar_url"] ?? authProvider.user?.userMetadata?["picture"];
+                                  if (avatar != null && avatar.toString().trim().isNotEmpty) {
+                                    return ClipOval(
+                                      child: Image.network(
+                                        avatar.toString(),
+                                        width: 60.w,
+                                        height: 60.w,
+                                        fit: BoxFit.cover,
+                                        errorBuilder: (_, __, ___) => SvgPicture.asset(
+                                          AppImages.pers,
+                                          color: AppColors.primaryGreen,
+                                          width: 30.w,
+                                          height: 30.w,
+                                        ),
+                                      ),
+                                    );
+                                  }
+
+                                  return SvgPicture.asset(
+                                    AppImages.pers,
+                                    color: AppColors.primaryGreen,
+                                    width: 30.w,
+                                    height: 30.w,
+                                  );
+                                }),
                               ),
                             ),
                             SizedBox(width: 16.w),
@@ -93,12 +116,14 @@ class ProfileScreen extends StatelessWidget {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    profileProvider.userName,
+                                    authProvider.user?.userMetadata?['full_name'] ?? 
+                                    authProvider.user?.email?.split('@').first ?? 
+                                    'User',
                                     style: AppTextStyles.profileName,
                                   ),
                                   SizedBox(height: 4.h),
                                   Text(
-                                    '${AppStrings.afiaIdLabel.tr()} ${profileProvider.afiaId}',
+                                    authProvider.user?.email ?? 'No email',
                                     style: AppTextStyles.profileSubtitle,
                                   ),
                                 ],

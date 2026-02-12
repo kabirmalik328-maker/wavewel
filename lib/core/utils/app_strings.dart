@@ -15,6 +15,8 @@ class AppStrings {
   // Onboarding
   static const String skip = 'skip';
   static const String continue_ = 'continue';
+  static const String next = 'Next';
+
   static const String getStarted = 'get_started';
   static const String monitorYourHealth = 'monitor_your_health';
   static const String monitorYourHealthDesc = 'monitor_your_health_desc';
@@ -221,6 +223,9 @@ class AppStrings {
   // Profile Screen
   static const String signOut = 'sign_out';
   static const String accountSettings = 'account_settings';
+  static const String biometricAuth = 'biometric_auth';
+  static const String enableFingerprintLogin = 'enable_fingerprint_login';
+  static const String pleaseSelectLanguage = 'please_select_language';
   
   // Account Settings
   static const String personalInformation = 'personal_information';

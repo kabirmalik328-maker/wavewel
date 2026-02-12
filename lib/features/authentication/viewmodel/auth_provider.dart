@@ -53,7 +53,7 @@ class AuthProvider extends ChangeNotifier {
   }
 
   void _listenToAuthChanges() {
-    SupabaseService.auth.onAuthStateChange.listen((data) {
+    SupabaseService.auth.onAuthStateChange.listen((data) async {
       if (kDebugMode) {
         debugPrint('Auth event: ${data.event}, user=${data.session?.user.email}');
       }
@@ -68,6 +68,17 @@ class AuthProvider extends ChangeNotifier {
       
       _user = data.session?.user;
       if (_user != null) {
+        // Upsert profile row in DB so we store basic info (name/email/avatar)
+        try {
+          await SupabaseService.upsertProfile(
+            id: _user!.id,
+            fullName: _user!.userMetadata?['full_name'] ?? _user!.userMetadata?['name'],
+            email: _user!.email,
+            avatarUrl: _user!.userMetadata?['avatar_url'] ?? _user!.userMetadata?['picture'],
+          );
+        } catch (e) {
+          if (kDebugMode) debugPrint('Failed to upsert profile on auth change: $e');
+        }
         _oauthIntent = null;
         _isPasswordRecovery = false;
       }
