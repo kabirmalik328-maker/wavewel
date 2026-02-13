@@ -322,44 +322,74 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     SizedBox(height: 24.h),
 
                     Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      // mainAxisSize: MainAxisSize.min,
                       children: [
-                        Expanded(
-                          child: SocialButton(
-                            text: '',
-                            icon: AppImages.google,
-                            onPressed: () async {
-                              final success = await authProvider.signInWithGoogle(
-                                intent: OAuthIntent.signup,
-                              );
-                              if (!success && authProvider.errorMessage != null) {
-                                _showError(authProvider.errorMessage!);
-                              }
-                            },
+                        GestureDetector(
+                          onTap: () async {
+                            final success = await authProvider.signInWithGoogle(
+                              intent: OAuthIntent.signup,
+                            );
+                            if (!success && authProvider.errorMessage != null) {
+                              _showError(authProvider.errorMessage!);
+                            }
+                          },
+                          child: Container(
+                            height: 56.h,
+                            padding: EdgeInsets.symmetric(horizontal: 14.w),
+                            decoration: BoxDecoration(
+                              color: AppColors.white,
+                              borderRadius: BorderRadius.circular(12.r),
+                              border: Border.all(
+                                color: AppColors.borderLight,
+                                width: 1.w,
+                              ),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: AppColors.shadowColor,
+                                  offset: Offset(0, 1.h),
+                                  blurRadius: 2.r,
+                                  spreadRadius: -1.r,
+                                ),
+                                BoxShadow(
+                                  color: AppColors.shadowColor,
+                                  offset: Offset(0, 1.h),
+                                  blurRadius: 3.r,
+                                  spreadRadius: 0,
+                                ),
+                              ],
+                            ),
+                            child: Center(
+                              child: Image.asset(
+                                AppImages.google,
+                                height: 24.h,
+                                width: 24.w,
+                              ),
+                            ),
                           ),
                         ),
                         SizedBox(width: 16.w),
-                        Expanded(
-                          child: GestureDetector(
-                            onTap: () async {
-                              final success = await authProvider.signInWithApple(
-                                intent: OAuthIntent.signup,
-                              );
-                              if (!success && authProvider.errorMessage != null) {
-                                _showError(authProvider.errorMessage!);
-                              }
-                            },
-                            child: Container(
-                              height: 56.h,
-                              decoration: BoxDecoration(
-                                color: Colors.black,
-                                borderRadius: BorderRadius.circular(12.r),
-                              ),
-                              child: Center(
-                                child: Icon(
-                                  Icons.apple,
-                                  color: Colors.white,
-                                  size: AppResponsive.getIconSize(context, 28.sp),
-                                ),
+                        GestureDetector(
+                          onTap: () async {
+                            final success = await authProvider.signInWithApple(
+                              intent: OAuthIntent.signup,
+                            );
+                            if (!success && authProvider.errorMessage != null) {
+                              _showError(authProvider.errorMessage!);
+                            }
+                          },
+                          child: Container(
+                            height: 56.h,
+                            padding: EdgeInsets.symmetric(horizontal: 14.w),
+                            decoration: BoxDecoration(
+                              color: Colors.black,
+                              borderRadius: BorderRadius.circular(12.r),
+                            ),
+                            child: Center(
+                              child: Icon(
+                                Icons.apple,
+                                color: Colors.white,
+                                size: AppResponsive.getIconSize(context, 28.sp),
                               ),
                             ),
                           ),

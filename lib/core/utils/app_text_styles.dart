@@ -9,6 +9,7 @@ class AppTextStyles {
   static TextStyle heading1 = TextStyle(
     fontFamily: fontFamily,
     fontSize: 32.sp,
+    letterSpacing: 0.4.sp,
     fontWeight: FontWeight.bold,
     color: AppColors.textPrimary,
   );
@@ -53,7 +54,7 @@ class AppTextStyles {
   static TextStyle bodyMedium = TextStyle(
     fontFamily: fontFamily,
     fontSize: 16.sp,
-    fontWeight: FontWeight.w700,
+    fontWeight: FontWeight.w600,
     color: AppColors.textPrimary,
   );
 
@@ -130,9 +131,10 @@ class AppTextStyles {
 
   static TextStyle inputLabel = TextStyle(
     fontFamily: fontFamily,
-    fontSize: 14.sp,
+    fontSize: 16.sp,
+    letterSpacing: -0.31.sp,
     fontWeight: FontWeight.w500,
-    color: Color(0xff4B5563),
+    color: AppColors.textGray,
   );
   static TextStyle skip = TextStyle(
     fontFamily: fontFamily,
@@ -238,6 +240,7 @@ class AppTextStyles {
     fontFamily: fontFamily,
     fontSize: 30.sp,
     fontWeight: FontWeight.w700,
+    letterSpacing: 0.4.sp,
     color: AppColors.textDark,
   );
   static TextStyle languageOptionTitle = TextStyle(
@@ -338,14 +341,16 @@ class AppTextStyles {
     fontFamily: fontFamily,
     fontSize: 16.sp,
     fontWeight: FontWeight.w600,
+    letterSpacing: -0.31.sp,
     color: AppColors.textPrimary,
   );
 
   static TextStyle viewAllLink = TextStyle(
     fontFamily: fontFamily,
-    fontSize: 12.sp,
+    fontSize: 14.sp,
     fontWeight: FontWeight.w500,
-    color: AppColors.stableGreen,
+    letterSpacing: -0.15.sp,
+    color: AppColors.stableGreenv,
   );
 
   static TextStyle familyMemberName = TextStyle(
@@ -378,9 +383,10 @@ class AppTextStyles {
 
   static TextStyle connectedBadge = TextStyle(
     fontFamily: fontFamily,
-    fontSize: 10.sp,
+    fontSize: 12.sp,
+    letterSpacing: 0,
     fontWeight: FontWeight.w500,
-    color: AppColors.stableGreen,
+    color: AppColors.stableGreenc,
   );
 
   // Card Text Styles

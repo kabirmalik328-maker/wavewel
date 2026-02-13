@@ -11,17 +11,18 @@ class AppStrings {
   static const String beWell = 'be_well';
   static const String yourWellnessCompanion = 'your_wellness_companion';
   static const String loading = 'loading';
+  static const String openemailapp = 'Open Email App';
   
   // Onboarding
   static const String skip = 'skip';
   static const String continue_ = 'continue';
-  static const String next = 'Next';
+  static const String next = 'next';
 
   static const String getStarted = 'get_started';
-  static const String monitorYourHealth = 'monitor_your_health';
-  static const String monitorYourHealthDesc = 'monitor_your_health_desc';
-  static const String stayActiveHealthy = 'stay_active_healthy';
-  static const String stayActiveHealthyDesc = 'stay_active_healthy_desc';
+  static const String monitorYourHealth = 'Monitor Your Health with your own wearable watch';
+  static const String monitorYourHealthDesc = 'Track your vital signs, activity levels, and wellness metrics in real-time with connected devices.';
+  static const String stayActiveHealthy = 'Stay Ahead of Time for Your Well-Being';
+  static const String stayActiveHealthyDesc = 'Get future-focused insights and health recommendations built on a personalized health journey designed specifically for you.';
   static const String careForFamily = 'care_for_family';
   static const String careForFamilyDesc = 'care_for_family_desc';
   
@@ -29,6 +30,8 @@ class AppStrings {
   static const String welcomeBack = 'welcome_back';
   static const String welcomeToYourWellness = 'welcome_to_your_wellness';
   static const String signInToContinue = 'sign_in_to_continue';
+  static const String signincontinue = 'Sign in to Continue';
+
   static const String signInToContinueWellness = 'sign_in_to_continue_wellness';
   static const String emailAddress = 'email_address';
   static const String enterYourEmail = 'enter_your_email';
@@ -37,6 +40,8 @@ class AppStrings {
   static const String rememberMe = 'remember_me';
   static const String forgotPassword = 'forgot_password';
   static const String signIn = 'sign_in';
+  static const String or = 'or';
+
   static const String orContinueWith = 'or_continue_with';
   static const String signInWithBiometrics = 'sign_in_with_biometrics';
   static const String google = 'google';
@@ -58,10 +63,10 @@ class AppStrings {
   static const String privacyPolicy = 'privacy_policy';
   static const String orSignUpWith = 'or_sign_up_with';
   static const String alreadyHaveAccount = 'already_have_account';
-  static const String backToSignIn = 'back_to_sign_in';
+  static const String backToSignIn = 'Back';
   
   // Forgot Password
-  static const String enterYourEmailToResetPassword = 'enter_your_email_to_reset_password';
+  static const String enterYourEmailToResetPassword = "No worries! Enter your email and we we'll send you a reset link.";
   static const String sendResetLink = 'send_reset_link';
   static const String resetLinkSent = 'reset_link_sent';
   static const String failed = 'failed';
@@ -81,7 +86,7 @@ class AppStrings {
   
   // Email Verification
   static const String checkYourEmail = 'check_your_email';
-  static const String verificationEmailSent = 'verification_email_sent';
+  static const String verificationEmailSent ="We've sent a password reset link to";
   static const String didntReceiveEmail = 'didnt_receive_email';
   static const String resendEmail = 'resend_email';
   static const String emailVerified = 'email_verified';
@@ -166,7 +171,7 @@ class AppStrings {
   static const String exercise = 'exercise';
   
   // Email Verification Screen
-  static const String emailVerificationNote = 'email_verification_note';
+  static const String emailVerificationNote = 'Click the link in the email to reset your password';
   
   static const String sending = 'sending';
   static const String pleaseVerifyEmail = 'please_verify_email';
@@ -226,6 +231,17 @@ class AppStrings {
   static const String biometricAuth = 'biometric_auth';
   static const String enableFingerprintLogin = 'enable_fingerprint_login';
   static const String pleaseSelectLanguage = 'please_select_language';
+  static const String completeYourProfile = 'complete_your_profile';
+  static const String profileProgress = 'profile_progress';
+  static const String completeHealthInfo = 'complete_health_info';
+  static const String accountInformation = 'account_information';
+  // static const String afiaId = 'afia_id';
+  static const String memberSince = 'member_since';
+  // static const String logout = 'logout';
+  static const String logoutSubtitle = 'logout_subtitle';
+  static const String afiaMember = 'afia_member';
+  static const String afiaMemberWelcome = 'afia_member_welcome';
+  static const String manageInfoSecurity = 'manage_info_security';
   
   // Account Settings
   static const String personalInformation = 'personal_information';
@@ -241,5 +257,27 @@ class AppStrings {
   static const String language = 'language';
   static const String dangerZone = 'danger_zone';
   static const String deleteAccount = 'delete_account';
+
+  // Plans Screen
+  static const String afiaPlans = 'afia_plans';
+  static const String choosePerfectPlan = 'choose_perfect_plan';
+  static const String planSubtitle = 'plan_subtitle';
+  static const String afiaBasic = 'afia_basic';
+  static const String afiaSport = 'afia_sport';
+  static const String afiaFamily = 'afia_family';
+  static const String afiaPremium = 'afia_premium';
+  static const String basicPlanDesc = 'basic_plan_desc';
+  static const String sportPlanDesc = 'sport_plan_desc';
+  static const String familyPlanDesc = 'family_plan_desc';
+  static const String premiumPlanDesc = 'premium_plan_desc';
+  static const String free = 'free';
+  static const String comingSoon = 'coming_soon';
+  static const String activateNow = 'activate_now';
+  static const String currentPlan = 'current_plan';
+  static const String whyChooseAfia = 'why_choose_afia';
+  static const String safeSecure = 'safe_secure';
+  static const String advancedTracking = 'advanced_tracking';
+  static const String familyFriendly = 'family_friendly';
+  static const String premiumSupport = 'premium_support';
 
 }

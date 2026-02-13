@@ -135,10 +135,14 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                               ? 24.w
                               : 8.w,
                           decoration: BoxDecoration(
-                            color: onboardingProvider.currentPage == index
-                                ? AppColors.primaryGreen
-                                : AppColors.textSecondary.withOpacity(0.2),
                             borderRadius: BorderRadius.circular(4.r),
+                            color: onboardingProvider.currentPage == index
+                                ? null
+                                : AppColors.textSecondary.withOpacity(0.2),
+                            gradient: onboardingProvider.currentPage == index
+                                ? AppColors
+                                      .signInGradient // LinearGradient
+                                : null,
                           ),
                         ),
                       ),
@@ -225,20 +229,20 @@ class _OnboardingPage extends StatelessWidget {
         builder: (context, constraints) {
           final availableHeight =
               (constraints.maxHeight.isFinite && constraints.maxHeight > 0)
-                  ? constraints.maxHeight
-                  : MediaQuery.of(context).size.height;
+              ? constraints.maxHeight
+              : MediaQuery.of(context).size.height;
           final availableWidth =
               (constraints.maxWidth.isFinite && constraints.maxWidth > 0)
-                  ? constraints.maxWidth
-                  : MediaQuery.of(context).size.width;
+              ? constraints.maxWidth
+              : MediaQuery.of(context).size.width;
 
-          final double baseOuter =
-              (availableHeight * 0.40).clamp(80.0, availableWidth * 0.6);
+          final double baseOuter = (availableHeight * 0.40).clamp(
+            80.0,
+            availableWidth * 0.6,
+          );
           final double outerSize = baseOuter.clamp(80.0, 128.0);
-          final double innerSize =
-              (outerSize * 0.66).clamp(56.0, outerSize);
-          final double iconSize =
-              (innerSize * 0.50).clamp(28.0, 120.0);
+          final double innerSize = (outerSize * 0.66).clamp(56.0, outerSize);
+          final double iconSize = (innerSize * 0.50).clamp(28.0, 120.0);
 
           return SingleChildScrollView(
             child: ConstrainedBox(
@@ -256,10 +260,8 @@ class _OnboardingPage extends StatelessWidget {
                           boxShadow: [
                             BoxShadow(
                               color: AppColors.shadowColor,
-                              blurRadius:
-                                  (outerSize * 0.03).clamp(2.0, 12.0),
-                              spreadRadius:
-                                  -(outerSize * 0.01).clamp(0.5, 6.0),
+                              blurRadius: (outerSize * 0.03).clamp(2.0, 12.0),
+                              spreadRadius: -(outerSize * 0.01).clamp(0.5, 6.0),
                               offset: Offset(
                                 0,
                                 (outerSize * 0.013).clamp(2.0, 12.0),
@@ -267,10 +269,11 @@ class _OnboardingPage extends StatelessWidget {
                             ),
                             BoxShadow(
                               color: AppColors.shadowColor,
-                              blurRadius:
-                                  (outerSize * 0.04).clamp(4.0, 20.0),
-                              spreadRadius:
-                                  -(outerSize * 0.005).clamp(0.5, 4.0),
+                              blurRadius: (outerSize * 0.04).clamp(4.0, 20.0),
+                              spreadRadius: -(outerSize * 0.005).clamp(
+                                0.5,
+                                4.0,
+                              ),
                               offset: Offset(
                                 0,
                                 (outerSize * 0.026).clamp(4.0, 20.0),
@@ -292,10 +295,8 @@ class _OnboardingPage extends StatelessWidget {
                           boxShadow: [
                             BoxShadow(
                               color: AppColors.shadowColor,
-                              blurRadius:
-                                  (innerSize * 0.04).clamp(2.0, 16.0),
-                              spreadRadius:
-                                  -(innerSize * 0.04).clamp(0.5, 6.0),
+                              blurRadius: (innerSize * 0.04).clamp(2.0, 16.0),
+                              spreadRadius: -(innerSize * 0.04).clamp(0.5, 6.0),
                               offset: Offset(
                                 0,
                                 (innerSize * 0.04).clamp(4.0, 16.0),
@@ -303,10 +304,8 @@ class _OnboardingPage extends StatelessWidget {
                             ),
                             BoxShadow(
                               color: AppColors.shadowColor,
-                              blurRadius:
-                                  (innerSize * 0.15).clamp(6.0, 40.0),
-                              spreadRadius:
-                                  -(innerSize * 0.03).clamp(0.5, 6.0),
+                              blurRadius: (innerSize * 0.15).clamp(6.0, 40.0),
+                              spreadRadius: -(innerSize * 0.03).clamp(0.5, 6.0),
                               offset: Offset(
                                 0,
                                 (innerSize * 0.10).clamp(6.0, 40.0),
@@ -315,8 +314,8 @@ class _OnboardingPage extends StatelessWidget {
                           ],
                           shape: BoxShape.circle,
                           gradient: LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
                             colors: innerGradientColors,
                           ),
                         ),
@@ -331,9 +330,7 @@ class _OnboardingPage extends StatelessWidget {
                       ),
                     ],
                   ),
-                  SizedBox(
-                    height: (availableHeight * 0.04).clamp(8.0, 48.0),
-                  ),
+                  SizedBox(height: (availableHeight * 0.04).clamp(8.0, 48.0)),
                   Text(
                     title.tr(),
                     style: AppTextStyles.heading1.copyWith(

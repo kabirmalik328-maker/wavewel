@@ -1,35 +1,39 @@
+import 'package:afiawellness/core/utils/app_images.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import '../../../../core/utils/app_colors.dart';
 
+
 class EmailIconWidget extends StatelessWidget {
-  final IconData icon;
   final double size;
 
-  const EmailIconWidget({
-    super.key,
-    required this.icon,
-    this.size = 120,
-  });
+  const EmailIconWidget({super.key, this.size = 120, required IconData icon});
 
   @override
   Widget build(BuildContext context) {
-    return OrientationBuilder(
-      builder: (context, orientation) {
-        return Container(
-          height: size.h,
-          width: size.w,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: AppColors.primaryGreen.withAlpha((0.1 * 255).round()),
-          ),
-            child: Icon(
-              icon,
-              size: (size * 0.5).sp,
-              color: AppColors.primaryGreen,
-            ),
-        );
-      },
+    return Container(
+      height: size.w,
+      width: size.w,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        gradient: const LinearGradient(
+          colors: [
+            Color(0xFF23B87A), // green
+            Color(0xFF1CB5E0), // blue
+          ],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+      ),
+      child: Center(
+        child: SvgPicture.asset(
+          AppImages.tick,
+          width: size.w * 0.38,
+          height: size.w * 0.38,
+          colorFilter: const ColorFilter.mode(Colors.white, BlendMode.srcIn),
+        ),
+      ),
     );
   }
 }

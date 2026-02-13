@@ -36,11 +36,15 @@ class CustomTextField extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          label,
-          style: AppTextStyles.inputLabel,
-        ),
-        SizedBox(height: 8.h),
+        if (label.isNotEmpty) ...[
+          Text(
+            label,
+            style: AppTextStyles.inputLabel,
+          ),
+          // SizedBox(height: 6.h),
+        ],
+          SizedBox(height: 6.h),
+
         TextFormField(
           controller: controller,
           obscureText: obscureText,
@@ -58,8 +62,8 @@ class CustomTextField extends StatelessWidget {
             filled: true,
             fillColor: AppColors.white,
             contentPadding: EdgeInsets.symmetric(
-              horizontal: 16.w,
-              vertical: 16.h,
+              horizontal: 12.w,
+              vertical: 8.h,
             ),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(16.r),

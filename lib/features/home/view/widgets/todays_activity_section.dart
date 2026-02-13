@@ -10,10 +10,7 @@ import 'activity_card.dart';
 class TodaysActivitySection extends StatelessWidget {
   final HomeProvider provider;
 
-  const TodaysActivitySection({
-    super.key,
-    required this.provider,
-  });
+  const TodaysActivitySection({super.key, required this.provider});
 
   @override
   Widget build(BuildContext context) {
@@ -29,10 +26,13 @@ class TodaysActivitySection extends StatelessWidget {
                   style: AppTextStyles.sectionTitle,
                 ),
                 Container(
-                  padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 12.w,
+                    vertical: 8.h,
+                  ),
                   decoration: BoxDecoration(
                     color: AppColors.lightGreenBackground,
-                    borderRadius: BorderRadius.circular(12.r),
+                    borderRadius: BorderRadius.circular(20.r),
                   ),
                   child: Text(
                     AppStrings.connected.tr(),
@@ -43,16 +43,14 @@ class TodaysActivitySection extends StatelessWidget {
             ),
             SizedBox(height: 12.h),
             GridView.count(
-              crossAxisCount: 2,
-              shrinkWrap: true,
-              physics: NeverScrollableScrollPhysics(),
-              mainAxisSpacing: 12.h,
-              crossAxisSpacing: 12.w,
-              childAspectRatio: 1.3,
-              children: provider.activityMetrics.map((metric) {
-                return ActivityCard(metric: metric);
-              }).toList(),
-            ),
+  crossAxisCount: 2,
+  shrinkWrap: true,
+  physics: const NeverScrollableScrollPhysics(),
+  mainAxisSpacing: 12.h,
+  crossAxisSpacing: 12.w,
+  childAspectRatio: 2.05, // ✅ more wide => height smaller like image
+  children: provider.activityMetrics.map((m) => ActivityCard(metric: m)).toList(),
+)
           ],
         );
       },

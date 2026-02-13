@@ -74,7 +74,7 @@ class _HomeScreenContent extends StatelessWidget {
                               FamilyCircleSection(provider: provider),
                               SizedBox(height: 20.h),
                               TodaysActivitySection(provider: provider),
-                              SizedBox(height: 80.h),
+                              SizedBox(height: 12.h),
                             ],
                           ),
                         ),

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:afiawellness/features/authentication/view/auth_callback_screen.dart';
 import 'package:afiawellness/features/authentication/view/email_verification_screen.dart';
 import 'package:afiawellness/features/authentication/view/forgot_password_screen.dart';
+import 'package:afiawellness/features/authentication/view/check_your_email_screen.dart';
 import 'package:afiawellness/features/authentication/view/language_selection_screen.dart';
 import 'package:afiawellness/features/authentication/view/loading_screen.dart';
 import 'package:afiawellness/features/authentication/view/onboarding_screen.dart';
@@ -11,6 +12,8 @@ import 'package:afiawellness/features/authentication/view/signup_screen.dart';
 import 'package:afiawellness/features/authentication/view/splash_screen.dart';
 import 'package:afiawellness/features/authentication/view/update_password_screen.dart';
 import 'package:afiawellness/features/home/view/home_screen.dart';
+import 'package:afiawellness/features/profile/view/profile_screen.dart';
+import 'package:afiawellness/features/plans/view/plans_screen.dart';
 import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -102,8 +105,23 @@ class AppRouter {
         builder: (context, state) => const ForgotPasswordScreen(),
       ),
       GoRoute(
+        path: AppRoutes.checkYourEmail,
+        builder: (context, state) {
+          final email = state.uri.queryParameters['email'] ?? '';
+          return CheckYourEmailScreen(email: email);
+        },
+      ),
+      GoRoute(
         path: AppRoutes.updatePassword,
         builder: (context, state) => const UpdatePasswordScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.profile,
+        builder: (context, state) => const ProfileScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.plans,
+        builder: (context, state) => const PlansScreen(),
       ),
     ],
 
@@ -128,6 +146,7 @@ class AppRouter {
           currentPath == AppRoutes.signup ||
           currentPath == AppRoutes.emailVerification ||
           currentPath == AppRoutes.forgotPassword ||
+          currentPath == AppRoutes.checkYourEmail ||
           currentPath == AppRoutes.updatePassword;
 
       // Auth screens where logged-in user should not stay

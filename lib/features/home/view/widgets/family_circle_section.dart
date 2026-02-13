@@ -34,11 +34,16 @@ class FamilyCircleSection extends StatelessWidget {
           decoration: BoxDecoration(
             color: AppColors.white,
             borderRadius: BorderRadius.circular(16.r),
+            border: Border.all(
+              color: AppColors.cardBorderGray.withOpacity(0.5),
+              width: 0.6,
+            ),
             boxShadow: [
               BoxShadow(
-                color: AppColors.shadowLight,
-                blurRadius: 12.r,
-                offset: Offset(0, 6.h),
+                color: Colors.black.withOpacity(0.10),
+                blurRadius: 3,
+                offset: Offset(0, 1),
+                spreadRadius: 0,
               ),
             ],
           ),

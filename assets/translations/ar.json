@@ -9,7 +9,8 @@
   "be_well": "كن بخير",
   "your_wellness_companion": "رفيقك في الصحة",
   "loading": "جاري التحميل...",
-  
+  "arabic_in_english": "Arabic",
+"english_in_english": "International",
   "skip": "تخطي",
   "continue": "متابعة",
   "get_started": "ابدأ الآن",
@@ -104,7 +105,7 @@
   
   "login": "تسجيل الدخول",
   "email": "البريد الإلكتروني",
-  
+  "next": "التالي",
   "afia_wellness": "عافية للصحة",
   "welcome_to_afia_wellness": "مرحباً بك في عافية للصحة!",
   "email_verified_successfully": "تم التحقق من بريدك الإلكتروني بنجاح.",

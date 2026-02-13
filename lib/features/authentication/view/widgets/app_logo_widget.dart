@@ -8,14 +8,9 @@ import '../../../../core/utils/app_text_styles.dart';
 import '../../../../core/utils/app_strings.dart';
 
 class AppLogoWidget extends StatelessWidget {
-  final double size;
   final bool showText;
 
-  const AppLogoWidget({
-    super.key,
-    this.size = 80,
-    this.showText = true,
-  });
+  const AppLogoWidget({super.key, this.showText = true});
 
   @override
   Widget build(BuildContext context) {
@@ -25,8 +20,8 @@ class AppLogoWidget extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-              height: size.h,
-              width: size.w,
+              height: 71.61.h,
+              width: 96.w,
               padding: EdgeInsets.all(6.w),
               child: SvgPicture.asset(
                 AppImages.logo,
@@ -36,14 +31,8 @@ class AppLogoWidget extends StatelessWidget {
             ),
             if (showText) ...[
               // SizedBox(height: 16.h),
-              Text(
-                AppStrings.afia.tr(),
-                style: AppTextStyles.signInTitle,
-              ),
-              Text(
-                AppStrings.beWell.tr(),
-                style: AppTextStyles.bodyMedium,
-              ),
+              Text(AppStrings.afia.tr(), style: AppTextStyles.signInTitle),
+              Text(AppStrings.beWell.tr(), style: AppTextStyles.bodyMedium),
               Text(
                 AppStrings.yourWellnessCompanion.tr(),
                 style: AppTextStyles.subtitle1,

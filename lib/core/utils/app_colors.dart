@@ -45,20 +45,20 @@ class AppColors {
   static const Color onboardingPink = Color(0xFFFF4081);
   static const Color lightPinkBackground = Color(0xFFFFE5EF);
   // Onboarding gradients
-  static const Color onboardingOuterPinkStart = Color(0xFFFEE6ED);
-  static const Color onboardingOuterPinkEnd = Color(0xFFFFF0F5);
+  static const Color onboardingOuterPinkStart = Color(0xCCFFF1F2);
+static const Color onboardingOuterPinkEnd   = Color(0xCCFDF2F8);
   static const Color onboardingInnerPinkStart = Color(0xFFFF2056);
   static const Color onboardingInnerPinkEnd = Color(0xFFF6339A);
 
-  static const Color onboardingOuterGreenStart = Color(0xFFD0FAE5);
-  static const Color onboardingOuterGreenEnd = Color(0xFFCBFBF1);
-  static const Color onboardingInnerGreenStart = Color(0xFF00D9A5);
-  static const Color onboardingInnerGreenEnd = Color(0xFF00BF8F);
+  static const Color onboardingOuterGreenStart = Color(0xCCECFDF5);
+static const Color onboardingOuterGreenEnd   = Color(0xCCF0FDFA);
+  static const Color onboardingInnerGreenStart = Color(0xFF00BC7D);
+  static const Color onboardingInnerGreenEnd = Color(0xFF00BBA7);
 
-  static const Color onboardingOuterBlueStart = Color(0xFFE3F2FD);
-  static const Color onboardingOuterBlueEnd = Color(0xFFDEEAF8);
-  static const Color onboardingInnerBlueStart = Color(0xFF2196F3);
-  static const Color onboardingInnerBlueEnd = Color(0xFF1976D2);
+  static const Color onboardingOuterBlueStart = Color(0xCCEFF6FF);
+static const Color onboardingOuterBlueEnd   = Color(0xCCEEF2FF);
+  static const Color onboardingInnerBlueStart = Color(0xFF2B7FFF);
+  static const Color onboardingInnerBlueEnd = Color(0xFF615FFF);
 
   // Gradient
   static const LinearGradient primaryGradient = LinearGradient(
@@ -78,8 +78,8 @@ class AppColors {
   static const Color signInGradientStart = Color(0xFF27AE60);
   static const Color signInGradientEnd = Color(0xFF2D9CDB);
   static const LinearGradient signInGradient = LinearGradient(
-    begin: Alignment.topCenter,
-    end: Alignment.bottomCenter,
+    begin: Alignment.centerLeft,
+    end: Alignment.centerRight,
     colors: [signInGradientStart, signInGradientEnd],
   );
   static const Color signInShadow = Color(0xFF00BC7D);
@@ -104,7 +104,7 @@ class AppColors {
   );
 
   // Light Background Colors for Icons/States
-  static const Color lightGreenBackground = Color(0xCCD0FAE5);
+  static const Color lightGreenBackground = Color(0xFFD0FAE5);
   static const Color lightOrangeBackground = Color(0xFFFFF4E6);
   static const Color lightBlueBackground = Color(0xFFD4E8FB);
   static const Color lightRedBackground = Color(0xCCFFE5E5);
@@ -118,28 +118,59 @@ class AppColors {
   static const Color cardShadowDark = Color(0xFF000000);
 
   // Status Indicator Colors
-  static const Color stableGreen = Color(0xFF4DB8AC);
+  static const Color stableGreen = Color(0xFF00BC7D);
+  static const Color stableGreenc = Color(0xFF007A55);
+  static const Color shortco = Color(0xFFEFF6FF);
+
+  static const Color stableGreenv = Color(0xFF27AE60);
+
   static const Color emeraldGreen = Color(0xFF10B981);
-  static const Color needsAttentionOrange = Color(0xFFFF9F43);
+  static const Color needsAttentionOrange = Color(0xFFFE9A00);
   static const Color statusOrangeBrown = Color(0xFF9A4510);
-  
+
   // Status Card Gradients
   static const Color statusGreenGradientStart = Color(0xFFECFDF5);
   static const Color statusGreenGradientEnd = Color(0xFFF0FDF4);
   static const Color statusOrangeGradientStart = Color(0xFFFFFBEB);
   static const Color statusOrangeGradientEnd = Color(0xFFFFF7ED);
-  
+
   // Status Card Borders
   static const Color statusGreenBorder = Color(0xFFA4F4CF);
   static const Color statusOrangeBorder = Color(0xFFFEE685);
-  
+
   // Status Card Backgrounds
   static const Color statusGreenBackground = Color(0xFFD0FAE5);
   static const Color statusOrangeBackground = Color(0xFFFEF3C6);
-  
+
   // Text Slate Colors
   static const Color slateText = Color(0xFF1E293B);
   static const Color slateTextSecondary = Color(0xFF64748B);
+  static const Color textGray = Color(0xFF4B5563);
+
+  // Consent UI Colors
+  static const Color consentCheckboxBg = Color(0xFFF3FFF8);
+  static const Color consentCheckmarkColor = Color(0xFFBFEED4);
+  static const Color consentDialogTextGray = Color(0xFF7A7A7A);
+
+  // Activity Card Colors
+  static const Color activityStepsIconColor = Color(0xFF1E5BFF);
+  static const Color activityStepsIconBg = Color(0xFFEAF1FF);
+  static const Color activitySleepIconColor = Color(0xFF5A67FF);
+  static const Color activitySleepIconBg = Color(0xFFEEF0FF);
+  static const Color activityHeartIconColor = Color(0xFFFF2D55);
+  static const Color activityHeartIconBg = Color(0xFFFFEEF2);
+  static const Color activityCaloriesIconColor = Color(0xFFFF7A00);
+  static const Color activityCaloriesIconBg = Color(0xFFFFF4E8);
+  static const Color activityDefaultIconBg = Color(0xFFEFFAF4);
+  static const Color activityCardBorder = Color(0xFFEEF1F5);
+  static const Color activityCardTextGray = Color(0xFF9CA3AF);
+
+  // Family Member Card Colors
+  static const Color familyCardGradientStart = Color(0xFFF1F5F9);
+  static const Color familyCardGradientEnd = Color(0xFFE2E8F0);
+
+  // Globe Gradient Colors
+  static const Color globeGradientEnd = Color(0xFFCBFBF1);
 
   //
   // Additional colors for existing components

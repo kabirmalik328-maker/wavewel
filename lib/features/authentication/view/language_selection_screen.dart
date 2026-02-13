@@ -46,6 +46,7 @@ class _LanguageSelectionScreenState extends State<LanguageSelectionScreen> {
                         AppStrings.chooseLanguage.tr(),
                         style: AppTextStyles.languageScreenTitle,
                         textAlign: TextAlign.center,
+                        
                       ),
 
                       SizedBox(height: 6.h),
@@ -62,12 +63,13 @@ class _LanguageSelectionScreenState extends State<LanguageSelectionScreen> {
                         builder: (context, languageProvider, child) {
                           return _LanguageOption(
                             code: 'GB',
-                            title: AppStrings.english.tr(),
-                            subtitle: AppStrings.international.tr(),
+                            title: AppStrings.english
+                                .tr(), // English / الإنجليزية
+                            subtitle: 'english_in_english'
+                                .tr(), // English always
                             isSelected:
                                 languageProvider.selectedLanguage == 'en',
                             onTap: () async {
-                              // Select and apply immediately (no navigation)
                               await languageProvider.setLanguage('en');
                               await context.setLocale(const Locale('en'));
                             },
@@ -100,12 +102,12 @@ class _LanguageSelectionScreenState extends State<LanguageSelectionScreen> {
                         builder: (context, languageProvider, child) {
                           return _LanguageOption(
                             code: 'SA',
-                            title: AppStrings.arabic.tr(),
-                            subtitle: AppStrings.arabic.tr(),
+                            title: AppStrings.arabic
+                                .tr(), // العربية when locale=ar
+                            subtitle: 'arabic_in_english'.tr(), // Arabic always
                             isSelected:
                                 languageProvider.selectedLanguage == 'ar',
                             onTap: () async {
-                              // Select and apply immediately (no navigation)
                               await languageProvider.setLanguage('ar');
                               await context.setLocale(const Locale('ar'));
                             },

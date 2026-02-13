@@ -86,12 +86,12 @@ class HealthScoreCard extends StatelessWidget {
                       curve: Curves.easeOutCubic,
                       builder: (context, value, child) {
                         return SizedBox(
-                          width: 120.w,
-                          height: 120.w,
+                          width: 140.w,
+                          height: 140.w,
                           child: CustomPaint(
                             painter: _ArcPainter(
                               progress: value,
-                              strokeWidth: 12.w,
+                              strokeWidth: 8.w,
                               startColor: const Color(0xFF2D9CDB),
                               endColor: const Color(0xFF27AE60),
                             ),

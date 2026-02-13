@@ -23,7 +23,6 @@ class SocialButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       height: 49.17.h,
-      width: 166.47.w,
       decoration: BoxDecoration(
         color: backgroundColor,
         borderRadius: BorderRadius.circular(16.r),
@@ -54,7 +53,7 @@ class SocialButton extends StatelessWidget {
           backgroundColor: backgroundColor,
           shadowColor: Colors.transparent,
           elevation: 0,
-          minimumSize: Size(double.infinity, 49.17.h), // match container height
+          minimumSize: Size(0, 49.17.h), // allow width to be intrinsic, keep fixed height
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16.r),
           ),

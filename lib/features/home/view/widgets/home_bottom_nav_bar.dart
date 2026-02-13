@@ -1,3 +1,4 @@
+import 'package:afiawellness/features/profile/view/profile_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -33,14 +34,18 @@ class HomeBottomNavBar extends StatelessWidget {
           ),
           child: BottomNavigationBar(
             currentIndex: provider.selectedBottomNavIndex,
-            // onTap: (index) {
-            //   if (index == 0) {
-            //     // Show profile bottom sheet instead of navigating
-            //     ProfileBottomSheet.show(context);
-            //   } else {
-            //     provider.updateBottomNavIndex(index);
-            //   }
-            // },
+            onTap: (index) {
+              if (index == 0) {
+                // Show profile screen as a modal bottom sheet or navigate to it
+                showModalBottomSheet(
+                  context: context,
+                  isScrollControlled: true,
+                  builder: (context) => ProfileScreen(),
+                );
+              } else {
+                provider.updateBottomNavIndex(index);
+              }
+            },
             backgroundColor: AppColors.white,
             selectedItemColor: AppColors.stableGreen,
             unselectedItemColor: AppColors.textSecondary,

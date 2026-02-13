@@ -9,9 +9,12 @@ class AppRoutes {
 
   static const forgotPassword = '/forgot-password'; // ✅ correct
   static const updatePassword = '/update-password';
+  static const checkYourEmail = '/check-your-email';
 
   static const emailVerification = '/email-verification';
   static const loginCallback = '/login-callback';
 
   static const home = '/home';
+  static const profile = '/profile';
+  static const plans = '/plans';
 }

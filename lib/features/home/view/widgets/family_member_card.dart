@@ -32,7 +32,7 @@ class FamilyMemberCard extends StatelessWidget {
                     gradient: LinearGradient(
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
-                      colors: [Color(0xffF1F5F9), Color(0xffE2E8F0)],
+                      colors: [AppColors.familyCardGradientStart, AppColors.familyCardGradientEnd],
                     ),
                     shape: BoxShape.circle,
                     border: Border.all(color: AppColors.white, width: 1.8.w),
