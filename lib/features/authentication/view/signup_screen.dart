@@ -46,8 +46,15 @@ class _SignUpScreenState extends State<SignUpScreen> {
   }
 
   void _showError(String message) {
+    final String msg = message == AppStrings.pleaseSignUpFirst
+        ? AppStrings.pleaseSignUpFirst.tr()
+        : message == AppStrings.invalidLoginCredentials
+            ? AppStrings.invalidLoginCredentials.tr()
+            : message == AppStrings.pleaseVerifyEmail
+                ? AppStrings.pleaseVerifyEmail.tr()
+                : message;
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message), backgroundColor: AppColors.error),
+      SnackBar(content: Text(msg), backgroundColor: AppColors.error),
     );
   }
 

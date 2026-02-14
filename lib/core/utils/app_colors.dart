@@ -179,4 +179,17 @@ static const Color onboardingOuterBlueEnd   = Color(0xCCEEF2FF);
   static const Color buttonText = white;
   static const Color cardShadow = Color(0x1A000000);
   static const Color underline = borderLight;
+
+  // Track background used for progress bars
+  static const Color trackBackground = Color(0xFFF1F6F4);
+
+  static Color get lightPinkBorder => Color(0xFFFFC1E3);
+
+  // Profile header accents
+  static const Color profileHeaderStart = Color(0xFFC9D7D5);
+  static const Color profileHeaderEnd = Color(0xFFCFD9D7);
+
+  // Accent amber used in profile 'Complete Profile' CTA
+  static const Color accentAmber = Color(0xFFE09A2D);
+  static const Color accentAmberBg = Color(0xFFFFF6E8);
 }

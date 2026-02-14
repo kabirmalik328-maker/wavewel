@@ -1,0 +1,80 @@
+import 'package:afiawellness/core/utils/app_colors.dart';
+import 'package:afiawellness/core/utils/app_text_styles.dart';
+import 'package:afiawellness/features/authentication/view/widgets/logo_with_glow_widget.dart';
+import 'package:afiawellness/features/exercise/view/widgets/exercise_preview.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+
+class ExerciseScreen extends StatelessWidget {
+  const ExerciseScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: const Color(0xFFFAFBF8), // off-white like image
+      body: SafeArea(
+        child: Center(
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: 24.w),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                 const LogoWithGlowWidget(),
+
+                SizedBox(height: 18.h),
+
+                Text(
+                  'Exercise',
+                  style: AppTextStyles.heading3.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: const Color(0xFF2B2B2B),
+                  ),
+                ),
+
+                SizedBox(height: 10.h),
+
+                Text(
+                  'Coming soon...',
+                  style: AppTextStyles.bodySmall.copyWith(
+                    color: const Color(0xFF9AA0A6),
+                  ),
+                ),
+
+                SizedBox(height: 12.h),
+
+                GestureDetector(
+                  onTap: () {
+                    showGeneralDialog(
+                      context: context,
+                      barrierDismissible: true,
+                      barrierLabel: 'Preview',
+                      barrierColor: Colors.black54,
+                      transitionDuration: const Duration(milliseconds: 300),
+                      pageBuilder: (context, a1, a2) {
+                        return const ExercisePreview();
+                      },
+                      transitionBuilder: (context, a1, a2, child) {
+                        return FadeTransition(
+                          opacity: CurvedAnimation(parent: a1, curve: Curves.easeOut),
+                          child: child,
+                        );
+                      },
+                    );
+                  },
+                  child: Text(
+                    'Tap to preview',
+                    style: AppTextStyles.bodySmall.copyWith(
+                      color: AppColors.stableGreen,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

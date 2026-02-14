@@ -17,7 +17,11 @@ class NotificationsDrawer extends StatelessWidget {
   Widget build(BuildContext context) {
     return OrientationBuilder(
       builder: (context, orientation) {
+        final width = MediaQuery.of(context).size.width;
+
         return Drawer(
+          // open almost full-screen from the right
+          width: width * 0.96,
           backgroundColor: AppColors.backgroundColor,
           child: SafeArea(
             child: Column(
@@ -58,15 +62,17 @@ class NotificationsDrawer extends StatelessWidget {
                       }
 
                       return ListView.builder(
-                        padding: EdgeInsets.symmetric(vertical: 8.h),
+                        padding: EdgeInsets.symmetric(vertical: 12.h),
                         itemCount: notificationProvider.notifications.length,
                         itemBuilder: (context, index) {
-                          final notification =
-                              notificationProvider.notifications[index];
-                          return _buildNotificationItem(
-                            context,
-                            notification,
-                            notificationProvider,
+                          final notification = notificationProvider.notifications[index];
+                          return Padding(
+                            padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
+                            child: _buildNotificationItem(
+                              context,
+                              notification,
+                              notificationProvider,
+                            ),
                           );
                         },
                       );
@@ -83,13 +89,27 @@ class NotificationsDrawer extends StatelessWidget {
 
                     return Padding(
                       padding: EdgeInsets.all(16.w),
-                      child: TextButton(
-                        onPressed: () {
-                          notificationProvider.clearAllNotifications();
-                        },
-                        child: Text(
-                          AppStrings.clearAll.tr(),
-                          style: AppTextStyles.sectionLink,
+                      child: SizedBox(
+                        width: double.infinity,
+                        child: ElevatedButton(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppColors.white,
+                            foregroundColor: AppColors.textPrimary,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12.r),
+                            ),
+                            elevation: 0,
+                          ),
+                          onPressed: () {
+                            notificationProvider.clearAllNotifications();
+                          },
+                          child: Padding(
+                            padding: EdgeInsets.symmetric(vertical: 14.h),
+                            child: Text(
+                              AppStrings.clearAll.tr(),
+                              style: AppTextStyles.buttonText.copyWith(color: AppColors.textSecondary),
+                            ),
+                          ),
                         ),
                       ),
                     );
@@ -123,14 +143,25 @@ class NotificationsDrawer extends StatelessWidget {
         padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
         decoration: BoxDecoration(
           color: notification.isRead ? Colors.transparent : AppColors.white,
+          borderRadius: BorderRadius.circular(12.r),
+          boxShadow: notification.isRead
+              ? null
+              : [
+                  BoxShadow(
+                    color: AppColors.shadowLight,
+                    blurRadius: 10,
+                    offset: const Offset(0, 6),
+                  )
+                ],
+          border: Border.all(color: AppColors.cardBorderGray.withOpacity(0.5)),
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Icon
             Container(
-              width: 40.w,
-              height: 40.w,
+              width: 44.w,
+              height: 44.w,
               decoration: BoxDecoration(
                 color: notification.iconBackgroundColor,
                 shape: BoxShape.circle,
@@ -166,7 +197,7 @@ class NotificationsDrawer extends StatelessWidget {
                     ],
                   ),
 
-                  SizedBox(height: 4.h),
+                  SizedBox(height: 6.h),
 
                   Text(
                     notification.subtitle.tr(),
@@ -175,9 +206,8 @@ class NotificationsDrawer extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                   ),
 
-                  if (notification.type ==
-                      NotificationType.healthSharingRequest) ...[
-                    SizedBox(height: 6.h),
+                  if (notification.type == NotificationType.healthSharingRequest) ...[
+                    SizedBox(height: 8.h),
                     Text(
                       AppStrings.tapToRespond.tr(),
                       style: AppTextStyles.notificationAction,

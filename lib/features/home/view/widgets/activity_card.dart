@@ -46,20 +46,66 @@ class ActivityCard extends StatelessWidget {
 
     final parts = _splitMainAndTarget(metric.value);
 
+    final unit = (metric.unit ?? '').trim();
+    final bool isTargetUnit = unit.startsWith('/');
+
+    // If value itself contains target -> use that
+    // Otherwise, if unit is like "/8h" -> treat it as target
+    final String? target =
+        parts.target ?? (isTargetUnit ? unit.substring(1) : null);
+
+    // For normal units like "bpm"
+    final String? suffixUnit =
+        (!isTargetUnit && unit.isNotEmpty && parts.target == null)
+        ? unit
+        : null;
+
+    final mainStyle = AppTextStyles.heading3.copyWith(
+      fontWeight: FontWeight.w700,
+      color: AppColors.textDark,
+      height: 1.0,
+      fontFamily: AppTextStyles.fontFamily,
+      fontSize: 20.sp,
+      letterSpacing: -0.45.sp,
+    );
+
+    // ✅ Slash target style like image: small + grey
+    final targetStyle = AppTextStyles.bodySmall.copyWith(
+      color: AppColors.textSecondary,
+      fontWeight: FontWeight.w400,
+      height: 1.0,
+      fontSize: 14.sp,
+      fontFamily: AppTextStyles.fontFamily,
+    );
+
     return Material(
       color: Colors.white,
-      elevation: 3, // ✅ soft shadow like image
-      shadowColor: Colors.black.withOpacity(0.10),
+      elevation: 0,
       borderRadius: BorderRadius.circular(18.r),
       child: Container(
         padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),
         decoration: BoxDecoration(
+          color: Colors.white,
           borderRadius: BorderRadius.circular(18.r),
           border: Border.all(color: AppColors.activityCardBorder, width: 1),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.10),
+              offset: const Offset(0, 1),
+              blurRadius: 2,
+              spreadRadius: -1,
+            ),
+            BoxShadow(
+              color: Colors.black.withOpacity(0.10),
+              offset: const Offset(0, 1),
+              blurRadius: 3,
+              spreadRadius: 0,
+            ),
+          ],
         ),
         child: Row(
           children: [
-            // ✅ circle icon bubble (must)
+            // icon bubble
             Container(
               width: 35.98.w,
               height: 35.98.h,
@@ -82,8 +128,7 @@ class ActivityCard extends StatelessWidget {
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment:
-                    MainAxisAlignment.center, // ✅ center like image
+                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text(
                     metric.label,
@@ -98,53 +143,34 @@ class ActivityCard extends StatelessWidget {
                     ),
                   ),
                   SizedBox(height: 8.h),
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      if (parts.target == null && metric.unit != null) ...[
-                        // ✅ Heart rate style: "72 bpm" together
-                        Text(
-                          '${parts.main} ${metric.unit!}',
-                          style: AppTextStyles.heading3.copyWith(
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.textDark,
-                            height: 1.0,
-                            fontFamily: AppTextStyles.fontFamily,
-                            fontSize: 20.sp,
-                            letterSpacing: -0.45.sp,
-                          ),
-                        ),
-                      ] else ...[
-                        // Normal style: value + /target
-                        Text(
-                          parts.main,
-                          style: AppTextStyles.heading3.copyWith(
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.textDark,
-                            height: 1.0,
-                            fontSize: 20.sp,
-                            letterSpacing: -0.45.sp,
-                          ),
-                        ),
-                        if (parts.target != null) ...[
-                          SizedBox(width: 10.w),
-                          Padding(
-                            padding: EdgeInsets.only(bottom: 1.h),
-                            child: Text(
-                              '/${parts.target}',
-                              style: AppTextStyles.bodySmall.copyWith(
-                                color: AppColors.textSecondary,
-                                fontWeight: FontWeight.w400,
-                                height: 1.0,
-                                fontSize: 12.sp,
-                                fontFamily: AppTextStyles.fontFamily,
-                              ),
-                            ),
-                          ),
+
+                  // ✅ VALUE + (/TARGET) exactly like image
+                  if (suffixUnit != null)
+                    Text(
+                      '${parts.main} $suffixUnit', // e.g. "72 bpm"
+                      style: mainStyle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    )
+                  else
+                    Text.rich(
+                      TextSpan(
+                        children: [
+                          TextSpan(text: parts.main, style: mainStyle),
+                          if (target != null) ...[
+                            WidgetSpan(
+                              child: SizedBox(width: 8.w),
+                            ), // small gap like image
+                            TextSpan(
+                              text: '/$target',
+                              style: targetStyle,
+                            ), // "/8h"
+                          ],
                         ],
-                      ],
-                    ],
-                  ),
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                 ],
               ),
             ),

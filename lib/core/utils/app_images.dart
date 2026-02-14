@@ -20,6 +20,12 @@ class AppImages {
   static const String bio = 'assets/images/bio.svg';
   static const String doc = 'assets/images/doc.svg';
   static const String docs = 'assets/images/docs.svg';
+  static const String clip = 'assets/images/clip.svg';
+  static const String plans = 'assets/images/plans.svg';
+  static const String relative = 'assets/images/relative.svg';
+  static const String device = 'assets/images/device.svg';
+  static const String  market= 'assets/images/market.svg';
+
 
 
 

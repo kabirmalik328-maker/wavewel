@@ -21,19 +21,16 @@ class SupabaseService {
       url: 'https://riecxbsnasrfsatbuvfb.supabase.co',
       anonKey: 'sb_publishable_tlyOD4UODMIkYXEa36r_jQ_C4421E7i',
       authOptions: const FlutterAuthClientOptions(
-        authFlowType: AuthFlowType.pkce, // ✅ recommended for mobile OAuth
+        authFlowType: AuthFlowType.pkce,
       ),
       debug: kDebugMode,
     );
 
     instance._client = Supabase.instance.client;
 
-    // Optional logging
     auth.onAuthStateChange.listen((data) {
       if (kDebugMode) {
-        debugPrint(
-          'Auth event: ${data.event}, user=${data.session?.user.email}',
-        );
+        debugPrint('Auth event: ${data.event}, user=${data.session?.user.email}');
       }
     });
   }
@@ -53,10 +50,7 @@ class SupabaseService {
   /// Check if user is authenticated
   static bool get isAuthenticated => currentUser != null;
 
-  /// ✅ Redirect URL used for:
-  /// - Google/Apple OAuth callback
-  /// - Email verification link redirect
-  /// - Forgot password recovery redirect
+  /// Redirect URL used for OAuth/email verification/password recovery
   static String get authRedirectUrl {
     if (kIsWeb) {
       return '${Uri.base.origin}${AppRoutes.loginCallback}';
@@ -69,20 +63,44 @@ class SupabaseService {
     await auth.signOut();
   }
 
+  /// Fetch the profile row for the current user.
+  static Future<Map<String, dynamic>?> getProfile() async {
+    final u = currentUser;
+    if (u == null) return null;
+
+    try {
+      final res = await client
+          .from('profiles')
+          .select()
+          .eq('id', u.id)
+          .single();
+
+      if (res is Map<String, dynamic>) return res;
+      return null;
+    } catch (e) {
+      if (kDebugMode) debugPrint('Failed to fetch profile: $e');
+      return null;
+    }
+  }
+
   /// Upsert profile row in 'profiles' table.
-  /// Expects a `profiles` table with primary key `id` (user id).
   static Future<void> upsertProfile({
     required String id,
     String? fullName,
     String? email,
     String? avatarUrl,
     bool? biometricEnabled,
+    String? biometricDeviceId,
   }) async {
     final row = <String, dynamic>{'id': id};
+
     if (fullName != null) row['full_name'] = fullName;
     if (email != null) row['email'] = email;
     if (avatarUrl != null) row['avatar_url'] = avatarUrl;
+
+    // ✅ biometric fields
     if (biometricEnabled != null) row['biometric_enabled'] = biometricEnabled;
+    if (biometricDeviceId != null) row['biometric_device_id'] = biometricDeviceId;
 
     try {
       await client.from('profiles').upsert(row);
@@ -92,9 +110,18 @@ class SupabaseService {
   }
 
   /// Convenience to save biometric preference for current user
-  static Future<void> saveBiometricPreference(bool enabled) async {
+  static Future<void> saveBiometricPreference({
+    required bool enabled,
+    String? biometricDeviceId,
+  }) async {
     final u = currentUser;
     if (u == null) return;
-    await upsertProfile(id: u.id, biometricEnabled: enabled, email: u.email);
+
+    await upsertProfile(
+      id: u.id,
+      email: u.email,
+      biometricEnabled: enabled,
+      biometricDeviceId: biometricDeviceId,
+    );
   }
 }

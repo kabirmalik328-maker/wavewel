@@ -64,7 +64,9 @@ class AppStrings {
   static const String orSignUpWith = 'or_sign_up_with';
   static const String alreadyHaveAccount = 'already_have_account';
   static const String backToSignIn = 'Back';
-  
+  // ...existing code...
+static const String menu = 'menu';
+// ...existing code...
   // Forgot Password
   static const String enterYourEmailToResetPassword = "No worries! Enter your email and we we'll send you a reset link.";
   static const String sendResetLink = 'send_reset_link';

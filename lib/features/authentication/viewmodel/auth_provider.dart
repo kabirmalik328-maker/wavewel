@@ -172,16 +172,16 @@ Future<bool> signUpWithEmail({
       _errorMessage = null;
 
       final response = await SupabaseService.auth.signInWithPassword(
-        email: email,
-        password: password,
+        email: email.trim(),
+        password: password.trim(),
       );
 
       _user = response.user;
       _oauthIntent = null;
 
       // ✅ also keep as pending for biometric enabling
-      _pendingEmail = email;
-      _pendingPassword = password;
+      _pendingEmail = email.trim();
+      _pendingPassword = password.trim();
       await _persistPendingCredentials();
 
       _setLoading(false);
@@ -197,13 +197,13 @@ Future<bool> signUpWithEmail({
           _pendingEmail != null &&
           _pendingEmail!.toLowerCase() == email.toLowerCase();
 
-      if (message.contains('invalid login credentials')) {
+      if (message.contains('email not confirmed') ||
+          message.contains('not confirmed')) {
+        _errorMessage = AppStrings.pleaseVerifyEmail;
+      } else if (message.contains('invalid login credentials')) {
         _errorMessage = isPendingMatch
             ? AppStrings.pleaseVerifyEmail
             : AppStrings.invalidLoginCredentials;
-      } else if (message.contains('email not confirmed') ||
-          message.contains('not confirmed')) {
-        _errorMessage = AppStrings.pleaseVerifyEmail;
       } else {
         _errorMessage = e.message;
       }
@@ -409,12 +409,8 @@ Future<bool> signUpWithEmail({
   }
 
   Future<void> _loadPendingCredentials() async {
-    if (_pendingEmail != null && _pendingPassword != null) return;
-    final storedEmail = await _secureStorage.read(key: _pendingEmailKey);
-    final storedPassword = await _secureStorage.read(key: _pendingPasswordKey);
-    if (storedEmail != null && storedPassword != null) {
-      _pendingEmail = storedEmail;
-      _pendingPassword = storedPassword;
-    }
+    _pendingEmail = await _secureStorage.read(key: _pendingEmailKey);
+    _pendingPassword = await _secureStorage.read(key: _pendingPasswordKey);
   }
+
 }

@@ -43,14 +43,17 @@ class TodaysActivitySection extends StatelessWidget {
             ),
             SizedBox(height: 12.h),
             GridView.count(
-  crossAxisCount: 2,
-  shrinkWrap: true,
-  physics: const NeverScrollableScrollPhysics(),
-  mainAxisSpacing: 12.h,
-  crossAxisSpacing: 12.w,
-  childAspectRatio: 2.05, // ✅ more wide => height smaller like image
-  children: provider.activityMetrics.map((m) => ActivityCard(metric: m)).toList(),
-)
+              crossAxisCount: 2,
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              mainAxisSpacing: 12.h,
+              crossAxisSpacing: 12.w,
+              childAspectRatio:
+                  2.05, // ✅ more wide => height smaller like image
+              children: provider.activityMetrics
+                  .map((m) => ActivityCard(metric: m))
+                  .toList(),
+            ),
           ],
         );
       },

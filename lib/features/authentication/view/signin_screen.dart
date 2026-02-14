@@ -261,9 +261,21 @@ class _SignInScreenState extends State<SignInScreen> {
     final bioProvider = context.read<BiometricProvider>();
     final authProvider = context.read<AuthProvider>();
 
-    if (!bioProvider.enabled) return;
+    // If in-app biometric is disabled, give visible feedback instead of silently returning
+    if (!bioProvider.enabled) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(AppStrings.enableFingerprintLogin.tr()),
+          backgroundColor: AppColors.error,
+        ),
+      );
+      if (kDebugMode) debugPrint('BIOMETRIC: attempt while disabled (in-app)');
+      return;
+    }
 
     bioProvider.setLoading(true);
+    if (kDebugMode)
+      debugPrint('BIOMETRIC: start enabled=${bioProvider.enabled}');
 
     bool dialogOpen = false;
     void safePop() {
@@ -286,10 +298,18 @@ class _SignInScreenState extends State<SignInScreen> {
       final canCheck = await localAuth.canCheckBiometrics;
       final supported = await localAuth.isDeviceSupported();
 
+      if (kDebugMode)
+        debugPrint('BIOMETRIC: canCheck=$canCheck supported=$supported');
       if (!context.mounted) return;
 
       if (!canCheck || !supported) {
         safePop();
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(AppStrings.biometricNotAvailable.tr()),
+            backgroundColor: AppColors.error,
+          ),
+        );
         return;
       }
 
@@ -301,21 +321,35 @@ class _SignInScreenState extends State<SignInScreen> {
         ),
       );
 
+      if (kDebugMode) debugPrint('BIOMETRIC: authenticate result=$biometricOk');
       if (!context.mounted) return;
 
       safePop();
 
-      if (!biometricOk) return;
+      if (!biometricOk) {
+        if (kDebugMode)
+          debugPrint('BIOMETRIC: authentication cancelled/failed by user');
+        return;
+      }
 
+      // If already signed in, go Home immediately
       if (SupabaseService.auth.currentUser != null) {
+        if (kDebugMode)
+          debugPrint('BIOMETRIC: already authenticated -> navigate Home');
         context.go(AppRoutes.home);
         return;
       }
 
+      // Try saved credentials first, then pending stored creds
       String? email = await bioProvider.getSavedEmail();
       String? pass = await bioProvider.getSavedPassword();
       email ??= authProvider.pendingEmail;
       pass ??= authProvider.pendingPassword;
+
+      if (kDebugMode)
+        debugPrint(
+          'BIOMETRIC: savedEmail=${email != null} pendingEmail=${authProvider.pendingEmail != null}',
+        );
 
       if (email == null ||
           email.trim().isEmpty ||
@@ -327,39 +361,82 @@ class _SignInScreenState extends State<SignInScreen> {
             backgroundColor: AppColors.error,
           ),
         );
+        if (kDebugMode) debugPrint('BIOMETRIC: missing credentials, aborting');
         return;
       }
+
+      // Optional: verify the device id saved on server matches this device.
+      try {
+        final localDeviceId = await bioProvider.getDeviceId();
+        final profile = await SupabaseService.getProfile();
+        final serverDeviceId = profile?['biometric_device_id'] as String?;
+        if (serverDeviceId != null &&
+            localDeviceId != null &&
+            serverDeviceId != localDeviceId) {
+          // Device mismatch — clear saved creds and prompt user to re-authenticate
+          if (kDebugMode)
+            debugPrint('BIOMETRIC: device id mismatch, clearing local creds');
+          await bioProvider.clearSavedCredentials();
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(AppStrings.biometricNoSavedCredentials.tr()),
+              backgroundColor: AppColors.error,
+            ),
+          );
+          return;
+        }
+      } catch (_) {}
 
       final ok = await authProvider.signInWithEmail(
         email: email.trim(),
         password: pass,
       );
 
+      if (kDebugMode) debugPrint('BIOMETRIC: signInWithEmail returned=$ok');
       if (!context.mounted) return;
 
       if (!ok) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              authProvider.errorMessage ??
-                  AppStrings.biometricSignInFailed.tr(),
+        if (kDebugMode)
+          debugPrint(
+            'BIOMETRIC: signInWithEmail failed with error: ${authProvider.errorMessage}',
+          );
+
+        // If the saved credentials are invalid, clear them so next time
+        // biometric won't try the same bad creds and inform the user to
+        // sign-in manually to re-save credentials.
+        if (authProvider.errorMessage == AppStrings.invalidLoginCredentials) {
+          final bio = context.read<BiometricProvider>();
+          await bio.clearSavedCredentials();
+          if (kDebugMode)
+            debugPrint(
+              'BIOMETRIC: cleared stored credentials due to invalid login',
+            );
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(AppStrings.biometricNoSavedCredentials.tr()),
+              backgroundColor: AppColors.error,
             ),
-            backgroundColor: AppColors.error,
-          ),
-        );
-        return;
-      }
+          );
+          return;
+        }
 
-      if (SupabaseService.auth.currentUser == null) {
+        final String msg =
+            authProvider.errorMessage == AppStrings.pleaseSignUpFirst
+            ? AppStrings.pleaseSignUpFirst.tr()
+            : authProvider.errorMessage == AppStrings.pleaseVerifyEmail
+            ? AppStrings.pleaseVerifyEmail.tr()
+            : (authProvider.errorMessage ?? AppStrings.biometricSignInFailed)
+                  .toString();
+
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(AppStrings.loginSucceededNoSession.tr()),
-            backgroundColor: AppColors.error,
-          ),
+          SnackBar(content: Text(msg), backgroundColor: AppColors.error),
         );
         return;
       }
 
+      if (kDebugMode)
+        debugPrint('BIOMETRIC: sign-in succeeded — navigating to Home');
+      if (!context.mounted) return;
       context.go(AppRoutes.home);
     } finally {
       if (context.mounted) bioProvider.setLoading(false);
@@ -413,7 +490,7 @@ class _SignInScreenState extends State<SignInScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
-                          SizedBox(height: 16.h),
+                          
 
                           // ✅ Logo section like image
                           AppFadeSlide(
@@ -422,7 +499,7 @@ class _SignInScreenState extends State<SignInScreen> {
                             ),
                           ),
 
-                          SizedBox(height: 16.h),
+                          SizedBox(height: 10.h),
 
                           // ✅ subtitle "Sign in to continue"
                           Text(
@@ -433,64 +510,79 @@ class _SignInScreenState extends State<SignInScreen> {
                             textAlign: TextAlign.center,
                           ),
 
-                          SizedBox(height: 18.h),
+                          SizedBox(height: 10.h),
 
                           // ✅ Continue with biometrics button (TOP)
                           Consumer<BiometricProvider>(
                             builder: (context, biometricProvider, child) {
                               return GestureDetector(
-                                onTap: biometricProvider.isLoading
+                                onTap:
+                                    (biometricProvider.isLoading ||
+                                        !biometricProvider.enabled ||
+                                        !biometricProvider.hasStoredCredentials)
                                     ? null
                                     : () => _handleBiometricAuth(context),
-                                child: Container(
-                                  height: 52.h,
-                                  width: double.infinity,
-                                  decoration: BoxDecoration(
-                                    gradient: AppColors.biometricGradient,
-                                    borderRadius: BorderRadius.circular(12.r),
-                                    boxShadow: [
-                                      BoxShadow(
-                                        color: AppColors.biometricGradientStart
-                                            .withOpacity(0.20),
-                                        offset: Offset(0, 4.h),
-                                        blurRadius: 6.r,
-                                        spreadRadius: -4.r,
-                                      ),
-                                      BoxShadow(
-                                        color: AppColors.biometricGradientStart
-                                            .withOpacity(0.20),
-                                        offset: Offset(0, 10.h),
-                                        blurRadius: 15.r,
-                                        spreadRadius: -3.r,
-                                      ),
-                                    ],
-                                  ),
-                                  child: Center(
-                                    child: biometricProvider.isLoading
-                                        ? const CircularProgressIndicator(
-                                            color: Colors.white,
-                                          )
-                                        : Row(
-                                            mainAxisSize: MainAxisSize.min,
-                                            children: [
-                                              SvgPicture.asset(
-                                                AppImages.bio,
-                                                width: 18.w,
-                                                height: 18.h,
-                                                colorFilter:
-                                                    const ColorFilter.mode(
-                                                      Colors.white,
-                                                      BlendMode.srcIn,
-                                                    ),
-                                              ),
-                                              SizedBox(width: 10.w),
-                                              Text(
-                                                'Continue with Biometrics',
-                                                style: AppTextStyles.button
-                                                    .copyWith(fontSize: 15.sp),
-                                              ),
-                                            ],
-                                          ),
+                                child: Opacity(
+                                  opacity:
+                                      (biometricProvider.enabled &&
+                                          biometricProvider
+                                              .hasStoredCredentials)
+                                      ? 1.0
+                                      : 0.5,
+                                  child: Container(
+                                    height: 52.h,
+                                    width: double.infinity,
+                                    decoration: BoxDecoration(
+                                      gradient: AppColors.biometricGradient,
+                                      borderRadius: BorderRadius.circular(12.r),
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: AppColors
+                                              .biometricGradientStart
+                                              .withOpacity(0.20),
+                                          offset: Offset(0, 4.h),
+                                          blurRadius: 6.r,
+                                          spreadRadius: -4.r,
+                                        ),
+                                        BoxShadow(
+                                          color: AppColors
+                                              .biometricGradientStart
+                                              .withOpacity(0.20),
+                                          offset: Offset(0, 10.h),
+                                          blurRadius: 15.r,
+                                          spreadRadius: -3.r,
+                                        ),
+                                      ],
+                                    ),
+                                    child: Center(
+                                      child: biometricProvider.isLoading
+                                          ? const CircularProgressIndicator(
+                                              color: Colors.white,
+                                            )
+                                          : Row(
+                                              mainAxisSize: MainAxisSize.min,
+                                              children: [
+                                                SvgPicture.asset(
+                                                  AppImages.bio,
+                                                  width: 18.w,
+                                                  height: 18.h,
+                                                  colorFilter:
+                                                      const ColorFilter.mode(
+                                                        Colors.white,
+                                                        BlendMode.srcIn,
+                                                      ),
+                                                ),
+                                                SizedBox(width: 10.w),
+                                                Text(
+                                                  'Continue with Biometrics',
+                                                  style: AppTextStyles.button
+                                                      .copyWith(
+                                                        fontSize: 15.sp,
+                                                      ),
+                                                ),
+                                              ],
+                                            ),
+                                    ),
                                   ),
                                 ),
                               );
@@ -526,7 +618,7 @@ class _SignInScreenState extends State<SignInScreen> {
                             ],
                           ),
 
-                          SizedBox(height: 14.h),
+                          SizedBox(height: 10.h),
 
                           // ✅ Email label then field (like image)
                           Align(
@@ -619,7 +711,7 @@ class _SignInScreenState extends State<SignInScreen> {
                             },
                           ),
 
-                          SizedBox(height: 10.h),
+                          SizedBox(height: 0.h),
 
                           // ✅ Forgot password right aligned (under password)
                           Align(
@@ -669,7 +761,8 @@ class _SignInScreenState extends State<SignInScreen> {
                                         activeColor: AppColors.primaryGreen,
                                         checkColor: Colors.white,
                                         side: const BorderSide(
-                                          color: AppColors.consentDialogTextGray,
+                                          color:
+                                              AppColors.consentDialogTextGray,
                                           width: 1.2,
                                         ),
                                         shape: RoundedRectangleBorder(
@@ -793,9 +886,20 @@ class _SignInScreenState extends State<SignInScreen> {
                                   );
                                   context.go(AppRoutes.home);
                                 } else if (authProvider.errorMessage != null) {
+                                  final String msg =
+                                      authProvider.errorMessage ==
+                                          AppStrings.pleaseSignUpFirst
+                                      ? AppStrings.pleaseSignUpFirst.tr()
+                                      : authProvider.errorMessage ==
+                                            AppStrings.invalidLoginCredentials
+                                      ? AppStrings.invalidLoginCredentials.tr()
+                                      : authProvider.errorMessage ==
+                                            AppStrings.pleaseVerifyEmail
+                                      ? AppStrings.pleaseVerifyEmail.tr()
+                                      : authProvider.errorMessage!;
                                   ScaffoldMessenger.of(context).showSnackBar(
                                     SnackBar(
-                                      content: Text(authProvider.errorMessage!),
+                                      content: Text(msg),
                                       backgroundColor: AppColors.error,
                                     ),
                                   );
@@ -804,18 +908,18 @@ class _SignInScreenState extends State<SignInScreen> {
                             ),
                           ),
 
-                          SizedBox(height: 18.h),
+                          SizedBox(height: 14.h),
 
                           Text(
                             'Sign in using your account',
                             style: AppTextStyles.bodySmall.copyWith(
                               color: AppColors.textSecondary,
                               fontWeight: FontWeight.w400,
-                              fontSize: 16.sp
+                              fontSize: 16.sp,
                             ),
                           ),
 
-                          SizedBox(height: 14.h),
+                          SizedBox(height: 12.h),
 
                           Row(
                             mainAxisSize: MainAxisSize.min,
@@ -829,9 +933,21 @@ class _SignInScreenState extends State<SignInScreen> {
                                   if (!success &&
                                       context.mounted &&
                                       auth.errorMessage != null) {
+                                    final String msg =
+                                        auth.errorMessage ==
+                                            AppStrings.pleaseSignUpFirst
+                                        ? AppStrings.pleaseSignUpFirst.tr()
+                                        : auth.errorMessage ==
+                                              AppStrings.invalidLoginCredentials
+                                        ? AppStrings.invalidLoginCredentials
+                                              .tr()
+                                        : auth.errorMessage ==
+                                              AppStrings.pleaseVerifyEmail
+                                        ? AppStrings.pleaseVerifyEmail.tr()
+                                        : auth.errorMessage!;
                                     ScaffoldMessenger.of(context).showSnackBar(
                                       SnackBar(
-                                        content: Text(auth.errorMessage!),
+                                        content: Text(msg),
                                         backgroundColor: AppColors.error,
                                       ),
                                     );
@@ -883,9 +999,21 @@ class _SignInScreenState extends State<SignInScreen> {
                                   if (!success &&
                                       context.mounted &&
                                       auth.errorMessage != null) {
+                                    final String msg =
+                                        auth.errorMessage ==
+                                            AppStrings.pleaseSignUpFirst
+                                        ? AppStrings.pleaseSignUpFirst.tr()
+                                        : auth.errorMessage ==
+                                              AppStrings.invalidLoginCredentials
+                                        ? AppStrings.invalidLoginCredentials
+                                              .tr()
+                                        : auth.errorMessage ==
+                                              AppStrings.pleaseVerifyEmail
+                                        ? AppStrings.pleaseVerifyEmail.tr()
+                                        : auth.errorMessage!;
                                     ScaffoldMessenger.of(context).showSnackBar(
                                       SnackBar(
-                                        content: Text(auth.errorMessage!),
+                                        content: Text(msg),
                                         backgroundColor: AppColors.error,
                                       ),
                                     );
@@ -915,7 +1043,7 @@ class _SignInScreenState extends State<SignInScreen> {
                             ],
                           ),
 
-                          SizedBox(height: 16.h),
+                          SizedBox(height: 8.h),
 
                           AuthFooterWidget(
                             questionText: AppStrings.dontHaveAccount,

@@ -6,18 +6,18 @@ class HomeProvider extends ChangeNotifier {
   // Health Score
   double _healthScore = 87.0;
   String _healthScoreLabel = 'Good';
-  
+
   // Status
   final String _currentStatus = 'Stable';
   final String _currentStatusDescription = 'No concerning changes.';
-  
+
   final String _futureOutlook = 'Attention';
   final String _futureOutlookDescription = 'Validation likely ahead.';
-  
+
   // Wellness Trend
   final String _wellnessTrend = 'Generally Stable';
   final List<double> _wellnessChartData = [65, 70, 68, 75, 72, 78, 80, 77, 82, 85];
-  
+
   // Family Members
   final List<FamilyMember> _familyMembers = [
     FamilyMember(
@@ -49,7 +49,7 @@ class HomeProvider extends ChangeNotifier {
       status: HealthStatus.needsAttention,
     ),
   ];
-  
+
   // Activity Metrics
   final List<ActivityMetric> _activityMetrics = [
     ActivityMetric(
@@ -77,38 +77,46 @@ class HomeProvider extends ChangeNotifier {
       iconType: 'calories',
     ),
   ];
-  
+
   final bool _isActivityConnected = true;
-  int _selectedBottomNavIndex = 1; // Home selected by default
-  
+
+  // ✅ Default selected tab: Home (center)
+  int _selectedBottomNavIndex = 1;
+
   // Getters
   double get healthScore => _healthScore;
   String get healthScoreLabel => _healthScoreLabel;
+
   String get currentStatus => _currentStatus;
   String get currentStatusDescription => _currentStatusDescription;
+
   String get futureOutlook => _futureOutlook;
   String get futureOutlookDescription => _futureOutlookDescription;
+
   String get wellnessTrend => _wellnessTrend;
   List<double> get wellnessChartData => _wellnessChartData;
+
   List<FamilyMember> get familyMembers => _familyMembers;
   List<ActivityMetric> get activityMetrics => _activityMetrics;
+
   bool get isActivityConnected => _isActivityConnected;
+
   int get selectedBottomNavIndex => _selectedBottomNavIndex;
-  
+
   // Methods
   void updateHealthScore(double score, String label) {
     _healthScore = score;
     _healthScoreLabel = label;
     notifyListeners();
   }
-  
+
   void updateBottomNavIndex(int index) {
+    if (_selectedBottomNavIndex == index) return; // ✅ avoid extra rebuilds
     _selectedBottomNavIndex = index;
     notifyListeners();
   }
-  
+
   void refreshData() {
-    // Simulate data refresh
     notifyListeners();
   }
 }
