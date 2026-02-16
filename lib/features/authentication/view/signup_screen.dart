@@ -67,14 +67,14 @@ class _SignUpScreenState extends State<SignUpScreen> {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) {
           authProvider.clearPasswordRecoveryFlag();
-          context.go(AppRoutes.updatePassword);
+          context.push(AppRoutes.updatePassword);
         }
       });
     }
     // ✅ Handle OAuth authentication
     else if (authProvider.isAuthenticated && authProvider.user != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) context.go(AppRoutes.home);
+        if (mounted) context.push(AppRoutes.home);
       });
     }
 
@@ -283,10 +283,10 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
                           // ✅ If session returned -> HOME
                           if (authProvider.isAuthenticated) {
-                            context.go(AppRoutes.home);
+                            context.push(AppRoutes.home);
                           } else {
                             // ✅ Otherwise user must verify email
-                            context.go(AppRoutes.emailVerification);
+                            context.push(AppRoutes.emailVerification);
                           }
                         },
 

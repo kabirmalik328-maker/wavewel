@@ -25,6 +25,7 @@ class AppImages {
   static const String relative = 'assets/images/relative.svg';
   static const String device = 'assets/images/device.svg';
   static const String  market= 'assets/images/market.svg';
+  static const String  pencil= 'assets/images/pencil.svg';
 
 
 

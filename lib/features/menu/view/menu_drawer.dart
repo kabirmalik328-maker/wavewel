@@ -33,37 +33,39 @@ class MenuDrawer extends StatelessWidget {
     final email = user?.email ?? "user@email.com";
 
     return Drawer(
-      backgroundColor: AppColors.white,
+      backgroundColor: AppColors.white.withOpacity(0.95),
       child: SafeArea(
         child: Column(
           children: [
             // ----------------------------
             // HEADER
             // ----------------------------
-           Padding(
-                        padding: EdgeInsets.all(16.w),
-                        child: Row(
-                          children: [
-                            SvgPicture.asset(
-                              AppImages.logo,
-                              height: 32.h,
-                              width: 32.w,
-                            ),
-                            SizedBox(width: 8.w),
-                            Expanded(
-                              child: Text(
-                                AppStrings.afia.toUpperCase(),
-                                style: AppTextStyles.drawerTitle,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                            IconButton(
-                              icon: Icon(AppIcons.close, size: 24.sp),
-                              onPressed: () => Navigator.pop(context),
-                            ),
-                          ],
-                        ),
-                      ),
+            Padding(
+              padding: EdgeInsets.all(16.w),
+              child: Row(
+                children: [
+                  SvgPicture.asset(
+                    AppImages.logo,
+                    height: 32.h,
+                    width: 32.w,
+
+                    color: AppColors.primaryGreen,
+                  ),
+                  SizedBox(width: 8.w),
+                  Expanded(
+                    child: Text(
+                      AppStrings.afia.toUpperCase(),
+                      style: AppTextStyles.drawerTitle,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  IconButton(
+                    icon: Icon(AppIcons.close, size: 24.sp),
+                    onPressed: () => Navigator.pop(context),
+                  ),
+                ],
+              ),
+            ),
 
             Divider(height: 1.h, color: AppColors.borderLight),
             SizedBox(height: 18.h),
@@ -145,11 +147,11 @@ class MenuDrawer extends StatelessWidget {
             // ----------------------------
             _buildMenuItem(
               context,
-             svgAsset: 'assets/images/pers.svg',
+              svgAsset: 'assets/images/pers.svg',
               label: AppStrings.profile.tr(),
               onTap: () {
                 Navigator.pop(context);
-                context.go(AppRoutes.profile);
+                context.push(AppRoutes.profile);
               },
             ),
 
@@ -159,7 +161,7 @@ class MenuDrawer extends StatelessWidget {
               label: AppStrings.plans.tr(),
               onTap: () {
                 Navigator.pop(context);
-                context.go(AppRoutes.plans);
+                context.push(AppRoutes.plans);
               },
             ),
 
@@ -190,8 +192,10 @@ class MenuDrawer extends StatelessWidget {
             Consumer<BiometricProvider>(
               builder: (context, bioProvider, _) {
                 return Padding(
-                  padding:
-                      EdgeInsets.symmetric(horizontal: 16.w, vertical: 6.h),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 16.w,
+                    vertical: 6.h,
+                  ),
                   child: Row(
                     children: [
                       SvgPicture.asset(
@@ -213,8 +217,9 @@ class MenuDrawer extends StatelessWidget {
                       Switch(
                         value: bioProvider.enabled,
                         activeColor: AppColors.primaryGreen,
-                        activeTrackColor:
-                            AppColors.primaryGreen.withOpacity(0.35),
+                        activeTrackColor: AppColors.primaryGreen.withOpacity(
+                          0.35,
+                        ),
                         onChanged: bioProvider.isLoading
                             ? null
                             : (value) async {
@@ -230,14 +235,16 @@ class MenuDrawer extends StatelessWidget {
                 );
               },
             ),
+            SizedBox(height: 15.h),
 
-            const Spacer(),
+            Divider(height: 1.h, color: AppColors.borderLight),
+            SizedBox(height: 2.h),
 
             // ----------------------------
             // LOGOUT
             // ----------------------------
             Padding(
-              padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
+              padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 16.h),
               child: TextButton(
                 onPressed: () async {
                   Navigator.pop(context);
@@ -246,20 +253,34 @@ class MenuDrawer extends StatelessWidget {
                   await auth.signOut();
 
                   if (!context.mounted) return;
-                  context.go(AppRoutes.signin);
+                  context.push(AppRoutes.signin);
                 },
                 child: Row(
                   children: [
-                    Icon(
-                      AppIcons.logout,
-                      color: AppColors.error,
-                      size: 24.sp,
+                    Container(
+                      height: 35.98.h,
+                      width: 35.98.w,
+
+                      decoration: BoxDecoration(
+                        color: AppColors.error.withOpacity(0.1),
+                        borderRadius: BorderRadius.circular(12.r),
+                      ),
+                      child: Center(
+                        child: Icon(
+                          AppIcons.logout,
+                          color: AppColors.error,
+                          size: 24.sp,
+                        ),
+                      ),
                     ),
                     SizedBox(width: 12.w),
                     Text(
                       AppStrings.logout.tr(),
                       style: AppTextStyles.menuItem.copyWith(
                         color: AppColors.error,
+                        fontSize: 16.sp,
+                        fontFamily: AppTextStyles.menuItem.fontFamily,
+                        fontWeight: FontWeight.w500,
                       ),
                     ),
                   ],
@@ -269,11 +290,18 @@ class MenuDrawer extends StatelessWidget {
 
             SizedBox(height: 10.h),
 
-            Padding(
-              padding: EdgeInsets.only(bottom: 16.h),
-              child: Text(
-                AppStrings.afiaHealthVersion.tr(),
-                style: AppTextStyles.menuVersion,
+            Container(
+              height: 64.59.h,
+              width: double.infinity,
+              decoration: BoxDecoration(
+                color: AppColors.white.withOpacity(0.8),
+                borderRadius: BorderRadius.circular(12.r),
+              ),
+              child: Center(
+                child: Text(
+                  AppStrings.afiaHealthVersion.tr(),
+                  style: AppTextStyles.menuVersion,
+                ),
               ),
             ),
           ],
@@ -443,8 +471,8 @@ class MenuDrawer extends StatelessWidget {
               width: 44.w,
               height: 44.w,
               decoration: BoxDecoration(
-                color: AppColors.lightBlueBackground.withOpacity(0.6),
-                borderRadius: BorderRadius.circular(12.r),
+                color: Color(0xffF1F5F9),
+                borderRadius: BorderRadius.circular(14.r),
               ),
               child: Center(
                 child: svgAsset != null
@@ -453,13 +481,13 @@ class MenuDrawer extends StatelessWidget {
                         width: 20.w,
                         height: 20.h,
                         colorFilter: const ColorFilter.mode(
-                          AppColors.textPrimary,
+                          Color(0xff2D2D2D),
                           BlendMode.srcIn,
                         ),
                       )
                     : Icon(
                         icon ?? AppIcons.menu,
-                        color: AppColors.textPrimary,
+                        color: Color(0xff2D2D2D),
                         size: 20.sp,
                       ),
               ),

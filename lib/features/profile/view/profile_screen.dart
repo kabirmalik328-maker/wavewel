@@ -1,10 +1,11 @@
 import 'package:afiawellness/core/services/supabase_service.dart';
 import 'package:afiawellness/features/authentication/viewmodel/auth_provider.dart';
-import 'package:afiawellness/features/profile/view/widgets/afia_member_card.dart';
+import 'package:afiawellness/features/profile/view/widgets/account_information_card.dart';
+import 'package:afiawellness/features/profile/view/widgets/afia_memeber_card.dart';
 import 'package:afiawellness/features/profile/view/widgets/profile_header.dart';
-import 'package:afiawellness/features/profile/view/widgets/profile_info_card.dart';
 import 'package:afiawellness/features/profile/view/widgets/profile_logout_tile.dart';
 import 'package:afiawellness/features/profile/view/widgets/profile_option_tile.dart';
+import 'package:afiawellness/features/profile/view/widgets/profile_progress_card.dart';
 import 'package:afiawellness/features/settings/view/account_settings_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -33,10 +34,7 @@ class ProfileScreen extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [
-            Color(0xFFEAF6F2),
-            Color(0xFFF8FAFB),
-          ],
+          colors: [Color(0xFFEAF6F2), Color(0xFFF8FAFB)],
         ),
       ),
       child: SafeArea(
@@ -56,11 +54,16 @@ class ProfileScreen extends StatelessWidget {
               SizedBox(height: 14.h),
 
               /// Profile Progress + Account Info
-              ProfileInfoCard(
-                afiaId: '#AFIA-2024-00123',
-                name: userName,
-                memberSince: 'January 15, 2024',
+              ProfileProgressCard(
                 progress: 0.0,
+                subtitle:
+                    "Complete your health information for better experience",
+              ),
+              SizedBox(height: 14.h),
+              AccountInformationCard(
+                afiaId: "#AFIA-2024-00123",
+                name: "Mohammad Ahmad",
+                memberSince: "January 15, 2024",
               ),
 
               SizedBox(height: 16.h),
@@ -92,7 +95,7 @@ class ProfileScreen extends StatelessWidget {
                   final auth = context.read<AuthProvider>();
                   await auth.signOut();
                   if (context.mounted) {
-                    context.go(AppRoutes.signin);
+                    context.push(AppRoutes.signin);
                   }
                 },
               ),
@@ -101,8 +104,6 @@ class ProfileScreen extends StatelessWidget {
 
               /// Member Card
               const AfiaMemberCard(),
-
-              SizedBox(height: 32.h),
             ],
           ),
         ),

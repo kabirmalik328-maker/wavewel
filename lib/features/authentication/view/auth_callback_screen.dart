@@ -54,7 +54,7 @@ class _AuthCallbackScreenState extends State<AuthCallbackScreen> {
           debugPrint('🔗 Password recovery detected → Update Password screen');
         }
         authProvider.clearPasswordRecoveryFlag();
-        context.go(AppRoutes.updatePassword);
+        context.push(AppRoutes.updatePassword);
         return;
       }
 
@@ -65,13 +65,13 @@ class _AuthCallbackScreenState extends State<AuthCallbackScreen> {
         debugPrint('🔗 User: ${user?.email}, navigating to ${user != null ? "HOME" : "SIGNIN"}');
       }
       
-      context.go(user != null ? AppRoutes.home : AppRoutes.signin);
+      context.push(user != null ? AppRoutes.home : AppRoutes.signin);
     } catch (e) {
       if (kDebugMode) {
         debugPrint('🔗 AuthCallback error: $e');
       }
       if (!mounted) return;
-      context.go(AppRoutes.signin);
+      context.push(AppRoutes.signin);
     }
   }
 

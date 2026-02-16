@@ -6,11 +6,8 @@ import 'package:afiawellness/features/home/view/widgets/home_bottom_nav_bar.dart
 import 'package:afiawellness/features/home/view/widgets/status_card.dart';
 import 'package:afiawellness/features/home/view/widgets/todays_activity_section.dart';
 import 'package:afiawellness/features/home/view/widgets/top_bar.dart';
-import 'package:afiawellness/features/profile/view/widgets/profile_header.dart';
-import 'package:afiawellness/features/profile/view/widgets/profile_info_card.dart';
-import 'package:afiawellness/features/profile/view/widgets/profile_option_tile.dart';
-import 'package:afiawellness/features/profile/view/widgets/profile_logout_tile.dart';
-import 'package:afiawellness/features/profile/view/widgets/afia_member_card.dart';
+import 'package:afiawellness/features/notifications/view/notification_screen.dart';
+import 'package:afiawellness/features/profile/view/profile_screen.dart';
 import 'package:afiawellness/features/exercise/view/exercise_screen.dart';
 import 'package:afiawellness/features/home/view/widgets/wellness_trend_card.dart';
 import 'package:flutter/material.dart';
@@ -23,7 +20,6 @@ import '../../../core/utils/app_strings.dart';
 import '../../../core/utils/app_icons.dart';
 import '../viewmodel/home_provider.dart';
 import '../../menu/view/menu_drawer.dart';
-import '../../notifications/view/notifications_drawer.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -52,8 +48,8 @@ class _HomeScreenContent extends StatelessWidget {
                     true, // ✅ important for center floating home button overlap
                 backgroundColor: AppColors.backgroundColor,
                 drawer: const MenuDrawer(),
-                endDrawer: const NotificationsDrawer(),
-              
+                // Removed endDrawer
+
                 body: SafeArea(
                   child: Column(
                     children: [
@@ -62,11 +58,12 @@ class _HomeScreenContent extends StatelessWidget {
                         Builder(
                           builder: (context) => TopBar(
                             onMenuTap: () => Scaffold.of(context).openDrawer(),
-                            onNotificationTap: () =>
-                                Scaffold.of(context).openEndDrawer(),
+                            onNotificationTap: () {
+                              Navigator.of(context).push(_createNotificationRoute());
+                            },
                           ),
                         ),
-              
+
                       // AnimatedSwitcher switches between Home, Profile, Exercise
                       Expanded(
                         child: AnimatedSwitcher(
@@ -87,7 +84,7 @@ class _HomeScreenContent extends StatelessWidget {
                     ],
                   ),
                 ),
-              
+
                 // ✅ New custom nav bar (Profile, Home center, Exercise) all clickable
                 bottomNavigationBar: HomeBottomNavBar(provider: provider),
               ),
@@ -98,48 +95,29 @@ class _HomeScreenContent extends StatelessWidget {
     );
   }
 
+  Route _createNotificationRoute() {
+    return PageRouteBuilder(
+      pageBuilder: (context, animation, secondaryAnimation) =>  NotificationScreen(),
+      transitionsBuilder: (context, animation, secondaryAnimation, child) {
+        const begin = Offset(1.0, 0.0);
+        const end = Offset.zero;
+        final tween = Tween(begin: begin, end: end).chain(CurveTween(curve: Curves.easeOut));
+        return SlideTransition(
+          position: animation.drive(tween),
+          child: child,
+        );
+      },
+    );
+  }
+
   // Returns the widget for the currently selected tab. Keyed for AnimatedSwitcher
   Widget _buildTabContent(HomeProvider provider) {
     switch (provider.selectedBottomNavIndex) {
       case 0: // Profile
-        return SingleChildScrollView(
-          key: const ValueKey('profile_tab'),
-          padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              ProfileHeader(
-                name: 'Mohammad Ahmad',
-                email: 'mohammad@example.com',
-                onCompletePressed: () {},
-                onBack: () => provider.updateBottomNavIndex(1),
-              ),
-              SizedBox(height: 12.h),
-              ProfileInfoCard(
-                afiaId: 'AFIA-2024-00123',
-                name: 'Mohammad Ahmad',
-                memberSince: 'January 15, 2024',
-              ),
-              SizedBox(height: 16.h),
-              ProfileOptionTile(
-                icon: AppIcons.settings,
-                iconColor: AppColors.primaryBlue,
-                iconBg: AppColors.lightBlueBackground,
-                title: AppStrings.accountSettings.tr(),
-                subtitle: AppStrings.manageInfoSecurity.tr(),
-                onTap: () {},
-              ),
-              SizedBox(height: 12.h),
-              ProfileLogoutTile(
-                title: AppStrings.logout.tr(),
-                subtitle: AppStrings.logoutSubtitle.tr(),
-                onTap: () {},
-              ),
-              SizedBox(height: 12.h),
-              const AfiaMemberCard(),
-              SizedBox(height: 32.h),
-            ],
-          ),
+        // Use ProfileScreen directly, no extra padding, full width/height
+        return const ProfileScreen(
+          key: ValueKey('profile_tab'),
+          showHeader: true,
         );
 
       case 2: // Exercise

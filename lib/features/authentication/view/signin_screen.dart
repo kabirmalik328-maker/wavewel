@@ -336,7 +336,7 @@ class _SignInScreenState extends State<SignInScreen> {
       if (SupabaseService.auth.currentUser != null) {
         if (kDebugMode)
           debugPrint('BIOMETRIC: already authenticated -> navigate Home');
-        context.go(AppRoutes.home);
+        context.push(AppRoutes.home);
         return;
       }
 
@@ -437,7 +437,7 @@ class _SignInScreenState extends State<SignInScreen> {
       if (kDebugMode)
         debugPrint('BIOMETRIC: sign-in succeeded — navigating to Home');
       if (!context.mounted) return;
-      context.go(AppRoutes.home);
+      context.push(AppRoutes.home);
     } finally {
       if (context.mounted) bioProvider.setLoading(false);
     }
@@ -884,7 +884,7 @@ class _SignInScreenState extends State<SignInScreen> {
                                     email: _emailController.text.trim(),
                                     password: _passwordController.text,
                                   );
-                                  context.go(AppRoutes.home);
+                                  context.push(AppRoutes.home);
                                 } else if (authProvider.errorMessage != null) {
                                   final String msg =
                                       authProvider.errorMessage ==
