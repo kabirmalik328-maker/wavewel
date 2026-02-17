@@ -1,5 +1,6 @@
 import 'package:afiawellness/core/services/supabase_service.dart';
 import 'package:afiawellness/features/authentication/viewmodel/auth_provider.dart';
+import 'package:afiawellness/features/home/view/widgets/top_bar.dart';
 import 'package:afiawellness/features/profile/view/widgets/account_information_card.dart';
 import 'package:afiawellness/features/profile/view/widgets/afia_memeber_card.dart';
 import 'package:afiawellness/features/profile/view/widgets/profile_header.dart';
@@ -29,82 +30,95 @@ class ProfileScreen extends StatelessWidget {
     final userName = user?.userMetadata?['full_name'] ?? 'Mohammad Ahmad';
     final userEmail = user?.email ?? 'mohammad@example.com';
 
-    return Container(
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [Color(0xFFEAF6F2), Color(0xFFF8FAFB)],
-        ),
-      ),
-      child: SafeArea(
-        bottom: false,
-        child: SingleChildScrollView(
-          padding: EdgeInsets.only(bottom: 120.h), // nav bar space
-          child: Column(
-            children: [
-              if (showHeader)
-                ProfileHeader(
-                  name: userName,
-                  email: userEmail,
-                  onCompletePressed: () {},
-                  onBack: () => Navigator.pop(context),
+    return SafeArea(
+      child: Material(
+        color: Colors.transparent,
+        child: Container(
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [Color(0xFFEAF6F2), Color(0xFFF8FAFB)],
+            ),
+          ),
+          child: SafeArea(
+            bottom: false,
+            child: Column(
+              children: [
+                TopBar(
+                  onMenuTap: () => Scaffold.of(context).openDrawer(),
+                  onNotificationTap: () {},
                 ),
-
-              SizedBox(height: 14.h),
-
-              /// Profile Progress + Account Info
-              ProfileProgressCard(
-                progress: 0.0,
-                subtitle:
-                    "Complete your health information for better experience",
-              ),
-              SizedBox(height: 14.h),
-              AccountInformationCard(
-                afiaId: "#AFIA-2024-00123",
-                name: "Mohammad Ahmad",
-                memberSince: "January 15, 2024",
-              ),
-
-              SizedBox(height: 16.h),
-
-              /// Account Settings
-              ProfileOptionTile(
-                icon: AppIcons.settings,
-                iconColor: AppColors.primaryBlue,
-                iconBg: AppColors.lightBlueBackground,
-                title: AppStrings.accountSettings.tr(),
-                subtitle: AppStrings.manageInfoSecurity.tr(),
-                onTap: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => const AccountSettingsScreen(),
+                Expanded(
+                  child: SingleChildScrollView(
+                    padding: EdgeInsets.only(bottom: 40.h), // nav bar space
+                    child: Container(
+                      child: Column(
+                        children: [
+                          if (showHeader)
+                            ProfileHeader(
+                              name: userName,
+                              email: userEmail,
+                              onCompletePressed: () {},
+                              onBack: () => Navigator.maybePop(context),
+                            ),
+                          SizedBox(height: 14.h),
+                      
+                          /// Profile Progress + Account Info
+                          ProfileProgressCard(
+                            progress: 0.0,
+                            subtitle:
+                                "Complete your health information for better experience",
+                          ),
+                          SizedBox(height: 14.h),
+                          AccountInformationCard(
+                            afiaId: "#AFIA-2024-00123",
+                            name: "Mohammad Ahmad",
+                            memberSince: "January 15, 2024",
+                          ),
+                          SizedBox(height: 16.h),
+                      
+                          /// Account Settings
+                          ProfileOptionTile(
+                            icon: AppIcons.settings,
+                            iconColor: AppColors.primaryBlue,
+                            iconBg: AppColors.lightBlueBackground,
+                            title: AppStrings.accountSettings.tr(),
+                            subtitle: AppStrings.manageInfoSecurity.tr(),
+                            onTap: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) => const AccountSettingsScreen(),
+                                ),
+                              );
+                            },
+                          ),
+                          SizedBox(height: 12.h),
+                      
+                          /// Logout
+                          ProfileLogoutTile(
+                            title: AppStrings.logout.tr(),
+                            subtitle: AppStrings.logoutSubtitle.tr(),
+                            onTap: () async {
+                              final auth = context.read<AuthProvider>();
+                              await auth.signOut();
+                              if (context.mounted) {
+                                context.push(AppRoutes.signin);
+                              }
+                            },
+                          ),
+                          SizedBox(height: 12.h),
+                      
+                          /// Member Card
+                          const AfiaMemberCard(),
+                        ],
+                      ),
                     ),
-                  );
-                },
-              ),
-
-              SizedBox(height: 12.h),
-
-              /// Logout
-              ProfileLogoutTile(
-                title: AppStrings.logout.tr(),
-                subtitle: AppStrings.logoutSubtitle.tr(),
-                onTap: () async {
-                  final auth = context.read<AuthProvider>();
-                  await auth.signOut();
-                  if (context.mounted) {
-                    context.push(AppRoutes.signin);
-                  }
-                },
-              ),
-
-              SizedBox(height: 12.h),
-
-              /// Member Card
-              const AfiaMemberCard(),
-            ],
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

@@ -17,4 +17,5 @@ class AppRoutes {
   static const home = '/home';
   static const profile = '/profile';
   static const plans = '/plans';
+  static const wearables = '/wearables';
 }

@@ -8,12 +8,18 @@ import '../../../core/utils/app_strings.dart';
 enum OAuthIntent { signin, signup }
 
 class AuthProvider extends ChangeNotifier {
+  // -------------------------
+  // Secure Storage Keys
+  // -------------------------
   static const String _pendingEmailKey = 'pending_email';
   static const String _pendingPasswordKey = 'pending_password';
   static const String _lastRouteKey = 'last_route';
 
   final FlutterSecureStorage _secureStorage = const FlutterSecureStorage();
 
+  // -------------------------
+  // State Variables
+  // -------------------------
   bool _isLoading = false;
   String? _errorMessage;
   User? _user;
@@ -21,14 +27,15 @@ class AuthProvider extends ChangeNotifier {
   String? _pendingEmail;
   String? _pendingPassword;
   String? _lastRoute;
-
   bool _obscurePasswordSignIn = true;
   bool _obscurePasswordSignUp = true;
   bool _rememberMe = false;
   bool _acceptedTerms = false;
   bool _isPasswordRecovery = false;
 
-  String? get lastRoute => _lastRoute;
+  // -------------------------
+  // Getters
+  // -------------------------
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;
   User? get user => _user;
@@ -39,11 +46,13 @@ class AuthProvider extends ChangeNotifier {
   bool get rememberMe => _rememberMe;
   bool get acceptedTerms => _acceptedTerms;
   bool get isPasswordRecovery => _isPasswordRecovery;
-
-  // ✅ NEW: expose pending creds (for biometric enable flow)
+  String? get lastRoute => _lastRoute;
   String? get pendingEmail => _pendingEmail;
   String? get pendingPassword => _pendingPassword;
 
+  // -------------------------
+  // Constructor
+  // -------------------------
   AuthProvider() {
     _user = SupabaseService.currentUser;
     _listenToAuthChanges();
@@ -52,53 +61,95 @@ class AuthProvider extends ChangeNotifier {
     _syncSessionOnStart();
   }
 
+  // -------------------------
+  // Auth Listener
+  // -------------------------
   void _listenToAuthChanges() {
     SupabaseService.auth.onAuthStateChange.listen((data) async {
+      final session = data.session;
+      final event = data.event;
+
       if (kDebugMode) {
-        debugPrint('Auth event: ${data.event}, user=${data.session?.user.email}');
+        debugPrint('Auth event: $event, user=${session?.user.email}');
       }
-      
-      // Handle password recovery event
-      if (data.event == AuthChangeEvent.passwordRecovery) {
+
+      // Password recovery
+      if (event == AuthChangeEvent.passwordRecovery) {
         _isPasswordRecovery = true;
-        _user = data.session?.user;
+        _user = session?.user;
         notifyListeners();
         return;
       }
-      
-      _user = data.session?.user;
-      if (_user != null) {
-        // Upsert profile row in DB so we store basic info (name/email/avatar)
-        try {
-          await SupabaseService.upsertProfile(
-            id: _user!.id,
-            fullName: _user!.userMetadata?['full_name'] ?? _user!.userMetadata?['name'],
-            email: _user!.email,
-            avatarUrl: _user!.userMetadata?['avatar_url'] ?? _user!.userMetadata?['picture'],
-          );
-        } catch (e) {
-          if (kDebugMode) debugPrint('Failed to upsert profile on auth change: $e');
-        }
+
+      _user = session?.user;
+
+      // Only upsert if session exists + relevant events
+      if (session != null &&
+          _user != null &&
+          (event == AuthChangeEvent.signedIn ||
+              event == AuthChangeEvent.userUpdated ||
+              event == AuthChangeEvent.initialSession)) {
+        await _safeUpsertProfile(_user!);
+      }
+
+      // Reset state on sign-out
+      if (event == AuthChangeEvent.signedOut) {
+        _user = null;
         _oauthIntent = null;
         _isPasswordRecovery = false;
       }
+
       notifyListeners();
     });
   }
-  
+
+  // -------------------------
+  // Safe Profile Upsert
+  // -------------------------
+  Future<void> _safeUpsertProfile(User user) async {
+    try {
+      await SupabaseService.client.from('profiles').upsert({
+        'id': user.id,
+        'email': user.email,
+        'full_name': user.userMetadata?['full_name'] ??
+            user.userMetadata?['name'],
+        'avatar_url': user.userMetadata?['avatar_url'] ??
+            user.userMetadata?['picture'],
+        'updated_at': DateTime.now().toIso8601String(),
+      }, onConflict: 'id');
+    } catch (e) {
+      if (kDebugMode) debugPrint('Failed to upsert profile: $e');
+    }
+  }
+
   void clearPasswordRecoveryFlag() {
     _isPasswordRecovery = false;
     notifyListeners();
   }
 
+  // -------------------------
+  // Session Sync (fix AuthSessionMissing)
+  // -------------------------
   Future<void> _syncSessionOnStart() async {
     try {
-      await SupabaseService.auth.refreshSession();
-    } catch (_) {}
-    _user = SupabaseService.auth.currentUser;
+      final session = SupabaseService.auth.currentSession;
+
+      if (session != null && session.user != null) {
+        _user = session.user;
+        if (session.refreshToken != null) {
+          await SupabaseService.auth.refreshSession();
+        }
+      }
+    } catch (e) {
+      if (kDebugMode) debugPrint('Session sync failed: $e');
+    }
+
     notifyListeners();
   }
 
+  // -------------------------
+  // Last Route
+  // -------------------------
   Future<void> setLastRoute(String route) async {
     _lastRoute = route;
     notifyListeners();
@@ -119,49 +170,45 @@ class AuthProvider extends ChangeNotifier {
   }
 
   // -------------------------
-// SignUp (FIXED)
-// -------------------------
-Future<bool> signUpWithEmail({
-  required String email,
-  required String password,
-  required String fullName,
-}) async {
-  try {
-    _setLoading(true);
-    _errorMessage = null;
-
-    final response = await SupabaseService.auth.signUp(
-      email: email,
-      password: password,
-      data: {'full_name': fullName},
-      emailRedirectTo: SupabaseService.authRedirectUrl,
-    );
-
-    // ✅ store pending creds for verification + biometric later
-    _pendingEmail = email;
-    _pendingPassword = password;
-    await _persistPendingCredentials();
-
-    // ✅ If session exists, user is authenticated.
-    // If session is null => email confirmation is required (normal behavior).
-    _user = response.session?.user;
-
-    _setLoading(false);
-
-    // user created?
-    return response.user != null;
-  } on AuthException catch (e) {
-    _errorMessage = e.message;
-    _setLoading(false);
-    return false;
-  } catch (_) {
-    _errorMessage = AppStrings.unexpectedError;
-    _setLoading(false);
-    return false;
-  }
-}
+  // Sign Up
   // -------------------------
-  // SignIn
+  Future<bool> signUpWithEmail({
+    required String email,
+    required String password,
+    required String fullName,
+  }) async {
+    try {
+      _setLoading(true);
+      _errorMessage = null;
+
+      final response = await SupabaseService.auth.signUp(
+        email: email.trim(),
+        password: password.trim(),
+        data: {'full_name': fullName},
+        emailRedirectTo: SupabaseService.authRedirectUrl,
+      );
+
+      _pendingEmail = email.trim();
+      _pendingPassword = password.trim();
+      await _persistPendingCredentials();
+
+      _user = response.session?.user;
+
+      _setLoading(false);
+      return response.user != null;
+    } on AuthException catch (e) {
+      _errorMessage = e.message;
+      _setLoading(false);
+      return false;
+    } catch (_) {
+      _errorMessage = AppStrings.unexpectedError;
+      _setLoading(false);
+      return false;
+    }
+  }
+
+  // -------------------------
+  // Sign In
   // -------------------------
   Future<bool> signInWithEmail({
     required String email,
@@ -179,7 +226,6 @@ Future<bool> signUpWithEmail({
       _user = response.user;
       _oauthIntent = null;
 
-      // ✅ also keep as pending for biometric enabling
       _pendingEmail = email.trim();
       _pendingPassword = password.trim();
       await _persistPendingCredentials();
@@ -187,20 +233,16 @@ Future<bool> signUpWithEmail({
       _setLoading(false);
       return true;
     } on AuthException catch (e) {
-      final message = e.message.toLowerCase();
+      final msg = e.message.toLowerCase();
 
-      if (_pendingEmail == null || _pendingPassword == null) {
-        await _loadPendingCredentials();
-      }
-
-      final isPendingMatch =
-          _pendingEmail != null &&
+      await _loadPendingCredentials();
+      final isPendingMatch = _pendingEmail != null &&
           _pendingEmail!.toLowerCase() == email.toLowerCase();
 
-      if (message.contains('email not confirmed') ||
-          message.contains('not confirmed')) {
+      if (msg.contains('email not confirmed') ||
+          msg.contains('not confirmed')) {
         _errorMessage = AppStrings.pleaseVerifyEmail;
-      } else if (message.contains('invalid login credentials')) {
+      } else if (msg.contains('invalid login credentials')) {
         _errorMessage = isPendingMatch
             ? AppStrings.pleaseVerifyEmail
             : AppStrings.invalidLoginCredentials;
@@ -218,7 +260,7 @@ Future<bool> signUpWithEmail({
   }
 
   // -------------------------
-  // SignOut
+  // Sign Out
   // -------------------------
   Future<void> signOut() async {
     try {
@@ -228,9 +270,6 @@ Future<bool> signUpWithEmail({
 
       _user = null;
       _oauthIntent = null;
-
-      // keep pending creds if you want biometric after logout
-      // (DON'T clear pending here)
 
       await _clearLastRoute();
 
@@ -242,17 +281,13 @@ Future<bool> signUpWithEmail({
   }
 
   Future<bool> signInPending() async {
-    if (_pendingEmail == null || _pendingPassword == null) {
-      await _loadPendingCredentials();
-    }
+    await _loadPendingCredentials();
     if (_pendingEmail == null || _pendingPassword == null) return false;
 
-    final success = await signInWithEmail(
+    return await signInWithEmail(
       email: _pendingEmail!,
       password: _pendingPassword!,
     );
-
-    return success;
   }
 
   // -------------------------
@@ -271,11 +306,8 @@ Future<bool> signUpWithEmail({
       );
 
       return ok;
-    } on AuthException catch (e) {
-      _errorMessage = e.message;
-      return false;
-    } catch (_) {
-      _errorMessage = AppStrings.unexpectedError;
+    } catch (e) {
+      _errorMessage = e.toString();
       return false;
     }
   }
@@ -292,17 +324,14 @@ Future<bool> signUpWithEmail({
       );
 
       return ok;
-    } on AuthException catch (e) {
-      _errorMessage = e.message;
-      return false;
-    } catch (_) {
-      _errorMessage = AppStrings.unexpectedError;
+    } catch (e) {
+      _errorMessage = e.toString();
       return false;
     }
   }
 
   // -------------------------
-  // Forgot / Update
+  // Password Reset / Update
   // -------------------------
   Future<bool> sendPasswordResetEmail(String email) async {
     try {
@@ -310,18 +339,14 @@ Future<bool> signUpWithEmail({
       _errorMessage = null;
 
       await SupabaseService.auth.resetPasswordForEmail(
-        email,
+        email.trim(),
         redirectTo: SupabaseService.authRedirectUrl,
       );
 
       _setLoading(false);
       return true;
-    } on AuthException catch (e) {
-      _errorMessage = e.message;
-      _setLoading(false);
-      return false;
-    } catch (_) {
-      _errorMessage = AppStrings.unexpectedError;
+    } catch (e) {
+      _errorMessage = e.toString();
       _setLoading(false);
       return false;
     }
@@ -333,17 +358,13 @@ Future<bool> signUpWithEmail({
       _errorMessage = null;
 
       await SupabaseService.auth.updateUser(
-        UserAttributes(password: newPassword),
+        UserAttributes(password: newPassword.trim()),
       );
 
       _setLoading(false);
       return true;
-    } on AuthException catch (e) {
-      _errorMessage = e.message;
-      _setLoading(false);
-      return false;
-    } catch (_) {
-      _errorMessage = AppStrings.unexpectedError;
+    } catch (e) {
+      _errorMessage = e.toString();
       _setLoading(false);
       return false;
     }
@@ -352,19 +373,19 @@ Future<bool> signUpWithEmail({
   Future<bool> resendSignupVerification(String email) async {
     try {
       _errorMessage = null;
-      await SupabaseService.auth.resend(type: OtpType.signup, email: email);
+      await SupabaseService.auth.resend(
+        type: OtpType.signup,
+        email: email.trim(),
+      );
       return true;
-    } on AuthException catch (e) {
-      _errorMessage = e.message;
-      return false;
-    } catch (_) {
-      _errorMessage = AppStrings.unexpectedError;
+    } catch (e) {
+      _errorMessage = e.toString();
       return false;
     }
   }
 
   // -------------------------
-  // Helpers / UI
+  // UI Helpers
   // -------------------------
   void clearError() {
     _errorMessage = null;
@@ -401,11 +422,9 @@ Future<bool> signUpWithEmail({
   // -------------------------
   Future<void> _persistPendingCredentials() async {
     if (_pendingEmail == null || _pendingPassword == null) return;
+
     await _secureStorage.write(key: _pendingEmailKey, value: _pendingEmail);
-    await _secureStorage.write(
-      key: _pendingPasswordKey,
-      value: _pendingPassword,
-    );
+    await _secureStorage.write(key: _pendingPasswordKey, value: _pendingPassword);
   }
 
   Future<void> _loadPendingCredentials() async {
@@ -413,4 +432,28 @@ Future<bool> signUpWithEmail({
     _pendingPassword = await _secureStorage.read(key: _pendingPasswordKey);
   }
 
+  // -------------------------
+  // Upsert Current User Profile (UI Button)
+  // -------------------------
+  Future<void> upsertCurrentUserProfile({required String name}) async {
+    final user = SupabaseService.currentUser;
+    final session = SupabaseService.auth.currentSession;
+
+    if (user == null || session == null) {
+      if (kDebugMode) debugPrint('User not authenticated or session missing.');
+      return;
+    }
+
+    try {
+      await SupabaseService.client.from('profiles').upsert({
+        'id': user.id,
+        'email': user.email,
+        'full_name': name,
+        'updated_at': DateTime.now().toIso8601String(),
+      }, onConflict: 'id');
+    } catch (e) {
+      if (kDebugMode) debugPrint("Failed to upsert profile: $e");
+      rethrow;
+    }
+  }
 }

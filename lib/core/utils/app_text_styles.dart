@@ -493,8 +493,8 @@ class AppTextStyles {
 
   static TextStyle settingsSectionHeader = TextStyle(
     fontFamily: fontFamily,
-    fontSize: 12.sp,
-    fontWeight: FontWeight.w600,
+    fontSize: 14.sp,
+    fontWeight: FontWeight.w700,
     color: AppColors.textSecondary,
     letterSpacing: 0.5,
   );

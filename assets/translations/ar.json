@@ -209,5 +209,6 @@
   "preferences": "التفضيلات",
   "language": "اللغة",
   "danger_zone": "المنطقة الخطرة",
-  "delete_account": "حذف الحساب"
+  "delete_account": "حذف الحساب",
+  "open_email_app": "جاري فتح تطبيق البريد..."
 }

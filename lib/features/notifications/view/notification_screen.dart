@@ -9,8 +9,42 @@ import '../../../core/utils/app_images.dart';
 import '../viewmodel/notification_provider.dart';
 import 'widgets/health_sharing_request_dialog.dart';
 
-class NotificationScreen extends StatelessWidget {
+class NotificationScreen extends StatefulWidget {
   const NotificationScreen({super.key});
+
+  @override
+  State<NotificationScreen> createState() => _NotificationScreenState();
+}
+
+class _NotificationScreenState extends State<NotificationScreen> with TickerProviderStateMixin {
+  final GlobalKey<AnimatedListState> _listKey = GlobalKey<AnimatedListState>();
+  List<NotificationItem> _notifications = [];
+  bool _animationsStarted = false;
+  bool _showClearButton = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final provider = Provider.of<NotificationProvider>(context);
+    if (!_animationsStarted && provider.notifications.isNotEmpty) {
+      _notifications = List.from(provider.notifications);
+      _startStaggeredAnimation();
+      _animationsStarted = true;
+    }
+  }
+
+  void _startStaggeredAnimation() async {
+    for (int i = 0; i < _notifications.length; i++) {
+      await Future.delayed(const Duration(milliseconds: 260)); // slower animation
+      _listKey.currentState?.insertItem(i);
+    }
+    // Animate in the Clear All button after all notifications
+    await Future.delayed(const Duration(milliseconds: 260));
+    setState(() {
+      _showClearButton = true;
+    });
+    _listKey.currentState?.insertItem(_notifications.length);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -83,51 +117,82 @@ class NotificationScreen extends StatelessWidget {
                     );
                   }
 
-                  return ListView.builder(
+                  return AnimatedList(
+                    key: _listKey,
                     padding: EdgeInsets.only(top: 8.h, bottom: 24.h),
-                    itemCount: notificationProvider.notifications.length + 1,
-                    itemBuilder: (context, index) {
-                      // ✅ Last item = Clear All button (with extra space)
-                      if (index == notificationProvider.notifications.length) {
+                    initialItemCount: 0,
+                    itemBuilder: (context, index, animation) {
+                      // Animate notification cards
+                      if (index < _notifications.length) {
+                        final notification = _notifications[index];
                         return Padding(
-                          // ✅ yahan se button thora neeche/spacing control hogi
-                          padding: EdgeInsets.fromLTRB(16.w, 30.h, 16.w, 24.h),
-                          child: Container(
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(14.r),
-                              border: Border.all(
-                                color: const Color(0x80E2E8F0),
-                                width: 1,
-                              ),
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 12.w,
+                            vertical: 4.h,
+                          ),
+                          child: SlideTransition(
+                            position: Tween<Offset>(
+                              begin: const Offset(1, 1), // right-bottom
+                              end: Offset.zero, // top-left (normal)
+                            ).animate(CurvedAnimation(
+                              parent: animation,
+                              curve: Curves.easeOutBack,
+                            )),
+                            child: _buildNotificationItem(
+                              context,
+                              notification,
+                              notificationProvider,
                             ),
-                            child: SizedBox(
-                              width: double.infinity,
-                              child: ElevatedButton(
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: Colors.white,
-                                  foregroundColor: const Color(0xFF777E90),
-                                  padding: EdgeInsets.symmetric(vertical: 14.h),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(14.r),
-                                    side: BorderSide(
-                                      color: const Color(
-                                        0xffE2E8F0,
-                                      ).withOpacity(0.8),
-                                      width: 1,
-                                    ),
-                                  ),
-                                  elevation: 0,
+                          ),
+                        );
+                      }
+                      // Animate Clear All button
+                      if (_showClearButton && index == _notifications.length) {
+                        return Padding(
+                          padding: EdgeInsets.fromLTRB(16.w, 30.h, 16.w, 24.h),
+                          child: SlideTransition(
+                            position: Tween<Offset>(
+                              begin: const Offset(1, 1),
+                              end: Offset.zero,
+                            ).animate(CurvedAnimation(
+                              parent: animation,
+                              curve: Curves.easeOutBack,
+                            )),
+                            child: Container(
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(14.r),
+                                border: Border.all(
+                                  color: const Color(0x80E2E8F0),
+                                  width: 1,
                                 ),
-                                onPressed: () {
-                                  notificationProvider.clearAllNotifications();
-                                },
-                                child: Text(
-                                  'Clear All',
-                                  style: TextStyle(
-                                    color: const Color(0xFF777E90),
-                                    fontWeight: FontWeight.w600,
-                                    fontSize: 16.sp,
+                              ),
+                              child: SizedBox(
+                                width: double.infinity,
+                                child: ElevatedButton(
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: Colors.white,
+                                    foregroundColor: const Color(0xFF777E90),
+                                    padding: EdgeInsets.symmetric(vertical: 14.h),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(14.r),
+                                      side: BorderSide(
+                                        color: const Color(0xffE2E8F0).withOpacity(0.8),
+                                        width: 1,
+                                      ),
+                                    ),
+                                    elevation: 0,
+                                  ),
+                                  onPressed: () {
+                                    notificationProvider.clearAllNotifications();
+                                  },
+                                  child: Text(
+                                    'Clear All',
+                                    style: TextStyle(
+                                      color: const Color(0xFF777E90),
+                                      fontWeight: FontWeight.w600,
+                                      fontSize: 16.sp,
+                                    ),
                                   ),
                                 ),
                               ),
@@ -135,22 +200,7 @@ class NotificationScreen extends StatelessWidget {
                           ),
                         );
                       }
-
-                      // Normal notification items
-                      final notification =
-                          notificationProvider.notifications[index];
-
-                      return Padding(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: 12.w,
-                          vertical: 4.h,
-                        ),
-                        child: _buildNotificationItem(
-                          context,
-                          notification,
-                          notificationProvider,
-                        ),
-                      );
+                      return const SizedBox.shrink();
                     },
                   );
                 },

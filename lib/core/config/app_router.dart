@@ -14,6 +14,7 @@ import 'package:afiawellness/features/authentication/view/update_password_screen
 import 'package:afiawellness/features/home/view/home_screen.dart';
 import 'package:afiawellness/features/profile/view/profile_screen.dart';
 import 'package:afiawellness/features/plans/view/plans_screen.dart';
+import 'package:afiawellness/features/wearables/wearables_screen.dart';
 import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -122,6 +123,10 @@ class AppRouter {
       GoRoute(
         path: AppRoutes.plans,
         builder: (context, state) => const PlansScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.wearables,
+        builder: (context, state) => const WearablesScreen(),
       ),
     ],
 

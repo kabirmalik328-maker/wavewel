@@ -11,7 +11,9 @@ class AppStrings {
   static const String beWell = 'be_well';
   static const String yourWellnessCompanion = 'your_wellness_companion';
   static const String loading = 'loading';
-  static const String openemailapp = 'Open Email App';
+  static const String openEmailApp = 'open_email_app';
+  static const String Wearables = 'Wearables';
+  static const String AfiaStore = 'Afia Store';
   
   // Onboarding
   static const String skip = 'skip';
@@ -263,7 +265,7 @@ static const String menu = 'menu';
   // Plans Screen
   static const String afiaPlans = 'afia_plans';
   static const String choosePerfectPlan = 'choose_perfect_plan';
-  static const String planSubtitle = 'plan_subtitle';
+  static const String planSubtitle = 'Elevate your wellness journey with advanced features and personalized insights';
   static const String afiaBasic = 'afia_basic';
   static const String afiaSport = 'afia_sport';
   static const String afiaFamily = 'afia_family';

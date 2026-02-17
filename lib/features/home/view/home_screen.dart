@@ -19,7 +19,7 @@ import '../../../core/utils/app_colors.dart';
 import '../../../core/utils/app_strings.dart';
 import '../../../core/utils/app_icons.dart';
 import '../viewmodel/home_provider.dart';
-import '../../menu/view/menu_drawer.dart';
+import '../../menu/view/menu_drawer_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});

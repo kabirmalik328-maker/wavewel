@@ -1,3 +1,4 @@
+
 class AppImages {
   // static const logo = 'assets/images/logo.png';
   static const google="assets/images/google.png";
@@ -26,6 +27,16 @@ class AppImages {
   static const String device = 'assets/images/device.svg';
   static const String  market= 'assets/images/market.svg';
   static const String  pencil= 'assets/images/pencil.svg';
+  static const String  crown = 'assets/images/crown.svg';
+  static const String  star = 'assets/images/star.svg';
+  static const String  up = 'assets/images/up.svg';
+  static const String  twoperson = 'assets/images/twoperson.svg';
+  static const String  fourstar = 'assets/images/fourstar.svg';
+  static const String  heartt = 'assets/images/heartt.svg';
+  static const String  weightt = 'assets/images/weight.svg';
+  static const String  caln = 'assets/images/caln.svg';
+  static const String  saved = 'assets/images/saved.svg';
+  static const String  phone = 'assets/images/phone.svg';
 
 
 

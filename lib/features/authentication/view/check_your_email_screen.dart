@@ -137,7 +137,7 @@ class _CheckYourEmailScreenState extends State<CheckYourEmailScreen> {
                             AppFadeSlide(
                               delay: const Duration(milliseconds: 140),
                               child: GradientButton(
-                                text: AppStrings.openemailapp.tr(),
+                                text: AppStrings.openEmailApp.tr(),
                                 isLoading: false,
                                 gradient: AppColors.signInGradient,
                                 boxShadow: [
@@ -166,7 +166,9 @@ class _CheckYourEmailScreenState extends State<CheckYourEmailScreen> {
                                 onPressed: () {
                                   ScaffoldMessenger.of(context).showSnackBar(
                                     SnackBar(
-                                      content: Text('Opening email app...'),
+                                      content: Text(
+                                        AppStrings.openEmailApp.tr(),
+                                      ),
                                       backgroundColor: AppColors.primaryGreen,
                                     ),
                                   );

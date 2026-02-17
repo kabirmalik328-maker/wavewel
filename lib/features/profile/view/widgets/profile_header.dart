@@ -51,37 +51,37 @@ class ProfileHeader extends StatelessWidget {
               padding: EdgeInsets.symmetric(horizontal: 16.w),
               child: Material(
                 color: Colors.transparent,
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(14.r),
-                  onTap: onBack ?? () => Navigator.pop(context),
-                  child: Container(
-                    width: 46.w,
-                    height: 46.w,
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(14.r),
-                      boxShadow: const [
-                        BoxShadow(
-                          color: Color(0x1A000000), // 10% black
-                          offset: Offset(0, 4),
-                          blurRadius: 6,
-                          spreadRadius: -4,
-                        ),
-                        BoxShadow(
-                          color: Color(0x1A000000), // 10% black
-                          offset: Offset(0, 10),
-                          blurRadius: 15,
-                          spreadRadius: -3,
-                        ),
-                      ],
-                    ),
-                    child: Icon(
-                      Icons.arrow_back,
-                      size: 22.sp,
-                      color: const Color(0xFF4B5563),
-                    ),
-                  ),
-                ),
+                // child: InkWell(
+                //   borderRadius: BorderRadius.circular(14.r),
+                //   onTap: onBack ?? () => Navigator.maybePop(context),
+                //   child: Container(
+                //     width: 46.w,
+                //     height: 46.w,
+                //     decoration: BoxDecoration(
+                //       color: Colors.white,
+                //       borderRadius: BorderRadius.circular(14.r),
+                //       boxShadow: const [
+                //         BoxShadow(
+                //           color: Color(0x1A000000), // 10% black
+                //           offset: Offset(0, 4),
+                //           blurRadius: 6,
+                //           spreadRadius: -4,
+                //         ),
+                //         BoxShadow(
+                //           color: Color(0x1A000000), // 10% black
+                //           offset: Offset(0, 10),
+                //           blurRadius: 15,
+                //           spreadRadius: -3,
+                //         ),
+                //       ],
+                //     ),
+                //     child: Icon(
+                //       Icons.arrow_back,
+                //       size: 22.sp,
+                //       color: const Color(0xFF4B5563),
+                //     ),
+                //   ),
+                // ),
               ),
             ),
           ),
@@ -243,7 +243,7 @@ class ProfileHeader extends StatelessWidget {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                       SvgPicture.asset(
+                        SvgPicture.asset(
                           AppImages.pencil,
                           width: 14.w,
                           height: 14.h,
