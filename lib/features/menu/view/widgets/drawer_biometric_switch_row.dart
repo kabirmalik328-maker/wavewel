@@ -43,7 +43,7 @@ class DrawerBiometricSwitchRow extends StatelessWidget {
               ),
               Switch(
                 value: bioProvider.enabled,
-                activeColor: AppColors.primaryGreen,
+                activeThumbColor: AppColors.primaryGreen,
                 activeTrackColor: AppColors.primaryGreen.withOpacity(0.35),
                 onChanged: bioProvider.isLoading
                     ? null

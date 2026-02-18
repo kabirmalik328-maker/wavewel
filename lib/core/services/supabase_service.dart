@@ -75,7 +75,7 @@ class SupabaseService {
           .eq('id', u.id)
           .single();
 
-      if (res is Map<String, dynamic>) return res;
+      return res;
       return null;
     } catch (e) {
       if (kDebugMode) debugPrint('Failed to fetch profile: $e');
@@ -103,7 +103,8 @@ class SupabaseService {
     if (biometricDeviceId != null) row['biometric_device_id'] = biometricDeviceId;
 
     try {
-      await client.from('profiles').upsert(row);
+      // Ensure conflicts are resolved on `id` (not email) to avoid unique-email conflicts
+      await client.from('profiles').upsert(row, onConflict: 'id');
     } catch (e) {
       if (kDebugMode) debugPrint('Failed to upsert profile: $e');
     }

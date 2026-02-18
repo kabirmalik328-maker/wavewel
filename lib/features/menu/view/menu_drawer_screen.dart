@@ -1,4 +1,5 @@
 import 'package:afiawellness/core/config/app_routes.dart';
+import 'package:afiawellness/core/services/supabase_service.dart';
 import 'package:afiawellness/features/authentication/viewmodel/auth_provider.dart';
 import 'package:afiawellness/features/authentication/viewmodel/biometric_provider.dart';
 import 'package:flutter/foundation.dart';
@@ -26,52 +27,38 @@ class MenuDrawer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final authProvider = context.watch<AuthProvider>();
-    final user = authProvider.user;
+    final user         = authProvider.user;
 
     final displayName =
-        user?.userMetadata?["full_name"]?.toString() ??
-        user?.userMetadata?["name"]?.toString() ??
-        "User";
-
-    final email = user?.email ?? "user@email.com";
-
-    final avatar =
-        user?.userMetadata?["avatar_url"] ?? user?.userMetadata?["picture"];
+        user?.userMetadata?['full_name']?.toString() ??
+        user?.userMetadata?['name']?.toString()      ??
+        'User';
+    final email  = user?.email ?? 'user@email.com';
+    final avatar = user?.userMetadata?['avatar_url'] ?? user?.userMetadata?['picture'];
 
     return Drawer(
       backgroundColor: AppColors.white.withOpacity(0.95),
       child: SafeArea(
         child: Column(
           children: [
-            DrawerHeaderBar(
-              onClose: () => Navigator.pop(context),
-            ),
+            DrawerHeaderBar(onClose: () => Navigator.pop(context)),
             Divider(height: 1.h, color: AppColors.borderLight),
             SizedBox(height: 18.h),
 
             DrawerUserSection(
               displayName: displayName,
-              email: email,
-              avatarUrl: avatar?.toString(),
+              email:       email,
+              avatarUrl:   avatar?.toString(),
               onTap: () {
                 Navigator.pop(context);
                 context.push(AppRoutes.profile);
               },
             ),
-
             SizedBox(height: 26.h),
 
-            // DrawerMenuItem(
-            //   svgAsset: 'assets/images/pers.svg',
-            //   label: AppStrings.profile.tr(),
-            //   onTap: () {
-            //     Navigator.pop(context);
-            //     context.push(AppRoutes.profile);
-            //   },
-            // ),
             DrawerMenuItem(
               svgAsset: 'assets/images/plans.svg',
-              label: AppStrings.plans.tr(),
+              label:    AppStrings.plans.tr(),
               onTap: () {
                 Navigator.pop(context);
                 context.push(AppRoutes.plans);
@@ -79,12 +66,12 @@ class MenuDrawer extends StatelessWidget {
             ),
             DrawerMenuItem(
               svgAsset: 'assets/images/relative.svg',
-              label: AppStrings.relatives.tr(),
-              onTap: () => Navigator.pop(context),
+              label:    AppStrings.relatives.tr(),
+              onTap:    () => Navigator.pop(context),
             ),
             DrawerMenuItem(
               svgAsset: 'assets/images/device.svg',
-              label: AppStrings.Wearables.tr(),
+              label:    AppStrings.Wearables.tr(),
               onTap: () {
                 Navigator.pop(context);
                 context.push(AppRoutes.wearables);
@@ -92,11 +79,10 @@ class MenuDrawer extends StatelessWidget {
             ),
             DrawerMenuItem(
               svgAsset: 'assets/images/market.svg',
-              label: AppStrings.AfiaStore.tr(),
-              onTap: () => Navigator.pop(context),
+              label:    AppStrings.AfiaStore.tr(),
+              onTap:    () => Navigator.pop(context),
             ),
 
-            // Biometric switch row
             DrawerBiometricSwitchRow(
               onEnableRequested: () => _enableBiometricFromDrawer(context),
             ),
@@ -108,17 +94,14 @@ class MenuDrawer extends StatelessWidget {
             DrawerLogoutButton(
               onLogout: () async {
                 Navigator.pop(context);
-
                 final auth = context.read<AuthProvider>();
                 await auth.signOut();
-
                 if (!context.mounted) return;
                 context.push(AppRoutes.signin);
               },
             ),
 
             SizedBox(height: 10.h),
-
             const DrawerVersionTile(),
           ],
         ),
@@ -126,26 +109,19 @@ class MenuDrawer extends StatelessWidget {
     );
   }
 
-  // ----------------------------
-  // Enable biometrics from drawer (same logic, moved here)
-  // ----------------------------
+  // ─── Enable Biometric ─────────────────────────────────────────────────────────
   Future<void> _enableBiometricFromDrawer(BuildContext context) async {
-    final bioProvider = context.read<BiometricProvider>();
+    final bioProvider  = context.read<BiometricProvider>();
     final authProvider = context.read<AuthProvider>();
 
     if (authProvider.user == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: const Text('Please sign in first.'),
-          backgroundColor: AppColors.error,
-        ),
-      );
+      _showSnack(context, 'Please sign in first.', Colors.red);
       return;
     }
 
     bioProvider.setLoading(true);
-
     bool dialogOpen = false;
+
     void safePop() {
       if (dialogOpen && Navigator.of(context).canPop()) {
         Navigator.of(context).pop();
@@ -154,41 +130,46 @@ class MenuDrawer extends StatelessWidget {
     }
 
     try {
-      BiometricDialog.show(
-        context,
-        state: BiometricState.scanning,
-        onCancel: () => Navigator.of(context).pop(),
-        onUsePassword: () => Navigator.of(context).pop(),
-      );
-      dialogOpen = true;
+      // Show scanning dialog
+      if (context.mounted) {
+        BiometricDialog.show(
+          context,
+          state: BiometricState.scanning,
+          onCancel: () {
+            dialogOpen = false;
+            Navigator.of(context).pop();
+          },
+          onUsePassword: () {
+            dialogOpen = false;
+            Navigator.of(context).pop();
+          },
+        );
+        dialogOpen = true;
+      }
 
+      // Check hardware support
       final localAuth = LocalAuthentication();
-      final canCheck = await localAuth.canCheckBiometrics;
+      final canCheck  = await localAuth.canCheckBiometrics;
       final supported = await localAuth.isDeviceSupported();
 
       if (!context.mounted) return;
 
       if (!canCheck || !supported) {
         safePop();
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(AppStrings.biometricNotAvailable.tr()),
-            backgroundColor: AppColors.error,
-          ),
-        );
+        _showSnack(context, AppStrings.biometricNotAvailable.tr(), AppColors.error);
         return;
       }
 
+      // Prompt the user
       final ok = await localAuth.authenticate(
-        localizedReason: 'biometric_login'.tr(),
+        localizedReason: 'Authenticate to enable biometric login',
         options: const AuthenticationOptions(
-          stickyAuth: true,
+          stickyAuth:    true,
           biometricOnly: true,
         ),
       );
 
       if (!context.mounted) return;
-
       safePop();
 
       if (!ok) {
@@ -204,6 +185,47 @@ class MenuDrawer extends StatelessWidget {
         return;
       }
 
+      // Get a usable token from the current session
+      if (kDebugMode) debugPrint('Biometric auth OK – getting token from session…');
+
+      final token = await authProvider.getBiometricToken();
+
+      if (!context.mounted) return;
+
+      if (token == null) {
+        _showSnack(
+          context,
+          'Could not get session token. Please sign out and sign in again.',
+          Colors.red,
+        );
+        return;
+      }
+
+      if (kDebugMode) debugPrint('✅ Got token, length: ${token.length}');
+
+      // Persist credentials
+      final currentSession = SupabaseService.auth.currentSession;
+      final userEmail =
+          authProvider.user?.email ?? currentSession?.user.email ?? '';
+
+      await bioProvider.saveCredentials(
+        email:        userEmail,
+        accessToken:  currentSession?.accessToken,
+        refreshToken: currentSession?.refreshToken ?? token,
+      );
+
+      // Mark as enabled in local storage + DB
+      await bioProvider.setEnabled(true);
+
+      if (kDebugMode) {
+        await bioProvider.debugPrintStored();
+        final valid = await bioProvider.validateStoredCredentials();
+        debugPrint('Stored credentials valid: $valid');
+      }
+
+      if (!context.mounted) return;
+
+      // Show success dialog
       BiometricDialog.show(
         context,
         state: BiometricState.success,
@@ -211,53 +233,26 @@ class MenuDrawer extends StatelessWidget {
       );
       dialogOpen = true;
 
-      await Future.delayed(const Duration(milliseconds: 600));
+      await Future.delayed(const Duration(milliseconds: 1500));
       if (!context.mounted) return;
       safePop();
 
-      String? savedEmail = await bioProvider.getSavedEmail();
-      String? savedPass = await bioProvider.getSavedPassword();
-      var credsSaved = savedEmail != null && savedPass != null;
-
-      if (!credsSaved) {
-        await bioProvider.saveIfAvailable(
-          email: authProvider.pendingEmail ?? authProvider.user?.email,
-          password: authProvider.pendingPassword,
-        );
-
-        savedEmail = await bioProvider.getSavedEmail();
-        savedPass = await bioProvider.getSavedPassword();
-        credsSaved = savedEmail != null && savedPass != null;
+      _showSnack(context, 'Biometric login enabled successfully ✅', Colors.green);
+    } catch (e) {
+      if (kDebugMode) debugPrint('Error enabling biometric: $e');
+      safePop();
+      if (context.mounted) {
+        _showSnack(context, 'Error: ${e.toString()}', AppColors.error);
       }
-
-      if (!credsSaved) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(AppStrings.biometricNoSavedCredentials.tr()),
-            backgroundColor: AppColors.error,
-          ),
-        );
-
-        if (kDebugMode) {
-          debugPrint('BIOMETRIC (drawer): No credentials available to store');
-        }
-        return;
-      }
-
-      await bioProvider.setEnabled(true);
-
-      if (kDebugMode) {
-        await bioProvider.debugPrintStored();
-      }
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(AppStrings.biometricAuth.tr()),
-          backgroundColor: AppColors.primaryGreen,
-        ),
-      );
     } finally {
       if (context.mounted) bioProvider.setLoading(false);
     }
+  }
+
+  void _showSnack(BuildContext context, String message, Color color) {
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message), backgroundColor: color),
+    );
   }
 }

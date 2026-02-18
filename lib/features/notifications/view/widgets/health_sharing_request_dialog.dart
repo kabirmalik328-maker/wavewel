@@ -63,7 +63,7 @@ class HealthSharingRequestDialog extends StatelessWidget {
                               gradient: const LinearGradient(
                                 begin: Alignment.topCenter,
                                 end: Alignment.bottomCenter,
-                                colors: [Color(0xFFED0FAE5), Color(0xFFCBFBF1)],
+                                colors: [Color(0xffed0fae5), Color(0xFFCBFBF1)],
                               ),
 
                               // ✅ soft shadow (same as image)

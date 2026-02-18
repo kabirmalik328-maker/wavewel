@@ -5,12 +5,14 @@ import 'package:afiawellness/features/authentication/view/email_verification_scr
 import 'package:afiawellness/features/authentication/view/forgot_password_screen.dart';
 import 'package:afiawellness/features/authentication/view/check_your_email_screen.dart';
 import 'package:afiawellness/features/authentication/view/language_selection_screen.dart';
+import 'package:afiawellness/core/utils/language_screen_helper.dart';
 import 'package:afiawellness/features/authentication/view/loading_screen.dart';
 import 'package:afiawellness/features/authentication/view/onboarding_screen.dart';
 import 'package:afiawellness/features/authentication/view/signin_screen.dart';
 import 'package:afiawellness/features/authentication/view/signup_screen.dart';
 import 'package:afiawellness/features/authentication/view/splash_screen.dart';
 import 'package:afiawellness/features/authentication/view/update_password_screen.dart';
+import 'package:afiawellness/features/exercise/view/exercise_screen.dart';
 import 'package:afiawellness/features/home/view/home_screen.dart';
 import 'package:afiawellness/features/profile/view/profile_screen.dart';
 import 'package:afiawellness/features/plans/view/plans_screen.dart';
@@ -18,6 +20,7 @@ import 'package:afiawellness/features/wearables/wearables_screen.dart';
 import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:afiawellness/core/utils/last_auth_route_helper.dart';
 
 import '../services/supabase_service.dart';
 import 'app_routes.dart';
@@ -61,10 +64,21 @@ class AppRouter {
   static final _authRefresh = _AuthRefresh();
 
   static final GoRouter router = GoRouter(
-    initialLocation: AppRoutes.splash,
+    initialLocation: '/', // Use root as entry point
     refreshListenable: _authRefresh,
 
     routes: [
+      GoRoute(
+        path: '/',
+        redirect: (context, state) async {
+          final seen = await LanguageScreenHelper.hasSeenLanguageScreen();
+          if (!seen) {
+            return AppRoutes.language;
+          } else {
+            return AppRoutes.signin;
+          }
+        },
+      ),
       GoRoute(
         path: AppRoutes.splash,
         builder: (context, state) => const SplashScreen(),
@@ -102,6 +116,10 @@ class AppRouter {
         builder: (context, state) => const HomeScreen(),
       ),
       GoRoute(
+        path: AppRoutes.exercise,
+        builder: (context, state) => const ExerciseScreen(),
+      ),
+      GoRoute(
         path: AppRoutes.forgotPassword,
         builder: (context, state) => const ForgotPasswordScreen(),
       ),
@@ -128,9 +146,18 @@ class AppRouter {
         path: AppRoutes.wearables,
         builder: (context, state) => const WearablesScreen(),
       ),
+
     ],
 
-    redirect: (context, state) {
+    redirect: (context, state) async {
+      // Show language screen only on first launch
+      // Prevent redirect loop: if already seen, never allow language screen again
+      if (state.matchedLocation == AppRoutes.language) {
+        final seen = await LanguageScreenHelper.hasSeenLanguageScreen();
+        if (seen) {
+          return AppRoutes.signin;
+        }
+      }
       // ✅ FIX #1: Use matchedLocation (more reliable than uri.path)
       final currentPath = state.matchedLocation;
 
@@ -141,10 +168,12 @@ class AppRouter {
       final user = SupabaseService.auth.currentUser;
       final isAuthenticated = user != null;
 
-      // Public routes
-      final isPublicRoute =
+        // Public routes
+        // Remove AppRoutes.language from public routes if already seen
+        final seenLang = await LanguageScreenHelper.hasSeenLanguageScreen();
+        final isPublicRoute =
           currentPath == AppRoutes.splash ||
-          currentPath == AppRoutes.language ||
+          (!seenLang && currentPath == AppRoutes.language) ||
           currentPath == AppRoutes.loading ||
           currentPath == AppRoutes.onboarding ||
           currentPath == AppRoutes.signin ||
@@ -175,7 +204,14 @@ class AppRouter {
 
       // ✅ If not authenticated, block protected routes
       if (!isAuthenticated && !isPublicRoute) {
-        return AppRoutes.signin;
+        // Try to restore last auth route
+        final lastAuthRoute = await LastAuthRouteHelper.getLastAuthRoute();
+        if (lastAuthRoute != null && (lastAuthRoute == AppRoutes.signin || lastAuthRoute == AppRoutes.signup)) {
+          return lastAuthRoute;
+        }
+        // If language screen not seen, go there, else signin
+        final seen = await LanguageScreenHelper.hasSeenLanguageScreen();
+        return seen ? AppRoutes.signin : AppRoutes.language;
       }
 
       return null;

@@ -298,14 +298,12 @@ Widget _buildNotificationItem(
               borderRadius: BorderRadius.circular(12.r),
             ),
             child: Center(
-              child: svgAsset != null
-                  ? SvgPicture.asset(
+              child: SvgPicture.asset(
                       svgAsset,
                       width: 20.w,
                       height: 20.w,
                       color: iconColor,
-                    )
-                  : const SizedBox.shrink(),
+                    ),
             ),
           ),
           SizedBox(width: 12.w),

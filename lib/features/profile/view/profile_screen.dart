@@ -13,6 +13,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+import 'widgets/logout_confirm_dialog.dart';
 
 import '../../../core/config/app_routes.dart';
 import '../../../core/utils/app_colors.dart';
@@ -101,11 +102,23 @@ class ProfileScreen extends StatelessWidget {
                             title: AppStrings.logout.tr(),
                             subtitle: AppStrings.logoutSubtitle.tr(),
                             onTap: () async {
-                              final auth = context.read<AuthProvider>();
-                              await auth.signOut();
-                              if (context.mounted) {
-                                context.push(AppRoutes.signin);
-                              }
+                              showDialog(
+                                context: context,
+                                barrierDismissible: true,
+                                builder: (ctx) => LogoutConfirmDialog(
+                                  onLogout: () async {
+                                    Navigator.of(ctx).pop();
+                                    final auth = context.read<AuthProvider>();
+                                    await auth.signOut();
+                                    if (context.mounted) {
+                                      context.push(AppRoutes.signin);
+                                    }
+                                  },
+                                  onCancel: () {
+                                    Navigator.of(ctx).pop();
+                                  },
+                                ),
+                              );
                             },
                           ),
                           SizedBox(height: 12.h),

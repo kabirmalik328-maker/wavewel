@@ -16,6 +16,7 @@ class AuthCallbackScreen extends StatefulWidget {
 
 class _AuthCallbackScreenState extends State<AuthCallbackScreen> {
   bool _started = false;
+  bool _done = false; // guard to ensure callback handled only once
 
   @override
   void didChangeDependencies() {
@@ -26,6 +27,9 @@ class _AuthCallbackScreenState extends State<AuthCallbackScreen> {
   }
 
   Future<void> _handle() async {
+    if (_done) return; // already handled
+    _done = true;
+
     try {
       final uri = GoRouterState.of(context).uri;
       
@@ -37,8 +41,9 @@ class _AuthCallbackScreenState extends State<AuthCallbackScreen> {
       try {
         await SupabaseService.client.auth.getSessionFromUrl(uri);
       } catch (e) {
+        // Ignore common 'invalid flow state' errors when the callback is delivered twice
         if (kDebugMode) {
-          debugPrint('🔗 getSessionFromUrl error: $e');
+          debugPrint('🔗 getSessionFromUrl error (ignored): $e');
         }
       }
       

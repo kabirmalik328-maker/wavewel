@@ -13,8 +13,9 @@ CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
 CREATE TABLE IF NOT EXISTS profiles (
   id TEXT PRIMARY KEY,  -- Matches Supabase Auth user ID
   full_name TEXT,
-  email TEXT UNIQUE NOT NULL,
+  email TEXT NOT NULL,
   avatar_url TEXT,
+  biometric_device_id TEXT,
   phone_number TEXT,
   date_of_birth DATE,
   gender TEXT,
@@ -271,4 +272,22 @@ CREATE TRIGGER on_auth_user_created
 
 -- ============================================
 -- END OF SCHEMA
+
+-- ============================================
+-- AGREEMENTS TABLE (User Consent/Agreement Tracking)
+-- ============================================
+CREATE TABLE IF NOT EXISTS user_agreements (
+  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  user_id TEXT REFERENCES profiles(id) ON DELETE CASCADE,
+  agreement_type TEXT NOT NULL, -- e.g., 'privacy_policy', 'terms_of_service', 'first_registration_consent'
+  accepted BOOLEAN NOT NULL DEFAULT FALSE,
+  accepted_at TIMESTAMP WITH TIME ZONE DEFAULT now(),
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT now()
+);
+
+-- To record a user's agreement acceptance:
+-- INSERT INTO user_agreements (user_id, agreement_type, accepted) VALUES ('USER_ID', 'first_registration_consent', TRUE);
+
+-- To check if a user has accepted a specific agreement:
+-- SELECT * FROM user_agreements WHERE user_id = 'USER_ID' AND agreement_type = 'first_registration_consent' AND accepted = TRUE;
 -- ============================================

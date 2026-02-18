@@ -15,6 +15,8 @@ class AppRoutes {
   static const loginCallback = '/login-callback';
 
   static const home = '/home';
+  static const exercise = '/exercise';
+
   static const profile = '/profile';
   static const plans = '/plans';
   static const wearables = '/wearables';

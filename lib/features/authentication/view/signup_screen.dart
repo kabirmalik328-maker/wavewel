@@ -1,3 +1,4 @@
+import 'package:afiawellness/core/services/supabase_service.dart';
 import 'package:afiawellness/core/utils/app_images.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -14,15 +15,15 @@ import '../../../core/utils/app_responsive.dart';
 import '../../../core/config/app_routes.dart';
 import '../../../core/components/custom_text_field.dart';
 import '../../../core/components/gradient_button.dart';
-import '../../../core/components/social_button.dart';
 import '../../../core/components/animated_fade_slide.dart';
 import '../../../core/components/responsive_scaffold.dart';
 import '../viewmodel/auth_provider.dart';
+import '../viewmodel/biometric_provider.dart';
 import 'widgets/app_logo_widget.dart';
 import 'widgets/auth_header_widget.dart';
 import 'widgets/back_button_widget.dart';
 import 'widgets/auth_footer_widget.dart';
-import 'widgets/terms_checkbox_widget.dart';
+import 'package:afiawellness/core/utils/last_auth_route_helper.dart';
 
 class SignUpScreen extends StatefulWidget {
   const SignUpScreen({super.key});
@@ -32,6 +33,17 @@ class SignUpScreen extends StatefulWidget {
 }
 
 class _SignUpScreenState extends State<SignUpScreen> {
+  bool _consentChecked = false;
+
+    @override
+    void initState() {
+      super.initState();
+      // Save last auth route for restore on app restart
+      // ignore: unawaited_futures
+      Future.microtask(() async {
+        await LastAuthRouteHelper.setLastAuthRoute(AppRoutes.signup);
+      });
+    }
   final _formKey = GlobalKey<FormState>();
   final _fullNameController = TextEditingController();
   final _emailController = TextEditingController();
@@ -44,6 +56,216 @@ class _SignUpScreenState extends State<SignUpScreen> {
     _passwordController.dispose();
     super.dispose();
   }
+
+
+
+  
+  // ----------------------------
+  // Agreement dialog
+  // ----------------------------
+  Future<void> _showAgreementDialog() async {
+    await showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) {
+        final scrollController = ScrollController();
+
+        return Dialog(
+          insetPadding: EdgeInsets.symmetric(horizontal: 18.w, vertical: 18.h),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(22.r),
+          ),
+          child: Container(
+            width: double.infinity,
+            constraints: BoxConstraints(maxWidth: 760.w, maxHeight: 0.85.sh),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(22.r),
+            ),
+            child: Column(
+              children: [
+                Padding(
+                  padding: EdgeInsets.fromLTRB(18.w, 16.h, 10.w, 12.h),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 44.w,
+                        height: 44.w,
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            colors: [
+                              AppColors.signInGradientStart.withOpacity(0.1),
+                              AppColors.signInGradientEnd.withOpacity(0.1),
+                            ],
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                          ),
+                          borderRadius: BorderRadius.circular(14.r),
+                        ),
+                        child: Center(
+                          child: SvgPicture.asset(
+                            AppImages.docs,
+                            width: 18.w,
+                            height: 18.h,
+                            colorFilter: const ColorFilter.mode(
+                              AppColors.primaryGreen,
+                              BlendMode.srcIn,
+                            ),
+                          ),
+                        ),
+                      ),
+                      SizedBox(width: 12.w),
+                      Expanded(
+                        child: Text(
+                          'First Registration Consent',
+                          style: AppTextStyles.heading3.copyWith(
+                            fontWeight: FontWeight.w800,
+                          ),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      IconButton(
+                        onPressed: () => Navigator.of(context).pop(),
+                        icon: Icon(
+                          Icons.close,
+                          color: AppColors.textSecondary,
+                          size: 22.sp,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Divider(height: 1, thickness: 1, color: AppColors.borderLight),
+                Expanded(
+                  child: Scrollbar(
+                    controller: scrollController,
+                    thumbVisibility: true,
+                    thickness: 6.w,
+                    radius: Radius.circular(12.r),
+                    child: SingleChildScrollView(
+                      controller: scrollController,
+                      padding: EdgeInsets.fromLTRB(18.w, 16.h, 18.w, 16.h),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: const [
+                          _H1('Privacy Notice & Data Processing Consent'),
+                          SizedBox(height: 14),
+                          _H2('Purpose & Identity'),
+                          SizedBox(height: 8),
+                          _P(
+                            'Afia is a digital preventive health and wellness platform that helps users understand their overall health status and improve their lifestyle through analyzing behavioral and physiological data, without providing medical diagnosis.',
+                          ),
+                          SizedBox(height: 16),
+                          _H2('Types of Personal Data'),
+                          SizedBox(height: 8),
+                          _P(
+                            'I acknowledge and agree that Afia may collect and process my personal data, including but not limited to:',
+                          ),
+                          SizedBox(height: 10),
+                          _Bullets([
+                            'Basic identification data (such as name and email).',
+                            'Wellness, activity, sleep, and physiological data received from connected wearable devices.',
+                            'Application usage data.',
+                          ]),
+                          SizedBox(height: 18),
+                          _H2('Processing & Parties'),
+                          SizedBox(height: 8),
+                          _P('I understand that:'),
+                          SizedBox(height: 10),
+                          _Bullets([
+                            'Afia acts as the Data Controller.',
+                            'Data is processed through approved technical systems and trusted service providers acting on behalf of Afia and strictly under its instructions.',
+                            'Data processing and transfer are limited to what is necessary to deliver Afia services.',
+                          ]),
+                          SizedBox(height: 18),
+                          _H2('Storage & Location'),
+                          SizedBox(height: 8),
+                          _P(
+                            'I acknowledge that my data is stored and processed using secure technical infrastructure, with appropriate organizational and technical safeguards in accordance with the Personal Data Protection Law (PDPL) and National Data Management Office (NDMO) regulations.',
+                          ),
+                          SizedBox(height: 18),
+                          _H2('Purpose Limitation'),
+                          SizedBox(height: 8),
+                          _P('My data is used strictly for:'),
+                          SizedBox(height: 10),
+                          _Bullets([
+                            'Delivering and improving Afia services.',
+                            'Analyzing my general wellness status within a non-diagnostic preventive scope.',
+                            'Enhancing user experience and platform development.',
+                          ]),
+                          SizedBox(height: 10),
+                          _P(
+                            'My data will not be used for any other purposes.',
+                          ),
+                          SizedBox(height: 18),
+                          _H2('Data Subject Rights'),
+                          SizedBox(height: 8),
+                          _P('I acknowledge my rights under PDPL, including:'),
+                          SizedBox(height: 10),
+                          _Bullets([
+                            'The right to access my personal data.',
+                            'The right to request correction or updating.',
+                            'The right to request deletion or destruction when the legal purpose ceases.',
+                            'The right to withdraw my consent, noting that this may affect access to Afia services.',
+                          ]),
+                          SizedBox(height: 18),
+                          _H2('Compliance & Marketing'),
+                          SizedBox(height: 8),
+                          _P(
+                            'Afia confirms its full compliance with all regulations issued by the National Data Management Office, including the Personal Data Protection Law.',
+                          ),
+                          SizedBox(height: 10),
+                          _P(
+                            'Afia also confirms that no personal or contact data will be used for marketing or promotional purposes.',
+                          ),
+                          SizedBox(height: 24),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                Divider(height: 1, thickness: 1, color: AppColors.borderLight),
+                Padding(
+                  padding: EdgeInsets.fromLTRB(18.w, 16.h, 18.w, 18.h),
+                  child: SizedBox(
+                    width: double.infinity,
+                    height: 56.h,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: AppColors.signInGradient,
+                        borderRadius: BorderRadius.circular(16.r),
+                      ),
+                      child: ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.transparent,
+                          shadowColor: Colors.transparent,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(16.r),
+                          ),
+                        ),
+                        onPressed: () {
+                          setState(() => _consentChecked = true);
+                          Navigator.of(context).pop();
+                        },
+                        child: Text(
+                          'Agree',
+                          style: AppTextStyles.button.copyWith(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
 
   void _showError(String message) {
     final String msg = message == AppStrings.pleaseSignUpFirst
@@ -221,11 +443,112 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     ),
                     SizedBox(height: 24.h),
 
-                    TermsCheckboxWidget(
-                      isChecked: authProvider.acceptedTerms,
-                      onChanged: (value) =>
-                          authProvider.setAcceptedTerms(value ?? false),
-                    ),
+                    // TermsCheckboxWidget(
+                    //   isChecked: authProvider.acceptedTerms,
+                    //   onChanged: (value) =>
+                    //       authProvider.setAcceptedTerms(value ?? false),
+                    // ),
+                                              Container(
+                            width: double.infinity,
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 16.w,
+                              vertical: 14.h,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppColors.consentCheckboxBg,
+                              borderRadius: BorderRadius.circular(14.r),
+                              border: Border.all(
+                                color: AppColors.consentCheckmarkColor,
+                                width: 1.2,
+                              ),
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    SizedBox(
+                                      width: 22.w,
+                                      height: 22.w,
+                                      child: Checkbox(
+                                        value: _consentChecked,
+                                        onChanged: (v) => setState(
+                                          () => _consentChecked = v ?? false,
+                                        ),
+                                        activeColor: AppColors.primaryGreen,
+                                        checkColor: Colors.white,
+                                        side: const BorderSide(
+                                          color:
+                                              AppColors.consentDialogTextGray,
+                                          width: 1.2,
+                                        ),
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.circular(
+                                            3.r,
+                                          ),
+                                        ),
+                                        materialTapTargetSize:
+                                            MaterialTapTargetSize.shrinkWrap,
+                                        visualDensity: const VisualDensity(
+                                          horizontal: -4,
+                                          vertical: -4,
+                                        ),
+                                      ),
+                                    ),
+                                    SizedBox(width: 10.w),
+                                    Expanded(
+                                      child: Padding(
+                                        padding: EdgeInsets.only(top: 2.h),
+                                        child: Text(
+                                          'I consent to processing my personal data',
+                                          style: AppTextStyles.bodyMedium
+                                              .copyWith(
+                                                color: AppColors.textPrimary,
+                                                fontWeight: FontWeight.w600,
+                                                height: 1.25,
+                                              ),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                SizedBox(height: 10.h),
+                                GestureDetector(
+                                  behavior: HitTestBehavior.opaque,
+                                  onTap: _showAgreementDialog,
+                                  child: Padding(
+                                    padding: EdgeInsets.only(left: 32.w),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        SvgPicture.asset(
+                                          AppImages.doc,
+                                          width: 18.w,
+                                          height: 18.h,
+                                          colorFilter: const ColorFilter.mode(
+                                            AppColors.primaryGreen,
+                                            BlendMode.srcIn,
+                                          ),
+                                        ),
+                                        SizedBox(width: 8.w),
+                                        Text(
+                                          'View Agreement',
+                                          style: AppTextStyles.bodyMedium
+                                              .copyWith(
+                                                color: AppColors.primaryGreen,
+                                                fontWeight: FontWeight.w600,
+                                              ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                              
+                          
 
                     SizedBox(height: 24.h),
 
@@ -334,9 +657,19 @@ class _SignUpScreenState extends State<SignUpScreen> {
                       children: [
                         GestureDetector(
                           onTap: () async {
+                            final bio = context.read<BiometricProvider>();
                             final success = await authProvider.signInWithGoogle(
                               intent: OAuthIntent.signup,
                             );
+                            // If Google sign-in successful, save email for biometrics
+                            if (success && authProvider.user != null && authProvider.user!.email != null) {
+                              final session = SupabaseService.auth.currentSession;
+                              await bio.saveCredentials(
+                                email: authProvider.user!.email!,
+                                accessToken: session?.accessToken,
+                                refreshToken: session?.refreshToken,
+                              );
+                            }
                             if (!success && authProvider.errorMessage != null) {
                               _showError(authProvider.errorMessage!);
                             }
@@ -420,6 +753,118 @@ class _SignUpScreenState extends State<SignUpScreen> {
           ),
         );
       },
+    );
+  }
+}
+
+
+
+
+
+
+
+
+
+
+// ----------------------------
+// Helpers (outside State class)
+// ----------------------------
+class _H1 extends StatelessWidget {
+  final String text;
+  const _H1(this.text);
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      text,
+      style: AppTextStyles.sectionHeader.copyWith(
+        fontWeight: FontWeight.w700,
+        fontSize: 20.sp,
+        color: AppColors.textPrimary,
+      ),
+    );
+  }
+}
+
+class _H2 extends StatelessWidget {
+  final String text;
+  const _H2(this.text);
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      text,
+      style: AppTextStyles.sectionHeader.copyWith(
+        fontWeight: FontWeight.w700,
+        fontSize: 18.sp,
+        color: AppColors.textPrimary,
+      ),
+    );
+  }
+}
+
+class _P extends StatelessWidget {
+  final String text;
+  const _P(this.text);
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      text,
+      style: AppTextStyles.bodySmall.copyWith(
+        color: AppColors.textSecondary,
+        fontFamily: AppTextStyles.fontFamily,
+        fontSize: 14.sp,
+        fontWeight: FontWeight.w400,
+        height: 1.7,
+      ),
+    );
+  }
+}
+
+class _Bullets extends StatelessWidget {
+  final List<String> items;
+  const _Bullets(this.items);
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: items
+          .map(
+            (t) => Padding(
+              padding: EdgeInsets.only(bottom: 10.h),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Padding(
+                    padding: EdgeInsets.only(top: 6.h),
+                    child: Container(
+                      width: 6.w,
+                      height: 6.w,
+                      decoration: BoxDecoration(
+                        color: AppColors.textSecondary,
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                  ),
+                  SizedBox(width: 12.w),
+                  Expanded(
+                    child: Text(
+                      t,
+                      style: AppTextStyles.bodyMedium.copyWith(
+                        color: AppColors.textSecondary,
+                        fontFamily: AppTextStyles.fontFamily,
+                        fontSize: 14.sp,
+                        fontWeight: FontWeight.w400,
+                        height: 1.7,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          )
+          .toList(),
     );
   }
 }

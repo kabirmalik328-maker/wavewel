@@ -1,3 +1,4 @@
+import 'package:afiawellness/core/services/session_refresh_service.dart';
 import 'package:flutter/material.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -25,6 +26,14 @@ void main() async {
     debugPrint('Supabase init timeout/error: $e');
     SupabaseService.init();
   }
+  // After successful authentication
+SupabaseService.auth.onAuthStateChange.listen((authState) {
+  if (authState.session != null) {
+    SessionRefreshService.start();
+  } else {
+    SessionRefreshService.stop();
+  }
+});
 
   runApp(
     EasyLocalization(

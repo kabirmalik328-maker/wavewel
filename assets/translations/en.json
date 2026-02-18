@@ -165,6 +165,10 @@
   "device_connected": "Device Connected",
   "apple_watch_synced": "Apple Watch S8 synced successfully.",
 
+  "biometric_login": "Authenticate with Biometrics",
+  "Wearables": "Wearables",
+  "Afia Store": "Afia Store",
+
   "update_password_title": "Update Password",
   "update_password": "Update password",
   "update_password_subtitle": "Please enter your new password below",

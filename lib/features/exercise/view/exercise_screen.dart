@@ -4,7 +4,6 @@ import 'package:afiawellness/features/authentication/view/widgets/logo_with_glow
 import 'package:afiawellness/features/exercise/view/widgets/exercise_preview.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
 class ExerciseScreen extends StatelessWidget {
   const ExerciseScreen({super.key});

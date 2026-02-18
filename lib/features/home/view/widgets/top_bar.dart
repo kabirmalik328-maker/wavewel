@@ -1,4 +1,3 @@
-import 'package:afiawellness/core/config/app_router.dart';
 import 'package:afiawellness/features/profile/view/profile_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -7,7 +6,6 @@ import 'package:provider/provider.dart';
 import '../../../../core/utils/app_colors.dart';
 import '../../../../core/utils/app_images.dart';
 import '../../../authentication/viewmodel/auth_provider.dart';
-import '../../../profile/view/profile_screen.dart';
 
 class TopBar extends StatelessWidget {
   final VoidCallback? onMenuTap;

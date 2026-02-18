@@ -1,5 +1,6 @@
 import 'package:afiawellness/core/utils/app_images.dart';
 import 'package:afiawellness/core/utils/app_text_styles.dart';
+import 'package:afiawellness/features/authentication/viewmodel/auth_provider.dart';
 import 'package:afiawellness/features/home/view/widgets/family_circle_section.dart';
 import 'package:afiawellness/features/home/view/widgets/health_score_card.dart';
 import 'package:afiawellness/features/home/view/widgets/home_bottom_nav_bar.dart';
@@ -26,6 +27,11 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Clear Google Auth state on Home
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final auth = context.read<AuthProvider>();
+      auth.clearOAuthIntent();
+    });
     return ChangeNotifierProvider(
       create: (_) => HomeProvider(),
       child: const _HomeScreenContent(),

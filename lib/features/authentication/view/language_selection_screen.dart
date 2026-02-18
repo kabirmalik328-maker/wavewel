@@ -16,6 +16,7 @@ import '../../../core/components/responsive_scaffold.dart';
 import '../../../core/components/gradient_button.dart';
 import '../viewmodel/language_provider.dart';
 import 'widgets/globe_icon_widget.dart';
+import 'package:afiawellness/core/utils/language_screen_helper.dart';
 
 class LanguageSelectionScreen extends StatefulWidget {
   const LanguageSelectionScreen({super.key});
@@ -149,12 +150,12 @@ class _LanguageSelectionScreenState extends State<LanguageSelectionScreen> {
                                 ),
                               ],
                               onPressed: () async {
-                                final selected =
-                                    languageProvider.selectedLanguage;
+                                final selected = languageProvider.selectedLanguage;
                                 if (selected == 'en' || selected == 'ar') {
-                                  // already applied on tap; just navigate
+                                  // Mark language screen as seen
+                                  await LanguageScreenHelper.setLanguageScreenSeen();
                                   if (!mounted) return;
-                                  context.push(AppRoutes.loading);
+                                  context.go(AppRoutes.signin);
                                 } else {
                                   ScaffoldMessenger.of(context).showSnackBar(
                                     SnackBar(
