@@ -33,17 +33,18 @@ class SignUpScreen extends StatefulWidget {
 }
 
 class _SignUpScreenState extends State<SignUpScreen> {
-  bool _consentChecked = false;
+  // Remove local _consentChecked, use provider instead
 
-    @override
-    void initState() {
-      super.initState();
-      // Save last auth route for restore on app restart
-      // ignore: unawaited_futures
-      Future.microtask(() async {
-        await LastAuthRouteHelper.setLastAuthRoute(AppRoutes.signup);
-      });
-    }
+  @override
+  void initState() {
+    super.initState();
+    // Save last auth route for restore on app restart
+    // ignore: unawaited_futures
+    Future.microtask(() async {
+      await LastAuthRouteHelper.setLastAuthRoute(AppRoutes.signup);
+    });
+  }
+
   final _formKey = GlobalKey<FormState>();
   final _fullNameController = TextEditingController();
   final _emailController = TextEditingController();
@@ -57,9 +58,6 @@ class _SignUpScreenState extends State<SignUpScreen> {
     super.dispose();
   }
 
-
-
-  
   // ----------------------------
   // Agreement dialog
   // ----------------------------
@@ -244,7 +242,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                           ),
                         ),
                         onPressed: () {
-                          setState(() => _consentChecked = true);
+                          context.read<AuthProvider>().setAcceptedTerms(true);
                           Navigator.of(context).pop();
                         },
                         child: Text(
@@ -266,15 +264,14 @@ class _SignUpScreenState extends State<SignUpScreen> {
     );
   }
 
-
   void _showError(String message) {
     final String msg = message == AppStrings.pleaseSignUpFirst
         ? AppStrings.pleaseSignUpFirst.tr()
         : message == AppStrings.invalidLoginCredentials
-            ? AppStrings.invalidLoginCredentials.tr()
-            : message == AppStrings.pleaseVerifyEmail
-                ? AppStrings.pleaseVerifyEmail.tr()
-                : message;
+        ? AppStrings.invalidLoginCredentials.tr()
+        : message == AppStrings.pleaseVerifyEmail
+        ? AppStrings.pleaseVerifyEmail.tr()
+        : message;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(msg), backgroundColor: AppColors.error),
     );
@@ -448,107 +445,101 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     //   onChanged: (value) =>
                     //       authProvider.setAcceptedTerms(value ?? false),
                     // ),
-                                              Container(
-                            width: double.infinity,
-                            padding: EdgeInsets.symmetric(
-                              horizontal: 16.w,
-                              vertical: 14.h,
-                            ),
-                            decoration: BoxDecoration(
-                              color: AppColors.consentCheckboxBg,
-                              borderRadius: BorderRadius.circular(14.r),
-                              border: Border.all(
-                                color: AppColors.consentCheckmarkColor,
-                                width: 1.2,
-                              ),
-                            ),
-                            child: Column(
+                    Consumer<AuthProvider>(
+                      builder: (context, authProvider, _) => Container(
+                        width: double.infinity,
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 16.w,
+                          vertical: 14.h,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppColors.consentCheckboxBg,
+                          borderRadius: BorderRadius.circular(14.r),
+                          border: Border.all(
+                            color: AppColors.consentCheckmarkColor,
+                            width: 1.2,
+                          ),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Row(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    SizedBox(
-                                      width: 22.w,
-                                      height: 22.w,
-                                      child: Checkbox(
-                                        value: _consentChecked,
-                                        onChanged: (v) => setState(
-                                          () => _consentChecked = v ?? false,
-                                        ),
-                                        activeColor: AppColors.primaryGreen,
-                                        checkColor: Colors.white,
-                                        side: const BorderSide(
-                                          color:
-                                              AppColors.consentDialogTextGray,
-                                          width: 1.2,
-                                        ),
-                                        shape: RoundedRectangleBorder(
-                                          borderRadius: BorderRadius.circular(
-                                            3.r,
-                                          ),
-                                        ),
-                                        materialTapTargetSize:
-                                            MaterialTapTargetSize.shrinkWrap,
-                                        visualDensity: const VisualDensity(
-                                          horizontal: -4,
-                                          vertical: -4,
-                                        ),
-                                      ),
+                                SizedBox(
+                                  width: 22.w,
+                                  height: 22.w,
+                                  child: Checkbox(
+                                    value: authProvider.acceptedTerms,
+                                    onChanged: (v) => authProvider
+                                        .setAcceptedTerms(v ?? false),
+                                    activeColor: AppColors.primaryGreen,
+                                    checkColor: Colors.white,
+                                    side: const BorderSide(
+                                      color: AppColors.consentDialogTextGray,
+                                      width: 1.2,
                                     ),
-                                    SizedBox(width: 10.w),
-                                    Expanded(
-                                      child: Padding(
-                                        padding: EdgeInsets.only(top: 2.h),
-                                        child: Text(
-                                          'I consent to processing my personal data',
-                                          style: AppTextStyles.bodyMedium
-                                              .copyWith(
-                                                color: AppColors.textPrimary,
-                                                fontWeight: FontWeight.w600,
-                                                height: 1.25,
-                                              ),
-                                        ),
-                                      ),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(3.r),
                                     ),
-                                  ],
+                                    materialTapTargetSize:
+                                        MaterialTapTargetSize.shrinkWrap,
+                                    visualDensity: const VisualDensity(
+                                      horizontal: -4,
+                                      vertical: -4,
+                                    ),
+                                  ),
                                 ),
-                                SizedBox(height: 10.h),
-                                GestureDetector(
-                                  behavior: HitTestBehavior.opaque,
-                                  onTap: _showAgreementDialog,
+                                SizedBox(width: 10.w),
+                                Expanded(
                                   child: Padding(
-                                    padding: EdgeInsets.only(left: 32.w),
-                                    child: Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        SvgPicture.asset(
-                                          AppImages.doc,
-                                          width: 18.w,
-                                          height: 18.h,
-                                          colorFilter: const ColorFilter.mode(
-                                            AppColors.primaryGreen,
-                                            BlendMode.srcIn,
-                                          ),
-                                        ),
-                                        SizedBox(width: 8.w),
-                                        Text(
-                                          'View Agreement',
-                                          style: AppTextStyles.bodyMedium
-                                              .copyWith(
-                                                color: AppColors.primaryGreen,
-                                                fontWeight: FontWeight.w600,
-                                              ),
-                                        ),
-                                      ],
+                                    padding: EdgeInsets.only(top: 2.h),
+                                    child: Text(
+                                      'I consent to processing my personal data',
+                                      style: AppTextStyles.bodyMedium.copyWith(
+                                        color: AppColors.textPrimary,
+                                        fontWeight: FontWeight.w600,
+                                        height: 1.25,
+                                      ),
                                     ),
                                   ),
                                 ),
                               ],
                             ),
-                          ),
-                              
-                          
+                            SizedBox(height: 10.h),
+                            GestureDetector(
+                              behavior: HitTestBehavior.opaque,
+                              onTap: _showAgreementDialog,
+                              child: Padding(
+                                padding: EdgeInsets.only(left: 32.w),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    SvgPicture.asset(
+                                      AppImages.doc,
+                                      width: 18.w,
+                                      height: 18.h,
+                                      colorFilter: const ColorFilter.mode(
+                                        AppColors.primaryGreen,
+                                        BlendMode.srcIn,
+                                      ),
+                                    ),
+                                    SizedBox(width: 8.w),
+                                    Text(
+                                      'View Agreement',
+                                      style: AppTextStyles.bodyMedium.copyWith(
+                                        color: AppColors.primaryGreen,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
 
                     SizedBox(height: 24.h),
 
@@ -662,8 +653,11 @@ class _SignUpScreenState extends State<SignUpScreen> {
                               intent: OAuthIntent.signup,
                             );
                             // If Google sign-in successful, save email for biometrics
-                            if (success && authProvider.user != null && authProvider.user!.email != null) {
-                              final session = SupabaseService.auth.currentSession;
+                            if (success &&
+                                authProvider.user != null &&
+                                authProvider.user!.email != null) {
+                              final session =
+                                  SupabaseService.auth.currentSession;
                               await bio.saveCredentials(
                                 email: authProvider.user!.email!,
                                 accessToken: session?.accessToken,
@@ -756,15 +750,6 @@ class _SignUpScreenState extends State<SignUpScreen> {
     );
   }
 }
-
-
-
-
-
-
-
-
-
 
 // ----------------------------
 // Helpers (outside State class)
