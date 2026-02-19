@@ -71,12 +71,18 @@ class AppRouter {
       GoRoute(
         path: '/',
         redirect: (context, state) async {
-          final seen = await LanguageScreenHelper.hasSeenLanguageScreen();
-          if (!seen) {
-            return AppRoutes.language;
-          } else {
-            return AppRoutes.signin;
+          // If the user previously reached signin/signup, resume there (returning user)
+          final lastAuth = await LastAuthRouteHelper.getLastAuthRoute();
+          if (lastAuth == AppRoutes.signin || lastAuth == AppRoutes.signup) {
+            return lastAuth;
           }
+
+          // First-time flow: show language screen if not seen
+          final seen = await LanguageScreenHelper.hasSeenLanguageScreen();
+          if (!seen) return AppRoutes.language;
+
+          // Default → Sign in
+          return AppRoutes.signin;
         },
       ),
       GoRoute(
@@ -107,10 +113,13 @@ class AppRouter {
         path: AppRoutes.emailVerification,
         builder: (context, state) => const EmailVerificationScreen(),
       ),
+
+      // ✅ Google OAuth callback
       GoRoute(
         path: AppRoutes.loginCallback,
         builder: (context, state) => const AuthCallbackScreen(),
       ),
+
       GoRoute(
         path: AppRoutes.home,
         builder: (context, state) => const HomeScreen(),
@@ -146,32 +155,21 @@ class AppRouter {
         path: AppRoutes.wearables,
         builder: (context, state) => const WearablesScreen(),
       ),
-
     ],
 
     redirect: (context, state) async {
-      // Show language screen only on first launch
-      // Prevent redirect loop: if already seen, never allow language screen again
-      if (state.matchedLocation == AppRoutes.language) {
-        final seen = await LanguageScreenHelper.hasSeenLanguageScreen();
-        if (seen) {
-          return AppRoutes.signin;
-        }
-      }
-      // ✅ FIX #1: Use matchedLocation (more reliable than uri.path)
       final currentPath = state.matchedLocation;
 
-      // ✅ Always allow callback route to resolve first
+      // ✅ Allow callback route to resolve first
       if (currentPath == AppRoutes.loginCallback) return null;
 
       // Current user/session
       final user = SupabaseService.auth.currentUser;
       final isAuthenticated = user != null;
 
-        // Public routes
-        // Remove AppRoutes.language from public routes if already seen
-        final seenLang = await LanguageScreenHelper.hasSeenLanguageScreen();
-        final isPublicRoute =
+      // Public routes
+      final seenLang = await LanguageScreenHelper.hasSeenLanguageScreen();
+      final isPublicRoute =
           currentPath == AppRoutes.splash ||
           (!seenLang && currentPath == AppRoutes.language) ||
           currentPath == AppRoutes.loading ||
@@ -196,22 +194,20 @@ class AppRouter {
         );
       }
 
-      // ✅ FIX #2: If authenticated, never stay on auth screens -> HOME
-      // EXCEPT: Allow updatePassword even when authenticated (for password recovery)
+      // ✅ Authenticated users should not stay on login/signup/onboarding/splash
       if (isAuthenticated && isAuthScreen) {
         return AppRoutes.home;
       }
 
-      // ✅ If not authenticated, block protected routes
+      // ✅ Unauthenticated users trying to access protected routes
       if (!isAuthenticated && !isPublicRoute) {
-        // Try to restore last auth route
         final lastAuthRoute = await LastAuthRouteHelper.getLastAuthRoute();
-        if (lastAuthRoute != null && (lastAuthRoute == AppRoutes.signin || lastAuthRoute == AppRoutes.signup)) {
+        if (lastAuthRoute != null &&
+            (lastAuthRoute == AppRoutes.signin ||
+                lastAuthRoute == AppRoutes.signup)) {
           return lastAuthRoute;
         }
-        // If language screen not seen, go there, else signin
-        final seen = await LanguageScreenHelper.hasSeenLanguageScreen();
-        return seen ? AppRoutes.signin : AppRoutes.language;
+        return seenLang ? AppRoutes.signin : AppRoutes.language;
       }
 
       return null;

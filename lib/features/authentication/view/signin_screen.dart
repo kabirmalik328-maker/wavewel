@@ -1,5 +1,6 @@
 import 'package:afiawellness/core/services/supabase_service.dart';
 import 'package:afiawellness/core/utils/app_images.dart';
+import 'package:afiawellness/core/utils/last_auth_route_helper.dart';
 import 'package:afiawellness/features/authentication/view/widgets/app_logo_widget.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -36,6 +37,13 @@ class _SignInScreenState extends State<SignInScreen> {
   final _emailController    = TextEditingController();
   final _passwordController = TextEditingController();
   bool  _snackShown         = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // Remember last auth route so returning users land on SignIn after loading
+    Future.microtask(() => LastAuthRouteHelper.setLastAuthRoute(AppRoutes.signin));
+  }
 
   @override
   void dispose() {

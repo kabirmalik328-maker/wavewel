@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:easy_localization/easy_localization.dart';
+import 'package:provider/provider.dart';
 import '../../../../core/utils/app_colors.dart';
 import '../../../../core/utils/app_text_styles.dart';
 import '../../../../core/utils/app_strings.dart';
@@ -8,9 +9,7 @@ import '../../viewmodel/home_provider.dart';
 import 'line_chart_painter.dart';
 
 class WellnessTrendCard extends StatelessWidget {
-  final HomeProvider provider;
-
-  const WellnessTrendCard({super.key, required this.provider});
+  const WellnessTrendCard({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -56,16 +55,21 @@ class WellnessTrendCard extends StatelessWidget {
                 style: AppTextStyles.cardSubtitle,
               ),
               SizedBox(height: 8.h),
-              Text(
-                provider.wellnessTrend,
-                style: AppTextStyles.cardValue,
-              ),
+              // Read latest data directly from provider so card updates immediately
+              Consumer<HomeProvider>(builder: (context, provider, _) {
+                return Text(
+                  provider.wellnessTrend,
+                  style: AppTextStyles.cardValue,
+                );
+              }),
               SizedBox(height: 16.h),
               Expanded(
-                child: CustomPaint(
-                  painter: LineChartPainter(provider.wellnessChartData),
-                  size: Size(double.infinity, double.infinity),
-                ),
+                child: Consumer<HomeProvider>(builder: (context, provider, _) {
+                  return CustomPaint(
+                    painter: LineChartPainter(List<double>.from(provider.wellnessChartData)),
+                    size: Size(double.infinity, double.infinity),
+                  );
+                }),
               ),
             ],
           ),

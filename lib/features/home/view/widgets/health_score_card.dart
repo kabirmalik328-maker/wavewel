@@ -2,131 +2,122 @@ import 'package:flutter/material.dart';
 import 'dart:math' as math;
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:easy_localization/easy_localization.dart';
+import 'package:provider/provider.dart';
+
 import '../../../../core/utils/app_colors.dart';
 import '../../../../core/utils/app_text_styles.dart';
 import '../../../../core/utils/app_strings.dart';
 import '../../viewmodel/home_provider.dart';
 
 class HealthScoreCard extends StatelessWidget {
-  final HomeProvider provider;
-
-  const HealthScoreCard({super.key, required this.provider});
+  const HealthScoreCard({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return OrientationBuilder(
-      builder: (context, orientation) {
-        return Container(
-          height: 226.44.h,
-          width: 194.44.w,
-          padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 20.h),
-          decoration: BoxDecoration(
-            color: AppColors.white,
-            borderRadius: BorderRadius.circular(24.r),
-            border: Border.all(
-              color: AppColors.cardBorderGray.withOpacity(0.5),
-              width: 0.6,
+    return Consumer<HomeProvider>(builder: (context, provider, _) {
+      return OrientationBuilder(
+        builder: (context, orientation) {
+          return Container(
+            height: 226.44.h,
+            width: 194.44.w,
+            padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 20.h),
+            decoration: BoxDecoration(
+              color: AppColors.white,
+              borderRadius: BorderRadius.circular(24.r),
+              border: Border.all(
+                color: AppColors.cardBorderGray.withOpacity(0.5),
+                width: 0.6,
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: AppColors.cardShadowDark.withOpacity(0.1),
+                  blurRadius: 2,
+                  spreadRadius: -1,
+                  offset: const Offset(0, 1),
+                ),
+                BoxShadow(
+                  color: AppColors.cardShadowDark.withOpacity(0.1),
+                  blurRadius: 3,
+                  spreadRadius: 0,
+                  offset: const Offset(0, 1),
+                ),
+              ],
             ),
-            boxShadow: [
-              BoxShadow(
-                color: AppColors.cardShadowDark.withOpacity(0.1),
-                blurRadius: 2,
-                spreadRadius: -1,
-                offset: const Offset(0, 1),
-              ),
-              BoxShadow(
-                color: AppColors.cardShadowDark.withOpacity(0.1),
-                blurRadius: 3,
-                spreadRadius: 0,
-                offset: const Offset(0, 1),
-              ),
-            ],
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            mainAxisAlignment: MainAxisAlignment.start,
-            children: [
-              Text(
-                AppStrings.healthScore.tr(),
-                style: AppTextStyles.cardTitle,
-                textAlign: TextAlign.center,
-              ),
-              SizedBox(height: 24.h),
-              // Add padding so the circular ring's stroke isn't clipped on small screens
-              Padding(
-                padding: EdgeInsets.all(6.w),
-                child: SizedBox(
-                  width: 120.w,
-                  height: 120.w,
-                  child: Stack(
-                    alignment: Alignment.center,
-                    children: [
-                    // Background ring
-                    // SizedBox(
-                    //   width: 100.w,
-                    //   height: 100.w,
-                    //   child: CircularProgressIndicator(
-                    //     value: 1.0,
-                    //     strokeWidth: 8.w,
-                    //     backgroundColor:
-                    //         AppColors.cardBorderGray.withOpacity(0.3),
-                    //     valueColor:
-                    //         const AlwaysStoppedAnimation<Color>(
-                    //             AppColors.cardBorderGray),
-                    //   ),
-                    // ),
-
-                    // Animated foreground with gradient
-                    TweenAnimationBuilder<double>(
-                      tween: Tween<double>(
-                        begin: 0,
-                        end: (provider.healthScore / 100).clamp(0.0, 1.0),
-                      ),
-                      duration: const Duration(milliseconds: 900),
-                      curve: Curves.easeOutCubic,
-                      builder: (context, value, child) {
-                        return SizedBox(
-                          width: 140.w,
-                          height: 140.w,
-                          child: CustomPaint(
-                            painter: _ArcPainter(
-                              progress: value,
-                              strokeWidth: 8.w,
-                              startColor: const Color(0xFF2D9CDB),
-                              endColor: const Color(0xFF27AE60),
-                            ),
-                          ),
-                        );
-                      },
-                    ),
-
-                    Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              mainAxisAlignment: MainAxisAlignment.start,
+              children: [
+                Text(
+                  AppStrings.healthScore.tr(),
+                  style: AppTextStyles.cardTitle,
+                  textAlign: TextAlign.center,
+                ),
+                SizedBox(height: 24.h),
+                Padding(
+                  padding: EdgeInsets.all(6.w),
+                  child: SizedBox(
+                    width: 120.w,
+                    height: 120.w,
+                    child: Stack(
+                      alignment: Alignment.center,
                       children: [
-                        RichText(
-                          text: TextSpan(
-                            children: [
-                              TextSpan(
-                                text: '${provider.healthScore.toInt()}',
-                                style: AppTextStyles.cardScoreValue,
-                              ),
-                              TextSpan(
-                                text: '/100',
-                                style: AppTextStyles.cardScoreLabel,
-                              ),
-                            ],
+                        TweenAnimationBuilder<double>(
+                          tween: Tween<double>(
+                            begin: 0,
+                            end: (provider.healthScore / 100).clamp(0.0, 1.0),
                           ),
+                          duration: const Duration(milliseconds: 900),
+                          curve: Curves.easeOutCubic,
+                          builder: (context, value, child) {
+                            return SizedBox(
+                              width: 140.w,
+                              height: 140.w,
+                              child: CustomPaint(
+                                painter: _ArcPainter(
+                                  progress: value,
+                                  strokeWidth: 8.w,
+                                  startColor: const Color(0xFF2D9CDB),
+                                  endColor: const Color(0xFF27AE60),
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+
+                        Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            RichText(
+                              text: TextSpan(
+                                children: [
+                                  TextSpan(
+                                    text: '${provider.healthScore.toInt()}',
+                                    style: AppTextStyles.cardScoreValue,
+                                  ),
+                                  TextSpan(
+                                    text: '/100',
+                                    style: AppTextStyles.cardScoreLabel,
+                                  ),
+                                ],
+                              ),
+                            ),
+                            SizedBox(height: 6.h),
+                            Text(
+                              provider.healthScoreLabel,
+                              style: AppTextStyles.cardScoreLabel,
+                            ),
+                          ],
                         ),
                       ],
                     ),
-                  ],
-                ),
-              ),)
-            ]
-          ),
-        );
-      },
-    );
+                  ),
+                )
+              ],
+            ),
+          );
+        },
+      );
+    });
   }
 }
 
@@ -150,7 +141,6 @@ class _ArcPainter extends CustomPainter {
 
     final rect = Rect.fromCircle(center: center, radius: radius);
 
-    // Sweep gradient rotated so 0 starts at top
     final shader = SweepGradient(
       startAngle: 0.0,
       endAngle: math.pi * 2,
@@ -159,7 +149,6 @@ class _ArcPainter extends CustomPainter {
       transform: GradientRotation(-math.pi / 2),
     ).createShader(rect);
 
-    // Background (full) circle paint
     final bgPaint = Paint()
       ..color = AppColors.cardBorderGray.withOpacity(0.25)
       ..style = PaintingStyle.stroke
@@ -167,7 +156,6 @@ class _ArcPainter extends CustomPainter {
       ..strokeCap = StrokeCap.butt
       ..isAntiAlias = true;
 
-    // Draw full background circle first
     canvas.drawArc(Rect.fromCircle(center: center, radius: radius), 0,
         2 * math.pi, false, bgPaint);
 
@@ -178,7 +166,6 @@ class _ArcPainter extends CustomPainter {
       ..strokeCap = StrokeCap.round
       ..isAntiAlias = true;
 
-    // Draw the arc from top (−pi/2) clockwise
     final sweep = 2 * math.pi * progress;
     canvas.drawArc(Rect.fromCircle(center: center, radius: radius), -math.pi / 2,
         sweep, false, paint);

@@ -15,12 +15,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:provider/provider.dart';
+import 'package:flutter/services.dart';
 
 import '../../../core/utils/app_colors.dart';
 import '../../../core/utils/app_strings.dart';
 import '../../../core/utils/app_icons.dart';
 import '../viewmodel/home_provider.dart';
 import '../../menu/view/menu_drawer_screen.dart';
+import '../../../core/services/sahha_service.dart';
+import '../../../core/services/supabase_service.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -56,43 +59,177 @@ class _HomeScreenContent extends StatelessWidget {
                 drawer: const MenuDrawer(),
                 // Removed endDrawer
 
-                body: SafeArea(
-                  child: Column(
-                    children: [
-                      // Show TopBar on Home and Exercise (hide on Profile)
-                      if (provider.selectedBottomNavIndex != 0)
-                        Builder(
-                          builder: (context) => TopBar(
-                            onMenuTap: () => Scaffold.of(context).openDrawer(),
-                            onNotificationTap: () {
-                              Navigator.of(context).push(_createNotificationRoute());
-                            },
+                body: Stack(
+                  children: [
+                    SafeArea(
+                      child: Column(
+                        children: [
+                          // Show TopBar on Home and Exercise (hide on Profile)
+                          if (provider.selectedBottomNavIndex != 0)
+                            Builder(
+                              builder: (context) => TopBar(
+                                onMenuTap: () => Scaffold.of(context).openDrawer(),
+                                onNotificationTap: () {
+                                  Navigator.of(context).push(_createNotificationRoute());
+                                },
+                              ),
+                            ),
+
+                          // Show Sahha DB missing banner (developer/admin) so user can run migration
+                          if (provider.sahhaTablesMissing)
+                            Padding(
+                              padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
+                              child: MaterialBanner(
+                                padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
+                                content: Text(
+                                  'Sahha DB tables missing: ${provider.missingSahhaTables.join(', ')}. Run the repo database_schema.sql in your Supabase SQL editor.',
+                                  style: TextStyle(color: Colors.white),
+                                ),
+                                backgroundColor: Colors.orange.shade700,
+                                actions: [
+                                  TextButton(
+                                    onPressed: () async {
+                                      const sahhaSql = '''
+-- sahha_responses
+CREATE TABLE IF NOT EXISTS sahha_responses (
+  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  user_id TEXT REFERENCES profiles(id) ON DELETE CASCADE,
+  endpoint TEXT NOT NULL,
+  params JSONB,
+  response JSONB,
+  fetched_at TIMESTAMP WITH TIME ZONE DEFAULT now(),
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT now()
+);
+
+-- sahha_score (minimal)
+CREATE TABLE IF NOT EXISTS sahha_score (
+  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  user_id TEXT REFERENCES profiles(id) ON DELETE CASCADE,
+  start_datetime TIMESTAMP WITH TIME ZONE,
+  end_datetime TIMESTAMP WITH TIME ZONE,
+  score_type TEXT,
+  score_value NUMERIC,
+  components JSONB,
+  response JSONB,
+  fetched_at TIMESTAMP WITH TIME ZONE DEFAULT now(),
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT now()
+);
+''';
+                                      await Clipboard.setData(ClipboardData(text: sahhaSql));
+                                      if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Sahha SQL copied to clipboard — paste into Supabase SQL editor')));
+                                    },
+                                    child: const Text('Copy SQL', style: TextStyle(color: Colors.white)),
+                                  ),
+                                  TextButton(
+                                    onPressed: () async {
+                                      final res = await provider.verifySahhaTables();
+                                      final msg = res.isEmpty ? 'All Sahha tables present' : 'Missing: ${res.join(', ')}';
+                                      if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+                                    },
+                                    child: const Text('Verify', style: TextStyle(color: Colors.white)),
+                                  ),
+                                  TextButton(
+                                    onPressed: () => provider.clearSahhaMissing(),
+                                    child: const Text('Dismiss', style: TextStyle(color: Colors.white)),
+                                  ),
+                                ],
+                              ),
+                            ),
+
+                          // AnimatedSwitcher switches between Home, Profile, Exercise
+                          Expanded(
+                            child: AnimatedSwitcher(
+                              duration: const Duration(milliseconds: 350),
+                              transitionBuilder: (child, animation) {
+                                final inAnim = Tween<Offset>(
+                                  begin: const Offset(0.0, 0.08),
+                                  end: Offset.zero,
+                                ).animate(animation);
+                                return FadeTransition(
+                                  opacity: animation,
+                                  child: SlideTransition(position: inAnim, child: child),
+                                );
+                              },
+                              child: _buildTabContent(provider),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+
+                    // Loading overlay when fetching Sahha data
+                    if (provider.isFetchingSahha)
+                      Positioned.fill(
+                        child: Container(
+                          color: Colors.black.withOpacity(0.35),
+                          alignment: Alignment.center,
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: const [
+                              CircularProgressIndicator(color: Colors.white),
+                              SizedBox(height: 12),
+                              Text('Fetching health data...', style: TextStyle(color: Colors.white)),
+                            ],
                           ),
                         ),
-
-                      // AnimatedSwitcher switches between Home, Profile, Exercise
-                      Expanded(
-                        child: AnimatedSwitcher(
-                          duration: const Duration(milliseconds: 350),
-                          transitionBuilder: (child, animation) {
-                            final inAnim = Tween<Offset>(
-                              begin: const Offset(0.0, 0.08),
-                              end: Offset.zero,
-                            ).animate(animation);
-                            return FadeTransition(
-                              opacity: animation,
-                              child: SlideTransition(position: inAnim, child: child),
-                            );
-                          },
-                          child: _buildTabContent(provider),
-                        ),
                       ),
-                    ],
-                  ),
+                  ],
                 ),
 
                 // ✅ New custom nav bar (Profile, Home center, Exercise) all clickable
                 bottomNavigationBar: HomeBottomNavBar(provider: provider),
+                floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
+                floatingActionButton: FloatingActionButton(
+                  onPressed: () async {
+                    final uid = SupabaseService.currentUser?.id;
+                    if (uid == null) {
+                      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                        content: Text('Please sign in to fetch Sahha data.'),
+                      ));
+                      return;
+                    }
+
+                    provider.setFetchingSahha(true);
+
+                    final end = DateTime.now();
+                    final start = end.subtract(const Duration(days: 6));
+                    final startStr = '${start.year.toString().padLeft(4, '0')}-${start.month.toString().padLeft(2, '0')}-${start.day.toString().padLeft(2, '0')}';
+                    final endStr = '${end.year.toString().padLeft(4, '0')}-${end.month.toString().padLeft(2, '0')}-${end.day.toString().padLeft(2, '0')}';
+
+                    try {
+                      await SahhaService.fetchAndSaveAll(profileId: uid, startDate: startStr, endDate: endStr);
+                      await provider.loadSahhaData();
+                      provider.notifyListeners();
+                      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                        content: Text('Sahha data fetched, saved and loaded.'),
+                      ));
+                    } catch (e) {
+                      final msg = e.toString();
+                      if (msg.contains('Database not initialised for Sahha') || msg.contains('Missing database table')) {
+                        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                          content: Text('Sahha tables missing in Supabase — run database_schema.sql (see DATABASE_SETUP.md)'),
+                          duration: Duration(seconds: 6),
+                        ));
+                      } else {
+                        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                          content: Text('Failed to fetch/save: $e'),
+                        ));
+                      }
+                    } finally {
+                      provider.setFetchingSahha(false);
+                    }
+                  },
+                  backgroundColor: AppColors.statusGreenGradientStart,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  elevation: 6,
+                  child: Icon(
+                    Icons.cloud_download,
+                    color: AppColors.stableGreen,
+                    size: 28,
+                  ),
+                ),
               ),
             );
           },
@@ -135,7 +272,7 @@ class _HomeScreenContent extends StatelessWidget {
       case 1: // Home (default)
       default:
         return SingleChildScrollView(
-          key: const ValueKey('home_tab'),
+          key: ValueKey('home_tab_${provider.dataVersion}'),
           padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -211,9 +348,9 @@ class _HomeScreenContent extends StatelessWidget {
   Widget _buildHealthAndWellnessCards(HomeProvider provider) {
     return Row(
       children: [
-        Expanded(child: HealthScoreCard(provider: provider)),
+        Expanded(child: HealthScoreCard()),
         SizedBox(width: 12.w),
-        Expanded(child: WellnessTrendCard(provider: provider)),
+        Expanded(child: WellnessTrendCard()),
       ],
     );
   }

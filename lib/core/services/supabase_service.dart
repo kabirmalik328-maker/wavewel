@@ -55,7 +55,8 @@ class SupabaseService {
     if (kIsWeb) {
       return '${Uri.base.origin}${AppRoutes.loginCallback}';
     }
-    return 'afiawellness:///login-callback';
+    // Use a single authority slash to produce: afiawellness://login-callback
+    return 'afiawellness://login-callback';
   }
 
   /// Sign out
@@ -74,8 +75,7 @@ class SupabaseService {
           .select()
           .eq('id', u.id)
           .single();
-
-      return res;
+return res;
       return null;
     } catch (e) {
       if (kDebugMode) debugPrint('Failed to fetch profile: $e');
@@ -102,8 +102,7 @@ class SupabaseService {
     if (biometricEnabled != null) row['biometric_enabled'] = biometricEnabled;
     if (biometricDeviceId != null) row['biometric_device_id'] = biometricDeviceId;
 
-    try {
-      // Ensure conflicts are resolved on `id` (not email) to avoid unique-email conflicts
+    try {// Ensure conflicts are resolved on `id` (not email) to avoid unique-email conflicts
       await client.from('profiles').upsert(row, onConflict: 'id');
     } catch (e) {
       if (kDebugMode) debugPrint('Failed to upsert profile: $e');

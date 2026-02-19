@@ -372,7 +372,29 @@ class AuthProvider extends ChangeNotifier {
         onConflict: 'id',
       );
     } catch (e) {
-      if (kDebugMode) debugPrint('Failed to upsert profile: $e');
+      // Handle duplicate-email unique constraint: try to update the existing row by email
+      final err = e.toString();
+      if (kDebugMode) debugPrint('Failed initial upsert profile (will try email-update): $err');
+
+      try {
+        // If a profile with the same email exists (different id), update that row to include the new id
+        if (user.email != null) {
+          final rows = {
+            'id': user.id,
+            'email': user.email,
+            'full_name': user.userMetadata?['full_name'] ?? user.userMetadata?['name'],
+            'avatar_url': user.userMetadata?['avatar_url'] ?? user.userMetadata?['picture'],
+            'updated_at': DateTime.now().toIso8601String(),
+          };
+          await SupabaseService.client
+              .from('profiles')
+              .update(rows)
+              .eq('email', user.email!);
+          if (kDebugMode) debugPrint('Updated existing profile row matching email: ${user.email}');
+        }
+      } catch (e2) {
+        if (kDebugMode) debugPrint('Failed to recover from duplicate-email on upsert: $e2');
+      }
     }
   }
 

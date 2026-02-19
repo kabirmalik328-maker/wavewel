@@ -46,14 +46,29 @@ class _AuthCallbackScreenState extends State<AuthCallbackScreen> {
           debugPrint('🔗 getSessionFromUrl error (ignored): $e');
         }
       }
-      
+
       // Wait for auth listener to process events (especially passwordRecovery)
       await Future.delayed(const Duration(milliseconds: 1000));
-      
+
       if (!mounted) return;
-      
-      // Check if password recovery event was fired
+
+      // If getSessionFromUrl didn't create a session (common for email-verify links),
+      // try pending sign-in using stored credentials (email/password signup flow).
       final authProvider = context.read<AuthProvider>();
+      var user = SupabaseService.auth.currentUser;
+      if (user == null) {
+        try {
+          if (kDebugMode) debugPrint('🔗 No session from URL — attempting signInPending');
+          await authProvider.signInPending();
+          // give GoTrue a moment to refresh
+          await SupabaseService.auth.refreshSession();
+          user = SupabaseService.auth.currentUser;
+        } catch (e) {
+          if (kDebugMode) debugPrint('🔗 signInPending failed: $e');
+        }
+      }
+
+      // Check if password recovery event was fired
       if (authProvider.isPasswordRecovery) {
         if (kDebugMode) {
           debugPrint('🔗 Password recovery detected → Update Password screen');
@@ -63,13 +78,10 @@ class _AuthCallbackScreenState extends State<AuthCallbackScreen> {
         return;
       }
 
-      // Regular OAuth login - navigate based on auth state
-      final user = SupabaseService.auth.currentUser;
-      
       if (kDebugMode) {
         debugPrint('🔗 User: ${user?.email}, navigating to ${user != null ? "HOME" : "SIGNIN"}');
       }
-      
+
       context.push(user != null ? AppRoutes.home : AppRoutes.signin);
     } catch (e) {
       if (kDebugMode) {
