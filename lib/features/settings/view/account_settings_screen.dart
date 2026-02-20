@@ -21,8 +21,23 @@ import 'widgets/nav_row.dart';
 import 'widgets/card_divider.dart';
 import 'widgets/danger_zone_tile.dart';
 
-class AccountSettingsScreen extends StatelessWidget {
+class AccountSettingsScreen extends StatefulWidget {
   const AccountSettingsScreen({super.key});
+
+  @override
+  State<AccountSettingsScreen> createState() => _AccountSettingsScreenState();
+}
+
+class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
+  @override
+  void initState() {
+    super.initState();
+    // Load profile after first frame to avoid calling async in build
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final provider = context.read<AccountSettingsProvider>();
+      if (!provider.loaded && !provider.loading) provider.loadProfile();
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -58,7 +73,48 @@ class AccountSettingsScreen extends StatelessWidget {
                         GradientButton(
                           text: 'Save Changes',
                           svgAsset: AppImages.saved,
-                          onPressed: () {},
+                          onPressed: settingsProvider.loading
+                              ? null
+                              : () async {
+                                  final nameController = TextEditingController(text: settingsProvider.userName);
+                                  final phoneController = TextEditingController(text: settingsProvider.userPhone);
+                                  final result = await showDialog<bool>(
+                                    context: context,
+                                    builder: (ctx) => AlertDialog(
+                                      title: const Text('Edit Personal Information'),
+                                      content: Column(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          TextField(
+                                            controller: nameController,
+                                            decoration: const InputDecoration(labelText: 'Full name'),
+                                          ),
+                                          TextField(
+                                            controller: phoneController,
+                                            decoration: const InputDecoration(labelText: 'Phone number'),
+                                            keyboardType: TextInputType.phone,
+                                          ),
+                                        ],
+                                      ),
+                                      actions: [
+                                        TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+                                        ElevatedButton(
+                                          onPressed: () async {
+                                            final ok = await settingsProvider.savePersonalInfo(
+                                              name: nameController.text.trim(),
+                                              phone: phoneController.text.trim(),
+                                            );
+                                            Navigator.pop(ctx, ok);
+                                          },
+                                          child: const Text('Save'),
+                                        ),
+                                      ],
+                                    ),
+                                  );
+                                  if (result == true) {
+                                    if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Profile updated')));
+                                  }
+                                },
                         ),
                       ],
                     ),
@@ -103,11 +159,11 @@ class AccountSettingsScreen extends StatelessWidget {
                   SettingsCard(
                     child: Column(
                       children: [
-                        const PasswordFieldTile(label: 'Old Password'),
+                        PasswordFieldTile(controller: TextEditingController(), label: 'Old Password'),
                         SizedBox(height: 14.h),
-                        const PasswordFieldTile(label: 'New Password'),
+                        PasswordFieldTile(controller: TextEditingController(), label: 'New Password'),
                         SizedBox(height: 14.h),
-                        const PasswordFieldTile(label: 'Confirm Password'),
+                        PasswordFieldTile(controller: TextEditingController(), label: 'Confirm Password'),
                         SizedBox(height: 16.h),
                         GradientButton(
                           text: 'Change Password',

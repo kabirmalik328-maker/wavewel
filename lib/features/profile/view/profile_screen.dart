@@ -31,6 +31,9 @@ class ProfileScreen extends StatelessWidget {
     final userName = user?.userMetadata?['full_name'] ?? 'Mohammad Ahmad';
     final userEmail = user?.email ?? 'mohammad@example.com';
 
+    // Load profile row to obtain Afia ID and other saved details
+    final profileFuture = SupabaseService.getProfile();
+
     return SafeArea(
       child: Material(
         color: Colors.transparent,
@@ -57,11 +60,25 @@ class ProfileScreen extends StatelessWidget {
                       child: Column(
                         children: [
                           if (showHeader)
-                            ProfileHeader(
-                              name: userName,
-                              email: userEmail,
-                              onCompletePressed: () {},
-                              onBack: () => Navigator.maybePop(context),
+                            FutureBuilder<Map<String, dynamic>?>(
+                              future: profileFuture,
+                              builder: (ctx, snap) {
+                                final profile = snap.data;
+                                final afiaId = profile?['afia_id']?.toString() ?? '';
+                                final name = profile?['full_name']?.toString() ?? userName;
+                                final email = profile?['email']?.toString() ?? userEmail;
+                                final avatar = profile?['avatar_url']?.toString() ??
+                                    user?.userMetadata?['avatar_url']?.toString() ??
+                                    user?.userMetadata?['picture']?.toString();
+                                return ProfileHeader(
+                                  name: name,
+                                  email: email,
+                                  avatarUrl: avatar,
+                                  afiaId: afiaId.isEmpty ? null : afiaId,
+                                  onCompletePressed: () {},
+                                  onBack: () => Navigator.maybePop(context),
+                                );
+                              },
                             ),
                           SizedBox(height: 14.h),
                       
@@ -72,10 +89,25 @@ class ProfileScreen extends StatelessWidget {
                                 "Complete your health information for better experience",
                           ),
                           SizedBox(height: 14.h),
-                          AccountInformationCard(
-                            afiaId: "#AFIA-2024-00123",
-                            name: "Mohammad Ahmad",
-                            memberSince: "January 15, 2024",
+                          FutureBuilder<Map<String, dynamic>?>(
+                            future: profileFuture,
+                            builder: (ctx, snap) {
+                              final profile = snap.data;
+                              final afiaId = profile?['afia_id']?.toString() ?? '#-';
+                              final name = profile?['full_name']?.toString() ?? userName;
+                              final created = profile?['created_at']?.toString();
+                              String memberSince = 'Unknown';
+                              if (created != null) {
+                                try {
+                                  memberSince = DateTime.parse(created).toLocal().toString().split(' ')[0];
+                                } catch (_) {}
+                              }
+                              return AccountInformationCard(
+                                afiaId: afiaId,
+                                name: name,
+                                memberSince: memberSince,
+                              );
+                            },
                           ),
                           SizedBox(height: 16.h),
                       

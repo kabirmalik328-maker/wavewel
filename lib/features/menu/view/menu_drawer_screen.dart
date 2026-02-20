@@ -9,6 +9,8 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:local_auth/local_auth.dart';
+import 'package:flutter/services.dart';
+import 'package:share_plus/share_plus.dart' as share_plus;
 
 import '../../../core/components/biometric_dialog.dart';
 import '../../../core/utils/app_colors.dart';
@@ -45,13 +47,43 @@ class MenuDrawer extends StatelessWidget {
             Divider(height: 1.h, color: AppColors.borderLight),
             SizedBox(height: 18.h),
 
-            DrawerUserSection(
-              displayName: displayName,
-              email:       email,
-              avatarUrl:   avatar?.toString(),
-              onTap: () {
-                Navigator.pop(context);
-                context.push(AppRoutes.profile);
+            FutureBuilder<Map<String, dynamic>?>(
+              future: SupabaseService.ensureAfiaId(),
+              builder: (ctx, snap) {
+                final profile = snap.data;
+                final afiaId = profile?['afia_id']?.toString();
+                final localAfia = profile?['local_afia_id']?.toString();
+                // debug info
+                if (kDebugMode) debugPrint('Drawer profile snap: state=${snap.connectionState} afia=$afiaId error=${snap.error}');
+
+                return DrawerUserSection(
+                  displayName: displayName,
+                  email: email,
+                  avatarUrl: avatar?.toString(),
+                    afiaId: afiaId,
+                    afiaLabel: afiaId == null
+                      ? (localAfia != null ? 'Afia ID: $localAfia' : (snap.connectionState == ConnectionState.waiting ? 'Generating Afia ID…' : null))
+                      : null,
+                  onShare: (afiaId ?? localAfia) == null
+                      ? null
+                      : () {
+                          share_plus.Share.share('My Afia ID: ${afiaId ?? localAfia}');
+                        },
+                  onCopy: (afiaId ?? localAfia) == null
+                      ? null
+                      : () async {
+                          await Clipboard.setData(ClipboardData(text: (afiaId ?? localAfia)!));
+                          if (ctx.mounted) {
+                            ScaffoldMessenger.of(ctx).showSnackBar(
+                              const SnackBar(content: Text('Afia ID copied to clipboard')),
+                            );
+                          }
+                        },
+                  onTap: () {
+                    Navigator.pop(context);
+                    context.push(AppRoutes.profile);
+                  },
+                );
               },
             ),
             SizedBox(height: 26.h),

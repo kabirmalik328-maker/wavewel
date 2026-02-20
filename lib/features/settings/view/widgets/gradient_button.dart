@@ -6,13 +6,14 @@ import '../../../../core/utils/app_text_styles.dart';
 class GradientButton extends StatelessWidget {
   final String text;
   final IconData? icon;
-  final VoidCallback onPressed;
+  final VoidCallback? onPressed;
 
   const GradientButton({
     super.key,
     required this.text,
-    required this.onPressed,
-    this.icon, required String svgAsset,
+    this.onPressed,
+    this.icon,
+    String? svgAsset,
   });
 
   @override

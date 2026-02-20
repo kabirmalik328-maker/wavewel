@@ -10,6 +10,8 @@ import '../../../../core/utils/app_strings.dart';
 class ProfileHeader extends StatelessWidget {
   final String name;
   final String email;
+  final String? afiaId;
+  final String? avatarUrl;
   final VoidCallback? onCompletePressed;
   final VoidCallback? onBack;
 
@@ -17,8 +19,10 @@ class ProfileHeader extends StatelessWidget {
     super.key,
     required this.name,
     required this.email,
+    this.afiaId,
+    this.avatarUrl,
     this.onCompletePressed,
-    this.onBack,
+    this.onBack, 
   });
 
   @override
@@ -122,34 +126,51 @@ class ProfileHeader extends StatelessWidget {
                         end: Alignment.bottomCenter,
                         colors: [Color(0xFFEAF6F2), Color(0xFFF8FAFB)],
                       ),
-                      // ✅ Border (3.45px, white)
                       border: Border.all(
                         color: const Color(0xFFFFFFFF),
-                        width: 3.45, // ya 3.45.w if you want responsive
+                        width: 3.45,
                       ),
-
-                      // ✅ Shadow exactly like image
                       boxShadow: const [
                         BoxShadow(
-                          color: Color(0x40000000), // 25% black (0x40 alpha)
+                          color: Color(0x40000000),
                           offset: Offset(0, 25),
                           blurRadius: 50,
                           spreadRadius: -12,
                         ),
                       ],
-
-                      // ✅ Gradient same
                     ),
                     child: Center(
-                      child: SvgPicture.asset(
-                        AppImages.pers,
-                        width: 62.w,
-                        height: 62.w,
-                        colorFilter: ColorFilter.mode(
-                          AppColors.primaryGreen,
-                          BlendMode.srcIn,
-                        ),
-                      ),
+                      child: Builder(builder: (_) {
+                        final url = avatarUrl?.trim();
+                        if (url != null && url.isNotEmpty) {
+                          return ClipOval(
+                            child: Image.network(
+                              url,
+                              width: 120.w,
+                              height: 120.w,
+                              fit: BoxFit.cover,
+                              errorBuilder: (_, __, ___) => SvgPicture.asset(
+                                AppImages.pers,
+                                width: 62.w,
+                                height: 62.w,
+                                colorFilter: ColorFilter.mode(
+                                  AppColors.primaryGreen,
+                                  BlendMode.srcIn,
+                                ),
+                              ),
+                            ),
+                          );
+                        }
+                        return SvgPicture.asset(
+                          AppImages.pers,
+                          width: 62.w,
+                          height: 62.w,
+                          colorFilter: ColorFilter.mode(
+                            AppColors.primaryGreen,
+                            BlendMode.srcIn,
+                          ),
+                        );
+                      }),
                     ),
                   ),
 
@@ -218,6 +239,18 @@ class ProfileHeader extends StatelessWidget {
                   fontWeight: FontWeight.w500,
                 ),
               ),
+
+              if (afiaId != null) ...[
+                SizedBox(height: 6.h),
+                Text(
+                  afiaId!,
+                  style: AppTextStyles.bodySmall.copyWith(
+                    color: const Color(0xFF6B7280),
+                    fontSize: 13.sp,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
 
               SizedBox(height: 16.h),
 

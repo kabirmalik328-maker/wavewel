@@ -8,7 +8,7 @@ import '../../../../core/utils/app_text_styles.dart';
 
 class PasswordFieldTile extends StatelessWidget {
   final String label;
-  const PasswordFieldTile({super.key, required this.label});
+  const PasswordFieldTile({super.key, required this.label, required TextEditingController controller});
 
   @override
   Widget build(BuildContext context) {

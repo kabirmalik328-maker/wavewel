@@ -1,3 +1,4 @@
+import 'dart:math';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -371,30 +372,57 @@ class AuthProvider extends ChangeNotifier {
         },
         onConflict: 'id',
       );
-    } catch (e) {
-      // Handle duplicate-email unique constraint: try to update the existing row by email
-      final err = e.toString();
-      if (kDebugMode) debugPrint('Failed initial upsert profile (will try email-update): $err');
-
+      // Ensure the profile has a unique Afia ID. If the profile row exists
+      // but doesn't have `afia_id`, generate a 6-digit numeric Afia ID and
+      // set it on the profile. Retry a few times to avoid collisions.
       try {
-        // If a profile with the same email exists (different id), update that row to include the new id
-        if (user.email != null) {
-          final rows = {
-            'id': user.id,
-            'email': user.email,
-            'full_name': user.userMetadata?['full_name'] ?? user.userMetadata?['name'],
-            'avatar_url': user.userMetadata?['avatar_url'] ?? user.userMetadata?['picture'],
-            'updated_at': DateTime.now().toIso8601String(),
-          };
-          await SupabaseService.client
-              .from('profiles')
-              .update(rows)
-              .eq('email', user.email!);
-          if (kDebugMode) debugPrint('Updated existing profile row matching email: ${user.email}');
+        final existing = await SupabaseService.client
+            .from('profiles')
+            .select()
+            .eq('id', user.id)
+            .single();
+
+        final currentAfia = existing is Map ? existing['afia_id'] : null;
+        if (currentAfia == null || currentAfia.toString().trim().isEmpty) {
+          // generate unique 6-digit numeric id with prefix
+          String make() {
+            final rnd = Random.secure();
+            final n = rnd.nextInt(900000) + 100000; // 100000-999999
+            return 'AFIA-$n';
+          }
+
+          String candidate = make();
+          var tries = 0;
+          while (tries < 6) {
+            final exists = await SupabaseService.client
+                .from('profiles')
+                .select('id')
+                .eq('afia_id', candidate)
+                .limit(1);
+            if (exists == null || (exists is List && exists.isEmpty)) {
+              try {
+                await SupabaseService.client
+                    .from('profiles')
+                    .update({'afia_id': candidate}).eq('id', user.id);
+                break;
+              } catch (_) {}
+            }
+            candidate = make();
+            tries++;
+          }
         }
-      } catch (e2) {
-        if (kDebugMode) debugPrint('Failed to recover from duplicate-email on upsert: $e2');
+      } catch (e) {
+        if (kDebugMode) debugPrint('Afia ID generation/assignment failed: $e');
       }
+    } catch (e) {
+      // IMPORTANT: never convert or use email as the primary id.
+      // If upsert fails due to duplicate constraints, do not overwrite existing
+      // profile `id` by updating rows matched on email — that can break the
+      // invariant that `auth.users.id`, `profiles.id` and all `user_id` columns
+      // must be the same UUID.
+      if (kDebugMode) debugPrint('Failed initial upsert profile (preserving existing ids): $e');
+      // Best effort: leave existing rows unchanged and avoid auto-migration.
+      // Manual migration should be performed in the Supabase dashboard if needed.
     }
   }
 
@@ -470,6 +498,20 @@ class AuthProvider extends ChangeNotifier {
       _pendingPassword = password.trim();
       await _persistPendingCredentials();
       _user = response.session?.user;
+      // Persist accepted terms if user signed up successfully and accepted locally
+      if (response.user != null && _acceptedTerms) {
+        try {
+          await SupabaseService.upsertProfile(
+            id: response.user!.id,
+            fullName: fullName,
+            email: email.trim(),
+            termsAgreed: true,
+            termsAgreedAt: DateTime.now().toIso8601String(),
+          );
+        } catch (_) {
+          // best-effort, do not fail signup on DB write error
+        }
+      }
       _setLoading(false);
       return response.user != null;
     } on AuthException catch (e) {

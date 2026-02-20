@@ -10,7 +10,7 @@ CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
 -- PROFILES TABLE
 -- ============================================
 CREATE TABLE IF NOT EXISTS profiles (
-  id TEXT PRIMARY KEY,
+  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
   full_name TEXT,
   email TEXT NOT NULL,
   avatar_url TEXT,
@@ -31,7 +31,7 @@ CREATE INDEX IF NOT EXISTS idx_profiles_email ON profiles(email);
 -- ============================================
 CREATE TABLE IF NOT EXISTS user_settings (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-  user_id TEXT REFERENCES profiles(id) ON DELETE CASCADE,
+  user_id UUID REFERENCES profiles(id) ON DELETE CASCADE,
   notification_enabled BOOLEAN DEFAULT TRUE,
   theme_preference TEXT DEFAULT 'light',
   created_at TIMESTAMP WITH TIME ZONE DEFAULT now(),
@@ -44,7 +44,7 @@ CREATE TABLE IF NOT EXISTS user_settings (
 -- ============================================
 CREATE TABLE IF NOT EXISTS health_records (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-  user_id TEXT REFERENCES profiles(id) ON DELETE CASCADE,
+  user_id UUID REFERENCES profiles(id) ON DELETE CASCADE,
   health_score INTEGER DEFAULT 0,
   weight DECIMAL(5,2),
   height DECIMAL(5,2),
@@ -64,7 +64,7 @@ CREATE INDEX IF NOT EXISTS idx_health_records_user_date ON health_records(user_i
 -- ============================================
 CREATE TABLE IF NOT EXISTS family_members (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-  user_id TEXT REFERENCES profiles(id) ON DELETE CASCADE,
+  user_id UUID REFERENCES profiles(id) ON DELETE CASCADE,
   member_name TEXT NOT NULL,
   member_avatar_url TEXT,
   relationship TEXT,
@@ -81,7 +81,7 @@ CREATE INDEX IF NOT EXISTS idx_family_members_user ON family_members(user_id);
 -- ============================================
 CREATE TABLE IF NOT EXISTS exercises (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-  user_id TEXT REFERENCES profiles(id) ON DELETE CASCADE,
+  user_id UUID REFERENCES profiles(id) ON DELETE CASCADE,
   exercise_type TEXT NOT NULL,
   duration_minutes INTEGER,
   calories_burned INTEGER,
@@ -96,7 +96,7 @@ CREATE INDEX IF NOT EXISTS idx_exercises_user_date ON exercises(user_id, recorde
 -- ============================================
 CREATE TABLE IF NOT EXISTS medications (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-  user_id TEXT REFERENCES profiles(id) ON DELETE CASCADE,
+  user_id UUID REFERENCES profiles(id) ON DELETE CASCADE,
   medication_name TEXT NOT NULL,
   dosage TEXT,
   frequency TEXT,
@@ -114,7 +114,7 @@ CREATE INDEX IF NOT EXISTS idx_medications_user_active ON medications(user_id, i
 -- ============================================
 CREATE TABLE IF NOT EXISTS appointments (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-  user_id TEXT REFERENCES profiles(id) ON DELETE CASCADE,
+  user_id UUID REFERENCES profiles(id) ON DELETE CASCADE,
   doctor_name TEXT,
   appointment_type TEXT,
   appointment_date TIMESTAMP WITH TIME ZONE NOT NULL,
@@ -132,7 +132,7 @@ CREATE INDEX IF NOT EXISTS idx_appointments_user_date ON appointments(user_id, a
 -- ============================================
 CREATE TABLE IF NOT EXISTS user_agreements (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-  user_id TEXT REFERENCES profiles(id) ON DELETE CASCADE,
+  user_id UUID REFERENCES profiles(id) ON DELETE CASCADE,
   agreement_type TEXT NOT NULL,
   accepted BOOLEAN NOT NULL DEFAULT FALSE,
   accepted_at TIMESTAMP WITH TIME ZONE DEFAULT now(),
@@ -144,7 +144,7 @@ CREATE TABLE IF NOT EXISTS user_agreements (
 -- ============================================
 CREATE TABLE IF NOT EXISTS sahha_responses (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-  user_id TEXT REFERENCES profiles(id) ON DELETE CASCADE,
+  user_id UUID REFERENCES profiles(id) ON DELETE CASCADE,
   endpoint TEXT NOT NULL,
   params JSONB,
   response JSONB,
@@ -159,7 +159,7 @@ CREATE INDEX IF NOT EXISTS idx_sahha_responses_user ON sahha_responses(user_id);
 -- ============================================
 CREATE TABLE IF NOT EXISTS sahha_fetch_logs (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-  user_id TEXT REFERENCES profiles(id) ON DELETE CASCADE,
+  user_id UUID REFERENCES profiles(id) ON DELETE CASCADE,
   start_time TIMESTAMP WITH TIME ZONE,
   end_time TIMESTAMP WITH TIME ZONE,
   status TEXT,
@@ -176,7 +176,7 @@ CREATE INDEX IF NOT EXISTS idx_sahha_fetch_logs_user ON sahha_fetch_logs(user_id
 -- 1) Score
 CREATE TABLE IF NOT EXISTS sahha_score (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-  user_id TEXT REFERENCES profiles(id) ON DELETE CASCADE,
+  user_id UUID REFERENCES profiles(id) ON DELETE CASCADE,
   start_datetime TIMESTAMP WITH TIME ZONE,
   end_datetime TIMESTAMP WITH TIME ZONE,
   score_type TEXT,
@@ -192,7 +192,7 @@ CREATE INDEX IF NOT EXISTS idx_sahha_score_user_date ON sahha_score(user_id, fet
 -- 2) Biomarkers
 CREATE TABLE IF NOT EXISTS sahha_biomarkers (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-  user_id TEXT REFERENCES profiles(id) ON DELETE CASCADE,
+  user_id UUID REFERENCES profiles(id) ON DELETE CASCADE,
   biomarker_type TEXT,
   category TEXT,
   observed_at TIMESTAMP WITH TIME ZONE,
@@ -209,7 +209,7 @@ CREATE INDEX IF NOT EXISTS idx_sahha_biomarkers_user_type ON sahha_biomarkers(us
 -- 3) Archetypes
 CREATE TABLE IF NOT EXISTS sahha_archetypes (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-  user_id TEXT REFERENCES profiles(id) ON DELETE CASCADE,
+  user_id UUID REFERENCES profiles(id) ON DELETE CASCADE,
   name TEXT,
   periodicity TEXT,
   period_start TIMESTAMP WITH TIME ZONE,
@@ -226,7 +226,7 @@ CREATE INDEX IF NOT EXISTS idx_sahha_archetypes_user ON sahha_archetypes(user_id
 -- 4) Demographic
 CREATE TABLE IF NOT EXISTS sahha_demographic (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-  user_id TEXT REFERENCES profiles(id) ON DELETE CASCADE,
+  user_id UUID REFERENCES profiles(id) ON DELETE CASCADE,
   data JSONB,
   response JSONB,
   fetched_at TIMESTAMP WITH TIME ZONE DEFAULT now(),
@@ -238,7 +238,7 @@ CREATE INDEX IF NOT EXISTS idx_sahha_demographic_user ON sahha_demographic(user_
 -- 5) Device information
 CREATE TABLE IF NOT EXISTS sahha_device_information (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-  user_id TEXT REFERENCES profiles(id) ON DELETE CASCADE,
+  user_id UUID REFERENCES profiles(id) ON DELETE CASCADE,
   device_id TEXT,
   vendor TEXT,
   model TEXT,
@@ -255,7 +255,7 @@ CREATE INDEX IF NOT EXISTS idx_sahha_device_user ON sahha_device_information(use
 -- 6) Insight trend
 CREATE TABLE IF NOT EXISTS sahha_insight_trend (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-  user_id TEXT REFERENCES profiles(id) ON DELETE CASCADE,
+  user_id UUID REFERENCES profiles(id) ON DELETE CASCADE,
   category TEXT,
   name TEXT,
   start_datetime TIMESTAMP WITH TIME ZONE,
@@ -271,7 +271,7 @@ CREATE INDEX IF NOT EXISTS idx_sahha_insight_trend_user ON sahha_insight_trend(u
 -- 7) Insight comparison
 CREATE TABLE IF NOT EXISTS sahha_insight_comparison (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-  user_id TEXT REFERENCES profiles(id) ON DELETE CASCADE,
+  user_id UUID REFERENCES profiles(id) ON DELETE CASCADE,
   category TEXT,
   name TEXT,
   start_datetime TIMESTAMP WITH TIME ZONE,
@@ -347,13 +347,13 @@ ALTER TABLE sahha_insight_comparison ENABLE ROW LEVEL SECURITY;
 -- Profiles policies
 CREATE POLICY "Users can view their own profile"
   ON profiles FOR SELECT
-  USING (auth.uid()::text = id);
+  USING (auth.uid()::uuid = id);
 CREATE POLICY "Users can update their own profile"
   ON profiles FOR UPDATE
-  USING (auth.uid()::text = id);
+  USING (auth.uid()::uuid = id);
 CREATE POLICY "Users can insert their own profile"
   ON profiles FOR INSERT
-  WITH CHECK (auth.uid()::text = id);
+  WITH CHECK (auth.uid()::uuid = id);
 
 -- Generic policy for all other tables
 DO $$
@@ -370,7 +370,7 @@ BEGIN
     EXECUTE format('
       CREATE POLICY "Users can manage their own %1$s"
         ON %1$s FOR ALL
-        USING (auth.uid()::text = user_id);
+        USING (auth.uid()::text = user_id::text);
     ', t);
   END LOOP;
 END $$;
@@ -383,7 +383,7 @@ RETURNS TRIGGER AS $$
 BEGIN
   INSERT INTO public.profiles (id, email, full_name, avatar_url)
   VALUES (
-    NEW.id::text,
+    NEW.id,
     NEW.email,
     COALESCE(NEW.raw_user_meta_data->>'full_name', NEW.raw_user_meta_data->>'name'),
     COALESCE(NEW.raw_user_meta_data->>'avatar_url', NEW.raw_user_meta_data->>'picture')

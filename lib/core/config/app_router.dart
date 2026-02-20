@@ -14,6 +14,7 @@ import 'package:afiawellness/features/authentication/view/splash_screen.dart';
 import 'package:afiawellness/features/authentication/view/update_password_screen.dart';
 import 'package:afiawellness/features/exercise/view/exercise_screen.dart';
 import 'package:afiawellness/features/home/view/home_screen.dart';
+import 'package:afiawellness/features/home/view/relatives_screen.dart';
 import 'package:afiawellness/features/profile/view/profile_screen.dart';
 import 'package:afiawellness/features/plans/view/plans_screen.dart';
 import 'package:afiawellness/features/wearables/wearables_screen.dart';
@@ -104,6 +105,10 @@ class AppRouter {
       GoRoute(
         path: AppRoutes.signin,
         builder: (context, state) => const SignInScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.relatives,
+        builder: (context, state) => const RelativesScreen(),
       ),
       GoRoute(
         path: AppRoutes.signup,

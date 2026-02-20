@@ -1,3 +1,5 @@
+import 'dart:math';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -55,7 +57,6 @@ class SupabaseService {
     if (kIsWeb) {
       return '${Uri.base.origin}${AppRoutes.loginCallback}';
     }
-    // Use a single authority slash to produce: afiawellness://login-callback
     return 'afiawellness://login-callback';
   }
 
@@ -65,6 +66,7 @@ class SupabaseService {
   }
 
   /// Fetch the profile row for the current user.
+  /// FIX: Removed unreachable `return null` after `return res`.
   static Future<Map<String, dynamic>?> getProfile() async {
     final u = currentUser;
     if (u == null) return null;
@@ -75,8 +77,7 @@ class SupabaseService {
           .select()
           .eq('id', u.id)
           .single();
-return res;
-      return null;
+      return res;
     } catch (e) {
       if (kDebugMode) debugPrint('Failed to fetch profile: $e');
       return null;
@@ -91,18 +92,22 @@ return res;
     String? avatarUrl,
     bool? biometricEnabled,
     String? biometricDeviceId,
+    bool? termsAgreed,
+    String? termsAgreedAt,
+    String? phone,
   }) async {
     final row = <String, dynamic>{'id': id};
 
     if (fullName != null) row['full_name'] = fullName;
     if (email != null) row['email'] = email;
     if (avatarUrl != null) row['avatar_url'] = avatarUrl;
-
-    // ✅ biometric fields
+    if (phone != null) row['phone'] = phone;
     if (biometricEnabled != null) row['biometric_enabled'] = biometricEnabled;
     if (biometricDeviceId != null) row['biometric_device_id'] = biometricDeviceId;
+    if (termsAgreed != null) row['terms_agreed'] = termsAgreed;
+    if (termsAgreedAt != null) row['terms_agreed_at'] = termsAgreedAt;
 
-    try {// Ensure conflicts are resolved on `id` (not email) to avoid unique-email conflicts
+    try {
       await client.from('profiles').upsert(row, onConflict: 'id');
     } catch (e) {
       if (kDebugMode) debugPrint('Failed to upsert profile: $e');
@@ -123,5 +128,64 @@ return res;
       biometricEnabled: enabled,
       biometricDeviceId: biometricDeviceId,
     );
+  }
+
+  /// Ensure the current user's profile has a unique Afia ID. If missing,
+  /// generate one and persist it, then return the updated profile row.
+  static Future<Map<String, dynamic>?> ensureAfiaId() async {
+    final u = currentUser;
+    if (u == null) return null;
+
+    try {
+      if (kDebugMode) debugPrint('ensureAfiaId: starting for user ${u.id}');
+      final profile = await getProfile();
+      final current = profile?['afia_id']?.toString();
+      if (current != null && current.trim().isNotEmpty) return profile;
+
+      // generate candidate AFIA-<6digits>
+      String make() {
+        final rnd = Random.secure();
+        final n = rnd.nextInt(900000) + 100000; // 100000-999999
+        return 'AFIA-$n';
+      }
+
+      var tries = 0;
+      while (tries < 8) {
+        final candidate = make();
+        if (kDebugMode) debugPrint('ensureAfiaId: trying candidate $candidate');
+        try {
+          final exists = await client
+              .from('profiles')
+              .select('id')
+              .eq('afia_id', candidate)
+              .limit(1);
+          final conflict = exists is List && exists.isNotEmpty;
+          if (!conflict) {
+            if (kDebugMode) debugPrint('ensureAfiaId: assigning $candidate to ${u.id}');
+            await client.from('profiles').update({'afia_id': candidate}).eq('id', u.id);
+            final updated = await getProfile();
+            if (kDebugMode) debugPrint('ensureAfiaId: assigned, updated profile: $updated');
+            return updated;
+          }
+        } catch (e) {
+          if (kDebugMode) debugPrint('Afia ID ensure attempt failed: $e');
+          // If column doesn't exist (SQL error 42703) create a local fallback
+          try {
+            if (e is PostgrestException && e.code == '42703') {
+              if (kDebugMode) debugPrint('ensureAfiaId: profiles.afia_id column missing — saving local Afia ID');
+              final prefs = await SharedPreferences.getInstance();
+              await prefs.setString('local_afia_${u.id}', candidate);
+              return {'local_afia_id': candidate};
+            }
+          } catch (inner) {
+            if (kDebugMode) debugPrint('ensureAfiaId: failed to save local Afia ID: $inner');
+          }
+        }
+        tries++;
+      }
+    } catch (e) {
+      if (kDebugMode) debugPrint('ensureAfiaId error: $e');
+    }
+    return await getProfile();
   }
 }

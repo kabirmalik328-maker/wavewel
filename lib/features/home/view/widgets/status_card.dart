@@ -33,7 +33,7 @@ class StatusCard extends StatelessWidget {
     this.center = false,
     this.titleStyle,
     this.valueStyle,
-    this.descriptionStyle,
+    this.descriptionStyle, String? score,
   });
 
   @override
