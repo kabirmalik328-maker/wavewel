@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../viewmodel/fade_slide_provider.dart';
 
-/// Lightweight entry animation with optional delay.
+
 class AppFadeSlide extends StatelessWidget {
   final Widget child;
   final Duration duration;

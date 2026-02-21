@@ -24,10 +24,10 @@ class LineChartPainter extends CustomPainter {
 
     final dx = size.width / (data.length - 1);
 
-    // Start point
+    
     path.moveTo(0, getY(data[0]));
 
-    // Smooth curve using quadraticBezierTo
+    
     for (int i = 0; i < data.length - 1; i++) {
       final x1 = dx * i;
       final y1 = getY(data[i]);
@@ -41,15 +41,15 @@ class LineChartPainter extends CustomPainter {
       path.quadraticBezierTo(x1, y1, midX, midY);
     }
 
-    // last point
+    
     path.lineTo(size.width, getY(data.last));
 
-    // Gradient paint (green → blue)
+    
     final paint = Paint()
       ..shader = const LinearGradient(
         colors: [
-          Color(0xFF20C16C), // green
-          Color(0xFF1B88E5), // blue
+          Color(0xFF20C16C), 
+          Color(0xFF1B88E5), 
         ],
         begin: Alignment.centerLeft,
         end: Alignment.centerRight,

@@ -1,14 +1,23 @@
 import 'package:afiawellness/core/utils/app_images.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+import 'package:flutter_svg/svg.dart';
 
 import '../../../../core/utils/app_colors.dart';
 import '../../../../core/utils/app_text_styles.dart';
 
-class PasswordFieldTile extends StatelessWidget {
+class PasswordFieldTile extends StatefulWidget {
   final String label;
-  const PasswordFieldTile({super.key, required this.label, required TextEditingController controller});
+  final TextEditingController controller;
+  final TextInputType? keyboardType;
+  const PasswordFieldTile({super.key, required this.label, required this.controller, this.keyboardType});
+
+  @override
+  State<PasswordFieldTile> createState() => _PasswordFieldTileState();
+}
+
+class _PasswordFieldTileState extends State<PasswordFieldTile> {
+  bool _obscure = true;
 
   @override
   Widget build(BuildContext context) {
@@ -16,7 +25,7 @@ class PasswordFieldTile extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          label,
+          widget.label,
           style: AppTextStyles.bodyMedium.copyWith(
             fontWeight: FontWeight.w700,
             color: AppColors.textPrimary,
@@ -39,18 +48,19 @@ class PasswordFieldTile extends StatelessWidget {
                 height: 20.h,
                 colorFilter: const ColorFilter.mode(AppColors.textSecondary, BlendMode.srcIn),
               ),
-              Spacer(),
-              // SizedBox(width: 10.w),
-              // Expanded(
-              //   child: Text(
-              //     '••••••••',
-              //     style: AppTextStyles.bodyLarge.copyWith(
-              //       color: AppColors.textSecondary,
-              //       fontWeight: FontWeight.w600,
-              //     ),
-              //   ),
-              // ),
-              Icon(Icons.visibility_outlined, size: 20.sp, color: AppColors.textSecondary),
+              SizedBox(width: 10.w),
+              Expanded(
+                child: TextField(
+                  controller: widget.controller,
+                  keyboardType: widget.keyboardType,
+                  obscureText: _obscure,
+                  decoration: const InputDecoration(border: InputBorder.none),
+                ),
+              ),
+              IconButton(
+                onPressed: () => setState(() => _obscure = !_obscure),
+                icon: Icon(_obscure ? Icons.visibility_outlined : Icons.visibility_off_outlined, size: 20.sp, color: AppColors.textSecondary),
+              ),
             ],
           ),
         ),

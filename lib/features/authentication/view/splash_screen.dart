@@ -83,13 +83,13 @@ class _SplashScreenState extends State<SplashScreen>
                             style: AppTextStyles.splashTitle,
                           ),
 
-                          // SizedBox(height: 8.h),
+                          
                           Text(
                             AppStrings.beWell.tr(),
                             style: AppTextStyles.splashSubtitle,
                           ),
 
-                          // SizedBox(height: 4.h),
+                          
                           Text(
                             AppStrings.yourWellnessCompanion.tr(),
                             style: AppTextStyles.subtitle1,

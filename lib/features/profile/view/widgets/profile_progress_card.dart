@@ -4,7 +4,7 @@ import '../../../../core/utils/app_colors.dart';
 import '../../../../core/utils/app_text_styles.dart';
 
 class ProfileProgressCard extends StatelessWidget {
-  final double progress; // 0.0 - 1.0
+  final double progress; 
   final String subtitle;
 
   const ProfileProgressCard({
@@ -34,7 +34,7 @@ class ProfileProgressCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          /// Header row
+          
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -58,7 +58,7 @@ class ProfileProgressCard extends StatelessWidget {
 
           SizedBox(height: 12.h),
 
-          /// Progress bar
+          
           ClipRRect(
             borderRadius: BorderRadius.circular(999),
             child: Container(
@@ -68,7 +68,7 @@ class ProfileProgressCard extends StatelessWidget {
               child: Align(
                 alignment: Alignment.centerLeft,
                 child: FractionallySizedBox(
-                  widthFactor: p, // ✅ no manual width calculations
+                  widthFactor: p, 
                   child: Container(
                     decoration: BoxDecoration(
                       gradient: LinearGradient(

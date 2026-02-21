@@ -65,7 +65,7 @@ class AfiaWhyChooseCard extends StatelessWidget {
             children: [
               Expanded(
                 child: WhyItem(
-                  svgPath: AppImages.twoperson, // ✅ svg
+                  svgPath: AppImages.twoperson, 
                   color: const Color(0xFFFF2D55),
                   title: 'Family Friendly',
                   subtitle: 'Shared plans',
@@ -74,7 +74,7 @@ class AfiaWhyChooseCard extends StatelessWidget {
               SizedBox(width: 12.w),
               Expanded(
                 child: WhyItem(
-                  svgPath: AppImages.fourstar, // ✅ svg
+                  svgPath: AppImages.fourstar, 
                   color: const Color(0xFF9F7AFF),
                   title: 'Premium Support',
                   subtitle: '24/7 assistance',

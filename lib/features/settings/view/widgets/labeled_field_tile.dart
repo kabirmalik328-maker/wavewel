@@ -9,8 +9,8 @@ class LabeledFieldTile extends StatelessWidget {
   final String label;
   final String value;
   final bool isPlaceholder;
-  
   final dynamic svgAsset;
+  final VoidCallback? onTap;
 
   const LabeledFieldTile({
     super.key,
@@ -18,6 +18,7 @@ class LabeledFieldTile extends StatelessWidget {
     required this.value,
     this.isPlaceholder = false,  
     required this.svgAsset,
+    this.onTap,
   });
 
   @override
@@ -36,33 +37,39 @@ class LabeledFieldTile extends StatelessWidget {
           ),
         ),
         SizedBox(height: 10.h),
-        Container(
-          height: 52.h,
-          padding: EdgeInsets.symmetric(horizontal: 14.w),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(14.r),
-            border: Border.all(color: const Color(0xFFE2E8F0)),
-          ),
-          child: Row(
-            children: [
-             SvgPicture.asset(
-                  svgAsset,
-                width: 20.w,
-                height: 20.h,
-                colorFilter: ColorFilter.mode(AppColors.textSecondary, BlendMode.srcIn),
-              ),
-              SizedBox(width: 10.w),
-              Expanded(
-                child: Text(
-                  value,
-                  style: AppTextStyles.bodyLarge.copyWith(
-                    color: valueColor,
-                    fontWeight: FontWeight.w500,
+        InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(14.r),
+          child: Container(
+            height: 52.h,
+            padding: EdgeInsets.symmetric(horizontal: 14.w),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(14.r),
+              border: Border.all(color: const Color(0xFFE2E8F0)),
+            ),
+            child: Row(
+              children: [
+               SvgPicture.asset(
+                    svgAsset,
+                  width: 20.w,
+                  height: 20.h,
+                  colorFilter: ColorFilter.mode(AppColors.textSecondary, BlendMode.srcIn),
+                ),
+                SizedBox(width: 10.w),
+                Expanded(
+                  child: Text(
+                    value,
+                    style: AppTextStyles.bodyLarge.copyWith(
+                      color: valueColor,
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
                 ),
-              ),
-            ],
+                if (onTap != null)
+                  Icon(Icons.edit_outlined, size: 18.sp, color: AppColors.textSecondary),
+              ],
+            ),
           ),
         ),
       ],

@@ -45,9 +45,21 @@ class FamilyCircleSection extends StatelessWidget {
             ],
           ),
           SizedBox(height: 12.h),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
-            children: provider.familyMembers.map((member) => FamilyMemberCard(member: member)).toList(),
+          
+          SizedBox(
+            height: 100.h,
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              padding: EdgeInsets.symmetric(horizontal: 4.w),
+              child: Row(
+                children: provider.familyMembers
+                    .map((member) => Padding(
+                          padding: EdgeInsets.only(right: 12.w),
+                          child: FamilyMemberCard(member: member),
+                        ))
+                    .toList(),
+              ),
+            ),
           ),
         ],
       ),

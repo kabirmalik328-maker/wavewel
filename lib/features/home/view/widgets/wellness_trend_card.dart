@@ -55,7 +55,7 @@ class WellnessTrendCard extends StatelessWidget {
                 style: AppTextStyles.cardSubtitle,
               ),
               SizedBox(height: 8.h),
-              // Read latest data directly from provider so card updates immediately
+              
               Consumer<HomeProvider>(builder: (context, provider, _) {
                 return Text(
                   provider.wellnessTrend,

@@ -9,6 +9,8 @@ import '../../../core/utils/app_colors.dart';
 import '../../../core/utils/app_text_styles.dart';
 import '../../../core/utils/app_strings.dart';
 import '../../../core/config/app_routes.dart';
+import '../../settings/view/account_settings_screen.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../../../core/components/animated_fade_slide.dart';
 import '../viewmodel/loading_screen_providers.dart';
 import 'widgets/logo_with_glow_widget.dart';
@@ -43,7 +45,7 @@ class LoadingScreen extends StatelessWidget {
                         children: [
                           const LogoWithGlowWidget(),
 
-                          // SizedBox(height: 8.h),
+                          
                           Text(
                             AppStrings.afia.tr(),
                             style: AppTextStyles.loadingTitle,
@@ -85,15 +87,26 @@ class LoadingScreen extends StatelessWidget {
 
  Future<void> _navigateFromLoading(BuildContext context) async {
   final prefs = await SharedPreferences.getInstance();
+  
+  final returnAfter = prefs.getString('return_after_loading');
+  if (returnAfter != null && returnAfter == AppStrings.accountSettings.tr()) {
+    await prefs.remove('return_after_loading');
+    
+    if (context.mounted) {
+      Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const AccountSettingsScreen()));
+    }
+    return;
+  }
+
   final isFirstTime = prefs.getBool('first_time_user') ?? true;
 
-  // ✅ first time => onboarding
+  
   if (isFirstTime) {
     context.push(AppRoutes.onboarding);
     return;
   }
 
-  // ✅ not first time => decide by auth
+  
   final user = SupabaseService.auth.currentUser;
   if (user == null) {
     context.push(AppRoutes.signin);
@@ -101,7 +114,7 @@ class LoadingScreen extends StatelessWidget {
   }
 
   final provider = user.appMetadata['provider']?.toString();
-  final isEmailProvider = (provider == null || provider == 'email');
+  final isEmailProvider = (provider == null || provider == AppStrings.email.tr());
   final verified = user.emailConfirmedAt != null;
 
   if (isEmailProvider && !verified) {

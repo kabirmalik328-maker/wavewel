@@ -1,3 +1,5 @@
+import 'package:afiawellness/core/utils/app_strings.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
 
@@ -94,7 +96,7 @@ class WearableCard extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 20.0),
               child: Row(
                 children: [
-                  // Connected badge (with checkmark)
+                  
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
                     decoration: BoxDecoration(
@@ -110,7 +112,7 @@ class WearableCard extends StatelessWidget {
                         ),
                         const SizedBox(width: 6),
                         Text(
-                          connected ? 'Connected' : 'Disconnected',
+                          connected ? AppStrings.connected.tr() : 'Disconnected',
                           style: TextStyle(
                             color: connected ? Colors.white : Colors.red,
                             fontWeight: FontWeight.w600,
@@ -121,7 +123,7 @@ class WearableCard extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 12),
-                  // Battery badge
+                  
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
                     decoration: BoxDecoration(

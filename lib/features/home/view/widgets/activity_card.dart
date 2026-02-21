@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -5,6 +6,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import '../../../../core/utils/app_colors.dart';
 import '../../../../core/utils/app_text_styles.dart';
 import '../../model/activity_metric.dart';
+import 'package:afiawellness/core/utils/app_strings.dart';
 
 class ActivityCard extends StatelessWidget {
   final ActivityMetric metric;
@@ -17,31 +19,31 @@ class ActivityCard extends StatelessWidget {
     Color iconColor;
     Color iconBg;
 
-    switch (metric.iconType) {
-      case 'steps':
-        svgAsset = 'assets/images/fot.svg';
-        iconColor = AppColors.activityStepsIconColor;
-        iconBg = AppColors.activityStepsIconBg;
-        break;
-      case 'sleep':
-        svgAsset = 'assets/images/mon.svg';
-        iconColor = AppColors.activitySleepIconColor;
-        iconBg = AppColors.activitySleepIconBg;
-        break;
-      case 'heart_rate':
-        svgAsset = 'assets/images/heartt.svg';
-        iconColor = AppColors.activityHeartIconColor;
-        iconBg = AppColors.activityHeartIconBg;
-        break;
-      case 'calories':
-        svgAsset = 'assets/images/fire.svg';
-        iconColor = AppColors.activityCaloriesIconColor;
-        iconBg = AppColors.activityCaloriesIconBg;
-        break;
-      default:
-        svgAsset = 'assets/images/check.svg';
-        iconColor = AppColors.primaryGreen;
-        iconBg = AppColors.activityDefaultIconBg;
+    final stepsLabel = AppStrings.steps.tr();
+    final sleepLabel = AppStrings.sleep.tr();
+    final heartRateLabel = AppStrings.heartRate.tr();
+    final caloriesLabel = AppStrings.calories.tr();
+
+    if (metric.iconType == stepsLabel) {
+      svgAsset = 'assets/images/fot.svg';
+      iconColor = AppColors.activityStepsIconColor;
+      iconBg = AppColors.activityStepsIconBg;
+    } else if (metric.iconType == sleepLabel) {
+      svgAsset = 'assets/images/mon.svg';
+      iconColor = AppColors.activitySleepIconColor;
+      iconBg = AppColors.activitySleepIconBg;
+    } else if (metric.iconType == heartRateLabel) {
+      svgAsset = 'assets/images/heartt.svg';
+      iconColor = AppColors.activityHeartIconColor;
+      iconBg = AppColors.activityHeartIconBg;
+    } else if (metric.iconType == caloriesLabel) {
+      svgAsset = 'assets/images/fire.svg';
+      iconColor = AppColors.activityCaloriesIconColor;
+      iconBg = AppColors.activityCaloriesIconBg;
+    } else {
+      svgAsset = 'assets/images/check.svg';
+      iconColor = AppColors.primaryGreen;
+      iconBg = AppColors.activityDefaultIconBg;
     }
 
     final parts = _splitMainAndTarget(metric.value);
@@ -49,12 +51,12 @@ class ActivityCard extends StatelessWidget {
     final unit = (metric.unit ?? '').trim();
     final bool isTargetUnit = unit.startsWith('/');
 
-    // If value itself contains target -> use that
-    // Otherwise, if unit is like "/8h" -> treat it as target
+    
+    
     final String? target =
         parts.target ?? (isTargetUnit ? unit.substring(1) : null);
 
-    // For normal units like "bpm"
+    
     final String? suffixUnit =
         (!isTargetUnit && unit.isNotEmpty && parts.target == null)
         ? unit
@@ -69,7 +71,7 @@ class ActivityCard extends StatelessWidget {
       letterSpacing: -0.45.sp,
     );
 
-    // ✅ Slash target style like image: small + grey
+    
     final targetStyle = AppTextStyles.bodySmall.copyWith(
       color: AppColors.textSecondary,
       fontWeight: FontWeight.w400,
@@ -105,7 +107,7 @@ class ActivityCard extends StatelessWidget {
         ),
         child: Row(
           children: [
-            // icon bubble
+            
             Container(
               width: 35.98.w,
               height: 35.98.h,
@@ -144,10 +146,10 @@ class ActivityCard extends StatelessWidget {
                   ),
                   SizedBox(height: 8.h),
 
-                  // ✅ VALUE + (/TARGET) exactly like image
+                  
                   if (suffixUnit != null)
                     Text(
-                      '${parts.main} $suffixUnit', // e.g. "72 bpm"
+                      '${parts.main} $suffixUnit', 
                       style: mainStyle,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -160,11 +162,11 @@ class ActivityCard extends StatelessWidget {
                           if (target != null) ...[
                             WidgetSpan(
                               child: SizedBox(width: 8.w),
-                            ), // small gap like image
+                            ), 
                             TextSpan(
                               text: '/$target',
                               style: targetStyle,
-                            ), // "/8h"
+                            ), 
                           ],
                         ],
                       ),

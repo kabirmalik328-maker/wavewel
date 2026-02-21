@@ -41,7 +41,7 @@ class TodaysActivitySection extends StatelessWidget {
               ],
             ),
             SizedBox(height: 12.h),
-            // Read activity metrics from provider so cards update immediately
+            
             Consumer<HomeProvider>(builder: (context, provider, _) {
               return GridView.count(
                 crossAxisCount: 2,
@@ -50,7 +50,7 @@ class TodaysActivitySection extends StatelessWidget {
                 mainAxisSpacing: 12.h,
                 crossAxisSpacing: 12.w,
                 childAspectRatio:
-                    2.05, // ✅ more wide => height smaller like image
+                    2.05, 
                 children: provider.activityMetrics
                     .map((m) => ActivityCard(metric: m))
                     .toList(),

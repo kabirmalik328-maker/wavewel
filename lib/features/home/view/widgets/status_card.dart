@@ -53,7 +53,7 @@ class StatusCard extends StatelessWidget {
           fontFamily: AppTextStyles.fontFamily,
         ));
 
-    // Value should inherit title color unless explicitly provided
+    
     final TextStyle _effectiveValueStyle = _valueStyle.copyWith(
       color: valueStyle?.color ?? _titleStyle.color,
     );

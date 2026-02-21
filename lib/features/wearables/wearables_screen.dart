@@ -14,7 +14,7 @@ class WearablesScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Use the globally provided HomeProvider (from main.dart)
+    
     return const _WearablesScreenContent();
   }
 }

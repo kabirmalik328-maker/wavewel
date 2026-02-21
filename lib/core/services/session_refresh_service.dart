@@ -5,7 +5,7 @@ import 'supabase_service.dart';
 
 class SessionRefreshService {
   static Timer? _refreshTimer;
-  static const _refreshInterval = Duration(minutes: 45); // Refresh before 1hr expiry
+  static const _refreshInterval = Duration(minutes: 45); 
 
   static void start() {
     if (_refreshTimer != null && _refreshTimer!.isActive) {

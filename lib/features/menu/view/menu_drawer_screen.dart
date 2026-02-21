@@ -32,8 +32,8 @@ class MenuDrawer extends StatelessWidget {
     final user         = authProvider.user;
 
     final displayName =
-        user?.userMetadata?['full_name']?.toString() ??
-        user?.userMetadata?['name']?.toString()      ??
+        user?.userMetadata?[AppStrings.fullName.tr()]?.toString() ??
+        user?.userMetadata?[AppStrings.name.tr()]?.toString()      ??
         'User';
     final email  = user?.email ?? 'user@email.com';
     final avatar = user?.userMetadata?['avatar_url'] ?? user?.userMetadata?['picture'];
@@ -51,9 +51,9 @@ class MenuDrawer extends StatelessWidget {
               future: SupabaseService.ensureAfiaId(),
               builder: (ctx, snap) {
                 final profile = snap.data;
-                final afiaId = profile?['afia_id']?.toString();
+                final afiaId = profile?[AppStrings.afiaId.tr()]?.toString();
                 final localAfia = profile?['local_afia_id']?.toString();
-                // debug info
+                
                 if (kDebugMode) debugPrint('Drawer profile snap: state=${snap.connectionState} afia=$afiaId error=${snap.error}');
 
                 return DrawerUserSection(
@@ -99,7 +99,10 @@ class MenuDrawer extends StatelessWidget {
             DrawerMenuItem(
               svgAsset: 'assets/images/relative.svg',
               label:    AppStrings.relatives.tr(),
-              onTap:    () => Navigator.pop(context),
+              onTap: () {
+                Navigator.pop(context);
+                context.push(AppRoutes.relatives);
+              },
             ),
             DrawerMenuItem(
               svgAsset: 'assets/images/device.svg',
@@ -141,13 +144,13 @@ class MenuDrawer extends StatelessWidget {
     );
   }
 
-  // ─── Enable Biometric ─────────────────────────────────────────────────────────
+  
   Future<void> _enableBiometricFromDrawer(BuildContext context) async {
     final bioProvider  = context.read<BiometricProvider>();
     final authProvider = context.read<AuthProvider>();
 
     if (authProvider.user == null) {
-      _showSnack(context, 'Please sign in first.', Colors.red);
+      _showSnack(context, 'Please sign in first.', AppColors.error);
       return;
     }
 
@@ -162,7 +165,7 @@ class MenuDrawer extends StatelessWidget {
     }
 
     try {
-      // Show scanning dialog
+      
       if (context.mounted) {
         BiometricDialog.show(
           context,
@@ -179,7 +182,7 @@ class MenuDrawer extends StatelessWidget {
         dialogOpen = true;
       }
 
-      // Check hardware support
+      
       final localAuth = LocalAuthentication();
       final canCheck  = await localAuth.canCheckBiometrics;
       final supported = await localAuth.isDeviceSupported();
@@ -192,7 +195,7 @@ class MenuDrawer extends StatelessWidget {
         return;
       }
 
-      // Prompt the user
+      
       final ok = await localAuth.authenticate(
         localizedReason: 'Authenticate to enable biometric login',
         options: const AuthenticationOptions(
@@ -217,7 +220,7 @@ class MenuDrawer extends StatelessWidget {
         return;
       }
 
-      // Get a usable token from the current session
+      
       if (kDebugMode) debugPrint('Biometric auth OK – getting token from session…');
 
       final token = await authProvider.getBiometricToken();
@@ -228,14 +231,14 @@ class MenuDrawer extends StatelessWidget {
         _showSnack(
           context,
           'Could not get session token. Please sign out and sign in again.',
-          Colors.red,
+          AppColors.error,
         );
         return;
       }
 
       if (kDebugMode) debugPrint('✅ Got token, length: ${token.length}');
 
-      // Persist credentials
+      
       final currentSession = SupabaseService.auth.currentSession;
       final userEmail =
           authProvider.user?.email ?? currentSession?.user.email ?? '';
@@ -246,7 +249,7 @@ class MenuDrawer extends StatelessWidget {
         refreshToken: currentSession?.refreshToken ?? token,
       );
 
-      // Mark as enabled in local storage + DB
+      
       await bioProvider.setEnabled(true);
 
       if (kDebugMode) {
@@ -257,7 +260,7 @@ class MenuDrawer extends StatelessWidget {
 
       if (!context.mounted) return;
 
-      // Show success dialog
+      
       BiometricDialog.show(
         context,
         state: BiometricState.success,
@@ -269,7 +272,7 @@ class MenuDrawer extends StatelessWidget {
       if (!context.mounted) return;
       safePop();
 
-      _showSnack(context, 'Biometric login enabled successfully ✅', Colors.green);
+      _showSnack(context, 'Biometric login enabled successfully ✅', AppColors.success);
     } catch (e) {
       if (kDebugMode) debugPrint('Error enabling biometric: $e');
       safePop();

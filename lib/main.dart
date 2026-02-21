@@ -16,6 +16,7 @@ import 'features/home/viewmodel/home_provider.dart';
 import 'features/notifications/viewmodel/notification_provider.dart';
 import 'features/profile/viewmodel/profile_provider.dart';
 import 'features/settings/viewmodel/account_settings_provider.dart';
+import 'core/services/local_notification_service.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -26,7 +27,13 @@ void main() async {
     debugPrint('Supabase init timeout/error: $e');
     SupabaseService.init();
   }
-  // After successful authentication
+  
+  try {
+    await LocalNotificationService.init();
+  } catch (e) {
+    debugPrint('LocalNotificationService init failed: $e');
+  }
+  
 SupabaseService.auth.onAuthStateChange.listen((authState) {
   if (authState.session != null) {
     SessionRefreshService.start();
@@ -69,14 +76,28 @@ class MyApp extends StatelessWidget {
             ChangeNotifierProvider(create: (_) => ProfileProvider()),
             ChangeNotifierProvider(create: (_) => AccountSettingsProvider()),
           ],
-          child: MaterialApp.router(
-            debugShowCheckedModeBanner: false,
-            locale: context.locale,
-            supportedLocales: context.supportedLocales,
-            localizationsDelegates: context.localizationDelegates,
-            routerConfig: AppRouter.router,
-            theme: ThemeData(fontFamily: 'Inter', useMaterial3: true),
+          child: Builder(
+            builder: (ctx) {
+              
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                try {
+                  final homeProv = Provider.of<HomeProvider>(ctx, listen: false);
+                  final notifProv = Provider.of<NotificationProvider>(ctx, listen: false);
+                  homeProv.attachNotificationProvider(notifProv);
+                } catch (_) {}
+              });
+              return MaterialApp.router(
+                key: const ValueKey('AppRouter'),
+                routerConfig: AppRouter.router,
+                debugShowCheckedModeBanner: false,
+                locale: context.locale,
+                supportedLocales: context.supportedLocales,
+                localizationsDelegates: context.localizationDelegates,
+                theme: ThemeData(fontFamily: 'Inter', useMaterial3: true),
+              );
+            },
           ),
+          
         );
       },
     );

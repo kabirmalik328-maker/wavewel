@@ -91,7 +91,7 @@ class DrawerUserSection extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                     ),
                     if (afiaId != null) ...[
-                      // SizedBox(height: 6.h),
+                      
                       Row(
                         children: [
                           Expanded(
@@ -139,7 +139,7 @@ class DrawerUserSection extends StatelessWidget {
                         ],
                       ),
                     ] else if (afiaLabel != null) ...[
-                      // SizedBox(height: 6.h),
+                      
                       Row(
                         children: [
                           Expanded(

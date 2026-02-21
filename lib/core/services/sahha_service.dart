@@ -1,21 +1,23 @@
 import 'dart:async';
 import 'dart:convert';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:http/http.dart' as http;
 import 'package:flutter/foundation.dart';
 import 'supabase_service.dart';
+import 'package:afiawellness/core/utils/app_strings.dart';
 
 class SahhaService {
   static const String _base = 'https://sandbox-api.sahha.ai/api/v1/profile';
 
-  /// ✅ Correct token — matches account that owns SampleProfile-0b8832b4
+  
   static String authorizationHeader =
       'account eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwczovL2FwaS5zYWhoYS5haS9jbGFpbXMvYWNjb3VudElkIjoiMGUyYzFlOWQtODE4Ny00OGI5LWI4NWQtMGEyZGIxMWU0ZTgwIiwiaHR0cHM6Ly9hcGkuc2FoaGEuYWkvY2xhaW1zL2FkbWluIjoiVHJ1ZSIsImh0dHBzOi8vYXBpLnNhaGhhLmFpL2NsYWltcy9hY2NvdW50IjoiVHJ1ZSIsImh0dHBzOi8vYXBpLnNhaGhhLmFpL2NsYWltcy9zYWhoYUFwaVNjb3BlIjoic2FuZGJveCIsImh0dHBzOi8vYXBpLnNhaGhhLmFpL2NsYWltcy9yZWdpb24iOiJVUyIsImV4cCI6MTc3MzY3NTY4MiwiaXNzIjoiaHR0cHM6Ly9zYWhoYS1wcm9kdWN0aW9uLmF1LmF1dGgwLmNvbS8iLCJhdWQiOiJodHRwczovL3NhaGhhLXByb2R1Y3Rpb24uYXUuYXV0aDAuY29tL2FwaS92Mi8ifQ.zWvtHTVcFWnXHXI5qJ1nmlrzM7joBo9S4MvTQcxe8zc';
 
-  /// Sandbox sample profile for testing
+  
   static const String _sampleProfileId =
       'SampleProfile-0b8832b4-0088-4596-9347-7eb1f057e05a';
 
-  /// Override this with real Sahha profile ID in production
+  
   static String? sahhaProfileId;
 
   static final StreamController<void> _onDataSavedController =
@@ -47,7 +49,7 @@ class SahhaService {
     return parts.isNotEmpty ? '?${parts.join('&')}' : '';
   }
 
-  /// Fetches JSON from Sahha API and saves raw response to sahha_responses table.
+  
   static Future<dynamic> _getJson(
     String userId,
     String path,
@@ -69,7 +71,7 @@ class SahhaService {
       debugPrint('Body preview: $preview');
     }
 
-    // ── Save raw response to sahha_responses ──────────────────
+    
     try {
       dynamic parsedForStorage;
       try {
@@ -89,7 +91,7 @@ class SahhaService {
     } catch (e) {
       if (kDebugMode) debugPrint('  Failed to save raw response: $e');
     }
-    // ─────────────────────────────────────────────────────────
+    
 
     if (res.statusCode == 401) {
       throw Exception('Sahha 401: Token expired or wrong account.');
@@ -110,7 +112,7 @@ class SahhaService {
     }
   }
 
-  // ===================== TABLE CHECK =====================
+  
   static Future<List<String>> checkSahhaTablesExist() async {
     const requiredTables = <String>[
       'sahha_responses',
@@ -133,7 +135,7 @@ class SahhaService {
     return missing;
   }
 
-  // ===================== MAIN FETCH ALL =====================
+  
   static Future<void> fetchAndSaveAll({
     String? profileId,
     required String startDate,
@@ -155,12 +157,12 @@ class SahhaService {
     }
 
     try {
-      // ── SCORE ─────────────────────────────────────────────
+      
       try {
         final params = {
           'startDateTime': startDate,
           'endDateTime': endDate,
-          'types': ['activity', 'sleep', 'wellbeing', 'mental_wellbeing', 'readiness'],
+          'types': ['activity', AppStrings.sleep.tr(), 'wellbeing', 'mental_wellbeing', 'readiness'],
         };
         final body = await _getJson(userId, 'score/$sahhaId', params);
         await _insertScore(userId, body, startDate, endDate);
@@ -169,18 +171,18 @@ class SahhaService {
         if (kDebugMode) debugPrint('✗ Score: $e');
       }
 
-      // ── BIOMARKERS ─────────────────────────────────────────
+      
       try {
         final params = {
           'startDateTime': startDate,
           'endDateTime': endDate,
-          'categories': ['activity', 'body', 'engagement', 'sleep', 'vitals'],
+          'categories': ['activity', 'body', 'engagement', AppStrings.sleep.tr(), 'vitals'],
           'types': [
-            'steps', 'floors_climbed', 'active_hours', 'active_duration',
+            AppStrings.steps.tr(), 'floors_climbed', 'active_hours', 'active_duration',
             'activity_low_intensity_duration', 'activity_medium_intensity_duration',
             'activity_high_intensity_duration', 'activity_sedentary_duration',
             'active_energy_burned', 'total_energy_burned',
-            'height', 'weight', 'body_mass_index', 'body_fat', 'fat_mass',
+            'height', AppStrings.weight.tr(), 'body_mass_index', 'body_fat', 'fat_mass',
             'lean_mass', 'waist_circumference', 'resting_energy_burned',
             'app_sessions', 'app_session_duration', 'app_session_average_duration',
             'sleep_start_time', 'sleep_end_time', 'sleep_duration', 'sleep_debt',
@@ -203,13 +205,13 @@ class SahhaService {
         if (kDebugMode) debugPrint('✗ Biomarkers: $e');
       }
 
-      // ── INSIGHT TREND ──────────────────────────────────────
+      
       try {
         final params = {
           'startDateTime': startDate,
           'endDateTime': endDate,
           'category': 'score',
-          'name': 'activity',
+          AppStrings.name.tr(): 'activity',
         };
         final body = await _getJson(userId, 'insight/trend/$sahhaId', params);
         await _insertInsightTrend(userId, body, startDate, endDate, 'score', 'activity');
@@ -218,13 +220,13 @@ class SahhaService {
         if (kDebugMode) debugPrint('✗ Trend: $e');
       }
 
-      // ── INSIGHT COMPARISON ─────────────────────────────────
+      
       try {
         final params = {
           'startDateTime': startDate,
           'endDateTime': endDate,
           'category': 'score',
-          'name': 'activity',
+          AppStrings.name.tr(): 'activity',
         };
         final body = await _getJson(userId, 'insight/comparison/$sahhaId', params);
         await _insertInsightComparison(userId, body, startDate, endDate, 'score', 'activity');
@@ -233,12 +235,12 @@ class SahhaService {
         if (kDebugMode) debugPrint('✗ Comparison: $e');
       }
 
-      // ── ARCHETYPES ─────────────────────────────────────────
+      
       try {
         final params = {
           'startDateTime': startDate,
           'endDateTime': endDate,
-          'name': 'overall_wellness',
+          AppStrings.name.tr(): 'overall_wellness',
           'periodicity': 'weekly',
         };
         final body = await _getJson(userId, 'archetypes/$sahhaId', params);
@@ -253,7 +255,7 @@ class SahhaService {
       if (kDebugMode) debugPrint('fetchAndSaveAll COMPLETE ✓');
       if (kDebugMode) debugPrint('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
     } catch (e) {
-      status = 'failed';
+      status = AppStrings.failed.tr();
       details = e.toString();
       rethrow;
     } finally {
@@ -271,7 +273,7 @@ class SahhaService {
     }
   }
 
-  // ===================== STRUCTURED INSERTS =====================
+  
 
   static Future<void> _insertScore(
     String userId, dynamic body, String startDate, String endDate,
@@ -292,7 +294,7 @@ class SahhaService {
     }
 
     final rows = items.map((item) {
-      final scoreType = (item['type'] ?? item['name'] ?? item['scoreType'])?.toString();
+      final scoreType = (item['type'] ?? item[AppStrings.name.tr()] ?? item['scoreType'])?.toString();
       final value = item['value'] ?? item['score'];
       return <String, dynamic>{
         'user_id': userId,
@@ -326,7 +328,7 @@ class SahhaService {
     final fetchedAt = DateTime.now().toUtc().toIso8601String();
     final rows = items.map((item) {
       final biomarkerType =
-          (item['type'] ?? item['biomarkerType'] ?? item['metric'] ?? item['name'])
+          (item['type'] ?? item['biomarkerType'] ?? item['metric'] ?? item[AppStrings.name.tr()])
               ?.toString() ?? 'unknown';
       final rawVal = item['value'] ?? item['amount'];
       final num? value = rawVal is num ? rawVal : num.tryParse(rawVal?.toString() ?? '');
@@ -369,7 +371,7 @@ class SahhaService {
       final score = rawScore is num ? rawScore : num.tryParse(rawScore?.toString() ?? '');
       return <String, dynamic>{
         'user_id': userId,
-        'name': (item['name'] ?? item['type'] ?? 'unknown').toString(),
+        AppStrings.name.tr(): (item[AppStrings.name.tr()] ?? item['type'] ?? 'unknown').toString(),
         'periodicity': (item['periodicity'] ?? item['periodicityType'])?.toString(),
         'period_start': periodStart?.toIso8601String(),
         'period_end': periodEnd?.toIso8601String(),
@@ -388,7 +390,7 @@ class SahhaService {
     await SupabaseService.client.from('sahha_insight_trend').insert({
       'user_id': userId,
       'category': category,
-      'name': name,
+      AppStrings.name.tr(): name,
       'start_datetime': DateTime.tryParse(startDate)?.toIso8601String(),
       'end_datetime': DateTime.tryParse(endDate)?.toIso8601String(),
       'data': body,
@@ -403,7 +405,7 @@ class SahhaService {
     await SupabaseService.client.from('sahha_insight_comparison').insert({
       'user_id': userId,
       'category': category,
-      'name': name,
+      AppStrings.name.tr(): name,
       'start_datetime': DateTime.tryParse(startDate)?.toIso8601String(),
       'end_datetime': DateTime.tryParse(endDate)?.toIso8601String(),
       'data': body,
@@ -411,7 +413,7 @@ class SahhaService {
     });
   }
 
-  // ===================== DEBUG HELPERS =====================
+  
   static Future<void> testApiConnection() async {
     try {
       final uri = Uri.parse(

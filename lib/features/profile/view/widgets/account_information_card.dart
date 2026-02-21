@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -5,6 +6,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import '../../../../core/utils/app_colors.dart';
 import '../../../../core/utils/app_text_styles.dart';
 import '../../../../core/utils/app_images.dart';
+import 'package:afiawellness/core/utils/app_strings.dart';
 
 class AccountInformationCard extends StatelessWidget {
   final String afiaId;
@@ -48,7 +50,7 @@ class AccountInformationCard extends StatelessWidget {
 
           SizedBox(height: 14.h),
 
-          /// Afia ID Tile (green card)
+          
           Container(
             padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
             decoration: BoxDecoration(
@@ -84,7 +86,7 @@ class AccountInformationCard extends StatelessWidget {
                   ),
                 ),
 
-                /// Right icon box (gradient + shadow)
+                
                 Container(
                   width: 52.w,
                   height: 52.w,
@@ -124,7 +126,7 @@ class AccountInformationCard extends StatelessWidget {
 
           SizedBox(height: 14.h),
 
-          _InfoTile(label: "Name", value: name),
+          _InfoTile(label: AppStrings.name.tr(), value: name),
           SizedBox(height: 12.h),
           _InfoTile(label: "Member Since", value: memberSince),
         ],

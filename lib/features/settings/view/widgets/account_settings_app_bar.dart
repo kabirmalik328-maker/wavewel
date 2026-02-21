@@ -52,7 +52,7 @@ class AccountSettingsAppBar extends StatelessWidget implements PreferredSizeWidg
               ),
             ),
           ),
-          SizedBox(width: 64.w), // same width as leading to balance row
+          SizedBox(width: 64.w), 
         ],
       ),
     );

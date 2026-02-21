@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'dart:ui';
 
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -8,6 +9,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:afiawellness/core/utils/app_colors.dart';
 import 'package:afiawellness/core/utils/app_images.dart';
 import 'package:afiawellness/core/utils/app_text_styles.dart';
+import 'package:afiawellness/core/utils/app_strings.dart';
 
 class ExercisePreview extends StatefulWidget {
   const ExercisePreview({super.key});
@@ -41,34 +43,34 @@ class _ExercisePreviewState extends State<ExercisePreview>
       color: Colors.transparent,
       child: Stack(
         children: [
-          /// Blur + dim overlay
+          
           Positioned.fill(
             child: BackdropFilter(
               filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
               child: Container(
-                color: Colors.black.withOpacity(0.55),
+                color: AppColors.black.withOpacity(0.55),
               ),
             ),
           ),
 
-          /// Center UI
+          
           Center(
             child: AnimatedBuilder(
               animation: _ctrl,
               builder: (context, _) {
                 final t = _ctrl.value;
 
-                /// gentle breathing pulse
+                
                 final pulse = 1.0 + 0.035 * math.sin(2 * math.pi * t);
 
                 return Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    /// =================== STACK ONLY FOR CIRCLE ===================
+                    
                     Stack(
                       alignment: Alignment.center,
                       children: [
-                        /// Inner glow
+                        
                         IgnorePointer(
                           child: Container(
                             width: 210.w * pulse,
@@ -87,15 +89,15 @@ class _ExercisePreviewState extends State<ExercisePreview>
                           ),
                         ),
 
-                        /// Rings
+                        
                         _Ring(progress: (t + 0.0) % 1.0, scaleFactor: 1.0),
                         _Ring(progress: (t + 0.33) % 1.0, scaleFactor: 1.05),
                         _Ring(progress: (t + 0.66) % 1.0, scaleFactor: 1.12),
 
-                        /// Particles
+                        
                         for (var i = 0; i < 4; i++) _Particle(index: i, t: t),
 
-                        /// White circle
+                        
                         Transform.scale(
                           scale: pulse,
                           child: Container(
@@ -103,10 +105,10 @@ class _ExercisePreviewState extends State<ExercisePreview>
                             height: 150.w,
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
-                              color: Colors.white,
+                              color: AppColors.white,
                               boxShadow: [
                                 BoxShadow(
-                                  color: Colors.black.withOpacity(0.20),
+                                  color: AppColors.black.withOpacity(0.20),
                                   blurRadius: 48,
                                   offset: const Offset(0, 22),
                                 ),
@@ -134,13 +136,13 @@ class _ExercisePreviewState extends State<ExercisePreview>
                       ],
                     ),
 
-                    /// =================== TEXT STARTS FROM HERE ===================
+                    
                     SizedBox(height: 18.h),
 
                     Text(
-                      "Afia",
+                      AppStrings.afia.tr(),
                       style: AppTextStyles.heading3.copyWith(
-                        color: Colors.white.withOpacity(0.85),
+                        color: AppColors.white.withOpacity(0.85),
                         fontWeight: FontWeight.w800,
                       ),
                     ),
@@ -149,7 +151,7 @@ class _ExercisePreviewState extends State<ExercisePreview>
                     Text(
                       "Be Well",
                       style: AppTextStyles.bodySmall.copyWith(
-                        color: Colors.white.withOpacity(0.70),
+                        color: AppColors.white.withOpacity(0.70),
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -158,7 +160,7 @@ class _ExercisePreviewState extends State<ExercisePreview>
                     Text(
                       "Your wellness companion",
                       style: AppTextStyles.bodySmall.copyWith(
-                        color: Colors.white.withOpacity(0.65),
+                        color: AppColors.white.withOpacity(0.65),
                       ),
                     ),
 
@@ -167,7 +169,7 @@ class _ExercisePreviewState extends State<ExercisePreview>
                     Text(
                       "Coming Soon",
                       style: AppTextStyles.heading1.copyWith(
-                        color: Colors.white.withOpacity(0.95),
+                        color: AppColors.white.withOpacity(0.95),
                         fontWeight: FontWeight.w900,
                       ),
                     ),
@@ -177,7 +179,7 @@ class _ExercisePreviewState extends State<ExercisePreview>
             ),
           ),
 
-          /// Close Button
+          
           Positioned(
             right: 18.w,
             top: 18.h,
@@ -188,15 +190,15 @@ class _ExercisePreviewState extends State<ExercisePreview>
                   width: 44.w,
                   height: 44.w,
                   decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.10),
+                    color: AppColors.white.withOpacity(0.10),
                     borderRadius: BorderRadius.circular(14.r),
                     border: Border.all(
-                      color: Colors.white.withOpacity(0.18),
+                      color: AppColors.white.withOpacity(0.18),
                       width: 1,
                     ),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withOpacity(0.18),
+                        color: AppColors.black.withOpacity(0.18),
                         blurRadius: 8,
                         offset: const Offset(0, 3),
                       ),
@@ -204,7 +206,7 @@ class _ExercisePreviewState extends State<ExercisePreview>
                   ),
                   child: Icon(
                     Icons.close,
-                    color: Colors.white.withOpacity(0.92),
+                    color: AppColors.white.withOpacity(0.92),
                     size: 20,
                   ),
                 ),
@@ -227,7 +229,7 @@ class _Ring extends StatelessWidget {
   Widget build(BuildContext context) {
     final eased = Curves.easeOutCubic.transform(progress);
 
-    /// Rings only around circle
+    
     final baseMin = 160.w;
     final baseMax = 280.w;
 
@@ -279,15 +281,15 @@ class _Particle extends StatelessWidget {
         offset: Offset(dx, dy),
         child: Opacity(
           opacity: opacity.clamp(0.0, 0.22),
-          child: Container(
+              child: Container(
             width: (7 + index * 2).w,
             height: (7 + index * 2).w,
             decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.9),
+              color: AppColors.white.withOpacity(0.9),
               shape: BoxShape.circle,
               boxShadow: [
                 BoxShadow(
-                  color: Colors.white.withOpacity(0.18),
+                  color: AppColors.white.withOpacity(0.18),
                   blurRadius: 8,
                   spreadRadius: 0.5,
                 ),

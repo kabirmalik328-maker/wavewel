@@ -44,7 +44,7 @@ class PlansAppBar extends StatelessWidget implements PreferredSizeWidget {
             padding: EdgeInsets.symmetric(horizontal: 12.w),
             child: Row(
               children: [
-                // ✅ Back Button (Round Style)
+                
                 GestureDetector(
                   onTap: () => Navigator.maybePop(context),
                   child: Container(
@@ -55,14 +55,14 @@ class PlansAppBar extends StatelessWidget implements PreferredSizeWidget {
                       color: const Color(0xffFFFFFF).withOpacity(0.9),
                       borderRadius: BorderRadius.circular(14.r),
                       boxShadow: [
-                        // Layer 1 — subtle inner/raised shadow
+                        
                         BoxShadow(
                           color: Colors.black.withOpacity(0.10),
                           offset: const Offset(0, 4),
                           blurRadius: 6,
                           spreadRadius: -4,
                         ),
-                        // Layer 2 — soft, larger shadow
+                        
                         BoxShadow(
                           color: Colors.black.withOpacity(0.10),
                           offset: const Offset(0, 10),
@@ -81,7 +81,7 @@ class PlansAppBar extends StatelessWidget implements PreferredSizeWidget {
 
                 SizedBox(width: 12.w),
 
-                // Title
+                
                 Expanded(
                   child: Center(
                     child: Text(
@@ -100,7 +100,7 @@ class PlansAppBar extends StatelessWidget implements PreferredSizeWidget {
 
                 SizedBox(width: 12.w),
 
-                // ✅ Menu (Simple Icon Only)
+                
                 Builder(
                   builder: (context) => GestureDetector(
                     onTap: () => Scaffold.of(context).openDrawer(),

@@ -1,3 +1,4 @@
+import 'package:afiawellness/core/utils/app_colors.dart';
 import 'package:afiawellness/core/utils/app_images.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -18,8 +19,8 @@ class EmailIconWidget extends StatelessWidget {
         shape: BoxShape.circle,
         gradient: const LinearGradient(
           colors: [
-            Color(0xFF23B87A), // green
-            Color(0xFF1CB5E0), // blue
+            AppColors.emailIconGreen, 
+            AppColors.emailIconBlue, 
           ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
@@ -30,7 +31,7 @@ class EmailIconWidget extends StatelessWidget {
           AppImages.tick,
           width: size.w * 0.38,
           height: size.w * 0.38,
-          colorFilter: const ColorFilter.mode(Colors.white, BlendMode.srcIn),
+          colorFilter: const ColorFilter.mode(AppColors.white, BlendMode.srcIn),
         ),
       ),
     );

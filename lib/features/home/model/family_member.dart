@@ -1,3 +1,7 @@
+import 'package:afiawellness/core/utils/app_strings.dart';
+import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/foundation.dart';
+
 enum HealthStatus {
   stable,
   needsAttention,
@@ -10,7 +14,6 @@ enum HealthStatus {
         return HealthStatus.stable;
       case 'needs_attention':
       case 'needs attention':
-      case 'attention':
         return HealthStatus.needsAttention;
       case 'critical':
         return HealthStatus.critical;
@@ -22,7 +25,7 @@ enum HealthStatus {
   String get displayName {
     switch (this) {
       case HealthStatus.stable:
-        return 'Stable';
+        return AppStrings.stable.tr();
       case HealthStatus.needsAttention:
         return 'Needs Attention';
       case HealthStatus.critical:
@@ -37,7 +40,7 @@ class FamilyMember {
   final String id;
   final String name;
   final String relationship;
-  final String? avatarUrl;
+  final String? avatarUrl; 
   final bool isActive;
   final String? lastActive;
   final double? healthScore;
@@ -45,11 +48,11 @@ class FamilyMember {
 
   String get initial {
     if (name.isEmpty) return '?';
-    final parts = name.trim().split(' ');
-    if (parts.length > 1) {
+    final parts = name.trim().split(RegExp(r'\s+'));
+    if (parts.length > 1 && parts[0].isNotEmpty && parts[1].isNotEmpty) {
       return '${parts[0][0]}${parts[1][0]}'.toUpperCase();
     }
-    return name[0].toUpperCase();
+    return name.trim().isEmpty ? '?' : name.trim()[0].toUpperCase();
   }
 
   String get relation {
@@ -57,11 +60,11 @@ class FamilyMember {
       case 'father':
         return 'Father';
       case 'mother':
-        return 'Mother';
+        return AppStrings.mother.tr();
       case 'brother':
-        return 'Brother';
+        return AppStrings.brother.tr();
       case 'sister':
-        return 'Sister';
+        return AppStrings.sister.tr();
       case 'son':
         return 'Son';
       case 'daughter':
@@ -75,7 +78,7 @@ class FamilyMember {
     }
   }
 
-  FamilyMember({
+  const FamilyMember({
     required this.id,
     required this.name,
     required this.relationship,
@@ -87,29 +90,68 @@ class FamilyMember {
   });
 
   factory FamilyMember.fromJson(Map<String, dynamic> json) {
+    final id = (json['id'] ?? '').toString();
+
+    
+    final name = (json['member_name'] ?? json[AppStrings.fullName.tr()] ?? json['name'] ?? '').toString();
+
+    final relationship = (json[AppStrings.relationship.tr()] ?? '').toString();
+
+    
+    final avatar = (json['avatar_url'] ??
+            json['avatarUrl'] ??
+            json['profile_image'] ??
+            json['photo_url'])
+        ?.toString();
+
+    final isActive = (json['is_active'] ?? json['isActive'] ?? false) == true;
+
+    final lastActive =
+        (json['updated_at'] ?? json['last_active'] ?? json['lastActive'])?.toString();
+
+    double? healthScore;
+    final hs = json[AppStrings.healthScore.tr()];
+    if (hs != null) {
+      if (hs is num) {
+        healthScore = hs.toDouble();
+      } else if (hs is String) {
+        healthScore = double.tryParse(hs);
+      }
+    }
+
+    
+    HealthStatus status;
+    if (healthScore != null) {
+      status = healthScore >= 70 ? HealthStatus.stable : HealthStatus.needsAttention;
+    } else {
+      final raw = json['status'] ?? json['health_status'] ?? json['healthStatus'];
+      status = HealthStatus.fromString(raw?.toString());
+    }
+
+    final cleanedAvatar =
+        (avatar != null && avatar.trim().isNotEmpty) ? avatar.trim() : null;
+
     return FamilyMember(
-      id: json['id'] ?? '',
-      name: json['name'] ?? '',
-      relationship: json['relationship'] ?? '',
-      avatarUrl: json['avatar_url'],
-      isActive: json['is_active'] ?? false,
-      lastActive: json['last_active'],
-      healthScore: json['health_score'] != null 
-          ? (json['health_score'] as num).toDouble() 
-          : null,
-      status: HealthStatus.fromString(json['status']),
+      id: id,
+      name: name,
+      relationship: relationship,
+      avatarUrl: cleanedAvatar,
+      isActive: isActive,
+      lastActive: lastActive,
+      healthScore: healthScore,
+      status: status,
     );
   }
 
   Map<String, dynamic> toJson() {
     return {
       'id': id,
-      'name': name,
-      'relationship': relationship,
+      'member_name': name,
+      AppStrings.relationship.tr(): relationship,
       'avatar_url': avatarUrl,
       'is_active': isActive,
       'last_active': lastActive,
-      'health_score': healthScore,
+      AppStrings.healthScore.tr(): healthScore,
       'status': status.toString().split('.').last,
     };
   }
@@ -134,5 +176,10 @@ class FamilyMember {
       healthScore: healthScore ?? this.healthScore,
       status: status ?? this.status,
     );
+  }
+
+  @override
+  String toString() {
+    return 'FamilyMember(id=$id, name=$name, avatarUrl=$avatarUrl, status=$status)';
   }
 }

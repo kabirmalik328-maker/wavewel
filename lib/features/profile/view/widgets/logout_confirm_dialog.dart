@@ -1,7 +1,9 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../core/utils/app_colors.dart';
 import '../../../../core/utils/app_text_styles.dart';
+import 'package:afiawellness/core/utils/app_strings.dart';
 
 class LogoutConfirmDialog extends StatelessWidget {
   final VoidCallback onLogout;
@@ -86,7 +88,7 @@ class LogoutConfirmDialog extends StatelessWidget {
                         padding: EdgeInsets.symmetric(vertical: 14.h),
                       ),
                       child: Text(
-                        'Cancel',
+                        AppStrings.cancel.tr(),
                         style: AppTextStyles.bodyMedium.copyWith(
                           fontWeight: FontWeight.w700,
                           color: AppColors.textPrimary,
@@ -108,7 +110,7 @@ class LogoutConfirmDialog extends StatelessWidget {
                         padding: EdgeInsets.symmetric(vertical: 14.h),
                       ),
                       child: Text(
-                        'Logout',
+                        AppStrings.logout.tr(),
                         style: AppTextStyles.bodyMedium.copyWith(
                           fontWeight: FontWeight.w700,
                           color: Colors.white,

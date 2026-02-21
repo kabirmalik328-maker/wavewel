@@ -1,0 +1,96 @@
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:flutter/material.dart';
+import 'dart:convert';
+import 'package:flutter/foundation.dart';
+
+class LocalNotificationService {
+  LocalNotificationService._();
+
+  static final FlutterLocalNotificationsPlugin _plugin =
+      FlutterLocalNotificationsPlugin();
+
+  static const String _channelId = 'afiawellness_channel';
+  static const String _channelName = 'General';
+  static const String _channelDescription = 'General notifications';
+
+  static Future<void> init() async {
+    const android = AndroidInitializationSettings('@mipmap/ic_launcher');
+    const ios = DarwinInitializationSettings();
+
+    const settings = InitializationSettings(android: android, iOS: ios);
+
+    await _plugin.initialize(
+      settings,
+      onDidReceiveNotificationResponse: (response) {},
+    );
+
+    // 🔥 IMPORTANT: Create Android channel with custom sound
+    const AndroidNotificationChannel channel = AndroidNotificationChannel(
+      _channelId,
+      _channelName,
+      description: _channelDescription,
+      importance: Importance.max,
+      playSound: true,
+      sound: RawResourceAndroidNotificationSound('notification_sound'),
+    );
+
+    final androidImplementation =
+        _plugin.resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin>();
+
+    await androidImplementation?.createNotificationChannel(channel);
+
+    // iOS permission
+    try {
+      final iosImpl = _plugin
+          .resolvePlatformSpecificImplementation<
+              IOSFlutterLocalNotificationsPlugin>();
+      await iosImpl?.requestPermissions(
+        alert: true,
+        badge: true,
+        sound: true,
+      );
+    } catch (e) {
+      if (kDebugMode) {
+        debugPrint('iOS notification permission request failed: $e');
+      }
+    }
+  }
+
+  static Future<void> showNotification({
+    required String id,
+    required String title,
+    String? body,
+    Map<String, String?>? payload,
+  }) async {
+    const androidDetails = AndroidNotificationDetails(
+      _channelId,
+      _channelName,
+      channelDescription: _channelDescription,
+      importance: Importance.max,
+      priority: Priority.high,
+      playSound: true,
+      sound: RawResourceAndroidNotificationSound('notification_sound'),
+    );
+
+    const iosDetails = DarwinNotificationDetails(
+      presentSound: true,
+      sound: 'notification_sound.wav', // iOS ke liye .wav ya .caf
+    );
+
+    const details = NotificationDetails(
+      android: androidDetails,
+      iOS: iosDetails,
+    );
+
+    final intId = id.hashCode & 0x7fffffff;
+
+    await _plugin.show(
+      intId,
+      title,
+      body,
+      details,
+      payload: payload == null ? null : jsonEncode(payload),
+    );
+  }
+}

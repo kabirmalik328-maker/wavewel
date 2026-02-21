@@ -18,6 +18,7 @@ import 'package:afiawellness/features/home/view/relatives_screen.dart';
 import 'package:afiawellness/features/profile/view/profile_screen.dart';
 import 'package:afiawellness/features/plans/view/plans_screen.dart';
 import 'package:afiawellness/features/wearables/wearables_screen.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -25,6 +26,7 @@ import 'package:afiawellness/core/utils/last_auth_route_helper.dart';
 
 import '../services/supabase_service.dart';
 import 'app_routes.dart';
+import 'package:afiawellness/core/utils/app_strings.dart';
 
 class _AuthRefresh extends ChangeNotifier {
   StreamSubscription<AuthState>? _sub;
@@ -65,24 +67,24 @@ class AppRouter {
   static final _authRefresh = _AuthRefresh();
 
   static final GoRouter router = GoRouter(
-    initialLocation: '/', // Use root as entry point
+    initialLocation: '/', 
     refreshListenable: _authRefresh,
 
     routes: [
       GoRoute(
         path: '/',
         redirect: (context, state) async {
-          // If the user previously reached signin/signup, resume there (returning user)
+          
           final lastAuth = await LastAuthRouteHelper.getLastAuthRoute();
           if (lastAuth == AppRoutes.signin || lastAuth == AppRoutes.signup) {
             return lastAuth;
           }
 
-          // First-time flow: show language screen if not seen
+          
           final seen = await LanguageScreenHelper.hasSeenLanguageScreen();
           if (!seen) return AppRoutes.language;
 
-          // Default → Sign in
+          
           return AppRoutes.signin;
         },
       ),
@@ -119,7 +121,7 @@ class AppRouter {
         builder: (context, state) => const EmailVerificationScreen(),
       ),
 
-      // ✅ Google OAuth callback
+      
       GoRoute(
         path: AppRoutes.loginCallback,
         builder: (context, state) => const AuthCallbackScreen(),
@@ -140,7 +142,7 @@ class AppRouter {
       GoRoute(
         path: AppRoutes.checkYourEmail,
         builder: (context, state) {
-          final email = state.uri.queryParameters['email'] ?? '';
+          final email = state.uri.queryParameters[AppStrings.email.tr()] ?? '';
           return CheckYourEmailScreen(email: email);
         },
       ),
@@ -165,14 +167,14 @@ class AppRouter {
     redirect: (context, state) async {
       final currentPath = state.matchedLocation;
 
-      // ✅ Allow callback route to resolve first
+      
       if (currentPath == AppRoutes.loginCallback) return null;
 
-      // Current user/session
+      
       final user = SupabaseService.auth.currentUser;
       final isAuthenticated = user != null;
 
-      // Public routes
+      
       final seenLang = await LanguageScreenHelper.hasSeenLanguageScreen();
       final isPublicRoute =
           currentPath == AppRoutes.splash ||
@@ -186,7 +188,7 @@ class AppRouter {
           currentPath == AppRoutes.checkYourEmail ||
           currentPath == AppRoutes.updatePassword;
 
-      // Auth screens where logged-in user should not stay
+      
       final isAuthScreen =
           currentPath == AppRoutes.signin ||
           currentPath == AppRoutes.signup ||
@@ -199,12 +201,12 @@ class AppRouter {
         );
       }
 
-      // ✅ Authenticated users should not stay on login/signup/onboarding/splash
+      
       if (isAuthenticated && isAuthScreen) {
         return AppRoutes.home;
       }
 
-      // ✅ Unauthenticated users trying to access protected routes
+      
       if (!isAuthenticated && !isPublicRoute) {
         final lastAuthRoute = await LastAuthRouteHelper.getLastAuthRoute();
         if (lastAuthRoute != null &&

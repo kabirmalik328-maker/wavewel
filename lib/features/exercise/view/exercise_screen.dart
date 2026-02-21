@@ -2,8 +2,10 @@ import 'package:afiawellness/core/utils/app_colors.dart';
 import 'package:afiawellness/core/utils/app_text_styles.dart';
 import 'package:afiawellness/features/authentication/view/widgets/logo_with_glow_widget.dart';
 import 'package:afiawellness/features/exercise/view/widgets/exercise_preview.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:afiawellness/core/utils/app_strings.dart';
 
 class ExerciseScreen extends StatelessWidget {
   const ExerciseScreen({super.key});
@@ -11,7 +13,7 @@ class ExerciseScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFFAFBF8), // off-white like image
+      backgroundColor: AppColors.backgroundColor, 
       body: SafeArea(
         child: Center(
           child: Padding(
@@ -24,10 +26,10 @@ class ExerciseScreen extends StatelessWidget {
                 SizedBox(height: 18.h),
 
                 Text(
-                  'Exercise',
-                  style: AppTextStyles.heading3.copyWith(
+                  AppStrings.exercise.tr(),
+                    style: AppTextStyles.heading3.copyWith(
                     fontWeight: FontWeight.w700,
-                    color: const Color(0xFF2B2B2B),
+                    color: AppColors.textDark,
                   ),
                 ),
 
@@ -35,8 +37,8 @@ class ExerciseScreen extends StatelessWidget {
 
                 Text(
                   'Coming soon...',
-                  style: AppTextStyles.bodySmall.copyWith(
-                    color: const Color(0xFF9AA0A6),
+                    style: AppTextStyles.bodySmall.copyWith(
+                    color: AppColors.activityCardTextGray,
                   ),
                 ),
 
@@ -48,7 +50,7 @@ class ExerciseScreen extends StatelessWidget {
                       context: context,
                       barrierDismissible: true,
                       barrierLabel: 'Preview',
-                      barrierColor: Colors.black54,
+                      barrierColor: AppColors.black.withOpacity(0.54),
                       transitionDuration: const Duration(milliseconds: 300),
                       pageBuilder: (context, a1, a2) {
                         return const ExercisePreview();

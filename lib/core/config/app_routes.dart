@@ -7,7 +7,7 @@ class AppRoutes {
   static const signin = '/signin';
   static const signup = '/signup';
 
-  static const forgotPassword = '/forgot-password'; // ✅ correct
+  static const forgotPassword = '/forgot-password'; 
   static const updatePassword = '/update-password';
   static const checkYourEmail = '/check-your-email';
 

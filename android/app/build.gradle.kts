@@ -13,6 +13,8 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
+        // Enable core library desugaring for newer Java APIs used by some AARs
+        isCoreLibraryDesugaringEnabled = true
     }
 
     kotlinOptions {
@@ -51,6 +53,9 @@ dependencies {
     // Add missing annotation libraries required by Tink crypto (used by flutter_secure_storage)
     compileOnly("com.google.errorprone:error_prone_annotations:2.18.0")
     compileOnly("javax.annotation:javax.annotation-api:1.3.2")
+    // Required to support Java 8+ library APIs on older Android toolchains
+    // flutter_local_notifications requires desugar_jdk_libs >= 1.2.2
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:1.2.2")
 }
 
 flutter {

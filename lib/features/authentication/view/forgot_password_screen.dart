@@ -18,10 +18,10 @@ import '../viewmodel/auth_provider.dart';
 import 'widgets/auth_header_widget.dart';
 import 'widgets/back_button_widget.dart';
 
-/// ✅ NOTE:
-/// - Theme/layout bilkul ForgotPassword jaisi rakhi gayi hai
-/// - Social login buttons remove kar diye (Forgot password screen par usually nahi hotay)
-/// - Only reset-link flow + back to signin
+
+
+
+
 class ForgotPasswordScreen extends StatefulWidget {
   const ForgotPasswordScreen({super.key});
 
@@ -59,7 +59,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     if (!context.mounted) return;
 
     if (ok) {
-      // Navigate to Check Your Email screen
+      
       context.push('${AppRoutes.checkYourEmail}?email=$email');
     } else {
       _showSnackBar(

@@ -35,10 +35,9 @@ class HomeScreen extends StatelessWidget {
       auth.clearOAuthIntent();
     });
 
-    return ChangeNotifierProvider(
-      create: (_) => HomeProvider(),
-      child: const _HomeScreenContent(),
-    );
+    
+    
+    return const _HomeScreenContent();
   }
 }
 
@@ -64,25 +63,34 @@ class _HomeScreenContent extends StatelessWidget {
                           if (provider.selectedBottomNavIndex != 0)
                             Builder(
                               builder: (context) => TopBar(
-                                onMenuTap: () => Scaffold.of(context).openDrawer(),
+                                onMenuTap: () =>
+                                    Scaffold.of(context).openDrawer(),
                                 onNotificationTap: () {
-                                  Navigator.of(context).push(_createNotificationRoute());
+                                  Navigator.of(
+                                    context,
+                                  ).push(_createNotificationRoute());
                                 },
                               ),
                             ),
 
-                          // Sahha DB Missing Banner
+                          
                           if (provider.sahhaTablesMissing)
                             Padding(
-                              padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
+                              padding: EdgeInsets.symmetric(
+                                horizontal: 16.w,
+                                vertical: 8.h,
+                              ),
                               child: MaterialBanner(
-                                padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: 12.w,
+                                  vertical: 8.h,
+                                ),
                                 content: Text(
                                   'Sahha DB tables missing: ${provider.missingSahhaTables.join(', ')}. '
                                   'Run database_schema.sql in Supabase SQL editor.',
-                                  style: const TextStyle(color: Colors.white),
+                                  style: const TextStyle(color: AppColors.white),
                                 ),
-                                backgroundColor: Colors.orange.shade700,
+                                backgroundColor: AppColors.attentionOrange,
                                 actions: [
                                   TextButton(
                                     onPressed: () async {
@@ -98,14 +106,25 @@ CREATE TABLE IF NOT EXISTS sahha_score (
   fetched_at TIMESTAMP WITH TIME ZONE DEFAULT now(),
   created_at TIMESTAMP WITH TIME ZONE DEFAULT now()
 );''';
-                                      await Clipboard.setData(ClipboardData(text: sahhaSql));
+                                      await Clipboard.setData(
+                                        ClipboardData(text: sahhaSql),
+                                      );
                                       if (context.mounted) {
-                                        ScaffoldMessenger.of(context).showSnackBar(
-                                          const SnackBar(content: Text('SQL copied — paste into Supabase SQL editor')),
+                                        ScaffoldMessenger.of(
+                                          context,
+                                        ).showSnackBar(
+                                          const SnackBar(
+                                            content: Text(
+                                              'SQL copied — paste into Supabase SQL editor',
+                                            ),
+                                          ),
                                         );
                                       }
                                     },
-                                    child: const Text('Copy SQL', style: TextStyle(color: Colors.white)),
+                                    child: const Text(
+                                      'Copy SQL',
+                                      style: TextStyle(color: AppColors.white),
+                                    ),
                                   ),
                                   TextButton(
                                     onPressed: () async {
@@ -114,14 +133,25 @@ CREATE TABLE IF NOT EXISTS sahha_score (
                                           ? 'Missing: ${provider.missingSahhaTables.join(', ')}'
                                           : 'All Sahha tables present ✓';
                                       if (context.mounted) {
-                                        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+                                        ScaffoldMessenger.of(
+                                          context,
+                                        ).showSnackBar(
+                                          SnackBar(content: Text(msg)),
+                                        );
                                       }
                                     },
-                                    child: const Text('Verify', style: TextStyle(color: Colors.white)),
+                                      child: const Text(
+                                      'Verify',
+                                      style: TextStyle(color: AppColors.white),
+                                    ),
                                   ),
                                   TextButton(
-                                    onPressed: () => provider.clearSahhaMissing(),
-                                    child: const Text('Dismiss', style: TextStyle(color: Colors.white)),
+                                    onPressed: () =>
+                                        provider.clearSahhaMissing(),
+                                    child: const Text(
+                                      'Dismiss',
+                                      style: TextStyle(color: AppColors.white),
+                                    ),
                                   ),
                                 ],
                               ),
@@ -137,7 +167,10 @@ CREATE TABLE IF NOT EXISTS sahha_score (
                                 ).animate(animation);
                                 return FadeTransition(
                                   opacity: animation,
-                                  child: SlideTransition(position: inAnim, child: child),
+                                  child: SlideTransition(
+                                    position: inAnim,
+                                    child: child,
+                                  ),
                                 );
                               },
                               child: _buildTabContent(provider),
@@ -147,18 +180,21 @@ CREATE TABLE IF NOT EXISTS sahha_score (
                       ),
                     ),
 
-                    // Fetching overlay
+                    
                     if (provider.isFetchingSahha)
                       Positioned.fill(
                         child: Container(
-                          color: Colors.black.withOpacity(0.35),
+                          color: AppColors.black.withOpacity(0.35),
                           alignment: Alignment.center,
                           child: const Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              CircularProgressIndicator(color: Colors.white),
+                              CircularProgressIndicator(color: AppColors.white),
                               SizedBox(height: 12),
-                              Text('Fetching health data...', style: TextStyle(color: Colors.white)),
+                              Text(
+                                'Fetching health data...',
+                                style: TextStyle(color: AppColors.white),
+                              ),
                             ],
                           ),
                         ),
@@ -167,7 +203,8 @@ CREATE TABLE IF NOT EXISTS sahha_score (
                 ),
 
                 bottomNavigationBar: HomeBottomNavBar(provider: provider),
-                floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
+                floatingActionButtonLocation:
+                    FloatingActionButtonLocation.endFloat,
                 floatingActionButton: FloatingActionButton(
                   onPressed: () async {
                     if (SupabaseService.currentUser == null) {
@@ -187,7 +224,7 @@ CREATE TABLE IF NOT EXISTS sahha_score (
                         '${dt.day.toString().padLeft(2, '0')}';
 
                     try {
-                      // profileId is optional now — service uses sample profile as fallback
+                      
                       await SahhaService.fetchAndSaveAll(
                         startDate: fmt(start),
                         endDate: fmt(end),
@@ -195,29 +232,43 @@ CREATE TABLE IF NOT EXISTS sahha_score (
                       await provider.loadSahhaData();
                       if (context.mounted) {
                         ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('Health data fetched and loaded ✓')),
+                          const SnackBar(
+                            content: Text('Health data fetched and loaded ✓'),
+                          ),
                         );
                       }
                     } catch (e) {
                       if (!context.mounted) return;
                       final msg = e.toString();
                       String userMsg = 'Failed to fetch data: $msg';
-                      if (msg.contains('401') || msg.contains('Token expired')) {
-                        userMsg = 'Sahha token expired. Update SahhaService.authorizationHeader.';
+                      if (msg.contains('401') ||
+                          msg.contains('Token expired')) {
+                        userMsg =
+                            'Sahha token expired. Update SahhaService.authorizationHeader.';
                       } else if (msg.contains('Missing database table')) {
-                        userMsg = 'Sahha tables missing — run database_schema.sql in Supabase.';
+                        userMsg =
+                            'Sahha tables missing — run database_schema.sql in Supabase.';
                       }
                       ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text(userMsg), duration: const Duration(seconds: 6)),
+                        SnackBar(
+                          content: Text(userMsg),
+                          duration: const Duration(seconds: 6),
+                        ),
                       );
                     } finally {
                       provider.setFetchingSahha(false);
                     }
                   },
                   backgroundColor: AppColors.statusGreenGradientStart,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                  ),
                   elevation: 6,
-                  child: Icon(Icons.cloud_download, color: AppColors.stableGreen, size: 28),
+                  child: Icon(
+                    Icons.cloud_download,
+                    color: AppColors.stableGreen,
+                    size: 28,
+                  ),
                 ),
               ),
             );
@@ -229,11 +280,15 @@ CREATE TABLE IF NOT EXISTS sahha_score (
 
   Route _createNotificationRoute() {
     return PageRouteBuilder(
-      pageBuilder: (context, animation, secondaryAnimation) => NotificationScreen(),
+      pageBuilder: (context, animation, secondaryAnimation) =>
+          NotificationScreen(),
       transitionsBuilder: (context, animation, secondaryAnimation, child) {
         const begin = Offset(1.0, 0.0);
         const end = Offset.zero;
-        final tween = Tween(begin: begin, end: end).chain(CurveTween(curve: Curves.easeOut));
+        final tween = Tween(
+          begin: begin,
+          end: end,
+        ).chain(CurveTween(curve: Curves.easeOut));
         return SlideTransition(position: animation.drive(tween), child: child);
       },
     );
@@ -242,7 +297,10 @@ CREATE TABLE IF NOT EXISTS sahha_score (
   Widget _buildTabContent(HomeProvider provider) {
     switch (provider.selectedBottomNavIndex) {
       case 0:
-        return const ProfileScreen(key: ValueKey('profile_tab'), showHeader: true);
+        return const ProfileScreen(
+          key: ValueKey('profile_tab'),
+          showHeader: true,
+        );
       case 2:
         return const ExerciseScreen(key: ValueKey('exercise_tab'));
       case 1:
@@ -282,7 +340,10 @@ CREATE TABLE IF NOT EXISTS sahha_score (
             iconColor: AppColors.stableGreen,
             backgroundColor: AppColors.statusGreenBackground.withOpacity(0.8),
             gradient: const LinearGradient(
-              colors: [AppColors.statusGreenGradientStart, AppColors.statusGreenGradientEnd],
+              colors: [
+                AppColors.statusGreenGradientStart,
+                AppColors.statusGreenGradientEnd,
+              ],
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
             ),
@@ -303,7 +364,10 @@ CREATE TABLE IF NOT EXISTS sahha_score (
             iconColor: AppColors.attentionOrange,
             backgroundColor: AppColors.statusOrangeBackground.withOpacity(0.8),
             gradient: const LinearGradient(
-              colors: [AppColors.statusOrangeGradientStart, AppColors.statusOrangeGradientEnd],
+              colors: [
+                AppColors.statusOrangeGradientStart,
+                AppColors.statusOrangeGradientEnd,
+              ],
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
             ),

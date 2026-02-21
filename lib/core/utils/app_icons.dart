@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 class AppIcons {
-  // Authentication Icons
+  
   static const IconData logout = Icons.logout;
   static const IconData checkCircle = Icons.check_circle;
   static const IconData favorite = Icons.favorite;
@@ -18,7 +18,7 @@ class AppIcons {
   static const IconData check = Icons.check;
   static const IconData people = Icons.people;
   
-  // Home Dashboard Icons
+  
   static const IconData menu = Icons.menu;
   static const IconData notifications = Icons.notifications_outlined;
   static const IconData notificationsBell = Icons.notifications;
@@ -37,13 +37,13 @@ class AppIcons {
   static const IconData schoolOutlined = Icons.school_outlined;
   static const IconData monitorHeart = Icons.monitor_heart;
   
-  // Menu Drawer Icons
+  
   static const IconData plans = Icons.description_outlined;
   static const IconData relatives = Icons.people_outline;
   static const IconData devices = Icons.devices;
   static const IconData marketplace = Icons.shopping_bag_outlined;
   
-  // Notification Icons
+  
   static const IconData healthSharing = Icons.favorite_border;
   static const IconData goalAchieved = Icons.emoji_events_outlined;
   static const IconData healthAlert = Icons.warning_amber_outlined;
@@ -53,7 +53,7 @@ class AppIcons {
   static const IconData infoOutline = Icons.info_outline;
   static const IconData verifiedUser = Icons.verified_user;
   
-  // Profile & Settings Icons
+  
   static const IconData settings = Icons.settings_outlined;
   static const IconData phoneIcon = Icons.phone_outlined;
   static const IconData lockIcon = Icons.lock_outlined;

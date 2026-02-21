@@ -1,14 +1,14 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'database_tables.dart';
 
-/// Base class for database queries
-/// Provides reusable query patterns
+
+
 abstract class DatabaseQueries {
   final SupabaseClient client;
 
   DatabaseQueries(this.client);
 
-  /// Generic select query
+  
   PostgrestFilterBuilder<PostgrestList> select({
     required String table,
     String columns = '*',
@@ -16,7 +16,7 @@ abstract class DatabaseQueries {
     return client.from(table).select(columns);
   }
 
-  /// Generic insert query
+  
   PostgrestTransformBuilder<PostgrestList> insert({
     required String table,
     required Map<String, dynamic> data,
@@ -24,7 +24,7 @@ abstract class DatabaseQueries {
     return client.from(table).insert(data).select();
   }
 
-  /// Generic update query
+  
   PostgrestTransformBuilder<PostgrestList> update({
     required String table,
     required Map<String, dynamic> data,
@@ -34,7 +34,7 @@ abstract class DatabaseQueries {
     return client.from(table).update(data).eq(column, value).select();
   }
 
-  /// Generic delete query
+  
   PostgrestTransformBuilder<PostgrestList> delete({
     required String table,
     required String column,
@@ -43,7 +43,7 @@ abstract class DatabaseQueries {
     return client.from(table).delete().eq(column, value).select();
   }
 
-  /// Generic upsert query
+  
   PostgrestTransformBuilder<PostgrestList> upsert({
     required String table,
     required List<Map<String, dynamic>> data,
@@ -53,11 +53,11 @@ abstract class DatabaseQueries {
   }
 }
 
-/// Profile specific queries
+
 class ProfileQueries extends DatabaseQueries {
   ProfileQueries(super.client);
 
-  /// Get user profile by user ID
+  
   Future<Map<String, dynamic>?> getProfileByUserId(String userId) async {
     final response = await select(
       table: DatabaseTables.profiles,
@@ -66,7 +66,7 @@ class ProfileQueries extends DatabaseQueries {
     return response;
   }
 
-  /// Create or update profile
+  
   Future<Map<String, dynamic>> upsertProfile({
     required String userId,
     String? username,
@@ -90,7 +90,7 @@ class ProfileQueries extends DatabaseQueries {
     return response;
   }
 
-  /// Update profile
+  
   Future<Map<String, dynamic>> updateProfile({
     required String userId,
     String? username,
@@ -115,15 +115,15 @@ class ProfileQueries extends DatabaseQueries {
   }
 }
 
-// Example: Add more query classes for your custom tables
-// class PostQueries extends DatabaseQueries {
-//   PostQueries(super.client);
-//
-//   Future<List<Map<String, dynamic>>> getPostsByAuthor(String authorId) async {
-//     final response = await select(
-//       table: DatabaseTables.posts,
-//     ).eq(PostColumns.authorId, authorId);
-//     
-//     return response;
-//   }
-// }
+
+
+
+
+
+
+
+
+
+
+
+

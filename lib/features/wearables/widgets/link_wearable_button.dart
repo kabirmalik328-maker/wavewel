@@ -35,12 +35,12 @@ class LinkWearableButton extends StatelessWidget {
           onPressed: () async {
             final agreed = await showWearablesConsentDialog(context);
             if (agreed == true && context.mounted) {
-              // Next step: searching dialog
+              
               await showWearablesSearchingDialog(
                 context,
                 onSimulateConnected: () {
-                  // TODO: yahan aap apni provider/list update kar sakte ho
-                  // demo action
+                  
+                  
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(content: Text('Device connected (simulated)!')),
                   );

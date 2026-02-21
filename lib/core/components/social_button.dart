@@ -53,7 +53,7 @@ class SocialButton extends StatelessWidget {
           backgroundColor: backgroundColor,
           shadowColor: Colors.transparent,
           elevation: 0,
-          minimumSize: Size(0, 49.17.h), // allow width to be intrinsic, keep fixed height
+          minimumSize: Size(0, 49.17.h), 
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16.r),
           ),
@@ -71,7 +71,7 @@ class SocialButton extends StatelessWidget {
               )
             : Row(
                 mainAxisAlignment: MainAxisAlignment.center,
-                mainAxisSize: MainAxisSize.min, // Prevent Row from expanding infinitely
+                mainAxisSize: MainAxisSize.min, 
                 children: [
                   Image.asset(
                     icon,
@@ -79,7 +79,7 @@ class SocialButton extends StatelessWidget {
                     width: 24.w,
                   ),
                   SizedBox(width: 12.w),
-                  Flexible( // Allow text to wrap or shrink if needed
+                  Flexible( 
                     child: Text(
                       text,
                       style: AppTextStyles.bodyMedium.copyWith(
@@ -87,7 +87,7 @@ class SocialButton extends StatelessWidget {
                             ? AppColors.textPrimary
                             : AppColors.white,
                       ),
-                      overflow: TextOverflow.ellipsis, // Handle text overflow
+                      overflow: TextOverflow.ellipsis, 
                       maxLines: 1,
                     ),
                   ),

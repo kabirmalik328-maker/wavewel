@@ -1,7 +1,9 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import '../../../core/config/app_routes.dart';
 import '../../../core/services/supabase_service.dart';
 import 'auth_provider.dart';
+import 'package:afiawellness/core/utils/app_strings.dart';
 
 class AuthCallbackProvider extends ChangeNotifier {
   AuthCallbackProvider({required AuthProvider authProvider})
@@ -17,14 +19,14 @@ class AuthCallbackProvider extends ChangeNotifier {
     if (_started) return;
     _started = true;
 
-    // 1) Ensure latest session after OAuth deep-link / app resume
+    
     try {
       await SupabaseService.auth.refreshSession();
     } catch (_) {}
 
     var user = SupabaseService.auth.currentUser;
 
-    // 2) If user is still null, try pending email sign-in (verification flow)
+    
     if (user == null) {
       await _authProvider.signInPending();
 
@@ -35,19 +37,19 @@ class AuthCallbackProvider extends ChangeNotifier {
       user = SupabaseService.auth.currentUser;
     }
 
-    // 3) If STILL null => go signin
+    
     if (user == null) {
       _target = AppRoutes.signin;
       notifyListeners();
       return;
     }
 
-    // Detect provider type
+    
     final provider = user.appMetadata['provider']?.toString();
-    final isOAuthUser = provider != null && provider != 'email';
+    final isOAuthUser = provider != null && provider != AppStrings.email.tr();
     final isEmailProvider = !isOAuthUser;
 
-    // 4) Password recovery handling (email provider only)
+    
     final session = SupabaseService.auth.currentSession;
     if (session != null && _authProvider.oauthIntent == null && isEmailProvider) {
       _target = AppRoutes.updatePassword;
@@ -55,15 +57,15 @@ class AuthCallbackProvider extends ChangeNotifier {
       return;
     }
 
-    // 5) Email provider but not verified => verification screen
+    
     if (isEmailProvider && user.emailConfirmedAt == null) {
       _target = AppRoutes.emailVerification;
       notifyListeners();
       return;
     }
 
-    // 6) Resume last route ONLY when authenticated (user is not null already)
-    // Also: don't resume to auth routes by mistake.
+    
+    
     final last = _authProvider.lastRoute;
     final isLastAuthRoute = last == AppRoutes.signin ||
         last == AppRoutes.signup ||
@@ -79,7 +81,7 @@ class AuthCallbackProvider extends ChangeNotifier {
       return;
     }
 
-    // 7) Default => HOME
+    
     _target = AppRoutes.home;
     notifyListeners();
   }

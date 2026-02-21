@@ -1,9 +1,9 @@
 import 'package:flutter/foundation.dart';
 
-/// Application configuration
-/// Load from environment variables or secure storage
+
+
 class AppConfig {
-  // Supabase Configuration
+  
   static const String supabaseUrl = String.fromEnvironment(
     'SUPABASE_URL',
     defaultValue: '',
@@ -14,7 +14,7 @@ class AppConfig {
     defaultValue: '',
   );
 
-  // Validation
+  
   static bool get isConfigured {
     return supabaseUrl.isNotEmpty && supabaseAnonKey.isNotEmpty;
   }

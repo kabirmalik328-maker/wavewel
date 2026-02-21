@@ -21,9 +21,9 @@ class AfiaMemberCard extends StatelessWidget {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
-            Color(0x1A27AE60), // #27AE60 10% (1A)
-            Color(0x1A2D9CDB), // #2D9CDB 10% (1A)
-            Color(0x50ECFDF5), // transparent
+            Color(0x1A27AE60), 
+            Color(0x1A2D9CDB), 
+            Color(0x50ECFDF5), 
           ],
         ),
         borderRadius: BorderRadius.circular(18.r),
@@ -35,7 +35,7 @@ class AfiaMemberCard extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Left circular icon
+          
           Container(
             width: 46.w,
             height: 46.w,
@@ -48,13 +48,13 @@ class AfiaMemberCard extends StatelessWidget {
               ),
               boxShadow: const [
                 BoxShadow(
-                  color: Color(0x1A000000), // 10% black
+                  color: Color(0x1A000000), 
                   offset: Offset(0, 1),
                   blurRadius: 2,
                   spreadRadius: -1,
                 ),
                 BoxShadow(
-                  color: Color(0x1A000000), // 10% black
+                  color: Color(0x1A000000), 
                   offset: Offset(0, 1),
                   blurRadius: 3,
                   spreadRadius: 0,
@@ -64,7 +64,7 @@ class AfiaMemberCard extends StatelessWidget {
             child: Center(
               child: SvgPicture.asset(
                 AppImages
-                    .logo, // agar heart-hand icon alag hai to woh asset lagao
+                    .logo, 
                 width: 22.w,
                 height: 22.w,
                 colorFilter: ColorFilter.mode(

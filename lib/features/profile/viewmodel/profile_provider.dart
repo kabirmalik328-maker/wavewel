@@ -17,7 +17,7 @@ class ProfileProvider with ChangeNotifier {
   }
 
   void _loadUserData() {
-    // In a real app, this would fetch from backend/auth service
+    
     _devices = [
       DeviceItem(
         id: '1',
@@ -31,9 +31,9 @@ class ProfileProvider with ChangeNotifier {
   }
 
   void signOut(BuildContext context) {
-    // Clear user session, tokens, etc.
+    
     _devices = [];
     notifyListeners();
-    // If you use any auth service, log out there as well
+    
   }
 }

@@ -1,3 +1,5 @@
+import 'package:afiawellness/core/utils/app_strings.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
 Future<bool?> showWearablesConsentDialog(BuildContext context) {
@@ -27,7 +29,7 @@ class _WearablesConsentDialog extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              // Header
+              
               Container(
                 padding: const EdgeInsets.fromLTRB(18, 18, 10, 14),
                 color: const Color(0xFFF6FBFF),
@@ -55,7 +57,7 @@ class _WearablesConsentDialog extends StatelessWidget {
                 ),
               ),
 
-              // Body (scroll)
+              
               Container(
                 color: Colors.white,
                 child: ConstrainedBox(
@@ -67,7 +69,7 @@ class _WearablesConsentDialog extends StatelessWidget {
                 ),
               ),
 
-              // Buttons
+              
               Container(
                 color: Colors.white,
                 padding: const EdgeInsets.fromLTRB(18, 12, 18, 18),
@@ -75,7 +77,7 @@ class _WearablesConsentDialog extends StatelessWidget {
                   children: [
                     Expanded(
                       child: _OutlinedPillButton(
-                        text: 'Cancel',
+                        text: AppStrings.cancel.tr(),
                         onPressed: () => Navigator.pop(context, false),
                       ),
                     ),
@@ -169,7 +171,7 @@ class _ConsentBody extends StatelessWidget {
         ),
         const SizedBox(height: 16),
 
-        // Explicit consent green box
+        
         Container(
           padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
           decoration: BoxDecoration(
@@ -422,9 +424,9 @@ class _SearchingDialog extends StatelessWidget {
                   elevation: 0,
                 ),
                 onPressed: () => Navigator.pop(context),
-                child: const Text(
-                  'Cancel',
-                  style: TextStyle(fontWeight: FontWeight.w800, color: Color(0xFF111827)),
+                child: Text(
+                  AppStrings.cancel.tr(),
+                  style: const TextStyle(fontWeight: FontWeight.w800, color: Color(0xFF111827)),
                 ),
               ),
             ),

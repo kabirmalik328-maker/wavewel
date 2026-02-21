@@ -1,3 +1,4 @@
+import 'package:afiawellness/core/utils/app_colors.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -8,6 +9,7 @@ import '../../../core/models/notification_item.dart';
 import '../../../core/utils/app_images.dart';
 import '../viewmodel/notification_provider.dart';
 import 'widgets/health_sharing_request_dialog.dart';
+import 'package:afiawellness/core/utils/app_strings.dart';
 
 class NotificationScreen extends StatefulWidget {
   const NotificationScreen({super.key});
@@ -18,55 +20,50 @@ class NotificationScreen extends StatefulWidget {
 
 class _NotificationScreenState extends State<NotificationScreen> with TickerProviderStateMixin {
   final GlobalKey<AnimatedListState> _listKey = GlobalKey<AnimatedListState>();
-  List<NotificationItem> _notifications = [];
-  bool _animationsStarted = false;
   bool _showClearButton = false;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final provider = Provider.of<NotificationProvider>(context);
-    if (!_animationsStarted && provider.notifications.isNotEmpty) {
-      _notifications = List.from(provider.notifications);
-      _startStaggeredAnimation();
-      _animationsStarted = true;
-    }
+    
   }
 
   void _startStaggeredAnimation() async {
-    for (int i = 0; i < _notifications.length; i++) {
-      await Future.delayed(const Duration(milliseconds: 260)); // slower animation
+    final notificationProvider = Provider.of<NotificationProvider>(context, listen: false);
+    final notifications = notificationProvider.notifications;
+    for (int i = 0; i < notifications.length; i++) {
+      await Future.delayed(const Duration(milliseconds: 260)); 
       _listKey.currentState?.insertItem(i);
     }
-    // Animate in the Clear All button after all notifications
+    
     await Future.delayed(const Duration(milliseconds: 260));
     setState(() {
       _showClearButton = true;
     });
-    _listKey.currentState?.insertItem(_notifications.length);
+    _listKey.currentState?.insertItem(notifications.length);
   }
 
   @override
   Widget build(BuildContext context) {
     return SafeArea(
       child: Scaffold(
-        backgroundColor: const Color(0xFFfaf9f6),
+        backgroundColor: AppColors.backgroundColor,
         body: Column(
           children: [
-            // Header
+            
             Container(
               decoration: BoxDecoration(
-                border: Border.all(color: const Color(0x80E2E8F0), width: 0.6),
-                color: Colors.white,
+                border: Border.all(color: AppColors.cardBorderGray.withOpacity(0.5), width: 0.6),
+                color: AppColors.white,
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withOpacity(0.10),
+                    color: AppColors.black.withOpacity(0.10),
                     offset: const Offset(0, 1),
                     blurRadius: 2,
                     spreadRadius: -1,
                   ),
                   BoxShadow(
-                    color: Colors.black.withOpacity(0.10),
+                    color: AppColors.black.withOpacity(0.10),
                     offset: const Offset(0, 1),
                     blurRadius: 3,
                     spreadRadius: 0,
@@ -78,7 +75,7 @@ class _NotificationScreenState extends State<NotificationScreen> with TickerProv
                 child: Row(
                   children: [
                     Text(
-                      'Notifications',
+                      AppStrings.notifications.tr(),
                       style: TextStyle(
                         fontWeight: FontWeight.w700,
                         fontSize: 20.sp,
@@ -99,7 +96,7 @@ class _NotificationScreenState extends State<NotificationScreen> with TickerProv
               ),
             ),
 
-            Divider(height: 1.h, color: const Color(0xFFE6E8EC)),
+            Divider(height: 1.h, color: AppColors.cardBorderGray),
 
             Expanded(
               child: Consumer<NotificationProvider>(
@@ -111,96 +108,73 @@ class _NotificationScreenState extends State<NotificationScreen> with TickerProv
                         style: TextStyle(
                           fontWeight: FontWeight.w500,
                           fontSize: 16.sp,
-                          color: const Color(0xFFB1B5C3),
+                          color: AppColors.activityCardTextGray,
                         ),
                       ),
                     );
                   }
 
-                  return AnimatedList(
-                    key: _listKey,
+                  
+                  return ListView.separated(
                     padding: EdgeInsets.only(top: 8.h, bottom: 24.h),
-                    initialItemCount: 0,
-                    itemBuilder: (context, index, animation) {
-                      // Animate notification cards
-                      if (index < _notifications.length) {
-                        final notification = _notifications[index];
+                    itemCount: notificationProvider.notifications.length + 1,
+                    separatorBuilder: (_, __) => SizedBox(height: 6.h),
+                    itemBuilder: (context, index) {
+                      if (index < notificationProvider.notifications.length) {
+                        final notification = notificationProvider.notifications[index];
                         return Padding(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: 12.w,
-                            vertical: 4.h,
-                          ),
-                          child: SlideTransition(
-                            position: Tween<Offset>(
-                              begin: const Offset(1, 1), // right-bottom
-                              end: Offset.zero, // top-left (normal)
-                            ).animate(CurvedAnimation(
-                              parent: animation,
-                              curve: Curves.easeOutBack,
-                            )),
-                            child: _buildNotificationItem(
-                              context,
-                              notification,
-                              notificationProvider,
-                            ),
+                          padding: EdgeInsets.symmetric(horizontal: 12.w),
+                          child: _buildNotificationItem(
+                            context,
+                            notification,
+                            notificationProvider,
                           ),
                         );
                       }
-                      // Animate Clear All button
-                      if (_showClearButton && index == _notifications.length) {
-                        return Padding(
-                          padding: EdgeInsets.fromLTRB(16.w, 30.h, 16.w, 24.h),
-                          child: SlideTransition(
-                            position: Tween<Offset>(
-                              begin: const Offset(1, 1),
-                              end: Offset.zero,
-                            ).animate(CurvedAnimation(
-                              parent: animation,
-                              curve: Curves.easeOutBack,
-                            )),
-                            child: Container(
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(14.r),
-                                border: Border.all(
-                                  color: const Color(0x80E2E8F0),
-                                  width: 1,
+
+                      
+                      return Padding(
+                        padding: EdgeInsets.fromLTRB(16.w, 30.h, 16.w, 24.h),
+                        child: Container(
+                          decoration: BoxDecoration(
+                            color: AppColors.white,
+                            borderRadius: BorderRadius.circular(14.r),
+                            border: Border.all(
+                              color: AppColors.cardBorderGray.withOpacity(0.5),
+                              width: 1,
+                            ),
+                          ),
+                          child: SizedBox(
+                            width: double.infinity,
+                            child: ElevatedButton(
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: AppColors.white,
+                                foregroundColor: AppColors.textSecondary,
+                                padding: EdgeInsets.symmetric(vertical: 14.h),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(14.r),
+                                  side: BorderSide(
+                                    color: AppColors.cardBorderGray.withOpacity(0.8),
+                                    width: 1,
+                                  ),
                                 ),
+                                elevation: 0,
                               ),
-                              child: SizedBox(
-                                width: double.infinity,
-                                child: ElevatedButton(
-                                  style: ElevatedButton.styleFrom(
-                                    backgroundColor: Colors.white,
-                                    foregroundColor: const Color(0xFF777E90),
-                                    padding: EdgeInsets.symmetric(vertical: 14.h),
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(14.r),
-                                      side: BorderSide(
-                                        color: const Color(0xffE2E8F0).withOpacity(0.8),
-                                        width: 1,
-                                      ),
-                                    ),
-                                    elevation: 0,
-                                  ),
-                                  onPressed: () {
-                                    notificationProvider.clearAllNotifications();
-                                  },
-                                  child: Text(
-                                    'Clear All',
-                                    style: TextStyle(
-                                      color: const Color(0xFF777E90),
-                                      fontWeight: FontWeight.w600,
-                                      fontSize: 16.sp,
-                                    ),
-                                  ),
+                              onPressed: () {
+                                notificationProvider.clearAllNotifications();
+                              },
+                              child: Text(
+                                'Clear All',
+                                style: TextStyle(
+                                  color: AppColors.textSecondary,
+                                  fontWeight: FontWeight.w600,
+                                  fontSize: 16.sp,
                                 ),
                               ),
                             ),
                           ),
-                        );
-                      }
-                      return const SizedBox.shrink();
+                        ),
+                      );
                     },
                   );
                 },
@@ -213,9 +187,9 @@ class _NotificationScreenState extends State<NotificationScreen> with TickerProv
   }
 }
 
-// ------------------------------------------
-// Notification Item Widget
-// ------------------------------------------
+
+
+
 Widget _buildNotificationItem(
   BuildContext context,
   NotificationItem notification,
@@ -268,18 +242,18 @@ Widget _buildNotificationItem(
     },
     child: Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.white,
         borderRadius: BorderRadius.circular(16.r),
         border: Border.all(color: const Color(0xFFE6E8EC), width: 1),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.10),
+            color: AppColors.black.withOpacity(0.10),
             offset: const Offset(0, 1),
             blurRadius: 2,
             spreadRadius: -1,
           ),
           BoxShadow(
-            color: Colors.black.withOpacity(0.10),
+            color: AppColors.black.withOpacity(0.10),
             offset: const Offset(0, 1),
             blurRadius: 3,
             spreadRadius: 0,
@@ -320,17 +294,17 @@ Widget _buildNotificationItem(
                         style: TextStyle(
                           fontWeight: FontWeight.w700,
                           fontSize: 15.sp,
-                          color: Color(0xff2D2D2D),
+                          color: AppColors.textDark,
                         ),
                       ),
                     ),
                     SizedBox(width: 8.w),
                     Text(
                       notification.timestamp.tr(),
-                      style: TextStyle(
+                        style: TextStyle(
                         fontWeight: FontWeight.w400,
                         fontSize: 12.sp,
-                        color: const Color(0xFF9CA3AF),
+                        color: AppColors.activityCardTextGray,
                       ),
                     ),
                   ],
@@ -341,7 +315,7 @@ Widget _buildNotificationItem(
                   style: TextStyle(
                     fontWeight: FontWeight.w400,
                     fontSize: 14.sp,
-                    color: const Color(0xFF6B7280),
+                    color: AppColors.textSecondary,
                   ),
                 ),
                 if (notification.type ==
@@ -351,7 +325,7 @@ Widget _buildNotificationItem(
                     children: [
                       Text(
                         'Tap to respond',
-                        style: TextStyle(
+                          style: TextStyle(
                           fontWeight: FontWeight.w600,
                           fontSize: 13.sp,
                           color: const Color(0xFF9757D7),

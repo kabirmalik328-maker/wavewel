@@ -23,9 +23,9 @@ class PlanActionButton extends StatelessWidget {
     final disabled = isCurrent || isComingSoon;
 
     final bg = isCurrent
-        ? const Color(0xFFE5EAF0) // Active Now (grey)
+        ? const Color(0xFFE5EAF0) 
         : (isComingSoon
-            ? accent.withOpacity(0.45) // Coming soon tinted
+            ? accent.withOpacity(0.45) 
             : accent);
 
     final fg = isCurrent ? const Color(0xFF607089) : Colors.white;

@@ -1,6 +1,6 @@
 
 class AppImages {
-  // static const logo = 'assets/images/logo.png';
+  
   static const google="assets/images/google.png";
   static const gbFlag = 'assets/images/gbflag.png';
   static const saFlag = 'assets/images/saflag.png';
@@ -41,5 +41,5 @@ class AppImages {
 
 
 
-  // static const String google = 'assets/images/google.png';
+  
 }

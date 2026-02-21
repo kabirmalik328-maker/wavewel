@@ -1,11 +1,13 @@
 import 'dart:math';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../config/app_routes.dart';
+import 'package:afiawellness/core/utils/app_strings.dart';
 
-/// Supabase service singleton
+
 class SupabaseService {
   static SupabaseService? _instance;
   late final SupabaseClient _client;
@@ -17,7 +19,7 @@ class SupabaseService {
     return _instance!;
   }
 
-  /// Initialize Supabase
+  
   static Future<void> init() async {
     await Supabase.initialize(
       url: 'https://riecxbsnasrfsatbuvfb.supabase.co',
@@ -37,22 +39,22 @@ class SupabaseService {
     });
   }
 
-  /// Get Supabase client
+  
   static SupabaseClient get client => instance._client;
 
-  /// Get auth client
+  
   static GoTrueClient get auth => client.auth;
 
-  /// Get storage client
+  
   static SupabaseStorageClient get storage => client.storage;
 
-  /// Get current user
+  
   static User? get currentUser => auth.currentUser;
 
-  /// Check if user is authenticated
+  
   static bool get isAuthenticated => currentUser != null;
 
-  /// Redirect URL used for OAuth/email verification/password recovery
+  
   static String get authRedirectUrl {
     if (kIsWeb) {
       return '${Uri.base.origin}${AppRoutes.loginCallback}';
@@ -60,13 +62,13 @@ class SupabaseService {
     return 'afiawellness://login-callback';
   }
 
-  /// Sign out
+  
   static Future<void> signOut() async {
     await auth.signOut();
   }
 
-  /// Fetch the profile row for the current user.
-  /// FIX: Removed unreachable `return null` after `return res`.
+  
+  
   static Future<Map<String, dynamic>?> getProfile() async {
     final u = currentUser;
     if (u == null) return null;
@@ -84,7 +86,46 @@ class SupabaseService {
     }
   }
 
-  /// Upsert profile row in 'profiles' table.
+  
+  
+  
+  
+  
+  
+  static Future<String?> getPublicUrlForPath(String? path) async {
+    if (path == null) return null;
+    final trimmed = path.trim();
+    if (trimmed.isEmpty) return null;
+
+    
+    if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
+      return trimmed;
+    }
+
+    try {
+      final parts = trimmed.split('/');
+      String bucket;
+      String filePath;
+
+      if (parts.length >= 2) {
+        bucket = parts.first;
+        filePath = parts.sublist(1).join('/');
+      } else {
+        bucket = 'avatars';
+        filePath = trimmed;
+      }
+
+      final url = storage.from(bucket).getPublicUrl(filePath);
+      if (url == null) return null;
+      
+      return url.toString();
+    } catch (e) {
+      if (kDebugMode) debugPrint('getPublicUrlForPath error: $e');
+      return null;
+    }
+  }
+
+  
   static Future<void> upsertProfile({
     required String id,
     String? fullName,
@@ -95,13 +136,17 @@ class SupabaseService {
     bool? termsAgreed,
     String? termsAgreedAt,
     String? phone,
+    String? age,
+    String? weight,
   }) async {
     final row = <String, dynamic>{'id': id};
 
-    if (fullName != null) row['full_name'] = fullName;
-    if (email != null) row['email'] = email;
+    if (fullName != null) row[AppStrings.fullName.tr()] = fullName;
+    if (email != null) row[AppStrings.email.tr()] = email;
     if (avatarUrl != null) row['avatar_url'] = avatarUrl;
-    if (phone != null) row['phone'] = phone;
+    if (phone != null) row[AppStrings.phone.tr()] = phone;
+    if (age != null) row[AppStrings.age.tr()] = age;
+    if (weight != null) row[AppStrings.weight.tr()] = weight;
     if (biometricEnabled != null) row['biometric_enabled'] = biometricEnabled;
     if (biometricDeviceId != null) row['biometric_device_id'] = biometricDeviceId;
     if (termsAgreed != null) row['terms_agreed'] = termsAgreed;
@@ -114,7 +159,7 @@ class SupabaseService {
     }
   }
 
-  /// Convenience to save biometric preference for current user
+  
   static Future<void> saveBiometricPreference({
     required bool enabled,
     String? biometricDeviceId,
@@ -130,8 +175,8 @@ class SupabaseService {
     );
   }
 
-  /// Ensure the current user's profile has a unique Afia ID. If missing,
-  /// generate one and persist it, then return the updated profile row.
+  
+  
   static Future<Map<String, dynamic>?> ensureAfiaId() async {
     final u = currentUser;
     if (u == null) return null;
@@ -139,13 +184,13 @@ class SupabaseService {
     try {
       if (kDebugMode) debugPrint('ensureAfiaId: starting for user ${u.id}');
       final profile = await getProfile();
-      final current = profile?['afia_id']?.toString();
+      final current = profile?[AppStrings.afiaId.tr()]?.toString();
       if (current != null && current.trim().isNotEmpty) return profile;
 
-      // generate candidate AFIA-<6digits>
+      
       String make() {
         final rnd = Random.secure();
-        final n = rnd.nextInt(900000) + 100000; // 100000-999999
+        final n = rnd.nextInt(900000) + 100000; 
         return 'AFIA-$n';
       }
 
@@ -157,19 +202,19 @@ class SupabaseService {
           final exists = await client
               .from('profiles')
               .select('id')
-              .eq('afia_id', candidate)
+              .eq(AppStrings.afiaId.tr(), candidate)
               .limit(1);
           final conflict = exists is List && exists.isNotEmpty;
           if (!conflict) {
             if (kDebugMode) debugPrint('ensureAfiaId: assigning $candidate to ${u.id}');
-            await client.from('profiles').update({'afia_id': candidate}).eq('id', u.id);
+            await client.from('profiles').update({AppStrings.afiaId.tr(): candidate}).eq('id', u.id);
             final updated = await getProfile();
             if (kDebugMode) debugPrint('ensureAfiaId: assigned, updated profile: $updated');
             return updated;
           }
         } catch (e) {
           if (kDebugMode) debugPrint('Afia ID ensure attempt failed: $e');
-          // If column doesn't exist (SQL error 42703) create a local fallback
+          
           try {
             if (e is PostgrestException && e.code == '42703') {
               if (kDebugMode) debugPrint('ensureAfiaId: profiles.afia_id column missing — saving local Afia ID');

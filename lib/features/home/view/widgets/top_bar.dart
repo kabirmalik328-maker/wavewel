@@ -194,7 +194,7 @@ class TopBar extends StatelessWidget {
                               ),
                             ),
                           ),
-                          // Small green circle with white border (bottom right)
+                          
                           Positioned(
                             bottom: 2,
                             right: 2,

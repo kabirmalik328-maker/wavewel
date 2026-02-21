@@ -5,7 +5,7 @@ import 'app_colors.dart';
 class AppTextStyles {
   static const String fontFamily = 'Inter';
 
-  // Headings
+  
   static TextStyle heading1 = TextStyle(
     fontFamily: fontFamily,
     fontSize: 32.sp,
@@ -43,7 +43,7 @@ class AppTextStyles {
     color: AppColors.textPrimary,
   );
 
-  // Body Text
+  
   static TextStyle bodyLarge = TextStyle(
     fontFamily: fontFamily,
     fontSize: 16.sp,
@@ -65,7 +65,7 @@ class AppTextStyles {
     color: AppColors.textSecondary,
   );
 
-  // Button Text
+  
   static TextStyle button = TextStyle(
     fontFamily: fontFamily,
     fontSize: 18.sp,
@@ -85,7 +85,7 @@ class AppTextStyles {
     fontWeight: FontWeight.normal,
     color: AppColors.textSecondary,
   );
-  // Subtitle Text
+  
   static TextStyle subtitle1 = TextStyle(
     fontFamily: fontFamily,
     fontSize: 16.sp,
@@ -106,7 +106,7 @@ class AppTextStyles {
     color: AppColors.textLight,
   );
 
-  // Caption Text
+  
   static TextStyle caption = TextStyle(
     fontFamily: fontFamily,
     fontSize: 11.sp,
@@ -114,7 +114,7 @@ class AppTextStyles {
     color: AppColors.textLight,
   );
 
-  // Input Field Text
+  
   static TextStyle inputText = TextStyle(
     fontFamily: fontFamily,
     fontSize: 14.sp,
@@ -142,7 +142,7 @@ class AppTextStyles {
     fontWeight: FontWeight.w500,
     color: AppColors.textSecondary,
   );
-  // Link Text
+  
   static TextStyle link = TextStyle(
     fontFamily: fontFamily,
     fontSize: 14.sp,
@@ -157,7 +157,7 @@ class AppTextStyles {
     color: AppColors.primaryGreen,
   );
 
-  // Button Text for existing components
+  
   static TextStyle buttonText = TextStyle(
     fontFamily: fontFamily,
     fontSize: 16.sp,
@@ -165,15 +165,15 @@ class AppTextStyles {
     color: AppColors.white,
   );
 
-  // Screen-specific styles
+  
 
-  // Home Screen
+  
   static TextStyle appBarTitle = heading4.copyWith(color: AppColors.white);
   static TextStyle emailText = bodyMedium.copyWith(
     color: AppColors.textSecondary,
   );
 
-  // Splash Screen
+  
   static TextStyle splashTitle = heading1.copyWith(
     fontSize: 48.sp,
     fontWeight: FontWeight.bold,
@@ -183,7 +183,7 @@ class AppTextStyles {
     color: AppColors.textDark,
   );
 
-  // Loading Screen
+  
   static TextStyle loadingTitle = heading1.copyWith(
     fontSize: 42.sp,
     fontWeight: FontWeight.bold,
@@ -191,7 +191,7 @@ class AppTextStyles {
     fontFamily: fontFamily,
   );
 
-  // Sign In Screen
+  
   static TextStyle signInTitle = heading1.copyWith(
     fontSize: 42.sp,
     fontWeight: FontWeight.bold,
@@ -199,7 +199,7 @@ class AppTextStyles {
     fontFamily: fontFamily,
   );
 
-  // Sign Up Screen
+  
   static TextStyle signUpTitle = heading1.copyWith(
     fontSize: 28.sp,
     fontWeight: FontWeight.bold,
@@ -226,7 +226,7 @@ class AppTextStyles {
     color: AppColors.primaryGreen,
   );
 
-  // Language Selection Screen
+  
   static TextStyle languageCode = bodyMedium.copyWith(
     fontWeight: FontWeight.w600,
   );
@@ -260,12 +260,12 @@ class AppTextStyles {
     fontWeight: FontWeight.w600,
   );
 
-  // Email Verification Screen
+  
   static TextStyle resendText = bodySmall.copyWith(
     color: AppColors.primaryGreen,
   );
 
-  // Home Dashboard Styles
+  
   static TextStyle statusTitle = TextStyle(
     fontFamily: fontFamily,
     fontSize: 12.sp,
@@ -287,7 +287,7 @@ class AppTextStyles {
     color: AppColors.textSecondary,
   );
 
-  // Status Card Title Styles (with specific colors)
+  
   static TextStyle statusCardTitleGreen = TextStyle(
     fontFamily: fontFamily,
     fontSize: 14.sp,
@@ -389,7 +389,7 @@ class AppTextStyles {
     color: AppColors.stableGreenc,
   );
 
-  // Card Text Styles
+  
   static TextStyle cardTitle = TextStyle(
     fontFamily: fontFamily,
     fontSize: 14.sp,
@@ -427,7 +427,7 @@ class AppTextStyles {
     height: 1.0,
   );
 
-  // Drawer and Screen Text Styles
+  
   static TextStyle drawerTitle = TextStyle(
     fontFamily: fontFamily,
     fontSize: 20.sp,

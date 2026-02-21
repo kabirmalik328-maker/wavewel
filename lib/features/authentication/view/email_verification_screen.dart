@@ -156,11 +156,11 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
     verificationProvider.setResending(true);
 
     try {
-      // Try to resend from current user email first, else pending email (stored)
+      
       final email =
           SupabaseService.auth.currentUser?.email ?? authProvider.user?.email;
 
-      // If still null, we can only show failure (or you can read pending_email from storage)
+      
       if (email == null) {
         throw Exception('No email found to resend verification.');
       }
@@ -192,9 +192,9 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
     }
   }
 
-  /// Main fix:
-  /// - verified detect hote hi Home par auto navigate (no blank / no waiting)
-  /// - email/password signup case me pending credentials se signInPending try
+  
+  
+  
   Future<void> _checkVerification({bool forceSnackIfNotVerified = false}) async {
     try {
       await SupabaseService.auth.refreshSession();
@@ -206,7 +206,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
 
       final authProvider = Provider.of<AuthProvider>(context, listen: false);
 
-      // If not present or not verified, try pending sign-in (email/password flow)
+      
       if (current == null || current.emailConfirmedAt == null) {
         debugPrint('Attempting signInPending...');
         await authProvider.signInPending();
@@ -218,7 +218,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
         );
       }
 
-      // ✅ If verified => go home immediately
+      
       if (current != null && current.emailConfirmedAt != null) {
         _pollTimer?.cancel();
         if (!mounted) return;

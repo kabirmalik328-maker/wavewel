@@ -11,7 +11,7 @@ class ProfileOptionTile extends StatelessWidget {
   final String subtitle;
   final VoidCallback onTap;
 
-  // optional: to style logout tile etc.
+  
   final Color? borderColor;
   final double borderWidth;
   final Color? chevronColor;
@@ -35,7 +35,7 @@ class ProfileOptionTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Determine if this is an account settings or logout tile by icon color
+    
     final bool isAccountOrLogout = iconColor == AppColors.primaryBlue || iconColor == AppColors.error;
 
     return Padding(
@@ -54,7 +54,7 @@ class ProfileOptionTile extends StatelessWidget {
                   ? Border.all(color: borderColor!, width: borderWidth)
                   : null,
               boxShadow: [
-                // similar soft card shadow
+                
                 BoxShadow(
                   color: Colors.black.withOpacity(0.06),
                   blurRadius: 24,
@@ -64,7 +64,7 @@ class ProfileOptionTile extends StatelessWidget {
             ),
             child: Row(
               children: [
-                // Left icon badge (with its own shadow like image)
+                
                 Container(
                   width: 58.w,
                   height: 58.w,
@@ -74,13 +74,13 @@ class ProfileOptionTile extends StatelessWidget {
                     boxShadow: isAccountOrLogout
                         ? const [
                             BoxShadow(
-                              color: Color(0x1A000000), // 10% black
+                              color: Color(0x1A000000), 
                               offset: Offset(0, 1),
                               blurRadius: 2,
                               spreadRadius: -1,
                             ),
                             BoxShadow(
-                              color: Color(0x1A000000), // 10% black
+                              color: Color(0x1A000000), 
                               offset: Offset(0, 1),
                               blurRadius: 3,
                               spreadRadius: 0,

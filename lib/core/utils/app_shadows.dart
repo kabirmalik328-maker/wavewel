@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'app_colors.dart';
 
-/// Centralized shadow definitions for consistent styling across the app
+
 class AppShadows {
-  // Two-layer shadow used for buttons and cards
+  
   static List<BoxShadow> get layeredShadow => [
     BoxShadow(
       color: AppColors.shadowColor,
@@ -19,7 +19,7 @@ class AppShadows {
     ),
   ];
 
-  // Sign-in button shadow
+  
   static List<BoxShadow> get signInShadow => [
     BoxShadow(
       color: AppColors.signInShadow.withOpacity(0.1),
@@ -35,7 +35,7 @@ class AppShadows {
     ),
   ];
 
-  // Biometric button shadow
+  
   static List<BoxShadow> get biometricShadow => [
     BoxShadow(
       color: AppColors.biometricShadow.withOpacity(0.1),
@@ -51,7 +51,7 @@ class AppShadows {
     ),
   ];
 
-  // Card shadow
+  
   static List<BoxShadow> get cardShadow => [
     BoxShadow(
       color: AppColors.cardShadow,

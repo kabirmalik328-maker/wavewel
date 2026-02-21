@@ -1,9 +1,11 @@
 import 'dart:async';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
 import '../../../core/services/supabase_service.dart';
 import '../../../core/services/sahha_service.dart';
 import '../model/family_member.dart';
 import '../model/activity_metric.dart';
+import 'package:afiawellness/core/utils/app_strings.dart';
 
 class HomeProvider extends ChangeNotifier {
   HomeProvider() {
@@ -15,7 +17,7 @@ class HomeProvider extends ChangeNotifier {
 
   StreamSubscription<void>? _sahhaSavedSub;
 
-  // ─── DATA VERSION ─────────────────────────────
+  
   int _dataVersion = 0;
   int get dataVersion => _dataVersion;
 
@@ -24,7 +26,7 @@ class HomeProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  // ─── INIT ─────────────────────────────
+  
   Future<void> _init() async {
     await checkSahhaTables();
     await debugPrintDatabaseContents();
@@ -32,7 +34,7 @@ class HomeProvider extends ChangeNotifier {
     await loadFamilyMembers();
   }
 
-  // ─── BOTTOM NAV ─────────────────────────────
+  
   int _selectedBottomNavIndex = 1;
   int get selectedBottomNavIndex => _selectedBottomNavIndex;
 
@@ -41,14 +43,14 @@ class HomeProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  // ─── HEALTH SCORE ─────────────────────────────
+  
   double _healthScore = 0;
   String _healthScoreLabel = 'Loading...';
 
   double get healthScore => _healthScore;
   String get healthScoreLabel => _healthScoreLabel;
 
-  // ─── WELLNESS TREND ─────────────────────────────
+  
   final List<double> _wellnessChartData = [];
   List<double> get wellnessChartData => _wellnessChartData;
 
@@ -57,16 +59,16 @@ class HomeProvider extends ChangeNotifier {
     return '${_wellnessChartData.last.toStringAsFixed(0)}%';
   }
 
-  // ─── ACTIVITY METRICS ─────────────────────────────
+  
   final List<ActivityMetric> _activityMetrics = [
-    ActivityMetric(label: 'Steps', value: '--', unit: '/10k', iconType: 'steps'),
-    ActivityMetric(label: 'Sleep', value: '--', unit: '/8h', iconType: 'sleep'),
-    ActivityMetric(label: 'Heart Rate', value: '--', unit: 'bpm', iconType: 'heart_rate'),
-    ActivityMetric(label: 'Calories', value: '--', unit: '/2.2k', iconType: 'calories'),
+    ActivityMetric(label: AppStrings.steps.tr(), value: '--', unit: '/10k', iconType: AppStrings.steps.tr()),
+    ActivityMetric(label: AppStrings.sleep.tr(), value: '--', unit: '/8h', iconType: AppStrings.sleep.tr()),
+    ActivityMetric(label: 'Heart Rate', value: '--', unit: 'bpm', iconType: AppStrings.heartRate.tr()),
+    ActivityMetric(label: AppStrings.calories.tr(), value: '--', unit: '/2.2k', iconType: AppStrings.calories.tr()),
   ];
   List<ActivityMetric> get activityMetrics => _activityMetrics;
 
-  // ─── FAMILY MEMBERS ─────────────────────────────
+  
   final List<FamilyMember> _familyMembers = [];
   List<FamilyMember> get familyMembers => _familyMembers;
 
@@ -77,7 +79,7 @@ class HomeProvider extends ChangeNotifier {
     _incrementDataVersion();
   }
 
-  // ─── SAHHA TABLE CHECK ─────────────────────────────
+  
   bool _sahhaTablesMissing = false;
   List<String> _missingSahhaTables = [];
 
@@ -101,7 +103,7 @@ class HomeProvider extends ChangeNotifier {
 
   void clearSahhaMissing() => _setMissingSahhaTables([]);
 
-  // ─── FETCHING STATE ─────────────────────────────
+  
   bool _isFetchingSahha = false;
   bool get isFetchingSahha => _isFetchingSahha;
 
@@ -110,7 +112,7 @@ class HomeProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  // ─── DEBUG DATABASE CONTENTS ─────────────────────────────
+  
   Future<void> debugPrintDatabaseContents() async {
     final user = SupabaseService.client.auth.currentUser;
     if (user == null) return;
@@ -148,7 +150,7 @@ class HomeProvider extends ChangeNotifier {
     }
   }
 
-  // ─── LOAD FAMILY MEMBERS ─────────────────────────────
+  
   Future<void> loadFamilyMembers() async {
     final user = SupabaseService.client.auth.currentUser;
     if (user == null) return;
@@ -157,22 +159,55 @@ class HomeProvider extends ChangeNotifier {
       final response = await SupabaseService.client
           .from('family_members')
           .select()
-          .eq('user_id', user.id);
+          .eq('user_id', user.id)
+          .eq('is_active', true)
+          .order('created_at', ascending: false);
 
-      if (response is List) {
-        setFamilyMembers(response.map((e) => FamilyMember.fromJson(e)).toList());
+      if (response is! List) return;
+
+      
+      final rows = response.map((e) => Map<String, dynamic>.from(e as Map)).toList();
+
+      
+      final members = rows.map(FamilyMember.fromJson).toList();
+
+      
+      final resolvedMembers = await Future.wait(members.map((m) async {
+        final av = m.avatarUrl;
+        if (av == null || av.trim().isEmpty) return m;
+
+        
+        if (av.startsWith('http://') || av.startsWith('https://')) {
+          return m;
+        }
+
+        try {
+          final publicUrl = await SupabaseService.getPublicUrlForPath(av);
+          if (publicUrl != null && publicUrl.isNotEmpty) {
+            return m.copyWith(avatarUrl: publicUrl);
+          }
+        } catch (e) {
+          if (kDebugMode) debugPrint('Avatar resolve failed for $av: $e');
+        }
+
+        return m;
+      }));
+
+      setFamilyMembers(resolvedMembers);
+    } catch (e, st) {
+      if (kDebugMode) {
+        debugPrint('Failed to load family members: $e');
+        debugPrintStack(stackTrace: st);
       }
-    } catch (e) {
-      if (kDebugMode) debugPrint('Failed to load family members: $e');
     }
   }
 
-  // ─── HELPERS ─────────────────────────────
+  
   void _setHealthLabelFromScore(double score) {
     if (score >= 80) {
       _healthScoreLabel = 'Excellent';
     } else if (score >= 65) {
-      _healthScoreLabel = 'Good';
+      _healthScoreLabel = AppStrings.good.tr();
     } else if (score >= 40) {
       _healthScoreLabel = 'Fair';
     } else if (score > 0) {
@@ -182,7 +217,7 @@ class HomeProvider extends ChangeNotifier {
     }
   }
 
-  // ─── LOAD SAHHA DATA ─────────────────────────────
+  
   Future<void> loadSahhaData() async {
     final user = SupabaseService.client.auth.currentUser;
     if (user == null) return;
@@ -190,9 +225,13 @@ class HomeProvider extends ChangeNotifier {
     try {
       setFetchingSahha(true);
 
-      // 1) SCORE
-      const preferredTypes = <String>[
-        'overall', 'wellbeing', 'readiness', 'mental_wellbeing', 'sleep', 'activity',
+      final preferredTypes = <String>[
+        'overall',
+        'wellbeing',
+        'readiness',
+        'mental_wellbeing',
+        AppStrings.sleep.tr(),
+        'activity',
       ];
 
       Map<String, dynamic>? scoreRow;
@@ -227,7 +266,6 @@ class HomeProvider extends ChangeNotifier {
         _healthScoreLabel = 'No Data';
       }
 
-      // 2) CHART DATA
       _wellnessChartData.clear();
 
       final scoreHistory = await SupabaseService.client
@@ -244,7 +282,6 @@ class HomeProvider extends ChangeNotifier {
         }
       }
 
-      // Placeholder chart so widget doesn't break before first fetch
       if (_wellnessChartData.isEmpty) {
         final base = _healthScore > 0 ? _healthScore : 50;
         _wellnessChartData.addAll(
@@ -253,7 +290,6 @@ class HomeProvider extends ChangeNotifier {
         );
       }
 
-      // 3) BIOMARKER METRICS
       final biomarkerRows = await SupabaseService.client
           .from('sahha_biomarkers')
           .select('biomarker_type, value, observed_at')
@@ -280,9 +316,9 @@ class HomeProvider extends ChangeNotifier {
             String formatted;
             if (label == 'Heart Rate') {
               formatted = value.round().toString();
-            } else if (label == 'Sleep') {
+            } else if (label == AppStrings.sleep.tr()) {
               formatted = (value > 100 ? (value / 60.0) : value).toStringAsFixed(1);
-            } else if (label == 'Steps' || label == 'Calories') {
+            } else if (label == AppStrings.steps.tr() || label == 'Calories') {
               formatted = value >= 1000
                   ? '${(value / 1000).toStringAsFixed(1)}k'
                   : value.round().toString();
@@ -300,10 +336,10 @@ class HomeProvider extends ChangeNotifier {
           }
         }
 
-        updateMetric('Steps', ['steps']);
-        updateMetric('Sleep', ['sleep_duration', 'sleep_in_bed_duration']);
+        updateMetric(AppStrings.steps.tr(), [AppStrings.steps.tr()]);
+        updateMetric(AppStrings.sleep.tr(), ['sleep_duration', 'sleep_in_bed_duration']);
         updateMetric('Heart Rate', ['heart_rate_resting', 'heart_rate_sleep']);
-        updateMetric('Calories', ['active_energy_burned', 'total_energy_burned']);
+        updateMetric(AppStrings.calories.tr(), ['active_energy_burned', 'total_energy_burned']);
       }
 
       _incrementDataVersion();
@@ -323,6 +359,27 @@ class HomeProvider extends ChangeNotifier {
   @override
   void dispose() {
     _sahhaSavedSub?.cancel();
+    try {
+      _notificationProvider?.removeListener(_onNotificationChanged);
+    } catch (_) {}
     super.dispose();
+  }
+
+  
+  dynamic _notificationProvider;
+
+  void attachNotificationProvider(dynamic provider) {
+    if (_notificationProvider == provider) return;
+    try {
+      _notificationProvider?.removeListener(_onNotificationChanged);
+    } catch (_) {}
+    _notificationProvider = provider;
+    try {
+      _notificationProvider?.addListener(_onNotificationChanged);
+    } catch (_) {}
+  }
+
+  void _onNotificationChanged() {
+    loadFamilyMembers();
   }
 }

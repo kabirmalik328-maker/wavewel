@@ -4,7 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 class BiometricProvider extends ChangeNotifier {
-  // ─── Storage Keys ─────────────────────────────────────────────────────────────
+  
   static const _keyEnabled      = 'biometric_enabled';
   static const _keySavedEmail   = 'saved_email';
   static const _keySavedAccess  = 'saved_access_token';
@@ -13,7 +13,7 @@ class BiometricProvider extends ChangeNotifier {
 
   final FlutterSecureStorage _storage = const FlutterSecureStorage();
 
-  // ─── State ────────────────────────────────────────────────────────────────────
+  
   bool _enabled             = false;
   bool _isLoading           = false;
   bool _hasStoredCredentials = false;
@@ -26,7 +26,7 @@ class BiometricProvider extends ChangeNotifier {
     _load();
   }
 
-  // ─── Init ─────────────────────────────────────────────────────────────────────
+  
   Future<void> _load() async {
     final v = await _storage.read(key: _keyEnabled);
     _enabled              = v == 'true';
@@ -39,13 +39,13 @@ class BiometricProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  // ─── Loading ──────────────────────────────────────────────────────────────────
+  
   void setLoading(bool v) {
     _isLoading = v;
     notifyListeners();
   }
 
-  // ─── Device ID ────────────────────────────────────────────────────────────────
+  
   String _randomString(int length) {
     const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
     final r = Random.secure();
@@ -66,7 +66,7 @@ class BiometricProvider extends ChangeNotifier {
     return v.trim();
   }
 
-  // ─── Token Validation ─────────────────────────────────────────────────────────
+  
   bool isValidToken(String? token) {
     if (token == null || token.trim().isEmpty) return false;
     return token.trim().length >= 20;
@@ -74,7 +74,7 @@ class BiometricProvider extends ChangeNotifier {
 
   bool _isJwt(String token) => token.split('.').length == 3;
 
-  // ─── Enable / Disable ─────────────────────────────────────────────────────────
+  
   Future<void> setEnabled(bool value) async {
     _enabled = value;
     notifyListeners();
@@ -106,7 +106,7 @@ class BiometricProvider extends ChangeNotifier {
     }
   }
 
-  // ─── Save / Load Credentials ─────────────────────────────────────────────────
+  
   Future<void> saveCredentials({
     required String email,
     String? accessToken,
@@ -125,10 +125,10 @@ class BiometricProvider extends ChangeNotifier {
     final rt = refreshToken?.trim();
     final at = accessToken?.trim();
 
-    // Pick the best restore token:
-    // 1. Real refresh token (non-JWT, >=20 chars)
-    // 2. Access token JWT (Google OAuth, >=100 chars)
-    // 3. Any refresh token >=20 chars as last resort
+    
+    
+    
+    
     String? tokenToSave;
     if (rt != null && rt.length >= 20 && !_isJwt(rt)) {
       tokenToSave = rt;
@@ -231,7 +231,7 @@ class BiometricProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  // ─── Debug ────────────────────────────────────────────────────────────────────
+  
   Future<void> debugPrintStored() async {
     final e  = await _storage.read(key: _keySavedEmail);
     final at = await _storage.read(key: _keySavedAccess);

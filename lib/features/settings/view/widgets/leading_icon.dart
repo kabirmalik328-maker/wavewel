@@ -3,7 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 class LeadingIcon extends StatelessWidget {
-  final String svgAsset; // path to your SVG
+  final String svgAsset; 
   final Color bg;
 
   const LeadingIcon({
@@ -21,7 +21,7 @@ class LeadingIcon extends StatelessWidget {
         color: bg,
         borderRadius: BorderRadius.circular(14.r),
       ),
-      padding: EdgeInsets.all(12.w), // optional, to center the SVG nicely
+      padding: EdgeInsets.all(12.w), 
       child: SvgPicture.asset(
         svgAsset,
         fit: BoxFit.contain,

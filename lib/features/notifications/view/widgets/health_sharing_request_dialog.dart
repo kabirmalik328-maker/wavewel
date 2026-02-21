@@ -8,6 +8,7 @@ import '../../../../core/utils/app_text_styles.dart';
 import '../../../../core/utils/app_strings.dart';
 import '../../../../core/utils/app_icons.dart';
 import '../../viewmodel/notification_provider.dart';
+import '../../../../features/home/viewmodel/home_provider.dart';
 
 class HealthSharingRequestDialog extends StatelessWidget {
   const HealthSharingRequestDialog({super.key});
@@ -27,17 +28,17 @@ class HealthSharingRequestDialog extends StatelessWidget {
           return ClipRRect(
             borderRadius: BorderRadius.circular(22.r),
             child: Container(
-              color: Colors.white,
+              color: AppColors.white,
               child: Stack(
                 children: [
-                  // ================== TOP MINT HEADER ==================
+                  
                   Container(
                     height: 190.h,
                     width: double.infinity,
-                    color: const Color(0xFFEFFBF6),
+                    color: AppColors.statusGreenGradientStart,
                   ),
 
-                  // ================== MAIN CONTENT ==================
+                  
                   SingleChildScrollView(
                     child: Padding(
                       padding: EdgeInsets.fromLTRB(18.w, 18.h, 18.w, 18.h),
@@ -46,30 +47,30 @@ class HealthSharingRequestDialog extends StatelessWidget {
                         children: [
                           SizedBox(height: 26.h),
 
-                          // Shield Icon (white circle with shadow)
+                          
                           Container(
                             width: 64.w,
                             height: 52.w,
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(30.w),
 
-                              // ✅ white ring
+                              
                               border: Border.all(
-                                color: Colors.white,
+                                color: AppColors.white,
                                 width: 3.59,
                               ),
 
-                              // ✅ gradient background
+                              
                               gradient: const LinearGradient(
                                 begin: Alignment.topCenter,
                                 end: Alignment.bottomCenter,
                                 colors: [Color(0xffed0fae5), Color(0xFFCBFBF1)],
                               ),
 
-                              // ✅ soft shadow (same as image)
+                              
                               boxShadow: [
                                 BoxShadow(
-                                  color: Colors.black.withOpacity(0.10),
+                                  color: AppColors.black.withOpacity(0.10),
                                   blurRadius: 16,
                                   offset: const Offset(0, 6),
                                 ),
@@ -78,7 +79,7 @@ class HealthSharingRequestDialog extends StatelessWidget {
                             child: Center(
                               child: Icon(
                                 AppIcons.shieldIcon,
-                                color: const Color(0xFF009966), // stable green
+                                color: const Color(0xFF009966), 
                                 size: 34.sp,
                               ),
                             ),
@@ -86,7 +87,7 @@ class HealthSharingRequestDialog extends StatelessWidget {
 
                           SizedBox(height: 18.h),
 
-                          // Title
+                          
                           Text(
                             AppStrings.healthDataSharingRequest.tr(),
                             textAlign: TextAlign.center,
@@ -94,19 +95,19 @@ class HealthSharingRequestDialog extends StatelessWidget {
                               fontSize: 24.sp,
                               fontWeight: FontWeight.w700,
                               fontFamily: AppTextStyles.fontFamily,
-                              color: const Color(0xFF2D2D2D),
+                              color: AppColors.textDark,
                             ),
                           ),
 
                           SizedBox(height: 8.h),
 
-                          // Subtitle
+                          
                           Text(
                             AppStrings.reviewAndRespond.tr(),
                             textAlign: TextAlign.center,
                             style: AppTextStyles.bodyMedium.copyWith(
                               fontSize: 14.sp,
-                              color: const Color(0xFF6B7280),
+                              color: AppColors.textSecondary,
                               fontFamily: AppTextStyles.fontFamily,
                               fontWeight: FontWeight.w400,
                             ),
@@ -114,14 +115,14 @@ class HealthSharingRequestDialog extends StatelessWidget {
 
                           SizedBox(height: 30.h),
 
-                          // ================== USER CARD ==================
+                          
                           Container(
                             padding: EdgeInsets.all(14.w),
                             decoration: BoxDecoration(
-                              color: Color(0xffF8FAFC),
+                              color: AppColors.backgroundLight,
                               borderRadius: BorderRadius.circular(16.r),
                               border: Border.all(
-                                color: const Color(0xFFE2E8F0).withOpacity(0.5),
+                                color: AppColors.cardBorderGray.withOpacity(0.5),
                                 width: 1,
                               ),
                             ),
@@ -129,7 +130,7 @@ class HealthSharingRequestDialog extends StatelessWidget {
                               children: [
                                 Row(
                                   children: [
-                                    // Avatar
+                                    
                                     Container(
                                       width: 56.w,
                                       height: 56.w,
@@ -137,9 +138,9 @@ class HealthSharingRequestDialog extends StatelessWidget {
                                         shape: BoxShape.circle,
                                         color: const Color(
                                           0xFFDCE9FF,
-                                        ), // light blue bg
+                                        ), 
                                         border: Border.all(
-                                          color: Colors.white, // white ring
+                                          color: Colors.white, 
                                           width: 1.8,
                                         ),
                                         boxShadow: [
@@ -169,7 +170,7 @@ class HealthSharingRequestDialog extends StatelessWidget {
                                           style: TextStyle(
                                             color: const Color(
                                               0xFF1D4ED8,
-                                            ), // deep blue text
+                                            ), 
                                             fontSize: 22.sp,
                                             fontWeight: FontWeight.w800,
                                           ),
@@ -222,12 +223,12 @@ class HealthSharingRequestDialog extends StatelessWidget {
                                 Divider(
                                   height: 1,
                                   thickness: 1,
-                                  color: const Color(0xFFE5E7EB),
+                                  color: AppColors.cardBorderGray,
                                 ),
 
                                 SizedBox(height: 12.h),
 
-                                // Relationship row inside card
+                                
                                 Row(
                                   children: [
                                     Text(
@@ -257,7 +258,7 @@ class HealthSharingRequestDialog extends StatelessWidget {
 
                           SizedBox(height: 18.h),
 
-                          // ================== PERMISSIONS ==================
+                          
                           Align(
                             alignment: Alignment.centerLeft,
                             child: Text(
@@ -283,12 +284,12 @@ class HealthSharingRequestDialog extends StatelessWidget {
                                     width: 22.w,
                                     height: 22.w,
                                     decoration: BoxDecoration(
-                                      color: const Color(0xFFD0FAE5),
+                                      color: AppColors.lightGreenBackground,
                                       shape: BoxShape.circle,
                                     ),
                                     child: Icon(
                                       AppIcons.checkIcon,
-                                      color: Color(0xff009966),
+                                      color: AppColors.globeIconGreen,
                                       size: 16.sp,
                                     ),
                                   ),
@@ -311,14 +312,14 @@ class HealthSharingRequestDialog extends StatelessWidget {
 
                           SizedBox(height: 14.h),
 
-                          // ================== PRIVACY NOTE ==================
+                          
                           Container(
                             padding: EdgeInsets.all(12.w),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFFFFBEB).withOpacity(0.5),
+                              color: AppColors.statusOrangeGradientStart.withOpacity(0.5),
                               borderRadius: BorderRadius.circular(12.r),
                               border: Border.all(
-                                color: const Color(0xFFFEE685).withOpacity(0.5),
+                                color: AppColors.statusOrangeBorder.withOpacity(0.5),
                                 width: 1,
                               ),
                             ),
@@ -327,7 +328,7 @@ class HealthSharingRequestDialog extends StatelessWidget {
                               children: [
                                 Icon(
                                   AppIcons.infoOutline,
-                                  color: const Color(0xFFF59E0B),
+                                  color: AppColors.warning,
                                   size: 18.sp,
                                 ),
                                 SizedBox(width: 10.w),
@@ -349,7 +350,7 @@ class HealthSharingRequestDialog extends StatelessWidget {
 
                           SizedBox(height: 18.h),
 
-                          // ================== BUTTONS ==================
+                          
                           Row(
                             children: [
                               Expanded(
@@ -360,12 +361,12 @@ class HealthSharingRequestDialog extends StatelessWidget {
                                     );
                                     Navigator.pop(context);
                                   },
-                                  style: OutlinedButton.styleFrom(
-                                    side: const BorderSide(
-                                      color: Color(0xFFE2E8F0),
+                                    style: OutlinedButton.styleFrom(
+                                    side: BorderSide(
+                                      color: AppColors.cardBorderGray,
                                       width: 1,
                                     ),
-                                    backgroundColor: Colors.white,
+                                    backgroundColor: AppColors.white,
                                     shape: RoundedRectangleBorder(
                                       borderRadius: BorderRadius.circular(14.r),
                                     ),
@@ -378,14 +379,14 @@ class HealthSharingRequestDialog extends StatelessWidget {
                                     children: [
                                       Icon(
                                         AppIcons.close,
-                                        color: const Color(0xFF6B7280),
+                                        color: AppColors.textSecondary,
                                         size: 18.sp,
                                       ),
                                       SizedBox(width: 8.w),
                                       Text(
                                         AppStrings.decline.tr(),
                                         style: AppTextStyles.bodyLarge.copyWith(
-                                          color: const Color(0xFF6B7280),
+                                          color: AppColors.textSecondary,
                                           fontWeight: FontWeight.w700,
                                           fontSize: 14.sp,
                                         ),
@@ -396,40 +397,40 @@ class HealthSharingRequestDialog extends StatelessWidget {
                               ),
                               SizedBox(width: 12.w),
 
-                              // Gradient Accept Button
+                              
                               Expanded(
                                 child: GestureDetector(
-                                  onTap: () {
-                                    notificationProvider.acceptSharingRequest(
-                                      request.id,
-                                    );
-                                    Navigator.pop(context);
+                                  onTap: () async {
+                                      await notificationProvider.acceptSharingRequest(
+                                        request.id,
+                                      );
 
-                                    ScaffoldMessenger.of(
-                                      parentContext,
-                                    ).showSnackBar(
-                                      SnackBar(
-                                        content: Text(
-                                          AppStrings.healthSharingAccepted.tr(),
+                                      
+                                      try {
+                                        final homeProv = Provider.of<HomeProvider>(parentContext, listen: false);
+                                        await homeProv.loadFamilyMembers();
+                                      } catch (_) {}
+
+                                      Navigator.pop(context);
+
+                                      ScaffoldMessenger.of(
+                                        parentContext,
+                                      ).showSnackBar(
+                                        SnackBar(
+                                          content: Text(
+                                            AppStrings.healthSharingAccepted.tr(),
+                                          ),
+                                          backgroundColor: AppColors.stableGreen,
                                         ),
-                                        backgroundColor: AppColors.stableGreen,
-                                      ),
-                                    );
-                                  },
+                                      );
+                                    },
                                   child: Container(
                                     padding: EdgeInsets.symmetric(
                                       vertical: 14.h,
                                     ),
                                     decoration: BoxDecoration(
                                       borderRadius: BorderRadius.circular(14.r),
-                                      gradient: const LinearGradient(
-                                        begin: Alignment.centerLeft,
-                                        end: Alignment.centerRight,
-                                        colors: [
-                                          Color(0xFF27AE60),
-                                          Color(0xFF2D9CDB),
-                                        ],
-                                      ),
+                                      gradient: AppColors.signInGradient,
                                     ),
                                     child: Row(
                                       mainAxisAlignment:
@@ -437,7 +438,7 @@ class HealthSharingRequestDialog extends StatelessWidget {
                                       children: [
                                         Icon(
                                           AppIcons.checkIcon,
-                                          color: Colors.white,
+                                          color: AppColors.white,
                                           size: 18.sp,
                                         ),
                                         SizedBox(width: 8.w),
@@ -445,7 +446,7 @@ class HealthSharingRequestDialog extends StatelessWidget {
                                           AppStrings.accept.tr(),
                                           style: AppTextStyles.bodyLarge
                                               .copyWith(
-                                                color: Colors.white,
+                                                color: AppColors.white,
                                                 fontWeight: FontWeight.w800,
                                                 fontSize: 14.sp,
                                               ),
@@ -464,7 +465,7 @@ class HealthSharingRequestDialog extends StatelessWidget {
                     ),
                   ),
 
-                  // ================== CLOSE ICON TOP RIGHT ==================
+                  
                   Positioned(
                     top: 8.h,
                     right: 8.w,
@@ -472,7 +473,7 @@ class HealthSharingRequestDialog extends StatelessWidget {
                       icon: Icon(
                         AppIcons.close,
                         size: 22.sp,
-                        color: const Color(0xFF9CA3AF),
+                        color: AppColors.activityCardTextGray,
                       ),
                       onPressed: () {
                         notificationProvider.clearSharingRequest();

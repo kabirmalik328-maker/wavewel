@@ -73,7 +73,7 @@ class AfiaPlanCard extends StatelessWidget {
             children: [
               PlanTopRow(
                 accent: theme.accent,
-                iconBgColor: _getPlanIconBg(type), // ✅ new
+                iconBgColor: _getPlanIconBg(type), 
                 imagePath: _getPlanImagePath(type),
                 title: title,
                 description: description,
@@ -81,7 +81,7 @@ class AfiaPlanCard extends StatelessWidget {
 
               SizedBox(height: 12.h),
 
-              // Price visible only for current/basic (as image)
+              
               if (!isComingSoon)
                 Text(
                   price,
@@ -100,13 +100,13 @@ class AfiaPlanCard extends StatelessWidget {
                 height: 22.h,
               ),
 
-              // features
+              
               Stack(
                 clipBehavior: Clip.none,
                 children: [
                   PlanFeatureList(accent: theme.accent, features: features),
 
-                  // Coming soon pill overlay (image-like)
+                  
                   if (isComingSoon)
                     Positioned(
                       top: 46.h,
@@ -134,7 +134,7 @@ class AfiaPlanCard extends StatelessWidget {
 
         if (isCurrent) CurrentPlanBadge(accent: theme.accent),
 
-        // Note: comingSoon pill is already inside, to match screenshot placement
+        
       ],
     );
   }
@@ -157,13 +157,13 @@ class AfiaPlanCard extends StatelessWidget {
   Color _getPlanIconBg(AfiaPlanType type) {
     switch (type) {
       case AfiaPlanType.basic:
-        return const Color(0x1A27AE60); // light orange
+        return const Color(0x1A27AE60); 
       case AfiaPlanType.sport:
-        return const Color(0x1AFFB37A); // light blue
+        return const Color(0x1AFFB37A); 
       case AfiaPlanType.family:
-        return const Color(0x1AFF9CB1); // light pink
+        return const Color(0x1AFF9CB1); 
       case AfiaPlanType.premium:
-        return const Color(0x1ACDB8FF); // light green
+        return const Color(0x1ACDB8FF); 
     }
   }
 }

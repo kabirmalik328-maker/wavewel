@@ -11,7 +11,9 @@ import '../../../../core/utils/app_images.dart';
 
 class HomeBottomNavBar extends StatelessWidget {
   final HomeProvider provider;
-  const HomeBottomNavBar({super.key, required this.provider});
+  final ValueChanged<int>? onIndexChanged;
+
+  const HomeBottomNavBar({super.key, required this.provider, this.onIndexChanged});
 
   @override
   Widget build(BuildContext context) {
@@ -33,7 +35,7 @@ class HomeBottomNavBar extends StatelessWidget {
               ),
               child: Row(
                 children: [
-                  // Profile
+                  
                   Expanded(
                     child: _NavItem(
                       selected: selectedIndex == 0,
@@ -41,14 +43,26 @@ class HomeBottomNavBar extends StatelessWidget {
                       svgPath: AppImages.pers,
                       labelSize: 12.sp,
                       labelWeight: FontWeight.w400,
-                      onTap: () => provider.updateBottomNavIndex(0),
+                      onTap: () {
+                        if (onIndexChanged != null) {
+                          onIndexChanged!(0);
+                        } else {
+                          provider.updateBottomNavIndex(0);
+                        }
+                      },
                     ),
                   ),
 
-                  // Home center text
+                  
                   Expanded(
                     child: GestureDetector(
-                      onTap: () => provider.updateBottomNavIndex(1),
+                      onTap: () {
+                        if (onIndexChanged != null) {
+                          onIndexChanged!(1);
+                        } else {
+                          provider.updateBottomNavIndex(1);
+                        }
+                      },
                       child: Padding(
                         padding: EdgeInsets.only(top: 10.h),
                         child: Column(
@@ -69,7 +83,7 @@ class HomeBottomNavBar extends StatelessWidget {
                     ),
                   ),
 
-                  // Exercise
+                  
                   Expanded(
                     child: _NavItem(
                       selected: selectedIndex == 2,
@@ -77,19 +91,31 @@ class HomeBottomNavBar extends StatelessWidget {
                       svgPath: AppImages.exercise,
                       labelSize: 12.sp,
                       labelWeight: FontWeight.w400,
-                      onTap: () => provider.updateBottomNavIndex(2),
+                      onTap: () {
+                        if (onIndexChanged != null) {
+                          onIndexChanged!(2);
+                        } else {
+                          provider.updateBottomNavIndex(2);
+                        }
+                      },
                     ),
                   ),
                 ],
               ),
             ),
 
-            // Floating center Home button
+            
             Positioned(
               bottom: 44.h,
-              child: GestureDetector(
+                child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
-                onTap: () => provider.updateBottomNavIndex(1),
+                onTap: () {
+                  if (onIndexChanged != null) {
+                    onIndexChanged!(1);
+                  } else {
+                    provider.updateBottomNavIndex(1);
+                  }
+                },
                 child: HomeFloatingActionButton(selected: selectedIndex == 1, transparentBackground: true),
               ),
             ),

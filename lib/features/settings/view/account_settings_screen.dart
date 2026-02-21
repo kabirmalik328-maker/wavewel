@@ -1,25 +1,29 @@
 import 'package:afiawellness/core/utils/app_images.dart';
+import 'package:afiawellness/features/authentication/view/language_selection_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:provider/provider.dart';
+import 'package:flutter/services.dart';
+import '../../../core/services/local_notification_service.dart';
+import '../../notifications/viewmodel/notification_provider.dart';
 
 import '../../../core/utils/app_colors.dart';
 import '../../../core/utils/app_strings.dart';
 
 import '../viewmodel/account_settings_provider.dart';
 
-// widgets
+
 import 'widgets/account_settings_app_bar.dart';
 import 'widgets/section_title.dart';
 import 'widgets/settings_card.dart';
-import 'widgets/labeled_field_tile.dart';
 import 'widgets/password_field_tile.dart';
 import 'widgets/gradient_button.dart';
 import 'widgets/toggle_row.dart';
 import 'widgets/nav_row.dart';
 import 'widgets/card_divider.dart';
 import 'widgets/danger_zone_tile.dart';
+import 'package:flutter_svg/svg.dart';
 
 class AccountSettingsScreen extends StatefulWidget {
   const AccountSettingsScreen({super.key});
@@ -29,14 +33,89 @@ class AccountSettingsScreen extends StatefulWidget {
 }
 
 class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
+  final TextEditingController _nameController = TextEditingController();
+  final TextEditingController _phoneController = TextEditingController();
+  final TextEditingController _emailController = TextEditingController();
+  final TextEditingController _ageController = TextEditingController();
+  final TextEditingController _weightController = TextEditingController();
+
+  final TextEditingController _oldPassController = TextEditingController();
+  final TextEditingController _newPassController = TextEditingController();
+  final TextEditingController _confirmPassController = TextEditingController();
+
+  bool _controllersInitialized = false;
+
   @override
   void initState() {
     super.initState();
-    // Load profile after first frame to avoid calling async in build
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final provider = context.read<AccountSettingsProvider>();
       if (!provider.loaded && !provider.loading) provider.loadProfile();
     });
+  }
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _phoneController.dispose();
+    _emailController.dispose();
+    _ageController.dispose();
+    _weightController.dispose();
+    _oldPassController.dispose();
+    _newPassController.dispose();
+    _confirmPassController.dispose();
+    super.dispose();
+  }
+
+  Widget _buildEditableField({
+    required String label,
+    required TextEditingController controller,
+    required String svgAsset,
+    TextInputType? keyboardType,
+    String? placeholder,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.textPrimary),
+        ),
+        SizedBox(height: 10.h),
+        Container(
+          height: 52.h,
+          padding: EdgeInsets.symmetric(horizontal: 12.w),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(14.r),
+            border: Border.all(color: const Color(0xFFE2E8F0)),
+          ),
+          child: Row(
+            children: [
+              SvgPicture.asset(svgAsset, width: 20.w, height: 20.h, colorFilter: ColorFilter.mode(AppColors.textSecondary, BlendMode.srcIn)),
+              SizedBox(width: 10.w),
+              Expanded(
+                child: TextField(
+                  controller: controller,
+                  keyboardType: keyboardType,
+                  decoration: InputDecoration(border: InputBorder.none, hintText: placeholder ?? ''),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  void _initControllersIfNeeded(AccountSettingsProvider provider) {
+    if (_controllersInitialized) return;
+    _nameController.text = provider.userName;
+    _phoneController.text = provider.userPhone;
+    _emailController.text = provider.userEmail;
+    _ageController.text = provider.age ?? '';
+    _weightController.text = provider.weight ?? '';
+    _controllersInitialized = true;
   }
 
   @override
@@ -47,73 +126,51 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
         appBar: const AccountSettingsAppBar(),
         body: Consumer<AccountSettingsProvider>(
           builder: (context, settingsProvider, child) {
+            _initControllersIfNeeded(settingsProvider);
             return SingleChildScrollView(
               padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 18.h),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // PERSONAL INFORMATION
+                  
                   SectionTitle(title: AppStrings.personalInformation.tr()),
                   SizedBox(height: 12.h),
                   SettingsCard(
                     child: Column(
                       children: [
-                        LabeledFieldTile(
-                          label: 'Full Name',
-                          value: settingsProvider.userName,
+                        _buildEditableField(
+                          label: AppStrings.fullName.tr(),
+                          controller: _nameController,
                           svgAsset: AppImages.pers,
                         ),
                         SizedBox(height: 14.h),
-                        LabeledFieldTile(
-                          label: 'Phone Number',
-                          value: settingsProvider.userPhone,
+                        _buildEditableField(
+                          label: AppStrings.phone.tr(),
+                          controller: _phoneController,
                           svgAsset: AppImages.phone,
+                          keyboardType: TextInputType.phone,
+                        ),
+                        SizedBox(height: 12.h),
+                        _buildEditableField(
+                          label: AppStrings.email.tr(),
+                          controller: _emailController,
+                          svgAsset: AppImages.email,
+                          keyboardType: TextInputType.emailAddress,
                         ),
                         SizedBox(height: 16.h),
+
+                        
                         GradientButton(
-                          text: 'Save Changes',
+                          text: AppStrings.save.tr(),
                           svgAsset: AppImages.saved,
                           onPressed: settingsProvider.loading
                               ? null
                               : () async {
-                                  final nameController = TextEditingController(text: settingsProvider.userName);
-                                  final phoneController = TextEditingController(text: settingsProvider.userPhone);
-                                  final result = await showDialog<bool>(
-                                    context: context,
-                                    builder: (ctx) => AlertDialog(
-                                      title: const Text('Edit Personal Information'),
-                                      content: Column(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          TextField(
-                                            controller: nameController,
-                                            decoration: const InputDecoration(labelText: 'Full name'),
-                                          ),
-                                          TextField(
-                                            controller: phoneController,
-                                            decoration: const InputDecoration(labelText: 'Phone number'),
-                                            keyboardType: TextInputType.phone,
-                                          ),
-                                        ],
-                                      ),
-                                      actions: [
-                                        TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
-                                        ElevatedButton(
-                                          onPressed: () async {
-                                            final ok = await settingsProvider.savePersonalInfo(
-                                              name: nameController.text.trim(),
-                                              phone: phoneController.text.trim(),
-                                            );
-                                            Navigator.pop(ctx, ok);
-                                          },
-                                          child: const Text('Save'),
-                                        ),
-                                      ],
-                                    ),
+                                  final ok = await settingsProvider.savePersonalInfo(
+                                    name: _nameController.text.trim().isEmpty ? settingsProvider.userName : _nameController.text.trim(),
+                                    phone: _phoneController.text.trim().isEmpty ? settingsProvider.userPhone : _phoneController.text.trim(),
                                   );
-                                  if (result == true) {
-                                    if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Profile updated')));
-                                  }
+                                  if (ok && context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Profile updated'), backgroundColor: AppColors.primaryGreen));
                                 },
                         ),
                       ],
@@ -122,30 +179,40 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
 
                   SizedBox(height: 18.h),
 
-                  // PROFILE PREFERENCES
+                  
                   SectionTitle(title: 'PROFILE PREFERENCES'),
                   SizedBox(height: 12.h),
                   SettingsCard(
                     child: Column(
                       children: [
-                        LabeledFieldTile(
-                          label: 'Age (years)',
-                          value: 'Enter your age',
+                        _buildEditableField(
+                          label: AppStrings.age.tr(),
+                          controller: _ageController,
                           svgAsset: AppImages.caln,
-                          isPlaceholder: true,
+                          keyboardType: TextInputType.number,
+                          placeholder: 'Enter your age',
                         ),
                         SizedBox(height: 14.h),
-                        LabeledFieldTile(
-                          label: 'Weight (kg)',
-                          value: 'Enter your weight',
+                        _buildEditableField(
+                          label: AppStrings.weight.tr(),
+                          controller: _weightController,
                           svgAsset: AppImages.weightt,
-                          isPlaceholder: true, 
+                          keyboardType: TextInputType.number,
+                          placeholder: 'Enter your weight',
                         ),
                         SizedBox(height: 16.h),
                         GradientButton(
-                          text: 'Save Preferences',
+                          text: AppStrings.save.tr(),
                           svgAsset: AppImages.saved,
-                          onPressed: () {},
+                          onPressed: settingsProvider.loading
+                              ? null
+                              : () async {
+                                  final ok = await settingsProvider.savePreferences(
+                                    age: _ageController.text.trim().isEmpty ? settingsProvider.age : _ageController.text.trim(),
+                                    weight: _weightController.text.trim().isEmpty ? settingsProvider.weight : _weightController.text.trim(),
+                                  );
+                                  if (ok && context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Preferences saved'), backgroundColor: AppColors.primaryGreen));
+                                },
                         ),
                       ],
                     ),
@@ -153,22 +220,32 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
 
                   SizedBox(height: 18.h),
 
-                  // CHANGE PASSWORD
+                  
                   SectionTitle(title: 'CHANGE PASSWORD'),
                   SizedBox(height: 12.h),
                   SettingsCard(
                     child: Column(
                       children: [
-                        PasswordFieldTile(controller: TextEditingController(), label: 'Old Password'),
+                        PasswordFieldTile(controller: _oldPassController, label: AppStrings.password.tr()),
                         SizedBox(height: 14.h),
-                        PasswordFieldTile(controller: TextEditingController(), label: 'New Password'),
+                        PasswordFieldTile(controller: _newPassController, label: AppStrings.newPassword.tr()),
                         SizedBox(height: 14.h),
-                        PasswordFieldTile(controller: TextEditingController(), label: 'Confirm Password'),
+                        PasswordFieldTile(controller: _confirmPassController, label: AppStrings.confirmPassword.tr()),
                         SizedBox(height: 16.h),
                         GradientButton(
-                          text: 'Change Password',
+                          text: AppStrings.changePassword.tr(),
                           svgAsset: AppImages.saved,
-                          onPressed: () {},
+                          onPressed: settingsProvider.loading
+                              ? null
+                              : () async {
+                                  if (_newPassController.text.trim() != _confirmPassController.text.trim()) {
+                                    if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppStrings.passwordsDoNotMatch.tr())));
+                                    return;
+                                  }
+                                  final res = await settingsProvider.changePassword(oldPassword: _oldPassController.text.trim(), newPassword: _newPassController.text.trim());
+                                  if (res && context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppStrings.passwordUpdated.tr()), backgroundColor: AppColors.primaryGreen));
+                                  if (!res && context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppStrings.unexpectedError.tr())));
+                                },
                         ),
                       ],
                     ),
@@ -176,7 +253,7 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
 
                   SizedBox(height: 18.h),
 
-                  // SECURITY & PREFERENCES
+                  
                   SectionTitle(title: 'SECURITY & PREFERENCES'),
                   SizedBox(height: 12.h),
                   SettingsCard(
@@ -191,7 +268,7 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
                           subtitle: 'Extra security for your account',
                           value: settingsProvider.twoFactorEnabled,
                           onChanged: (v) {
-                            // settingsProvider.setTwoFactor(v);
+                            settingsProvider.toggleTwoFactor();
                           },
                         ),
                         const CardDivider(),
@@ -199,20 +276,53 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
                           svgAsset: AppImages.bell,
                           iconBg: const Color(0xFFFFF2D9),
                           imageColor: const Color(0xFFE17100),
-                          title: 'Notifications',
-                          subtitle: 'Receive updates and alerts',
-                          value: true,
-                          onChanged: (v) {},
+                          title: 'Notification Sound',
+                          subtitle: 'Play sound for incoming notifications',
+                          value: settingsProvider.notificationSound,
+                          onChanged: (v) async {
+                            settingsProvider.setNotificationSound(v);
+                            
+                            
+                            try {
+                              final notifProv = Provider.of<NotificationProvider>(context, listen: false);
+                              await notifProv.setPlaySound(v);
+                            } catch (_) {}
+                            
+                            if (v) {
+                              try {
+                                SystemSound.play(SystemSoundType.alert);
+                              } catch (_) {}
+                              try {
+                                await LocalNotificationService.showNotification(
+                                  id: 'notif_sound_enabled',
+                                  title: 'Notifications enabled',
+                                  body: 'You will hear sounds for new notifications',
+                                  playSound: true,
+                                );
+                              } catch (_) {}
+                            }
+                          },
                         ),
                         const CardDivider(),
                         NavRow(
                           svgAsset: AppImages.global,
-
                           iconBg: const Color(0xFFE8FFF2),
                           imageColor: const Color(0xFF20B26B),
-                          title: 'Language',
+                          title: AppStrings.language.tr(),
                           subtitle: settingsProvider.selectedLanguage,
-                          onTap: () {},
+                          onTap: () async {
+                            final selected = await Navigator.push<String>(context, MaterialPageRoute(builder: (_) => const LanguageSelectionScreen()));
+                            if (selected != null) {
+                              settingsProvider.updateLanguage(selected);
+                              if (selected.toLowerCase() == 'urdu') {
+                                await EasyLocalization.of(context)?.setLocale(const Locale('ur'));
+                              } else if (selected.toLowerCase() == AppStrings.arabic.tr()) {
+                                await EasyLocalization.of(context)?.setLocale(const Locale('ar'));
+                              } else {
+                                await EasyLocalization.of(context)?.setLocale(const Locale('en'));
+                              }
+                            }
+                          },
                         ),
                       ],
                     ),
@@ -220,12 +330,16 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
 
                   SizedBox(height: 18.h),
 
-                  // DANGER ZONE
+                  
                   SectionTitle(title: AppStrings.dangerZone.tr()),
                   SizedBox(height: 12.h),
                   DangerZoneTile(
                     title: AppStrings.deleteAccount.tr(),
-                    onTap: () {},
+                    onTap: () async {
+                      final res = await settingsProvider.deleteAccount();
+                      if (res && context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Account deleted / signed out')));
+                      if (!res && context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppStrings.unexpectedError.tr())));
+                    },
                   ),
 
                   SizedBox(height: 24.h),

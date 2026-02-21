@@ -122,7 +122,7 @@ class HealthScoreCard extends StatelessWidget {
 }
 
 class _ArcPainter extends CustomPainter {
-  final double progress; // 0.0 - 1.0
+  final double progress; 
   final double strokeWidth;
   final Color startColor;
   final Color endColor;

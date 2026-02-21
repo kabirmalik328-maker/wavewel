@@ -62,17 +62,17 @@ class _UpdatePasswordScreenState extends State<UpdatePasswordScreen> {
         bgColor: AppColors.primaryGreen,
       );
       
-      // Wait a bit to show success message
+      
       await Future.delayed(const Duration(seconds: 1));
       
       if (!context.mounted) return;
       
-      // Sign out the user so they must login with new password
+      
       await SupabaseService.signOut();
       
       if (!context.mounted) return;
       
-      // Navigate to signin for user to login with new password
+      
       context.push(AppRoutes.signin);
     } else {
       _showSnackBar(

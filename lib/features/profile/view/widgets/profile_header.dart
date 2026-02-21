@@ -30,92 +30,92 @@ class ProfileHeader extends StatelessWidget {
     return Container(
       width: double.infinity,
 
-      // ✅ same height feel
+      
       padding: EdgeInsets.only(top: 18.h, bottom: 28.h),
 
-      // ✅ screenshot style background
+      
       decoration: const BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
-            Color(0x1A27AE60), // #27AE60 10% (1A)
-            Color(0x1A2D9CDB), // #2D9CDB 10% (1A)
-            Color(0x00000000), // transparent
+            Color(0x1A27AE60), 
+            Color(0x1A2D9CDB), 
+            Color(0x00000000), 
           ],
         ),
       ),
 
       child: Column(
         children: [
-          /// Back button
+          
           Align(
             alignment: Alignment.topLeft,
             child: Padding(
               padding: EdgeInsets.symmetric(horizontal: 16.w),
               child: Material(
                 color: Colors.transparent,
-                // child: InkWell(
-                //   borderRadius: BorderRadius.circular(14.r),
-                //   onTap: onBack ?? () => Navigator.maybePop(context),
-                //   child: Container(
-                //     width: 46.w,
-                //     height: 46.w,
-                //     decoration: BoxDecoration(
-                //       color: Colors.white,
-                //       borderRadius: BorderRadius.circular(14.r),
-                //       boxShadow: const [
-                //         BoxShadow(
-                //           color: Color(0x1A000000), // 10% black
-                //           offset: Offset(0, 4),
-                //           blurRadius: 6,
-                //           spreadRadius: -4,
-                //         ),
-                //         BoxShadow(
-                //           color: Color(0x1A000000), // 10% black
-                //           offset: Offset(0, 10),
-                //           blurRadius: 15,
-                //           spreadRadius: -3,
-                //         ),
-                //       ],
-                //     ),
-                //     child: Icon(
-                //       Icons.arrow_back,
-                //       size: 22.sp,
-                //       color: const Color(0xFF4B5563),
-                //     ),
-                //   ),
-                // ),
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
               ),
             ),
           ),
 
           SizedBox(height: 26.h),
 
-          /// Avatar + Badge + Text
+          
           Column(
             children: [
               Stack(
                 clipBehavior: Clip.none,
                 alignment: Alignment.center,
                 children: [
-                  /// ✅ soft glow behind avatar (exact)
-                  // Container(
-                  //   width: 240.w,
-                  //   height: 240.w,
-                  //   decoration: BoxDecoration(
-                  //     shape: BoxShape.circle,
-                  //     gradient: RadialGradient(
-                  //       radius: 0.52,
-                  //       colors: [
-                  //         AppColors.primaryGreen.withOpacity(0.22),
-                  //         Colors.transparent,
-                  //       ],
-                  //     ),
-                  //   ),
-                  // ),
+                  
+                  
+                  
+                  
+                  
+                  
+                  
+                  
+                  
+                  
+                  
+                  
+                  
+                  
+                  
 
-                  /// ✅ white avatar
+                  
                   Container(
                     width: 127.99.w,
                     height: 127.99.w,
@@ -174,7 +174,7 @@ class ProfileHeader extends StatelessWidget {
                     ),
                   ),
 
-                  /// ✅ badge bottom-right (exact)
+                  
                   Positioned(
                     right: -10.w,
                     bottom: -12.w,
@@ -217,7 +217,7 @@ class ProfileHeader extends StatelessWidget {
 
               SizedBox(height: 18.h),
 
-              /// Name
+              
               Text(
                 name,
                 textAlign: TextAlign.center,
@@ -230,7 +230,7 @@ class ProfileHeader extends StatelessWidget {
 
               SizedBox(height: 6.h),
 
-              /// Email
+              
               Text(
                 email,
                 style: AppTextStyles.bodyMedium.copyWith(
@@ -254,7 +254,7 @@ class ProfileHeader extends StatelessWidget {
 
               SizedBox(height: 16.h),
 
-              /// Complete Profile Button
+              
               Material(
                 color: Colors.transparent,
                 child: InkWell(

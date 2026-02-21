@@ -37,7 +37,7 @@ class _CheckYourEmailScreenState extends State<CheckYourEmailScreen> {
 
   void _startResendTimer() {
     setState(() {
-      _resendTimer = 30; // 30 seconds cooldown
+      _resendTimer = 30; 
     });
 
     _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
@@ -217,7 +217,7 @@ class _CheckYourEmailScreenState extends State<CheckYourEmailScreen> {
       
                                             _startResendTimer();
                                           }
-                                        : null, // disabled while timer > 0
+                                        : null, 
                                     child: Text(
                                       _resendTimer == 0
                                           ? AppStrings.resendEmail.tr()

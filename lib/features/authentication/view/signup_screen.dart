@@ -33,13 +33,13 @@ class SignUpScreen extends StatefulWidget {
 }
 
 class _SignUpScreenState extends State<SignUpScreen> {
-  // Remove local _consentChecked, use provider instead
+  
 
   @override
   void initState() {
     super.initState();
-    // Save last auth route for restore on app restart
-    // ignore: unawaited_futures
+    
+    
     Future.microtask(() async {
       await LastAuthRouteHelper.setLastAuthRoute(AppRoutes.signup);
     });
@@ -58,9 +58,9 @@ class _SignUpScreenState extends State<SignUpScreen> {
     super.dispose();
   }
 
-  // ----------------------------
-  // Agreement dialog
-  // ----------------------------
+  
+  
+  
   Future<void> _showAgreementDialog() async {
     await showDialog<void>(
       context: context,
@@ -73,11 +73,11 @@ class _SignUpScreenState extends State<SignUpScreen> {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(22.r),
           ),
-          child: Container(
+            child: Container(
             width: double.infinity,
             constraints: BoxConstraints(maxWidth: 760.w, maxHeight: 0.85.sh),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: AppColors.white,
               borderRadius: BorderRadius.circular(22.r),
             ),
             child: Column(
@@ -233,7 +233,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                         gradient: AppColors.signInGradient,
                         borderRadius: BorderRadius.circular(16.r),
                       ),
-                      child: ElevatedButton(
+                        child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
                           backgroundColor: Colors.transparent,
                           shadowColor: Colors.transparent,
@@ -245,10 +245,10 @@ class _SignUpScreenState extends State<SignUpScreen> {
                           context.read<AuthProvider>().setAcceptedTerms(true);
                           Navigator.of(context).pop();
                         },
-                        child: Text(
+                          child: Text(
                           'Agree',
                           style: AppTextStyles.button.copyWith(
-                            color: Colors.white,
+                            color: AppColors.white,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
@@ -281,7 +281,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
   Widget build(BuildContext context) {
     final authProvider = context.watch<AuthProvider>();
 
-    // ✅ Handle password recovery event
+    
     if (authProvider.isPasswordRecovery) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) {
@@ -290,7 +290,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
         }
       });
     }
-    // ✅ Handle OAuth authentication
+    
     else if (authProvider.isAuthenticated && authProvider.user != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) context.push(AppRoutes.home);
@@ -440,11 +440,11 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     ),
                     SizedBox(height: 24.h),
 
-                    // TermsCheckboxWidget(
-                    //   isChecked: authProvider.acceptedTerms,
-                    //   onChanged: (value) =>
-                    //       authProvider.setAcceptedTerms(value ?? false),
-                    // ),
+                    
+                    
+                    
+                    
+                    
                     Consumer<AuthProvider>(
                       builder: (context, authProvider, _) => Container(
                         width: double.infinity,
@@ -474,7 +474,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                                     onChanged: (v) => authProvider
                                         .setAcceptedTerms(v ?? false),
                                     activeColor: AppColors.primaryGreen,
-                                    checkColor: Colors.white,
+                                    checkColor: AppColors.white,
                                     side: const BorderSide(
                                       color: AppColors.consentDialogTextGray,
                                       width: 1.2,
@@ -565,7 +565,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                           ),
                         ],
 
-                        // ✅ UPDATED onPressed (as you requested)
+                        
                         onPressed: () async {
                           if (!_formKey.currentState!.validate()) return;
 
@@ -595,11 +595,11 @@ class _SignUpScreenState extends State<SignUpScreen> {
                             return;
                           }
 
-                          // ✅ If session returned -> HOME
+                          
                           if (authProvider.isAuthenticated) {
                             context.push(AppRoutes.home);
                           } else {
-                            // ✅ Otherwise user must verify email
+                            
                             context.push(AppRoutes.emailVerification);
                           }
                         },
@@ -644,7 +644,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
-                      // mainAxisSize: MainAxisSize.min,
+                      
                       children: [
                         GestureDetector(
                           onTap: () async {
@@ -652,7 +652,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                             final success = await authProvider.signInWithGoogle(
                               intent: OAuthIntent.signup,
                             );
-                            // If Google sign-in successful, save email for biometrics
+                            
                             if (success &&
                                 authProvider.user != null &&
                                 authProvider.user!.email != null) {
@@ -716,13 +716,13 @@ class _SignUpScreenState extends State<SignUpScreen> {
                             height: 56.h,
                             padding: EdgeInsets.symmetric(horizontal: 14.w),
                             decoration: BoxDecoration(
-                              color: Colors.black,
+                              color: AppColors.black,
                               borderRadius: BorderRadius.circular(12.r),
                             ),
                             child: Center(
                               child: Icon(
                                 Icons.apple,
-                                color: Colors.white,
+                                color: AppColors.white,
                                 size: AppResponsive.getIconSize(context, 28.sp),
                               ),
                             ),
@@ -751,9 +751,9 @@ class _SignUpScreenState extends State<SignUpScreen> {
   }
 }
 
-// ----------------------------
-// Helpers (outside State class)
-// ----------------------------
+
+
+
 class _H1 extends StatelessWidget {
   final String text;
   const _H1(this.text);

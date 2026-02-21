@@ -38,7 +38,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
     if (!context.mounted) return;
 
-    // If you don't want user to go back to onboarding, use go()
+    
     context.push(AppRoutes.signin);
   }
 
@@ -56,7 +56,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     Align(
                       alignment: Alignment.topRight,
                       child: TextButton(
-                        // ✅ Skip always goes to SignIn
+                        
                         onPressed: _completeOnboardingAndGoToSignIn,
                         child: Text(
                           AppStrings.skip.tr(),
@@ -123,7 +123,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
                     SizedBox(height: 24.h),
 
-                    // Page indicators
+                    
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: List.generate(
@@ -141,7 +141,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                 : AppColors.textSecondary.withOpacity(0.2),
                             gradient: onboardingProvider.currentPage == index
                                 ? AppColors
-                                      .signInGradient // LinearGradient
+                                      .signInGradient 
                                 : null,
                           ),
                         ),

@@ -1,5 +1,7 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'wearable_card.dart';
+import 'package:afiawellness/core/utils/app_strings.dart';
 
 class AnimatedWearableList extends StatefulWidget {
   const AnimatedWearableList({super.key});
@@ -13,14 +15,14 @@ class _AnimatedWearableListState extends State<AnimatedWearableList> with Ticker
     {
       'deviceName': 'Apple Watch Series 8',
       'deviceType': 'Series 8',
-      'connected': true,
+      AppStrings.connected.tr(): true,
       'battery': 85,
       'lastSync': '2 mins ago',
     },
     {
       'deviceName': 'iPhone 14 Pro',
       'deviceType': 'iPhone 14 Pro',
-      'connected': true,
+      AppStrings.connected.tr(): true,
       'battery': 92,
       'lastSync': '5 mins ago',
     },
@@ -61,7 +63,7 @@ class _AnimatedWearableListState extends State<AnimatedWearableList> with Ticker
           child: WearableCard(
             deviceName: device['deviceName'],
             deviceType: device['deviceType'],
-            connected: device['connected'],
+            connected: device[AppStrings.connected.tr()],
             battery: device['battery'],
             lastSync: device['lastSync'],
             onDelete: () {
@@ -73,7 +75,7 @@ class _AnimatedWearableListState extends State<AnimatedWearableList> with Ticker
                   child: WearableCard(
                     deviceName: removed['deviceName'],
                     deviceType: removed['deviceType'],
-                    connected: removed['connected'],
+                    connected: removed[AppStrings.connected.tr()],
                     battery: removed['battery'],
                     lastSync: removed['lastSync'],
                   ),
