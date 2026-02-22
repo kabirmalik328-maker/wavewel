@@ -8,12 +8,14 @@ import 'package:afiawellness/features/profile/view/widgets/profile_logout_tile.d
 import 'package:afiawellness/features/profile/view/widgets/profile_option_tile.dart';
 import 'package:afiawellness/features/profile/view/widgets/profile_progress_card.dart';
 import 'package:afiawellness/features/settings/view/account_settings_screen.dart';
+import 'package:afiawellness/features/settings/viewmodel/account_settings_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'widgets/logout_confirm_dialog.dart';
+import 'package:afiawellness/features/menu/view/menu_drawer_screen.dart';
 
 import '../../../core/config/app_routes.dart';
 import '../../../core/utils/app_colors.dart';
@@ -28,16 +30,17 @@ class ProfileScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final user = SupabaseService.auth.currentUser;
-    final userName = user?.userMetadata?[AppStrings.fullName.tr()] ?? 'Mohammad Ahmad';
+    final userName =
+      user?.userMetadata?['full_name'] ?? user?.userMetadata?['name'] ?? 'Mohammad Ahmad';
     final userEmail = user?.email ?? 'mohammad@example.com';
-
-    
+    final settingsProvider = Provider.of<AccountSettingsProvider>(context);
     final profileFuture = SupabaseService.getProfile();
 
     return SafeArea(
-      child: Material(
-        color: Colors.transparent,
-        child: Container(
+      child: Scaffold(
+        drawer: const MenuDrawer(),
+        backgroundColor: Colors.transparent,
+        body: Container(
           decoration: const BoxDecoration(
             gradient: LinearGradient(
               begin: Alignment.topCenter,
@@ -64,12 +67,16 @@ class ProfileScreen extends StatelessWidget {
                               future: profileFuture,
                               builder: (ctx, snap) {
                                 final profile = snap.data;
-                                final afiaId = profile?[AppStrings.afiaId.tr()]?.toString() ?? '';
-                                final name = profile?[AppStrings.fullName.tr()]?.toString() ?? userName;
-                                final email = profile?[AppStrings.email.tr()]?.toString() ?? userEmail;
-                                final avatar = profile?['avatar_url']?.toString() ??
-                                    user?.userMetadata?['avatar_url']?.toString() ??
-                                    user?.userMetadata?['picture']?.toString();
+                                  final afiaId = profile?['afia_id']?.toString() ?? '';
+                                  final name = (settingsProvider.loaded && settingsProvider.userName.trim().isNotEmpty)
+                                      ? settingsProvider.userName
+                                      : (profile?['full_name']?.toString() ?? userName);
+                                  final email = (settingsProvider.loaded && settingsProvider.userEmail.trim().isNotEmpty)
+                                      ? settingsProvider.userEmail
+                                      : (profile?['email']?.toString() ?? userEmail);
+                                  final avatar = profile?['avatar_url']?.toString() ??
+                                      user?.userMetadata?['avatar_url']?.toString() ??
+                                      user?.userMetadata?['picture']?.toString();
                                 return ProfileHeader(
                                   name: name,
                                   email: email,
@@ -94,9 +101,13 @@ class ProfileScreen extends StatelessWidget {
                             future: profileFuture,
                             builder: (ctx, snap) {
                               final profile = snap.data ?? {};
-                              final afiaId = profile[AppStrings.afiaId.tr()]?.toString() ?? '';
-                              final name = profile[AppStrings.fullName.tr()]?.toString() ?? userName;
-                              final emailVal = profile[AppStrings.email.tr()]?.toString() ?? userEmail;
+                              final afiaId = profile['afia_id']?.toString() ?? '';
+                              final name = (settingsProvider.loaded && settingsProvider.userName.trim().isNotEmpty)
+                                  ? settingsProvider.userName
+                                  : (profile['full_name']?.toString() ?? userName);
+                              final emailVal = (settingsProvider.loaded && settingsProvider.userEmail.trim().isNotEmpty)
+                                  ? settingsProvider.userEmail
+                                  : (profile['email']?.toString() ?? userEmail);
                               final avatar = profile['avatar_url']?.toString() ??
                                   user?.userMetadata?['avatar_url']?.toString() ??
                                   user?.userMetadata?['picture']?.toString();
@@ -158,8 +169,8 @@ class ProfileScreen extends StatelessWidget {
                             future: profileFuture,
                             builder: (ctx, snap) {
                               final profile = snap.data;
-                              final afiaId = profile?[AppStrings.afiaId.tr()]?.toString() ?? '#-';
-                              final name = profile?[AppStrings.fullName.tr()]?.toString() ?? userName;
+                              final afiaId = profile?['afia_id']?.toString() ?? '#-';
+                              final name = profile?['full_name']?.toString() ?? userName;
                               final created = profile?['created_at']?.toString();
                               String memberSince = 'Unknown';
                               if (created != null) {
@@ -208,7 +219,7 @@ class ProfileScreen extends StatelessWidget {
                                     final auth = context.read<AuthProvider>();
                                     await auth.signOut();
                                     if (context.mounted) {
-                                      context.push(AppRoutes.signin);
+                                      context.go(AppRoutes.signin);
                                     }
                                   },
                                   onCancel: () {

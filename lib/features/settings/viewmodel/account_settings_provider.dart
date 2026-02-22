@@ -7,9 +7,9 @@ import 'package:flutter/material.dart';
 import 'package:afiawellness/core/utils/app_strings.dart';
 
 class AccountSettingsProvider with ChangeNotifier {
-  String _userName = 'Mohammad';
-  String _userEmail = 'mohammad@example.com';
-  String _userPhone = '+92 123 456 7890';
+  String _userName = '';
+  String _userEmail = '';
+  String _userPhone = '';
   String? _age;
   String? _weight;
   bool _twoFactorEnabled = false;
@@ -39,11 +39,12 @@ class AccountSettingsProvider with ChangeNotifier {
     try {
       final profile = await SupabaseService.getProfile();
       if (profile != null) {
-        _userName = profile[AppStrings.fullName.tr()]?.toString() ?? '';
-        _userEmail = profile[AppStrings.email.tr()]?.toString() ?? SupabaseService.currentUser?.email ?? '';
-        _userPhone = profile[AppStrings.phone.tr()]?.toString() ?? '';
-        _age = profile[AppStrings.age.tr()]?.toString();
-        _weight = profile[AppStrings.weight.tr()]?.toString();
+        // Use raw profile keys (non-localized) to read Supabase profile data
+        _userName = profile['full_name']?.toString() ?? '';
+        _userEmail = profile['email']?.toString() ?? SupabaseService.currentUser?.email ?? '';
+        _userPhone = profile['phone']?.toString() ?? '';
+        _age = profile['age']?.toString();
+        _weight = profile['weight']?.toString();
         _twoFactorEnabled = (profile['biometric_enabled'] == true);
       } else {
         _userEmail = SupabaseService.currentUser?.email ?? '';
@@ -174,6 +175,16 @@ class AccountSettingsProvider with ChangeNotifier {
     try {
       _loading = true;
       notifyListeners();
+
+      final user = SupabaseService.currentUser;
+      if (user != null) {
+        try {
+          await SupabaseService.client.from('profiles').delete().eq('id', user.id);
+        } catch (e) {
+          if (kDebugMode) debugPrint('Failed to delete profile row: $e');
+        }
+      }
+
       await SupabaseService.signOut();
       _loading = false;
       notifyListeners();

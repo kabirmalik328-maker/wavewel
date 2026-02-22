@@ -25,26 +25,37 @@ class DrawerBiometricSwitchRow extends StatelessWidget {
           padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 6.h),
           child: Row(
             children: [
-              SvgPicture.asset(
-                AppImages.bio,
-                width: 24.w,
-                height: 24.h,
-                colorFilter: const ColorFilter.mode(
-                  AppColors.textPrimary,
-                  BlendMode.srcIn,
+              Container(
+                width: 44.w,
+                height: 44.w,
+                decoration: BoxDecoration(
+                  color: const Color(0xffF1F5F9),
+                  borderRadius: BorderRadius.circular(14.r),
+                ),
+                child: Center(
+                  child: SvgPicture.asset(
+                    AppImages.bio,
+                    width: 20.w,
+                    height: 20.h,
+                    colorFilter: const ColorFilter.mode(
+                      Color(0xff2D2D2D),
+                      BlendMode.srcIn,
+                    ),
+                  ),
                 ),
               ),
               SizedBox(width: 12.w),
               Expanded(
                 child: Text(
-                  'biometric_login'.tr(),
+                  'Biometrics for Sign in',
                   style: AppTextStyles.menuItem,
                 ),
               ),
               Switch(
                 value: bioProvider.enabled,
-                activeThumbColor: AppColors.primaryGreen,
-                activeTrackColor: AppColors.primaryGreen.withOpacity(0.35),
+                // user requested white thumb and green track when enabled
+                activeThumbColor: Colors.white,
+                activeTrackColor: AppColors.primaryGreen,
                 onChanged: bioProvider.isLoading
                     ? null
                     : (value) async {

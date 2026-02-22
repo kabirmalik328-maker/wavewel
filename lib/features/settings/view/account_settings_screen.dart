@@ -3,10 +3,15 @@ import 'package:afiawellness/features/authentication/view/language_selection_scr
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:easy_localization/easy_localization.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:flutter/services.dart';
 import '../../../core/services/local_notification_service.dart';
 import '../../notifications/viewmodel/notification_provider.dart';
+import 'package:afiawellness/features/authentication/viewmodel/auth_provider.dart';
+import 'package:afiawellness/features/profile/view/widgets/logout_confirm_dialog.dart' as _logout_widget;
+import 'package:afiawellness/features/profile/view/widgets/delete_confirm_dialog.dart';
+import '../../../core/config/app_routes.dart';
 
 import '../../../core/utils/app_colors.dart';
 import '../../../core/utils/app_strings.dart';
@@ -314,9 +319,10 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
                             final selected = await Navigator.push<String>(context, MaterialPageRoute(builder: (_) => const LanguageSelectionScreen()));
                             if (selected != null) {
                               settingsProvider.updateLanguage(selected);
-                              if (selected.toLowerCase() == 'urdu') {
+                              final code = selected.toLowerCase();
+                              if (code == 'ur' || code == 'urdu') {
                                 await EasyLocalization.of(context)?.setLocale(const Locale('ur'));
-                              } else if (selected.toLowerCase() == AppStrings.arabic.tr()) {
+                              } else if (code == 'ar' || code == 'arabic') {
                                 await EasyLocalization.of(context)?.setLocale(const Locale('ar'));
                               } else {
                                 await EasyLocalization.of(context)?.setLocale(const Locale('en'));
@@ -336,9 +342,31 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
                   DangerZoneTile(
                     title: AppStrings.deleteAccount.tr(),
                     onTap: () async {
-                      final res = await settingsProvider.deleteAccount();
-                      if (res && context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Account deleted / signed out')));
-                      if (!res && context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppStrings.unexpectedError.tr())));
+                      showDialog(
+                        context: context,
+                        barrierDismissible: true,
+                        builder: (ctx) => DeleteConfirmDialog(
+                          onDelete: () async {
+                            Navigator.of(ctx).pop();
+                            final ok = await settingsProvider.deleteAccount();
+                            if (ok) {
+                              try {
+                                final auth = context.read<AuthProvider>();
+                                await auth.signOut();
+                              } catch (_) {}
+                              if (context.mounted) {
+                                ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Account deleted / signed out')));
+                                context.go(AppRoutes.signin);
+                              }
+                            } else {
+                              if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppStrings.unexpectedError.tr())));
+                            }
+                          },
+                          onCancel: () {
+                            Navigator.of(ctx).pop();
+                          },
+                        ),
+                      );
                     },
                   ),
 

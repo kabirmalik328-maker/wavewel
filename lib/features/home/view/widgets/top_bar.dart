@@ -1,3 +1,5 @@
+import 'package:afiawellness/core/config/app_routes.dart';
+import 'package:afiawellness/core/utils/app_text_styles.dart';
 import 'package:afiawellness/features/profile/view/profile_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -6,6 +8,10 @@ import 'package:provider/provider.dart';
 import '../../../../core/utils/app_colors.dart';
 import '../../../../core/utils/app_images.dart';
 import '../../../authentication/viewmodel/auth_provider.dart';
+import '../../viewmodel/home_provider.dart';
+// import '../../../core/config/app_routes.dart';
+import 'package:go_router/go_router.dart';
+import '../../viewmodel/home_provider.dart';
 
 class TopBar extends StatelessWidget {
   final VoidCallback? onMenuTap;
@@ -88,68 +94,115 @@ class TopBar extends StatelessWidget {
                   Consumer<AuthProvider>(
                     builder: (context, authProvider, child) {
                       final user = authProvider.user;
-                      final avatar =
-                          user?.userMetadata?["avatar_url"] ??
-                          user?.userMetadata?["picture"];
+                      final avatar = user?.userMetadata?["avatar_url"] ?? user?.userMetadata?["picture"];
+                      // final displayName = user?.userMetadata?['full_name'] ?? user?.userMetadata?['name'] ?? '';
 
-                      return Stack(
+                      return Row(
                         children: [
-                          GestureDetector(
-                            onTap: () {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (context) => const ProfileScreen(),
-                                ),
-                              );
-                            },
-                            child: Container(
-                              width: 36.w,
-                              height: 36.h,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                gradient: avatar == null
-                                    ? const LinearGradient(
-                                        colors: [
-                                          AppColors.onboardingOuterGreenStart,
-                                          AppColors.onboardingOuterGreenEnd,
-                                        ],
-                                        begin: Alignment.topLeft,
-                                        end: Alignment.bottomRight,
-                                      )
-                                    : null,
-                                border: Border.all(
-                                  color: AppColors.white,
-                                  width: 1.8.w,
-                                ),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: AppColors.cardShadowDark.withOpacity(
-                                      0.1,
+                          // if (displayName.isNotEmpty) ...[
+                          //   Padding(
+                          //     padding: EdgeInsets.only(right: 8.w),
+                          //     child: Text(
+                          //       displayName,
+                          //       style: AppTextStyles.bodySmall.copyWith(
+                          //         color: AppColors.textPrimary,
+                          //         fontWeight: FontWeight.w600,
+                          //       ),
+                          //       maxLines: 1,
+                          //       overflow: TextOverflow.ellipsis,
+                          //     ),
+                          //   ),
+                          // ],
+                          Stack(
+                            children: [
+                              GestureDetector(
+                                onTap: () {
+                                  try {
+                                    final homeProv = Provider.of<HomeProvider>(context, listen: false);
+                                    homeProv.updateBottomNavIndex(0);
+                                  } catch (_) {}
+                                  // Navigate to home (selects profile tab there) so behavior matches bottom nav
+                                  try {
+                                    context.go(AppRoutes.home);
+                                    return;
+                                  } catch (_) {
+                                    Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (context) => const ProfileScreen(),
+                                      ),
+                                    );
+                                  }
+                                },
+                                child: Container(
+                                  width: 36.w,
+                                  height: 36.h,
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    gradient: avatar == null
+                                        ? const LinearGradient(
+                                            colors: [
+                                              AppColors.onboardingOuterGreenStart,
+                                              AppColors.onboardingOuterGreenEnd,
+                                            ],
+                                            begin: Alignment.topLeft,
+                                            end: Alignment.bottomRight,
+                                          )
+                                        : null,
+                                    border: Border.all(
+                                      color: AppColors.white,
+                                      width: 1.8.w,
                                     ),
-                                    offset: Offset(0, 1),
-                                    blurRadius: 2,
-                                    spreadRadius: -1,
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: AppColors.cardShadowDark.withOpacity(
+                                          0.1,
+                                        ),
+                                        offset: Offset(0, 1),
+                                        blurRadius: 2,
+                                        spreadRadius: -1,
+                                      ),
+                                      BoxShadow(
+                                        color: AppColors.cardShadowDark.withOpacity(
+                                          0.1,
+                                        ),
+                                        offset: Offset(0, 1),
+                                        blurRadius: 3,
+                                        spreadRadius: 0,
+                                      ),
+                                    ],
                                   ),
-                                  BoxShadow(
-                                    color: AppColors.cardShadowDark.withOpacity(
-                                      0.1,
-                                    ),
-                                    offset: Offset(0, 1),
-                                    blurRadius: 3,
-                                    spreadRadius: 0,
-                                  ),
-                                ],
-                              ),
-                              child: ClipOval(
-                                child: avatar != null
-                                    ? Image.network(
-                                        avatar,
-                                        width: 36.w,
-                                        height: 36.h,
-                                        fit: BoxFit.cover,
-                                        errorBuilder: (context, error, stackTrace) {
-                                          return Container(
+                                  child: ClipOval(
+                                    child: avatar != null
+                                        ? Image.network(
+                                            avatar,
+                                            width: 36.w,
+                                            height: 36.h,
+                                            fit: BoxFit.cover,
+                                            errorBuilder: (context, error, stackTrace) {
+                                              return Container(
+                                                decoration: const BoxDecoration(
+                                                  gradient: LinearGradient(
+                                                    colors: [
+                                                      AppColors.onboardingOuterGreenStart,
+                                                      AppColors.onboardingOuterGreenEnd,
+                                                    ],
+                                                    begin: Alignment.topLeft,
+                                                    end: Alignment.bottomRight,
+                                                  ),
+                                                ),
+                                                child: Center(
+                                                  child: SvgPicture.asset(
+                                                    AppImages.pers,
+                                                    width: 20.w,
+                                                    height: 20.h,
+                                                    color: AppColors.stableGreen,
+                                                  ),
+                                                ),
+                                              );
+                                            },
+                                          )
+                                        : Container(
                                             decoration: const BoxDecoration(
                                               gradient: LinearGradient(
                                                 colors: [
@@ -168,48 +221,28 @@ class TopBar extends StatelessWidget {
                                                 color: AppColors.stableGreen,
                                               ),
                                             ),
-                                          );
-                                        },
-                                      )
-                                    : Container(
-                                        decoration: const BoxDecoration(
-                                          gradient: LinearGradient(
-                                            colors: [
-                                              AppColors.onboardingOuterGreenStart,
-                                              AppColors.onboardingOuterGreenEnd,
-                                            ],
-                                            begin: Alignment.topLeft,
-                                            end: Alignment.bottomRight,
                                           ),
-                                        ),
-                                        child: Center(
-                                          child: SvgPicture.asset(
-                                            AppImages.pers,
-                                            width: 20.w,
-                                            height: 20.h,
-                                            color: AppColors.stableGreen,
-                                          ),
-                                        ),
-                                      ),
-                              ),
-                            ),
-                          ),
-                          
-                          Positioned(
-                            bottom: 2,
-                            right: 2,
-                            child: Container(
-                              width: 10.w,
-                              height: 10.w,
-                              decoration: BoxDecoration(
-                                color: AppColors.stableGreen,
-                                shape: BoxShape.circle,
-                                border: Border.all(
-                                  color: Colors.white,
-                                  width: 2,
+                                  ),
                                 ),
                               ),
-                            ),
+
+                              Positioned(
+                                bottom: 2,
+                                right: 2,
+                                child: Container(
+                                  width: 10.w,
+                                  height: 10.w,
+                                  decoration: BoxDecoration(
+                                    color: AppColors.stableGreen,
+                                    shape: BoxShape.circle,
+                                    border: Border.all(
+                                      color: Colors.white,
+                                      width: 2,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
                         ],
                       );

@@ -163,18 +163,35 @@ class HealthSharingRequestDialog extends StatelessWidget {
                                         ],
                                       ),
                                       child: Center(
-                                        child: Text(
-                                          request.requesterName
-                                              .substring(0, 1)
-                                              .toUpperCase(),
-                                          style: TextStyle(
-                                            color: const Color(
-                                              0xFF1D4ED8,
-                                            ), 
-                                            fontSize: 22.sp,
-                                            fontWeight: FontWeight.w800,
-                                          ),
-                                        ),
+                                        child: Builder(builder: (_) {
+                                          final avatar = request.requesterAvatar;
+                                          if (avatar != null && avatar.trim().isNotEmpty && (avatar.startsWith('http://') || avatar.startsWith('https://'))) {
+                                            return ClipOval(
+                                              child: Image.network(
+                                                avatar,
+                                                width: double.infinity,
+                                                height: double.infinity,
+                                                fit: BoxFit.cover,
+                                                errorBuilder: (_, __, ___) => Text(
+                                                  request.requesterName.substring(0, 1).toUpperCase(),
+                                                  style: TextStyle(
+                                                    color: const Color(0xFF1D4ED8),
+                                                    fontSize: 22.sp,
+                                                    fontWeight: FontWeight.w800,
+                                                  ),
+                                                ),
+                                              ),
+                                            );
+                                          }
+                                          return Text(
+                                            request.requesterName.substring(0, 1).toUpperCase(),
+                                            style: TextStyle(
+                                              color: const Color(0xFF1D4ED8),
+                                              fontSize: 22.sp,
+                                              fontWeight: FontWeight.w800,
+                                            ),
+                                          );
+                                        }),
                                       ),
                                     ),
 

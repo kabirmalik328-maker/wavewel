@@ -22,6 +22,7 @@ import 'widgets/drawer_menu_item.dart';
 import 'widgets/drawer_biometric_switch_row.dart';
 import 'widgets/drawer_logout_button.dart';
 import 'widgets/drawer_version_tile.dart';
+import '../../profile/view/widgets/logout_confirm_dialog.dart';
 
 class MenuDrawer extends StatelessWidget {
   const MenuDrawer({super.key});
@@ -32,9 +33,9 @@ class MenuDrawer extends StatelessWidget {
     final user         = authProvider.user;
 
     final displayName =
-        user?.userMetadata?[AppStrings.fullName.tr()]?.toString() ??
-        user?.userMetadata?[AppStrings.name.tr()]?.toString()      ??
-        'User';
+      user?.userMetadata?['full_name']?.toString() ??
+      user?.userMetadata?['name']?.toString() ??
+      'User';
     final email  = user?.email ?? 'user@email.com';
     final avatar = user?.userMetadata?['avatar_url'] ?? user?.userMetadata?['picture'];
 
@@ -51,7 +52,7 @@ class MenuDrawer extends StatelessWidget {
               future: SupabaseService.ensureAfiaId(),
               builder: (ctx, snap) {
                 final profile = snap.data;
-                final afiaId = profile?[AppStrings.afiaId.tr()]?.toString();
+                final afiaId = profile?['afia_id']?.toString();
                 final localAfia = profile?['local_afia_id']?.toString();
                 
                 if (kDebugMode) debugPrint('Drawer profile snap: state=${snap.connectionState} afia=$afiaId error=${snap.error}');
@@ -61,8 +62,9 @@ class MenuDrawer extends StatelessWidget {
                   email: email,
                   avatarUrl: avatar?.toString(),
                     afiaId: afiaId,
+                    // show only the Afia ID value (no extra 'Afia ID:' label)
                     afiaLabel: afiaId == null
-                      ? (localAfia != null ? 'Afia ID: $localAfia' : (snap.connectionState == ConnectionState.waiting ? 'Generating Afia ID…' : null))
+                      ? (localAfia != null ? localAfia : (snap.connectionState == ConnectionState.waiting ? 'Generating Afia ID…' : null))
                       : null,
                   onShare: (afiaId ?? localAfia) == null
                       ? null
@@ -128,11 +130,23 @@ class MenuDrawer extends StatelessWidget {
 
             DrawerLogoutButton(
               onLogout: () async {
-                Navigator.pop(context);
-                final auth = context.read<AuthProvider>();
-                await auth.signOut();
-                if (!context.mounted) return;
-                context.push(AppRoutes.signin);
+                await showDialog(
+                  context: context,
+                  barrierDismissible: true,
+                  builder: (ctx) => LogoutConfirmDialog(
+                    onLogout: () async {
+                      Navigator.of(ctx).pop();
+                      final auth = context.read<AuthProvider>();
+                      await auth.signOut();
+                      if (!context.mounted) return;
+                      context.go(AppRoutes.signin);
+                    },
+                    onCancel: () {
+                      Navigator.of(ctx).pop();
+                    },
+                  ),
+                );
+                return;
               },
             ),
 

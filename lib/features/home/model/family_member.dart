@@ -93,16 +93,12 @@ class FamilyMember {
     final id = (json['id'] ?? '').toString();
 
     
-    final name = (json['member_name'] ?? json[AppStrings.fullName.tr()] ?? json['name'] ?? '').toString();
+    final name = (json['member_name'] ?? json['full_name'] ?? json['name'] ?? '').toString();
 
-    final relationship = (json[AppStrings.relationship.tr()] ?? '').toString();
+    final relationship = (json['relationship'] ?? json['relation'] ?? '').toString();
 
     
-    final avatar = (json['avatar_url'] ??
-            json['avatarUrl'] ??
-            json['profile_image'] ??
-            json['photo_url'])
-        ?.toString();
+    final avatar = (json['avatar_url'] ?? json['avatarUrl'] ?? json['profile_image'] ?? json['photo_url'])?.toString();
 
     final isActive = (json['is_active'] ?? json['isActive'] ?? false) == true;
 
@@ -110,7 +106,7 @@ class FamilyMember {
         (json['updated_at'] ?? json['last_active'] ?? json['lastActive'])?.toString();
 
     double? healthScore;
-    final hs = json[AppStrings.healthScore.tr()];
+    final hs = json['health_score'] ?? json['healthScore'] ?? json[AppStrings.healthScore.tr()];
     if (hs != null) {
       if (hs is num) {
         healthScore = hs.toDouble();
@@ -147,11 +143,11 @@ class FamilyMember {
     return {
       'id': id,
       'member_name': name,
-      AppStrings.relationship.tr(): relationship,
+      'relationship': relationship,
       'avatar_url': avatarUrl,
       'is_active': isActive,
       'last_active': lastActive,
-      AppStrings.healthScore.tr(): healthScore,
+      'health_score': healthScore,
       'status': status.toString().split('.').last,
     };
   }

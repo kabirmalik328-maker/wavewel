@@ -102,14 +102,14 @@ class LoadingScreen extends StatelessWidget {
 
   
   if (isFirstTime) {
-    context.push(AppRoutes.onboarding);
+    context.go(AppRoutes.onboarding);
     return;
   }
 
   
   final user = SupabaseService.auth.currentUser;
   if (user == null) {
-    context.push(AppRoutes.signin);
+    context.go(AppRoutes.signin);
     return;
   }
 
@@ -118,9 +118,9 @@ class LoadingScreen extends StatelessWidget {
   final verified = user.emailConfirmedAt != null;
 
   if (isEmailProvider && !verified) {
-    context.push(AppRoutes.emailVerification);
+    context.go(AppRoutes.emailVerification);
   } else {
-    context.push(AppRoutes.home);
+    context.go(AppRoutes.home);
   }
 }
 

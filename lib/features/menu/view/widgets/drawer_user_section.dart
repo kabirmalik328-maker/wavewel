@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../core/utils/app_colors.dart';
-import '../../../../core/utils/app_icons.dart';
+import '../../../../core/utils/app_images.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import '../../../../core/utils/app_text_styles.dart';
 
 class DrawerUserSection extends StatelessWidget {
@@ -39,11 +40,27 @@ class DrawerUserSection extends StatelessWidget {
           child: Row(
             children: [
               Container(
-                width: 48.w,
-                height: 48.w,
+                width: 68.w,
+                height: 68.h,
                 decoration: BoxDecoration(
                   color: AppColors.primaryGreen.withOpacity(0.10),
                   shape: BoxShape.circle,
+                   boxShadow: [
+          // glow like image (accent)
+          BoxShadow(
+            color: AppColors.stableGreen.withOpacity(0.18),
+            blurRadius: 20,
+            spreadRadius: 4,
+            offset: const Offset(0, 2),
+          ),
+          // primary drop shadow (from design)
+          BoxShadow(
+            color: Color(0x40000000), // #000000 at 25% opacity
+            offset: const Offset(0, 12),
+            blurRadius: 30,
+            spreadRadius: -6,
+          ),
+        ],
                 ),
                 child: Center(
                   child: Builder(
@@ -51,30 +68,32 @@ class DrawerUserSection extends StatelessWidget {
                       final url = avatarUrl?.trim();
                       if (url != null && url.isNotEmpty) {
                         return ClipOval(
-                          child: Image.network(
+                            child: Image.network(
                             url,
-                            width: 48.w,
-                            height: 48.w,
+                            width: 62.w,
+                            height: 62.h,
                             fit: BoxFit.cover,
-                            errorBuilder: (_, __, ___) => Icon(
-                              AppIcons.person,
-                              color: AppColors.primaryGreen,
-                              size: 24.sp,
+                            errorBuilder: (_, __, ___) => SvgPicture.asset(
+                              AppImages.pers,
+                              width: 24.w,
+                              height: 24.h,
+                              colorFilter: const ColorFilter.mode(AppColors.primaryGreen, BlendMode.srcIn),
                             ),
                           ),
                         );
                       }
 
-                      return Icon(
-                        AppIcons.person,
-                        color: AppColors.primaryGreen,
-                        size: 24.sp,
+                      return SvgPicture.asset(
+                        AppImages.pers,
+                        width: 24.w,
+                        height: 24.h,
+                        colorFilter: const ColorFilter.mode(AppColors.primaryGreen, BlendMode.srcIn),
                       );
                     },
                   ),
                 ),
               ),
-              SizedBox(width: 12.w),
+              SizedBox(width: 16.w),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -84,14 +103,14 @@ class DrawerUserSection extends StatelessWidget {
                       style: AppTextStyles.drawerUserName,
                       overflow: TextOverflow.ellipsis,
                     ),
-                    SizedBox(height: 2.h),
+                    // tightened spacing — show email and Afia ID without extra gap
+                    SizedBox(height: 0.h),
                     Text(
                       email,
                       style: AppTextStyles.drawerUserEmail,
                       overflow: TextOverflow.ellipsis,
                     ),
                     if (afiaId != null) ...[
-                      
                       Row(
                         children: [
                           Expanded(
@@ -139,7 +158,6 @@ class DrawerUserSection extends StatelessWidget {
                         ],
                       ),
                     ] else if (afiaLabel != null) ...[
-                      
                       Row(
                         children: [
                           Expanded(

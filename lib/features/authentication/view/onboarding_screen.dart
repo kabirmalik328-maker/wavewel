@@ -39,7 +39,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     if (!context.mounted) return;
 
     
-    context.push(AppRoutes.signin);
+    context.go(AppRoutes.signin);
   }
 
   @override

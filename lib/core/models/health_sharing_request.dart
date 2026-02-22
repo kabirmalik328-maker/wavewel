@@ -5,6 +5,7 @@ class HealthSharingRequest {
   final String relationship;
   final List<String> permissions;
   final String privacyNote;
+  final String? requesterAvatar;
 
   HealthSharingRequest({
     required this.id,
@@ -13,5 +14,6 @@ class HealthSharingRequest {
     required this.relationship,
     required this.permissions,
     required this.privacyNote,
+    this.requesterAvatar,
   });
 }

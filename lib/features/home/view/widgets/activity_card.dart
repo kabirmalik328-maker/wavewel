@@ -24,19 +24,26 @@ class ActivityCard extends StatelessWidget {
     final heartRateLabel = AppStrings.heartRate.tr();
     final caloriesLabel = AppStrings.calories.tr();
 
-    if (metric.iconType == stepsLabel) {
+    // Normalize metric.iconType and accept either raw keys or localized labels.
+    final normalized = (metric.iconType ?? '').toLowerCase();
+    final stepsKey = 'steps';
+    final sleepKey = 'sleep';
+    final heartKey = 'heart';
+    final caloriesKey = 'calories';
+
+    if (normalized.contains(stepsKey) || normalized == AppStrings.steps.tr().toLowerCase()) {
       svgAsset = 'assets/images/fot.svg';
       iconColor = AppColors.activityStepsIconColor;
       iconBg = AppColors.activityStepsIconBg;
-    } else if (metric.iconType == sleepLabel) {
+    } else if (normalized.contains(sleepKey) || normalized == AppStrings.sleep.tr().toLowerCase()) {
       svgAsset = 'assets/images/mon.svg';
       iconColor = AppColors.activitySleepIconColor;
       iconBg = AppColors.activitySleepIconBg;
-    } else if (metric.iconType == heartRateLabel) {
+    } else if (normalized.contains('heart') || normalized.contains('hr') || normalized == AppStrings.heartRate.tr().toLowerCase()) {
       svgAsset = 'assets/images/heartt.svg';
       iconColor = AppColors.activityHeartIconColor;
       iconBg = AppColors.activityHeartIconBg;
-    } else if (metric.iconType == caloriesLabel) {
+    } else if (normalized.contains(caloriesKey) || normalized.contains('kcal') || normalized == AppStrings.calories.tr().toLowerCase()) {
       svgAsset = 'assets/images/fire.svg';
       iconColor = AppColors.activityCaloriesIconColor;
       iconBg = AppColors.activityCaloriesIconBg;

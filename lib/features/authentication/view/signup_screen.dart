@@ -317,7 +317,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                         if (Navigator.of(context).canPop()) {
                           context.pop();
                         } else {
-                          context.push(AppRoutes.signin);
+                          context.go(AppRoutes.signin);
                         }
                       },
                     ),
@@ -736,7 +736,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     AuthFooterWidget(
                       questionText: AppStrings.alreadyHaveAccount,
                       actionText: AppStrings.signIn,
-                      onActionTap: () => context.push(AppRoutes.signin),
+                      onActionTap: () => context.go(AppRoutes.signin),
                     ),
 
                     SizedBox(height: 24.h),

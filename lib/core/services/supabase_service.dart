@@ -140,13 +140,12 @@ class SupabaseService {
     String? weight,
   }) async {
     final row = <String, dynamic>{'id': id};
-
-    if (fullName != null) row[AppStrings.fullName.tr()] = fullName;
-    if (email != null) row[AppStrings.email.tr()] = email;
+    if (fullName != null) row['full_name'] = fullName;
+    if (email != null) row['email'] = email;
     if (avatarUrl != null) row['avatar_url'] = avatarUrl;
-    if (phone != null) row[AppStrings.phone.tr()] = phone;
-    if (age != null) row[AppStrings.age.tr()] = age;
-    if (weight != null) row[AppStrings.weight.tr()] = weight;
+    if (phone != null) row['phone'] = phone;
+    if (age != null) row['age'] = age;
+    if (weight != null) row['weight'] = weight;
     if (biometricEnabled != null) row['biometric_enabled'] = biometricEnabled;
     if (biometricDeviceId != null) row['biometric_device_id'] = biometricDeviceId;
     if (termsAgreed != null) row['terms_agreed'] = termsAgreed;
@@ -184,7 +183,7 @@ class SupabaseService {
     try {
       if (kDebugMode) debugPrint('ensureAfiaId: starting for user ${u.id}');
       final profile = await getProfile();
-      final current = profile?[AppStrings.afiaId.tr()]?.toString();
+      final current = profile?['afia_id']?.toString();
       if (current != null && current.trim().isNotEmpty) return profile;
 
       
@@ -202,12 +201,12 @@ class SupabaseService {
           final exists = await client
               .from('profiles')
               .select('id')
-              .eq(AppStrings.afiaId.tr(), candidate)
+              .eq('afia_id', candidate)
               .limit(1);
           final conflict = exists is List && exists.isNotEmpty;
           if (!conflict) {
             if (kDebugMode) debugPrint('ensureAfiaId: assigning $candidate to ${u.id}');
-            await client.from('profiles').update({AppStrings.afiaId.tr(): candidate}).eq('id', u.id);
+            await client.from('profiles').update({'afia_id': candidate}).eq('id', u.id);
             final updated = await getProfile();
             if (kDebugMode) debugPrint('ensureAfiaId: assigned, updated profile: $updated');
             return updated;

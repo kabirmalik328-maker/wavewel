@@ -73,7 +73,7 @@ class _UpdatePasswordScreenState extends State<UpdatePasswordScreen> {
       if (!context.mounted) return;
       
       
-      context.push(AppRoutes.signin);
+      context.go(AppRoutes.signin);
     } else {
       _showSnackBar(
         authProvider.errorMessage ?? AppStrings.failed.tr(),

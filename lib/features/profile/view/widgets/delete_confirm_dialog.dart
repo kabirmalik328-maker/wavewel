@@ -1,15 +1,17 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../core/utils/app_colors.dart';
 import '../../../../core/utils/app_text_styles.dart';
+import 'package:afiawellness/core/utils/app_strings.dart';
 
-class LogoutConfirmDialog extends StatelessWidget {
-  final VoidCallback onLogout;
+class DeleteConfirmDialog extends StatelessWidget {
+  final VoidCallback onDelete;
   final VoidCallback onCancel;
 
-  const LogoutConfirmDialog({
+  const DeleteConfirmDialog({
     super.key,
-    required this.onLogout,
+    required this.onDelete,
     required this.onCancel,
   });
 
@@ -45,7 +47,7 @@ class LogoutConfirmDialog extends StatelessWidget {
                 ),
                 child: Center(
                   child: Icon(
-                    Icons.logout,
+                    Icons.warning_amber_rounded,
                     color: AppColors.error,
                     size: 36.sp,
                   ),
@@ -53,7 +55,7 @@ class LogoutConfirmDialog extends StatelessWidget {
               ),
               SizedBox(height: 18.h),
               Text(
-                'Confirm Logout',
+                AppStrings.deleteAccount.tr(),
                 style: AppTextStyles.bodyLarge.copyWith(
                   fontWeight: FontWeight.w800,
                   color: AppColors.textPrimary,
@@ -62,7 +64,7 @@ class LogoutConfirmDialog extends StatelessWidget {
               ),
               SizedBox(height: 12.h),
               Text(
-                'Are you sure you want to logout from your account?',
+                'Are you sure you want to delete your account?',
                 textAlign: TextAlign.center,
                 style: AppTextStyles.bodySmall.copyWith(
                   color: AppColors.textSecondary,
@@ -86,7 +88,7 @@ class LogoutConfirmDialog extends StatelessWidget {
                         padding: EdgeInsets.symmetric(vertical: 14.h),
                       ),
                       child: Text(
-                        'Cancel',
+                        AppStrings.cancel.tr(),
                         style: AppTextStyles.bodyMedium.copyWith(
                           fontWeight: FontWeight.w700,
                           color: AppColors.textPrimary,
@@ -97,7 +99,7 @@ class LogoutConfirmDialog extends StatelessWidget {
                   SizedBox(width: 16.w),
                   Expanded(
                     child: ElevatedButton(
-                      onPressed: onLogout,
+                      onPressed: onDelete,
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.error,
                         foregroundColor: Colors.white,
@@ -108,7 +110,7 @@ class LogoutConfirmDialog extends StatelessWidget {
                         padding: EdgeInsets.symmetric(vertical: 14.h),
                       ),
                       child: Text(
-                        'Logout',
+                        'Delete',
                         style: AppTextStyles.bodyMedium.copyWith(
                           fontWeight: FontWeight.w700,
                           color: Colors.white,

@@ -11,6 +11,8 @@ class ResponsiveScaffold extends StatelessWidget {
   final FloatingActionButtonLocation? floatingActionButtonLocation;
   final Color? backgroundColor;
   final bool? resizeToAvoidBottomInset;
+  final Widget? drawer;
+  final Widget? endDrawer;
 
   const ResponsiveScaffold({
     super.key,
@@ -21,6 +23,8 @@ class ResponsiveScaffold extends StatelessWidget {
     this.floatingActionButtonLocation,
     this.backgroundColor,
     this.resizeToAvoidBottomInset,
+    this.drawer,
+    this.endDrawer,
   });
 
   @override
@@ -49,6 +53,8 @@ class ResponsiveScaffold extends StatelessWidget {
       bottomNavigationBar: bottomNavigationBar,
       floatingActionButton: floatingActionButton,
       floatingActionButtonLocation: floatingActionButtonLocation,
+      drawer: drawer,
+      endDrawer: endDrawer,
     );
   }
 }

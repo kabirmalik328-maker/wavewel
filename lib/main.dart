@@ -1,3 +1,4 @@
+import 'package:afiawellness/core/components/app_page_transitions.dart';
 import 'package:afiawellness/core/services/session_refresh_service.dart';
 import 'package:flutter/material.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -93,7 +94,19 @@ class MyApp extends StatelessWidget {
                 locale: context.locale,
                 supportedLocales: context.supportedLocales,
                 localizationsDelegates: context.localizationDelegates,
-                theme: ThemeData(fontFamily: 'Inter', useMaterial3: true),
+                theme: ThemeData(
+                  fontFamily: 'Inter',
+                  useMaterial3: true,
+                  pageTransitionsTheme: PageTransitionsTheme(
+                    builders: {
+                      TargetPlatform.android: const AppPageTransitionsBuilder(),
+                      TargetPlatform.iOS: const AppPageTransitionsBuilder(),
+                      TargetPlatform.linux: const AppPageTransitionsBuilder(),
+                      TargetPlatform.macOS: const AppPageTransitionsBuilder(),
+                      TargetPlatform.windows: const AppPageTransitionsBuilder(),
+                    },
+                  ),
+                ),
               );
             },
           ),

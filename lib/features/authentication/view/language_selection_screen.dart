@@ -153,19 +153,19 @@ class _LanguageSelectionScreenState extends State<LanguageSelectionScreen> {
                               onPressed: () async {
                                 final selected = languageProvider.selectedLanguage;
                                 if (selected == 'en' || selected == 'ar') {
-                                  
                                   await LanguageScreenHelper.setLanguageScreenSeen();
                                   if (!mounted) return;
-                                  
-                                  
+
+                                  // If this screen was opened from another screen (can pop),
+                                  // just return the selected language to the caller so
+                                  // they can apply it and continue. Only when this
+                                  // screen is the first screen (cannot pop) should we
+                                  // go to the loading flow.
                                   if (Navigator.canPop(context)) {
-                                    final prefs = await SharedPreferences.getInstance();
-                                    await prefs.setString('return_after_loading', AppStrings.accountSettings.tr());
-                                    
-                                    context.go(AppRoutes.loading);
+                                    Navigator.pop(context, selected);
                                     return;
                                   }
-                                  
+
                                   context.go(AppRoutes.loading);
                                 } else {
                                   ScaffoldMessenger.of(context).showSnackBar(

@@ -41,7 +41,7 @@ class _SignInScreenState extends State<SignInScreen> {
   @override
   void initState() {
     super.initState();
-    
+    // Remember last auth route so returning users land on SignIn after loading
     Future.microtask(() => LastAuthRouteHelper.setLastAuthRoute(AppRoutes.signin));
   }
 
@@ -52,7 +52,7 @@ class _SignInScreenState extends State<SignInScreen> {
     super.dispose();
   }
 
-  
+  // ─── Snack Helper ─────────────────────────────────────────────────────────────
   void _showSnack(String msg, Color color, {int seconds = 3}) {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
@@ -64,44 +64,44 @@ class _SignInScreenState extends State<SignInScreen> {
     );
   }
 
-  
+  // ─── Biometric Auth ───────────────────────────────────────────────────────────
   Future<void> _handleBiometricAuth() async {
     final bioProvider  = context.read<BiometricProvider>();
     final authProvider = context.read<AuthProvider>();
 
     if (!bioProvider.enabled) {
-      _showSnack(AppStrings.biometricEnablePrompt.tr(), AppColors.attentionOrange);
+      _showSnack('Please enable biometric login first from settings', Colors.orange);
       return;
     }
 
     final hasCredentials = await bioProvider.hasSavedCredentials();
     if (!hasCredentials) {
-      _showSnack(AppStrings.biometricNoSaved.tr(), AppColors.attentionOrange);
+      _showSnack('No saved credentials. Please sign in normally first.', Colors.orange);
       return;
     }
 
     bioProvider.setLoading(true);
 
     try {
-      
+      // Step 1: Hardware check
       final localAuth = LocalAuthentication();
       if (!await localAuth.canCheckBiometrics || !await localAuth.isDeviceSupported()) {
-        _showSnack(AppStrings.biometricUnavailable.tr(), AppColors.error);
+        _showSnack('Biometric not available on this device', Colors.red);
         return;
       }
 
-      
+      // Step 2: Prompt biometric
       final authenticated = await localAuth.authenticate(
-        localizedReason: AppStrings.authenticateToSignIn.tr(),
+        localizedReason: 'Authenticate to sign in',
         options: const AuthenticationOptions(biometricOnly: true, stickyAuth: true),
       );
       if (!authenticated || !mounted) return;
 
-      
-      
-      
-      
-      
+      // Step 3: Try to restore session silently
+      // - Email user:  real refresh token → setSession() → done ✅
+      // - OAuth user (session alive):  already in memory → done ✅
+      // - OAuth user (JWT still valid): setSession(jwt, jwt) → done ✅
+      // - OAuth user (JWT expired >1hr): returns false → trigger fresh OAuth
       final ok = await authProvider.restoreSessionFromBiometric();
       if (!mounted) return;
 
@@ -111,30 +111,30 @@ class _SignInScreenState extends State<SignInScreen> {
         return;
       }
 
-      
+      // Step 4: JWT expired → fresh OAuth (transparent to user)
       final provider = await authProvider.getSavedProviderType();
       if (kDebugMode) debugPrint('JWT expired, re-auth via ${provider.name}');
 
       if (provider == AuthProviderType.google) {
-        _showSnack(AppStrings.reauthWithGoogle.tr(), AppColors.primaryBlue, seconds: 3);
+        _showSnack('Re-authenticating with Google…', Colors.blue, seconds: 3);
         await _launchOAuth(isGoogle: true);
       } else if (provider == AuthProviderType.apple) {
-        _showSnack(AppStrings.reauthWithApple.tr(), AppColors.primaryBlue, seconds: 3);
+        _showSnack('Re-authenticating with Apple…', Colors.blue, seconds: 3);
         await _launchOAuth(isGoogle: false);
       } else {
-        
+        // Email user with expired token — should not happen normally
         await bioProvider.clearSavedCredentials();
-        _showSnack(AppStrings.sessionExpiredPleaseSignin.tr(), AppColors.attentionOrange);
+        _showSnack('Session expired. Please sign in with your password.', Colors.orange);
       }
     } catch (e) {
       if (kDebugMode) debugPrint('Biometric error: $e');
-      _showSnack('${AppStrings.errorOccurred.tr()}: ${e.toString()}', AppColors.error);
+      _showSnack('Error: ${e.toString()}', Colors.red);
     } finally {
       if (mounted) bioProvider.setLoading(false);
     }
   }
 
-  
+  // ─── OAuth Launch + Wait + Navigate ──────────────────────────────────────────
   Future<void> _launchOAuth({required bool isGoogle}) async {
     final auth = context.read<AuthProvider>();
     final bio  = context.read<BiometricProvider>();
@@ -145,7 +145,7 @@ class _SignInScreenState extends State<SignInScreen> {
 
     if (!ok || !mounted) return;
 
-    
+    // Poll for signed-in user (NOT for long refresh token — Google always gives 12 chars)
     final signedIn = await auth.waitForSignedInUser();
     if (!mounted) return;
 
@@ -153,28 +153,28 @@ class _SignInScreenState extends State<SignInScreen> {
       final session = SupabaseService.auth.currentSession;
       final user    = SupabaseService.currentUser;
 
-      
+      // Save credentials for next biometric use
       if (user?.email != null && session != null) {
         await bio.saveCredentials(
           email:        user!.email!,
           accessToken:  session.accessToken,
-          refreshToken: session.refreshToken, 
+          refreshToken: session.refreshToken, // 12 chars for Google — stored anyway
         );
       }
 
       if (kDebugMode) debugPrint('✅ OAuth complete → home');
       if (mounted) context.go(AppRoutes.home);
     } else {
-      _showSnack(AppStrings.signInTimedOut.tr(), AppColors.error);
+      _showSnack('Sign in timed out. Please try again.', Colors.red);
     }
   }
 
-  
+  // ─── Build ────────────────────────────────────────────────────────────────────
   @override
   Widget build(BuildContext context) {
     final authProvider = context.watch<AuthProvider>();
 
-    
+    // Error snack — show once per error
     if (authProvider.errorMessage == null) {
       _snackShown = false;
     } else if (!_snackShown) {
@@ -213,7 +213,7 @@ class _SignInScreenState extends State<SignInScreen> {
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
 
-                      
+                      // ── Logo ────────────────────────────────────────────────
                       AppFadeSlide(
                         child: const Center(child: AppLogoWidget(showText: true)),
                       ),
@@ -228,7 +228,7 @@ class _SignInScreenState extends State<SignInScreen> {
                       ),
                       SizedBox(height: 10.h),
 
-                      
+                      // ── Biometric Button ─────────────────────────────────────
                       Consumer<BiometricProvider>(
                         builder: (context, bio, _) => GestureDetector(
                           onTap: bio.isLoading ? null : _handleBiometricAuth,
@@ -255,7 +255,7 @@ class _SignInScreenState extends State<SignInScreen> {
                             ),
                             child: Center(
                               child: bio.isLoading
-                                  ? const CircularProgressIndicator(color: AppColors.white)
+                                  ? const CircularProgressIndicator(color: Colors.white)
                                   : Row(
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
@@ -263,7 +263,7 @@ class _SignInScreenState extends State<SignInScreen> {
                                           AppImages.bio,
                                           width: 18.w, height: 18.h,
                                           colorFilter: const ColorFilter.mode(
-                                            AppColors.white, BlendMode.srcIn,
+                                            Colors.white, BlendMode.srcIn,
                                           ),
                                         ),
                                         SizedBox(width: 10.w),
@@ -279,7 +279,7 @@ class _SignInScreenState extends State<SignInScreen> {
                       ),
                       SizedBox(height: 14.h),
 
-                      
+                      // ── OR Divider ───────────────────────────────────────────
                       Row(
                         children: [
                           Expanded(child: Divider(color: AppColors.borderLight, thickness: 1.h)),
@@ -295,7 +295,7 @@ class _SignInScreenState extends State<SignInScreen> {
                       ),
                       SizedBox(height: 10.h),
 
-                      
+                      // ── Email Label + Field ──────────────────────────────────
                       Align(
                         alignment: Alignment.centerLeft,
                         child: Text(
@@ -325,7 +325,7 @@ class _SignInScreenState extends State<SignInScreen> {
                       ),
                       SizedBox(height: 14.h),
 
-                      
+                      // ── Password Label + Field ───────────────────────────────
                       Align(
                         alignment: Alignment.centerLeft,
                         child: Text(
@@ -377,7 +377,7 @@ class _SignInScreenState extends State<SignInScreen> {
                       ),
                       SizedBox(height: 14.h),
 
-                      
+                      // ── Sign In Button ───────────────────────────────────────
                       AppFadeSlide(
                         delay: const Duration(milliseconds: 120),
                         child: GradientButton(
@@ -405,7 +405,7 @@ class _SignInScreenState extends State<SignInScreen> {
                               final bio     = context.read<BiometricProvider>();
                               final session = SupabaseService.auth.currentSession;
                               final rt      = session?.refreshToken;
-                              
+                              // Email users get real long refresh tokens (>50 chars)
                               if (rt != null && rt.length > 50) {
                                 await bio.saveCredentials(
                                   email:        _emailController.text.trim(),
@@ -430,14 +430,26 @@ class _SignInScreenState extends State<SignInScreen> {
                       ),
                       SizedBox(height: 12.h),
 
-                      
+                      // ── Social Buttons ───────────────────────────────────────
                       Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
 
-                          
+                          // Google
                           GestureDetector(
-                            onTap: () => _launchOAuth(isGoogle: true),
+                            onTap: () async {
+                              // Show blocking progress so SignIn screen isn't visible
+                              showDialog(
+                                context: context,
+                                barrierDismissible: false,
+                                builder: (_) => const Center(child: CircularProgressIndicator()),
+                              );
+                              try {
+                                await _launchOAuth(isGoogle: true);
+                              } finally {
+                                if (mounted && Navigator.of(context).canPop()) Navigator.of(context).pop();
+                              }
+                            },
                             child: Container(
                               height: 56.h,
                               padding: EdgeInsets.symmetric(horizontal: 14.w),
@@ -456,20 +468,31 @@ class _SignInScreenState extends State<SignInScreen> {
 
                           SizedBox(width: 16.w),
 
-                          
+                          // Apple
                           GestureDetector(
-                            onTap: () => _launchOAuth(isGoogle: false),
+                            onTap: () async {
+                              showDialog(
+                                context: context,
+                                barrierDismissible: false,
+                                builder: (_) => const Center(child: CircularProgressIndicator()),
+                              );
+                              try {
+                                await _launchOAuth(isGoogle: false);
+                              } finally {
+                                if (mounted && Navigator.of(context).canPop()) Navigator.of(context).pop();
+                              }
+                            },
                             child: Container(
                               height: 56.h,
                               padding: EdgeInsets.symmetric(horizontal: 14.w),
                               decoration: BoxDecoration(
-                                color: AppColors.black,
+                                color: Colors.black,
                                 borderRadius: BorderRadius.circular(16.r),
                               ),
                               child: Center(
                                 child: Icon(
                                   Icons.apple,
-                                  color: AppColors.white,
+                                  color: Colors.white,
                                   size:  AppResponsive.getIconSize(context, 26.sp),
                                 ),
                               ),

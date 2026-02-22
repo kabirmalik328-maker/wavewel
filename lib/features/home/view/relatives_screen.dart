@@ -3,6 +3,7 @@ import 'dart:ui';
 import 'package:afiawellness/core/services/supabase_service.dart';
 import 'package:afiawellness/features/home/view/widgets/home_bottom_nav_bar.dart';
 import 'package:afiawellness/features/home/view/widgets/top_bar.dart';
+import 'package:afiawellness/features/menu/view/menu_drawer_screen.dart';
 import 'package:afiawellness/features/home/viewmodel/home_provider.dart';
 import 'package:dotted_border/dotted_border.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -174,6 +175,7 @@ class _RelativesScreenState extends State<RelativesScreen> {
     return SafeArea(
       child: Scaffold(
         key: _scaffoldKey,
+        drawer: const MenuDrawer(),
         backgroundColor: const Color(0xFFF6F5F1),
         appBar: PreferredSize(
           preferredSize: Size.fromHeight(72.h),

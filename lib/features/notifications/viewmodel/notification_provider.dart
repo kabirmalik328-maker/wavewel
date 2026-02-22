@@ -158,6 +158,24 @@ class NotificationProvider with ChangeNotifier {
         ],
         privacyNote: AppStrings.revokeAccessAnytime,
       );
+      // attach optional avatar (if provided in notification data)
+      final avatarFromData = notification.data?['requesterAvatar']?.toString();
+      if (avatarFromData != null && avatarFromData.isNotEmpty) {
+        _selectedSharingRequest = HealthSharingRequest(
+          id: notification.data?['requestId'] ?? '',
+          requesterName: notification.data?['requesterName'] ?? '',
+          requesterAfiaId: notification.data?['requesterAfiaId'] ?? '',
+          relationship: notification.data?[AppStrings.relationship.tr()] ?? '',
+          permissions: [
+            AppStrings.viewHealthMetrics,
+            AppStrings.seeWellnessScore,
+            AppStrings.receiveAlerts,
+            AppStrings.monitorDevices,
+          ],
+          privacyNote: AppStrings.revokeAccessAnytime,
+          requesterAvatar: avatarFromData,
+        );
+      }
       notifyListeners();
     }
   }

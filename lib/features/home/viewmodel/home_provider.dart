@@ -60,11 +60,12 @@ class HomeProvider extends ChangeNotifier {
   }
 
   
+  // activity metrics: label shown to user (localized), iconType holds raw key used to map incoming biomarker rows
   final List<ActivityMetric> _activityMetrics = [
-    ActivityMetric(label: AppStrings.steps.tr(), value: '--', unit: '/10k', iconType: AppStrings.steps.tr()),
-    ActivityMetric(label: AppStrings.sleep.tr(), value: '--', unit: '/8h', iconType: AppStrings.sleep.tr()),
-    ActivityMetric(label: 'Heart Rate', value: '--', unit: 'bpm', iconType: AppStrings.heartRate.tr()),
-    ActivityMetric(label: AppStrings.calories.tr(), value: '--', unit: '/2.2k', iconType: AppStrings.calories.tr()),
+    ActivityMetric(label: AppStrings.steps.tr(), value: '--', unit: '/10k', iconType: 'steps'),
+    ActivityMetric(label: AppStrings.sleep.tr(), value: '--', unit: '/8h', iconType: 'sleep'),
+    ActivityMetric(label: 'Heart Rate', value: '--', unit: 'bpm', iconType: 'heart_rate'),
+    ActivityMetric(label: AppStrings.calories.tr(), value: '--', unit: '/2.2k', iconType: 'calories'),
   ];
   List<ActivityMetric> get activityMetrics => _activityMetrics;
 
@@ -225,12 +226,13 @@ class HomeProvider extends ChangeNotifier {
     try {
       setFetchingSahha(true);
 
+      // Prefer raw score_type keys from Sahha rather than localized labels
       final preferredTypes = <String>[
         'overall',
         'wellbeing',
         'readiness',
         'mental_wellbeing',
-        AppStrings.sleep.tr(),
+        'sleep',
         'activity',
       ];
 
@@ -297,21 +299,38 @@ class HomeProvider extends ChangeNotifier {
           .order('observed_at', ascending: false)
           .limit(300);
 
+      final Map<String, Map<String, dynamic>> latestByType = {};
       if (biomarkerRows is List && biomarkerRows.isNotEmpty) {
-        final Map<String, Map<String, dynamic>> latestByType = {};
+        if (kDebugMode) debugPrint('Biomarker rows count: ${biomarkerRows.length}');
         for (final r in biomarkerRows) {
           final type = r['biomarker_type']?.toString();
           if (type == null) continue;
           latestByType.putIfAbsent(type, () => Map<String, dynamic>.from(r));
         }
+        if (kDebugMode) debugPrint('Biomarker types found: ${latestByType.keys.toList()}');
 
         void updateMetric(String label, List<String> typeKeys) {
           for (final key in typeKeys) {
             final row = latestByType[key];
             if (row == null || row['value'] == null) continue;
             final value = (row['value'] as num).toDouble();
-            final idx = _activityMetrics.indexWhere((e) => e.label == label);
-            if (idx == -1) return;
+
+            // Find metric index by matching raw iconType first, then fallback to label
+            final idx = _activityMetrics.indexWhere((e) {
+              final t = (e.iconType ?? '').toString().toLowerCase();
+              final normE = t.replaceAll(RegExp(r'[_\s]'), '');
+              final matchByType = typeKeys.any((k) {
+                final nk = k.toString().toLowerCase().replaceAll(RegExp(r'[_\s]'), '');
+                return nk.contains(normE) || normE.contains(nk) || t.contains(k.toString().toLowerCase());
+              });
+              if (matchByType) return true;
+              return e.label == label;
+            });
+            if (idx == -1) continue;
+
+            if (kDebugMode) {
+              debugPrint('Matched biomarker "$key" -> metric index $idx (metric.iconType=${_activityMetrics[idx].iconType}, label=${_activityMetrics[idx].label})');
+            }
 
             String formatted;
             if (label == 'Heart Rate') {
@@ -337,10 +356,76 @@ class HomeProvider extends ChangeNotifier {
         }
 
         updateMetric(AppStrings.steps.tr(), [AppStrings.steps.tr()]);
+        // Map raw biomarker type keys (not localized strings)
+        updateMetric(AppStrings.steps.tr(), [
+          'steps',
+          'step_count',
+          'step_count_total',
+          'step_count_daily',
+          'step',
+        ]);
         updateMetric(AppStrings.sleep.tr(), ['sleep_duration', 'sleep_in_bed_duration']);
-        updateMetric('Heart Rate', ['heart_rate_resting', 'heart_rate_sleep']);
-        updateMetric(AppStrings.calories.tr(), ['active_energy_burned', 'total_energy_burned']);
+        updateMetric('Heart Rate', [
+          'heart_rate_resting',
+          'heart_rate_sleep',
+          'heart_rate',
+          'resting_heart_rate',
+          'rhr',
+          'hr',
+        ]);
+        updateMetric(AppStrings.calories.tr(), ['active_energy_burned', 'total_energy_burned', 'calories']);
       }
+        // Fallback pass: if some metrics still show '--', try scanning all biomarker types
+        // and match by substring to be resilient against unexpected type names.
+        final unmatchedMetricIndexes = <int>[];
+        for (var i = 0; i < _activityMetrics.length; i++) {
+          if (_activityMetrics[i].value.trim() == '--') unmatchedMetricIndexes.add(i);
+        }
+
+        if (unmatchedMetricIndexes.isNotEmpty) {
+          if (kDebugMode) debugPrint('Fallback mapping: attempting substring matches for ${unmatchedMetricIndexes.length} metrics');
+          for (final idx in unmatchedMetricIndexes) {
+            final metric = _activityMetrics[idx];
+            final key = (metric.iconType ?? '').toLowerCase();
+            // try to find a biomarker type that contains key fragments
+            String? chosenType;
+            latestByType.forEach((type, row) {
+              final normType = type.toLowerCase().replaceAll(RegExp(r'[_\s]'), '');
+              if (chosenType != null) return;
+              if (key.contains('step') && normType.contains('step')) chosenType = type;
+              if (key.contains('heart') && (normType.contains('heart') || normType.contains('hr') || normType.contains('rhr'))) chosenType = type;
+              if (key.contains('sleep') && normType.contains('sleep')) chosenType = type;
+              if (key.contains('calor') && (normType.contains('calor') || normType.contains('kcal'))) chosenType = type;
+            });
+
+            if (chosenType != null) {
+              final row = latestByType[chosenType];
+              final v = row?['value'];
+              if (v != null) {
+                final value = v is num ? v.toDouble() : double.tryParse(v.toString());
+                if (value != null) {
+                  String formatted;
+                  if (metric.label == 'Heart Rate') {
+                    formatted = value.round().toString();
+                  } else if (metric.label == AppStrings.sleep.tr()) {
+                    formatted = (value > 100 ? (value / 60.0) : value).toStringAsFixed(1);
+                  } else if (metric.label == AppStrings.steps.tr() || metric.label == 'Calories') {
+                    formatted = value >= 1000 ? '${(value / 1000).toStringAsFixed(1)}k' : value.round().toString();
+                  } else {
+                    formatted = value.toStringAsFixed(0);
+                  }
+                  _activityMetrics[idx] = ActivityMetric(
+                    label: metric.label,
+                    value: formatted,
+                    unit: metric.unit,
+                    iconType: metric.iconType,
+                  );
+                  if (kDebugMode) debugPrint('Fallback mapped biomarker "$chosenType" -> ${metric.label} = $formatted');
+                }
+              }
+            }
+          }
+        }
 
       _incrementDataVersion();
       if (kDebugMode) debugPrint('Sahha data loaded successfully ✓');
