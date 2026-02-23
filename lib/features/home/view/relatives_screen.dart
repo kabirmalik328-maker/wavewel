@@ -150,7 +150,7 @@ class _RelativesScreenState extends State<RelativesScreen> {
   }
 
   String _getHealthStatus(Map<String, dynamic> member) {
-    final score = member[AppStrings.healthScore.tr()];
+    final score = member['health_score'] ?? member['healthScore'];
     if (score is num) {
       if (score >= 70) return AppStrings.stable.tr();
       return AppStrings.attention.tr();
@@ -437,7 +437,7 @@ class _RelativesScreenState extends State<RelativesScreen> {
 
   Widget _buildMemberRow(Map<String, dynamic> member) {
     final name = (member['member_name'] ?? 'Unknown').toString();
-    final relationship = (member[AppStrings.relationship.tr()] ?? 'Family').toString();
+    final relationship = (member['relationship'] ?? 'Family').toString();
     final lastActive = (member['updated_at'] ?? member['created_at'])
         ?.toString();
 
@@ -844,7 +844,7 @@ class _RelativesScreenState extends State<RelativesScreen> {
                                   'id': tempId,
                                   'user_id': user.id,
                                   'member_name': afia,
-                                  AppStrings.relationship.tr(): relationship,
+                                  'relationship': relationship,
                                   'health_status': 'pending',
                                   'is_active': true,
                                   'created_at': DateTime.now()
@@ -860,35 +860,179 @@ class _RelativesScreenState extends State<RelativesScreen> {
 
                                 try {
                                   
-                                  final target = await SupabaseService.client
-                                      .from('profiles')
-                                      .select()
-                                      .eq(AppStrings.afiaId.tr(), afia)
-                                      .maybeSingle();
-
-                                  if (target == null) {
-                                    
-                                    if (mounted) {
-                                      setState(() {
-                                        _members.removeWhere(
-                                          (m) => m['id'] == tempId,
-                                        );
-                                      });
-                                      ScaffoldMessenger.of(
-                                        context,
-                                      ).showSnackBar(
-                                        const SnackBar(
-                                          content: Text(
-                                            'User with that Afia ID not found',
-                                          ),
-                                        ),
-                                      );
+                                    final afiaNormalized = afia.trim();
+                                    Map<String, dynamic>? target;
+                                    try {
+                                      // 1) exact match
+                                      var t = await SupabaseService.client
+                                          .from('profiles')
+                                          .select()
+                                          .eq('afia_id', afiaNormalized)
+                                          .maybeSingle();
+                                      if (t == null) {
+                                        // 2) case-insensitive / contains match
+                                        t = await SupabaseService.client
+                                            .from('profiles')
+                                            .select()
+                                            .ilike('afia_id', '%${afiaNormalized}%')
+                                            .maybeSingle();
+                                      }
+                                      if (t == null) {
+                                        // 3) try local_afia_id column
+                                        t = await SupabaseService.client
+                                            .from('profiles')
+                                            .select()
+                                            .eq('local_afia_id', afiaNormalized)
+                                            .maybeSingle();
+                                      }
+                                      if (t == null) {
+                                        // 4) try uppercase version
+                                        t = await SupabaseService.client
+                                            .from('profiles')
+                                            .select()
+                                            .eq('afia_id', afiaNormalized.toUpperCase())
+                                            .maybeSingle();
+                                      }
+                                      if (t == null) {
+                                        // 5) strip dashes and try contains
+                                        final noDash = afiaNormalized.replaceAll('-', '');
+                                        if (noDash.isNotEmpty) {
+                                          t = await SupabaseService.client
+                                              .from('profiles')
+                                              .select()
+                                              .ilike('afia_id', '%${noDash}%')
+                                              .maybeSingle();
+                                        }
+                                      }
+                                      if (t is Map<String, dynamic>) target = Map<String, dynamic>.from(t);
+                                    } catch (e) {
+                                      if (kDebugMode) debugPrint('Afia lookup attempts failed: $e');
                                     }
-                                    return;
-                                  }
+
+                                    if (target == null) {
+                                      // Try a broader diagnostic search to help surface formatting mismatches
+                                      List<Map<String, dynamic>> candidates = [];
+                                      try {
+                                        final pattern = '%${afiaNormalized}%';
+                                        final res1 = await SupabaseService.client
+                                            .from('profiles')
+                                            .select('id,afia_id,local_afia_id,full_name')
+                                            .ilike('afia_id', pattern)
+                                            .limit(6);
+                                        final res2 = await SupabaseService.client
+                                            .from('profiles')
+                                            .select('id,afia_id,local_afia_id,full_name')
+                                            .ilike('local_afia_id', pattern)
+                                            .limit(6);
+                                        final rows = <dynamic>[];
+                                        if (res1 is List) rows.addAll(res1);
+                                        if (res2 is List) rows.addAll(res2);
+                                        // dedupe by id
+                                        final seen = <String>{};
+                                        for (final r in rows) {
+                                          if (r is Map && r['id'] != null) {
+                                            final idStr = r['id'].toString();
+                                            if (!seen.contains(idStr)) {
+                                              seen.add(idStr);
+                                              candidates.add(Map<String, dynamic>.from(r));
+                                            }
+                                          }
+                                        }
+                                      } catch (e) {
+                                        if (kDebugMode) debugPrint('Candidates lookup failed: $e');
+                                      }
+
+                                      if (mounted) {
+                                        setState(() {
+                                          _members.removeWhere((m) => m['id'] == tempId);
+                                        });
+
+                                        if (candidates.isNotEmpty) {
+                                          // Show a dialog with candidate matches to help debug formatting
+                                          showDialog(
+                                            context: context,
+                                            builder: (dctx) => AlertDialog(
+                                              title: Text('Possible matches'),
+                                              content: SizedBox(
+                                                width: double.maxFinite,
+                                                child: ListView(
+                                                  shrinkWrap: true,
+                                                  children: candidates.map((c) {
+                                                    final afi = c['afia_id']?.toString() ?? c['local_afia_id']?.toString() ?? '';
+                                                    final name = c['full_name']?.toString() ?? afi;
+                                                    return ListTile(
+                                                      title: Text(name),
+                                                      subtitle: Text(afi),
+                                                    );
+                                                  }).toList(),
+                                                ),
+                                              ),
+                                              actions: [
+                                                TextButton(
+                                                  onPressed: () => Navigator.pop(dctx),
+                                                  child: Text(AppStrings.cancel.tr()),
+                                                ),
+                                              ],
+                                            ),
+                                          );
+                                        } else {
+                                          ScaffoldMessenger.of(context).showSnackBar(
+                                            SnackBar(
+                                              content: Text(AppStrings.userNotFoundAfia.tr()),
+                                            ),
+                                          );
+                                        }
+                                      }
+                                      return;
+                                    }
+
+                                    // Prevent sending a request to yourself
+                                    if (target['id'] == user.id) {
+                                      if (mounted) {
+                                        setState(() {
+                                          _members.removeWhere(
+                                            (m) => m['id'] == tempId,
+                                          );
+                                        });
+                                        ScaffoldMessenger.of(context).showSnackBar(
+                                          SnackBar(
+                                            content: Text(AppStrings.cannotRequestSelf.tr()),
+                                          ),
+                                        );
+                                      }
+                                      return;
+                                    }
+
+                                    // Avoid duplicate user_agreements (existing pending/accepted)
+                                    try {
+                                      final existingAgreement = await SupabaseService.client
+                                          .from('user_agreements')
+                                          .select()
+                                          .eq('user_id', target['id'])
+                                          .eq('requester_id', user.id)
+                                          .maybeSingle();
+                                      if (existingAgreement != null) {
+                                        if (mounted) {
+                                          setState(() {
+                                            _members.removeWhere((m) => m['id'] == tempId);
+                                          });
+                                          final accepted = existingAgreement['accepted'] == true;
+                                          ScaffoldMessenger.of(context).showSnackBar(
+                                            SnackBar(
+                                              content: Text(accepted
+                                                  ? AppStrings.requestAlreadyAccepted.tr()
+                                                  : AppStrings.requestAlreadySent.tr()),
+                                            ),
+                                          );
+                                        }
+                                        return;
+                                      }
+                                    } catch (e) {
+                                      // ignore check errors and continue to attempt insert
+                                    }
                                   
                                   final avatarUrl = target['avatar_url'] ?? target['avatarUrl'] ?? target['profile_image'] ?? target['photo_url'];
-                                  final fullName = target[AppStrings.fullName.tr()] ?? target['name'] ?? target['display_name'] ?? afia;
+                                  final fullName = target['full_name'] ?? target['name'] ?? target['display_name'] ?? afia;
                                   String? resolvedAvatar;
                                   try {
                                     resolvedAvatar = await SupabaseService.getPublicUrlForPath(avatarUrl?.toString());
@@ -914,6 +1058,7 @@ class _RelativesScreenState extends State<RelativesScreen> {
                                       .from('user_agreements')
                                       .insert({
                                         'user_id': target['id'],
+                                        'requester_id': user.id,
                                         'agreement_type':
                                             AppStrings.healthSharingRequest.tr(),
                                         'accepted': false,
@@ -924,13 +1069,12 @@ class _RelativesScreenState extends State<RelativesScreen> {
                                   
                                   final myProfile =
                                       await SupabaseService.getProfile();
-                                  final requesterName =
-                                      myProfile?[AppStrings.fullName.tr()] ??
-                                      myProfile?[AppStrings.afiaId.tr()] ??
+                                    final requesterName =
+                                      myProfile?['full_name'] ??
+                                      myProfile?['afia_id'] ??
                                       user.email ??
                                       'Someone';
-                                  final requesterAfia =
-                                      myProfile?[AppStrings.afiaId.tr()] ?? '';
+                                    final requesterAfia = myProfile?['afia_id'] ?? '';
                                   
                                   String? requesterAvatar;
                                   try {

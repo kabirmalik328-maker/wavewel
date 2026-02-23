@@ -10,6 +10,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:local_auth/local_auth.dart';
 import 'package:flutter/services.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:share_plus/share_plus.dart' as share_plus;
 
 import '../../../core/components/biometric_dialog.dart';
@@ -42,28 +43,45 @@ class MenuDrawer extends StatelessWidget {
     return Drawer(
       backgroundColor: AppColors.white.withOpacity(0.95),
       child: SafeArea(
-        child: Column(
+        child: ListView(
+          padding: EdgeInsets.zero,
           children: [
             DrawerHeaderBar(onClose: () => Navigator.pop(context)),
             Divider(height: 1.h, color: AppColors.borderLight),
             SizedBox(height: 18.h),
 
             FutureBuilder<Map<String, dynamic>?>(
-              future: SupabaseService.ensureAfiaId(),
+              future: () async {
+                // Try server-side ensure, then fallback to locally persisted Afia ID
+                try {
+                  final res = await SupabaseService.ensureAfiaId();
+                  if (res != null) return res;
+                } catch (_) {}
+
+                try {
+                  final uid = SupabaseService.currentUser?.id;
+                  if (uid != null) {
+                    final prefs = await SharedPreferences.getInstance();
+                    final local = prefs.getString('local_afia_$uid');
+                    if (local != null && local.isNotEmpty) return {'local_afia_id': local};
+                  }
+                } catch (_) {}
+                return null;
+              }(),
               builder: (ctx, snap) {
                 final profile = snap.data;
                 final afiaId = profile?['afia_id']?.toString();
                 final localAfia = profile?['local_afia_id']?.toString();
-                
+
                 if (kDebugMode) debugPrint('Drawer profile snap: state=${snap.connectionState} afia=$afiaId error=${snap.error}');
 
                 return DrawerUserSection(
                   displayName: displayName,
                   email: email,
                   avatarUrl: avatar?.toString(),
-                    afiaId: afiaId,
-                    // show only the Afia ID value (no extra 'Afia ID:' label)
-                    afiaLabel: afiaId == null
+                  afiaId: afiaId,
+                  // show only the Afia ID value (no extra 'Afia ID:' label)
+                  afiaLabel: afiaId == null
                       ? (localAfia != null ? localAfia : (snap.connectionState == ConnectionState.waiting ? 'Generating Afia ID…' : null))
                       : null,
                   onShare: (afiaId ?? localAfia) == null

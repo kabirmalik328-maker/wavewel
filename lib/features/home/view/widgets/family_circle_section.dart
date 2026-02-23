@@ -10,12 +10,49 @@ import '../../model/family_member.dart';
 import 'family_member_card.dart';
 import 'legend_item.dart';
 
-class FamilyCircleSection extends StatelessWidget {
+class FamilyCircleSection extends StatefulWidget {
   final HomeProvider provider;
   const FamilyCircleSection({super.key, required this.provider});
 
   @override
+  State<FamilyCircleSection> createState() => _FamilyCircleSectionState();
+}
+
+class _FamilyCircleSectionState extends State<FamilyCircleSection> {
+  late final ScrollController _scrollController;
+  late int _lastCount;
+
+  @override
+  void initState() {
+    super.initState();
+    _scrollController = ScrollController();
+    _lastCount = widget.provider.familyMembers.length;
+  }
+
+  @override
+  void didUpdateWidget(covariant FamilyCircleSection oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final newCount = widget.provider.familyMembers.length;
+    if (newCount != _lastCount) {
+      // When family members change (e.g., after accepting a request), ensure list shows from left
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        try {
+          if (_scrollController.hasClients) _scrollController.jumpTo(0);
+        } catch (_) {}
+      });
+      _lastCount = newCount;
+    }
+  }
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final provider = widget.provider;
     final stableCount = provider.familyMembers.where((m) => m.status == HealthStatus.stable).length;
     final attentionCount = provider.familyMembers.where((m) => m.status == HealthStatus.needsAttention).length;
 
@@ -28,6 +65,7 @@ class FamilyCircleSection extends StatelessWidget {
         boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.10), blurRadius: 3, offset: const Offset(0, 1), spreadRadius: 0)],
       ),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
             Text(AppStrings.familyCircle.tr(), style: AppTextStyles.sectionTitle),
@@ -45,13 +83,17 @@ class FamilyCircleSection extends StatelessWidget {
             ],
           ),
           SizedBox(height: 12.h),
-          
+
           SizedBox(
+            width: double.infinity,
             height: 100.h,
             child: SingleChildScrollView(
+              controller: _scrollController,
               scrollDirection: Axis.horizontal,
               padding: EdgeInsets.symmetric(horizontal: 4.w),
               child: Row(
+                mainAxisAlignment: MainAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: provider.familyMembers
                     .map((member) => Padding(
                           padding: EdgeInsets.only(right: 12.w),

@@ -11,12 +11,12 @@ import 'package:afiawellness/core/utils/app_strings.dart';
 class SahhaService {
   static const String _base = 'https://sandbox-api.sahha.ai/api/v1/profile';
 
-  // NOTE: keep this token here for sandbox use only
-  static String authorizationHeader =
-      'account <REDACTED_TOKEN_FOR_SANDBOX_USE>';
+    // NOTE: keep this token here for sandbox use only (sandbox account token)
+    static String authorizationHeader =
+      'account eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwczovL2FwaS5zYWhoYS5haS9jbGFpbXMvYWNjb3VudElkIjoiMTVkZjA0NzYtNGNhZC00MWJiLWExYzAtMTE3Mzg0ZGFlNGJlIiwiaHR0cHM6Ly9hcGkuc2FoaGEuYWkvY2xhaW1zL2FkbWluIjoiVHJ1ZSIsImh0dHBzOi8vYXBpLnNhaGhhLmFpL2NsYWltcy9hY2NvdW50IjoiVHJ1ZSIsImh0dHBzOi8vYXBpLnNhaGEuYWkvY2xhaW1zL3NhaGhhQXBpU2NvcGUiOiJzYW5kYm94IiwiaHR0cHM6Ly9hcGkuc2FoaGEuYWkvY2xhaW1zL3JlZ2lvbiI6IlVTIiwiZXhwIjoxNzczOTA4MjI0LCJpc3MiOiJodHRwczovL3NhaGhhLXByb2R1Y3Rpb24uYXUuYXV0aDAuY29tLyIsImF1ZCI6Imh0dHBzOi8vc2FoaGEtcHJvZHVjdGlvbi5hdS5hdXRoMC5jb20vYXBpL3YyLyJ9.ifrlGlFSgCUTUla_xaG60mXd8-WiHSRUvTLdrtDPjr8';
 
-  static const String _sampleProfileId =
-      'SampleProfile-0b8832b4-0088-4596-9347-7eb1f057e05a';
+    static const String _sampleProfileId =
+      'SampleProfile-6e230c30-44ff-4ebd-b06d-25a395e6282f';
 
   static String? sahhaProfileId;
 
@@ -243,7 +243,7 @@ class SahhaService {
         final params = {
           'startDateTime': startDate,
           'endDateTime': endDate,
-          'types': ['activity', AppStrings.sleep.tr(), 'wellbeing', 'mental_wellbeing', 'readiness'],
+          'types': ['activity', 'sleep', 'wellbeing', 'mental_wellbeing', 'readiness'],
         };
         final body = await _getJson(userId, 'score/$sahhaId', params);
         scoreCount = await _insertScore(userId, body, startDate, endDate);
@@ -257,7 +257,7 @@ class SahhaService {
         final params = {
           'startDateTime': startDate,
           'endDateTime': endDate,
-          'categories': ['activity', 'body', 'engagement', AppStrings.sleep.tr(), 'vitals'],
+          'categories': ['activity', 'body', 'engagement', 'sleep', 'vitals'],
         };
         final body = await _getJson(userId, 'biomarker/$sahhaId', params);
         biomarkerCount = await _insertBiomarkers(userId, body);

@@ -150,14 +150,44 @@ class AccountSettingsProvider with ChangeNotifier {
   
   
   Future<bool> changePassword({required String oldPassword, required String newPassword}) async {
-    final email = _userEmail;
+    var email = _userEmail?.trim() ?? '';
+    if (email.isEmpty) {
+      email = SupabaseService.currentUser?.email?.trim() ?? '';
+    }
     if (email.isEmpty) return false;
+
     _loading = true;
     notifyListeners();
     try {
-      
-      await SupabaseService.auth.signInWithPassword(email: email.trim(), password: oldPassword);
-      
+      // Re-authenticate with existing credentials to allow password change.
+      try {
+        await SupabaseService.auth.signInWithPassword(email: email, password: oldPassword);
+      } catch (signInErr) {
+        if (kDebugMode) debugPrint('Failed to re-authenticate user for password change: $signInErr');
+
+        // If re-auth fails (e.g. user signed up via OAuth / no password set), try updating directly
+        try {
+          await SupabaseService.auth.updateUser(UserAttributes(password: newPassword.trim()));
+          _loading = false;
+          notifyListeners();
+          return true;
+        } catch (updateErr) {
+          if (kDebugMode) debugPrint('Direct updateUser attempt failed: $updateErr');
+
+          // As a last resort, send a password reset email so the user can recover their account
+          try {
+            await SupabaseService.auth.resetPasswordForEmail(email, redirectTo: SupabaseService.authRedirectUrl);
+            if (kDebugMode) debugPrint('Password reset email sent to $email');
+          } catch (resetErr) {
+            if (kDebugMode) debugPrint('Failed to send password reset email: $resetErr');
+          }
+
+          _loading = false;
+          notifyListeners();
+          return false;
+      }
+      }
+
       await SupabaseService.auth.updateUser(UserAttributes(password: newPassword.trim()));
       _loading = false;
       notifyListeners();

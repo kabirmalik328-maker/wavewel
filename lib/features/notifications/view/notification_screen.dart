@@ -20,12 +20,18 @@ class NotificationScreen extends StatefulWidget {
 
 class _NotificationScreenState extends State<NotificationScreen> with TickerProviderStateMixin {
   final GlobalKey<AnimatedListState> _listKey = GlobalKey<AnimatedListState>();
-  bool _showClearButton = false;
+  final ValueNotifier<bool> _showClearNotifier = ValueNotifier(false);
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     
+  }
+
+  @override
+  void dispose() {
+    _showClearNotifier.dispose();
+    super.dispose();
   }
 
   void _startStaggeredAnimation() async {
@@ -37,9 +43,7 @@ class _NotificationScreenState extends State<NotificationScreen> with TickerProv
     }
     
     await Future.delayed(const Duration(milliseconds: 260));
-    setState(() {
-      _showClearButton = true;
-    });
+    _showClearNotifier.value = true;
     _listKey.currentState?.insertItem(notifications.length);
   }
 

@@ -171,9 +171,27 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
                           onPressed: settingsProvider.loading
                               ? null
                               : () async {
+                                  final newName = _nameController.text.trim();
+                                  final newPhone = _phoneController.text.trim();
+
+                                  final effectiveName = newName.isEmpty ? settingsProvider.userName : newName;
+                                  final effectivePhone = newPhone.isEmpty ? settingsProvider.userPhone : newPhone;
+
+                                  // If nothing changed, don't call save
+                                  if (effectiveName == settingsProvider.userName && effectivePhone == settingsProvider.userPhone) {
+                                    if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('No changes to save')));
+                                    return;
+                                  }
+
+                                  // Prevent saving when both fields would be empty
+                                  if ((effectiveName).isEmpty && (effectivePhone).isEmpty) {
+                                    if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Please provide a name or phone')));
+                                    return;
+                                  }
+
                                   final ok = await settingsProvider.savePersonalInfo(
-                                    name: _nameController.text.trim().isEmpty ? settingsProvider.userName : _nameController.text.trim(),
-                                    phone: _phoneController.text.trim().isEmpty ? settingsProvider.userPhone : _phoneController.text.trim(),
+                                    name: effectiveName,
+                                    phone: effectivePhone,
                                   );
                                   if (ok && context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Profile updated'), backgroundColor: AppColors.primaryGreen));
                                 },
@@ -212,9 +230,20 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
                           onPressed: settingsProvider.loading
                               ? null
                               : () async {
+                                  final newAge = _ageController.text.trim();
+                                  final newWeight = _weightController.text.trim();
+
+                                  final effectiveAge = newAge.isEmpty ? settingsProvider.age : newAge;
+                                  final effectiveWeight = newWeight.isEmpty ? settingsProvider.weight : newWeight;
+
+                                  if (effectiveAge == settingsProvider.age && effectiveWeight == settingsProvider.weight) {
+                                    if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('No changes to save')));
+                                    return;
+                                  }
+
                                   final ok = await settingsProvider.savePreferences(
-                                    age: _ageController.text.trim().isEmpty ? settingsProvider.age : _ageController.text.trim(),
-                                    weight: _weightController.text.trim().isEmpty ? settingsProvider.weight : _weightController.text.trim(),
+                                    age: effectiveAge,
+                                    weight: effectiveWeight,
                                   );
                                   if (ok && context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Preferences saved'), backgroundColor: AppColors.primaryGreen));
                                 },
@@ -243,11 +272,20 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
                           onPressed: settingsProvider.loading
                               ? null
                               : () async {
-                                  if (_newPassController.text.trim() != _confirmPassController.text.trim()) {
+                                  final oldPass = _oldPassController.text.trim();
+                                  final newPass = _newPassController.text.trim();
+                                  final confirm = _confirmPassController.text.trim();
+
+                                  if (newPass.isEmpty || oldPass.isEmpty) {
+                                    if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Please enter your current and new password')));
+                                    return;
+                                  }
+
+                                  if (newPass != confirm) {
                                     if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppStrings.passwordsDoNotMatch.tr())));
                                     return;
                                   }
-                                  final res = await settingsProvider.changePassword(oldPassword: _oldPassController.text.trim(), newPassword: _newPassController.text.trim());
+                                  final res = await settingsProvider.changePassword(oldPassword: oldPass, newPassword: newPass);
                                   if (res && context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppStrings.passwordUpdated.tr()), backgroundColor: AppColors.primaryGreen));
                                   if (!res && context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppStrings.unexpectedError.tr())));
                                 },
@@ -280,7 +318,7 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
                         ToggleRow(
                           svgAsset: AppImages.bell,
                           iconBg: const Color(0xFFFFF2D9),
-                          imageColor: const Color(0xFFE17100),
+                          imageColor: AppColors.attentionOrange,
                           title: 'Notification Sound',
                           subtitle: 'Play sound for incoming notifications',
                           value: settingsProvider.notificationSound,

@@ -1,12 +1,9 @@
 import 'dart:math';
-import 'package:easy_localization/easy_localization.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../config/app_routes.dart';
-import 'package:afiawellness/core/utils/app_strings.dart';
-
 
 class SupabaseService {
   static SupabaseService? _instance;
@@ -206,10 +203,42 @@ class SupabaseService {
           final conflict = exists is List && exists.isNotEmpty;
           if (!conflict) {
             if (kDebugMode) debugPrint('ensureAfiaId: assigning $candidate to ${u.id}');
-            await client.from('profiles').update({'afia_id': candidate}).eq('id', u.id);
-            final updated = await getProfile();
-            if (kDebugMode) debugPrint('ensureAfiaId: assigned, updated profile: $updated');
-            return updated;
+            try {
+              // try upsert first (handles missing profile row)
+              try {
+                final upsertRes = await client.from('profiles').upsert({'id': u.id, 'afia_id': candidate}, onConflict: 'id').select().maybeSingle();
+                if (kDebugMode) debugPrint('ensureAfiaId: upsertRes=$upsertRes');
+              } catch (upsertErr) {
+                if (kDebugMode) debugPrint('ensureAfiaId: upsert failed: $upsertErr');
+              }
+
+              // verify
+              Map<String, dynamic>? updated = await getProfile();
+              if (updated == null || (updated['afia_id'] == null || updated['afia_id'].toString().trim().isEmpty)) {
+                // try insert (if row missing)
+                try {
+                  final insertRes = await client.from('profiles').insert({'id': u.id, 'afia_id': candidate}).select().maybeSingle();
+                  if (kDebugMode) debugPrint('ensureAfiaId: insertRes=$insertRes');
+                } catch (insErr) {
+                  if (kDebugMode) debugPrint('ensureAfiaId: insert failed: $insErr');
+                  try {
+                    final updRes = await client.from('profiles').update({'afia_id': candidate}).eq('id', u.id).select().maybeSingle();
+                    if (kDebugMode) debugPrint('ensureAfiaId: updateRes=$updRes');
+                  } catch (updErr) {
+                    if (kDebugMode) debugPrint('ensureAfiaId: update failed: $updErr');
+                  }
+                }
+                // final verify
+                try {
+                  updated = await getProfile();
+                } catch (_) {}
+              }
+
+              if (kDebugMode) debugPrint('ensureAfiaId: final profile after attempts: $updated');
+              if (updated != null && updated['afia_id'] != null && updated['afia_id'].toString().trim().isNotEmpty) return updated;
+            } catch (e) {
+              if (kDebugMode) debugPrint('ensureAfiaId: assignment failed: $e');
+            }
           }
         } catch (e) {
           if (kDebugMode) debugPrint('Afia ID ensure attempt failed: $e');

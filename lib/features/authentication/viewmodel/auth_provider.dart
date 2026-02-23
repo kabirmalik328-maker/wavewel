@@ -364,11 +364,9 @@ class AuthProvider extends ChangeNotifier {
       await SupabaseService.client.from('profiles').upsert(
         {
           'id':         user.id,
-          AppStrings.email.tr():      user.email,
-          AppStrings.fullName.tr():  user.userMetadata?[AppStrings.fullName.tr()] ??
-                        user.userMetadata?[AppStrings.name.tr()],
-          'avatar_url': user.userMetadata?['avatar_url'] ??
-                        user.userMetadata?['picture'],
+          'email':      user.email,
+          'full_name':  user.userMetadata?['full_name'] ?? user.userMetadata?['name'],
+          'avatar_url': user.userMetadata?['avatar_url'] ?? user.userMetadata?['picture'],
           'updated_at': DateTime.now().toIso8601String(),
         },
         onConflict: 'id',
@@ -383,7 +381,7 @@ class AuthProvider extends ChangeNotifier {
             .eq('id', user.id)
             .single();
 
-        final currentAfia = existing is Map ? existing[AppStrings.afiaId.tr()] : null;
+        final currentAfia = existing is Map ? existing['afia_id'] : null;
         if (currentAfia == null || currentAfia.toString().trim().isEmpty) {
           
           String make() {
@@ -396,15 +394,15 @@ class AuthProvider extends ChangeNotifier {
           var tries = 0;
           while (tries < 6) {
             final exists = await SupabaseService.client
-                .from('profiles')
-                .select('id')
-                .eq(AppStrings.afiaId.tr(), candidate)
-                .limit(1);
+              .from('profiles')
+              .select('id')
+              .eq('afia_id', candidate)
+              .limit(1);
             if (exists == null || (exists is List && exists.isEmpty)) {
               try {
                 await SupabaseService.client
-                    .from('profiles')
-                    .update({AppStrings.afiaId.tr(): candidate}).eq('id', user.id);
+                  .from('profiles')
+                  .update({'afia_id': candidate}).eq('id', user.id);
                 break;
               } catch (_) {}
             }
@@ -436,8 +434,8 @@ class AuthProvider extends ChangeNotifier {
       await SupabaseService.client.from('profiles').upsert(
         {
           'id':         user.id,
-          AppStrings.email.tr():      user.email,
-          AppStrings.fullName.tr():  name,
+          'email':      user.email,
+          'full_name':  name,
           'updated_at': DateTime.now().toIso8601String(),
         },
         onConflict: 'id',
@@ -492,7 +490,7 @@ class AuthProvider extends ChangeNotifier {
       final response = await SupabaseService.auth.signUp(
         email:           email.trim(),
         password:        password.trim(),
-        data:            {AppStrings.fullName.tr(): fullName},
+        data:            {'full_name': fullName},
         emailRedirectTo: SupabaseService.authRedirectUrl,
       );
       _pendingEmail    = email.trim();

@@ -1,6 +1,7 @@
 import 'package:afiawellness/core/services/supabase_service.dart';
 import 'package:afiawellness/features/authentication/viewmodel/auth_provider.dart';
 import 'package:afiawellness/features/home/view/widgets/top_bar.dart';
+import 'package:afiawellness/features/notifications/view/notification_screen.dart';
 import 'package:afiawellness/features/profile/view/widgets/account_information_card.dart';
 import 'package:afiawellness/features/profile/view/widgets/afia_memeber_card.dart';
 import 'package:afiawellness/features/profile/view/widgets/profile_header.dart';
@@ -54,7 +55,9 @@ class ProfileScreen extends StatelessWidget {
               children: [
                 TopBar(
                   onMenuTap: () => Scaffold.of(context).openDrawer(),
-                  onNotificationTap: () {},
+                  onNotificationTap: () {
+                    Navigator.of(context).push(MaterialPageRoute(builder: (_) => NotificationScreen()));
+                  },
                 ),
                 Expanded(
                   child: SingleChildScrollView(

@@ -9,6 +9,7 @@ import 'package:flutter/foundation.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:afiawellness/core/services/local_notification_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -18,6 +19,7 @@ class NotificationProvider with ChangeNotifier {
   HealthSharingRequest? _selectedSharingRequest;
   final StreamController<void> _acceptController = StreamController.broadcast();
   bool _playSound = true;
+  RealtimeChannel? _notifChannel;
 
   Stream<void> get acceptStream => _acceptController.stream;
   
@@ -49,7 +51,137 @@ class NotificationProvider with ChangeNotifier {
     } catch (e) {
       if (kDebugMode) debugPrint('Failed to load notification preferences: $e');
     }
+    // load any server-side notifications for the current user
+    try {
+      await _loadRemoteNotifications();
+      // ensure realtime subscription to notifications for immediacy
+      try {
+        final me = await SupabaseService.getProfile();
+        final userId = me?['id'] ?? SupabaseService.currentUser?.id;
+        if (userId != null) await _ensureNotificationSubscription(userId);
+      } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('Remote notification load failed: $e');
+    }
   }
+
+  Future<void> _loadRemoteNotifications() async {
+    try {
+      final me = await SupabaseService.getProfile();
+      final userId = me?['id'] ?? SupabaseService.currentUser?.id;
+      if (userId == null) return;
+
+      final res = await SupabaseService.client
+          .from('notifications')
+          .select()
+          .eq('user_id', userId)
+          .eq('is_read', false)
+          .order('created_at', ascending: false);
+
+      if (res is List) {
+        final list = List<Map<String, dynamic>>.from(res);
+        // convert into NotificationItem objects and insert at front if not present
+        for (final row in list) {
+          final nid = row['id']?.toString() ?? DateTime.now().millisecondsSinceEpoch.toString();
+          final data = row['data'] is Map ? Map<String, dynamic>.from(row['data']) : <String, dynamic>{};
+          final item = NotificationItem(
+            id: nid,
+            type: NotificationType.healthSharingRequest,
+            title: row['title']?.toString() ?? '',
+            subtitle: row['body']?.toString() ?? '',
+            timestamp: AppStrings.justNow,
+            icon: AppIcons.healthSharing,
+            iconBackgroundColor: AppColors.onboardingPink.withOpacity(0.1),
+            data: data,
+          );
+
+          final exists = _notifications.any((n) => n.id == nid);
+          if (!exists) _notifications.insert(0, item);
+
+          // For health sharing requests, add a local "pending" family_members row
+          try {
+            if (row['type'] == 'healthSharingRequest' || (data['requesterName'] != null && data['requesterId'] != null)) {
+              final me = await SupabaseService.getProfile();
+              final userId = me?['id'] ?? SupabaseService.currentUser?.id;
+              if (userId != null) {
+                final requesterName = data['requesterName']?.toString() ?? data['requesterAfiaId']?.toString() ?? 'Relative';
+                // check existing pending member
+                final existing = await SupabaseService.client
+                    .from('family_members')
+                    .select()
+                    .eq('user_id', userId)
+                    .eq('member_name', requesterName)
+                    .maybeSingle();
+                if (existing == null) {
+                  await SupabaseService.client.from('family_members').insert({
+                    'user_id': userId,
+                    'member_name': requesterName,
+                    'relationship': data[AppStrings.relationship.tr()] ?? 'Other',
+                    'health_status': 'pending',
+                    'is_active': true,
+                  });
+                } else {
+                  // ensure it's marked pending
+                  try {
+                    await SupabaseService.client.from('family_members').update({'health_status': 'pending', 'is_active': true}).eq('id', existing['id']);
+                  } catch (_) {}
+                }
+              }
+            }
+          } catch (e) {
+            if (kDebugMode) debugPrint('Failed to add pending family_members for notification: $e');
+          }
+        }
+        notifyListeners();
+      }
+    } catch (e) {
+      if (kDebugMode) debugPrint('Error loading remote notifications: $e');
+    }
+  }
+
+    Future<void> _ensureNotificationSubscription(String userId) async {
+      if (_notifChannel != null) return;
+      try {
+        _notifChannel = SupabaseService.client.channel('public:notifications_user_$userId');
+        final _uid = userId.toString();
+        _notifChannel!.onPostgresChanges(
+          event: PostgresChangeEvent.all,
+          schema: 'public',
+          table: 'notifications',
+          filter: PostgresChangeFilter(
+            type: PostgresChangeFilterType.eq,
+            column: 'user_id',
+            value: _uid,
+          ),
+          callback: (payload) async {
+            try {
+              // reload remote notifications when server inserts/updates for this user
+              await _loadRemoteNotifications();
+            } catch (e) {
+              if (kDebugMode) debugPrint('Notification subscription callback error: $e');
+            }
+          },
+        );
+        _notifChannel!.subscribe();
+      } catch (e) {
+        if (kDebugMode) debugPrint('Notification realtime subscription failed: $e');
+        _notifChannel = null;
+      }
+    }
+
+    @override
+    void dispose() {
+      try {
+        if (_notifChannel != null) {
+          try {
+            SupabaseService.client.removeChannel(_notifChannel!);
+          } catch (_) {}
+          _notifChannel = null;
+        }
+      } catch (_) {}
+      _acceptController.close();
+      super.dispose();
+    }
 
   
   void addNotification(NotificationItem item) {
@@ -82,6 +214,8 @@ class NotificationProvider with ChangeNotifier {
   }
 
   void _loadMockNotifications() {
+    if (_notifications.isNotEmpty) return;
+
     _notifications = [
       NotificationItem(
         id: '1',
@@ -211,6 +345,14 @@ class NotificationProvider with ChangeNotifier {
       } catch (_) {}
     }
 
+    // mark related notification as read in DB (if exists)
+    try {
+      await SupabaseService.client
+          .from('notifications')
+          .update({'is_read': true})
+          .eq('id', notif.id);
+    } catch (_) {}
+
     
     if (requesterId != null) {
       try {
@@ -230,8 +372,8 @@ class NotificationProvider with ChangeNotifier {
         }
 
         final requesterName = requesterProfile != null
-            ? (requesterProfile[AppStrings.fullName.tr()] ?? requesterProfile['name'] ?? requesterProfile['display_name'] ?? notif.data?['requesterName'])
-            : notif.data?['requesterName'];
+          ? (requesterProfile['full_name'] ?? requesterProfile['name'] ?? requesterProfile['display_name'] ?? notif.data?['requesterName'])
+          : notif.data?['requesterName'];
 
         
         String? requesterAvatar;
@@ -250,29 +392,40 @@ class NotificationProvider with ChangeNotifier {
 
         
         try {
-          final insertRes = await SupabaseService.client.from('family_members').insert({
-            'user_id': me?['id'] ?? SupabaseService.currentUser?.id,
-            'member_name': requesterName ?? 'Relative',
-            AppStrings.relationship.tr(): relationship,
-            'avatar_url': requesterAvatar,
-            'health_status': AppStrings.stable.tr(),
-            'is_active': true,
-          }).select();
-          if (kDebugMode) debugPrint('Inserted family_members row: $insertRes');
-        } catch (e) {
-          if (kDebugMode) debugPrint('Failed to insert family_members: $e');
-          
-          try {
-            await SupabaseService.client.from('family_members').insert({
+          // Prefer updating an existing pending row created when notification arrived.
+          final meId = me?['id'] ?? SupabaseService.currentUser?.id;
+          bool updated = false;
+          if (meId != null) {
+            try {
+              final updatedRes = await SupabaseService.client
+                  .from('family_members')
+                  .update({
+                    'member_name': requesterName ?? 'Relative',
+                    'relationship': relationship,
+                    'avatar_url': requesterAvatar,
+                    'health_status': AppStrings.stable.tr(),
+                    'is_active': true,
+                  })
+                  .eq('user_id', meId)
+                  .eq('member_name', requesterName)
+                  .select();
+              if (updatedRes is List && updatedRes.isNotEmpty) updated = true;
+            } catch (_) {}
+          }
+
+          if (!updated) {
+            final insertRes = await SupabaseService.client.from('family_members').insert({
               'user_id': me?['id'] ?? SupabaseService.currentUser?.id,
               'member_name': requesterName ?? 'Relative',
-              AppStrings.relationship.tr(): relationship,
+              'relationship': relationship,
+              'avatar_url': requesterAvatar,
               'health_status': AppStrings.stable.tr(),
               'is_active': true,
-            });
-          } catch (e2) {
-            if (kDebugMode) debugPrint('Fallback insert also failed: $e2');
+            }).select();
+            if (kDebugMode) debugPrint('Inserted family_members row: $insertRes');
           }
+        } catch (e) {
+          if (kDebugMode) debugPrint('Failed to insert/update family_members: $e');
         }
       } catch (outer) {
         if (kDebugMode) debugPrint('acceptSharingRequest outer error: $outer');
@@ -322,6 +475,12 @@ class NotificationProvider with ChangeNotifier {
               .eq('id', agreementId);
         } catch (_) {}
       }
+      // mark related notification as read in DB (if exists)
+      try {
+        final nid = _notifications[idx].id;
+        SupabaseService.client.from('notifications').update({'is_read': true}).eq('id', nid);
+      } catch (_) {}
+
       _notifications.removeAt(idx);
       notifyListeners();
     }

@@ -364,7 +364,7 @@ class HomeProvider extends ChangeNotifier {
           'step_count_daily',
           'step',
         ]);
-        updateMetric(AppStrings.sleep.tr(), ['sleep_duration', 'sleep_in_bed_duration']);
+        updateMetric(AppStrings.sleep.tr(), ['sleep', 'sleep_duration', 'sleep_in_bed_duration']);
         updateMetric('Heart Rate', [
           'heart_rate_resting',
           'heart_rate_sleep',
@@ -467,4 +467,4 @@ class HomeProvider extends ChangeNotifier {
   void _onNotificationChanged() {
     loadFamilyMembers();
   }
-}
+} 

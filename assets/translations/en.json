@@ -260,4 +260,10 @@
   "family_friendly": "Family Friendly",
   "premium_support": "Premium Support",
   "open_email_app": "Opening email app..."
+
+  ,
+  "user_not_found_afia": "User with that Afia ID not found.",
+  "cannot_request_self": "You cannot send a request to your own Afia ID.",
+  "request_already_sent": "You have already sent a request to this user.",
+  "request_already_accepted": "This user has already accepted your request."
 }

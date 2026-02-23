@@ -152,31 +152,44 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
     final verificationProvider =
         Provider.of<EmailVerificationProvider>(context, listen: false);
     final authProvider = Provider.of<AuthProvider>(context, listen: false);
-
     verificationProvider.setResending(true);
 
     try {
-      
-      final email =
-          SupabaseService.auth.currentUser?.email ?? authProvider.user?.email;
+      final email = SupabaseService.auth.currentUser?.email ??
+          authProvider.user?.email ??
+          authProvider.pendingEmail;
 
-      
-      if (email == null) {
-        throw Exception('No email found to resend verification.');
+      if (email == null || email.trim().isEmpty) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(AppStrings.verificationEmailFailed.tr()),
+              backgroundColor: AppColors.error,
+            ),
+          );
+        }
+        return;
       }
 
-      await SupabaseService.auth.resend(
-        type: OtpType.signup,
-        email: email,
-      );
-
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(AppStrings.verificationEmailSuccess.tr()),
-            backgroundColor: AppColors.primaryGreen,
-          ),
-        );
+      final ok = await authProvider.resendSignupVerification(email);
+      if (ok) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(AppStrings.verificationEmailSuccess.tr()),
+              backgroundColor: AppColors.primaryGreen,
+            ),
+          );
+        }
+      } else {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(AppStrings.verificationEmailFailed.tr()),
+              backgroundColor: AppColors.error,
+            ),
+          );
+        }
       }
     } catch (e) {
       if (mounted) {

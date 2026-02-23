@@ -102,7 +102,10 @@ class _FamilyMemberCardState extends State<FamilyMemberCard> {
                   ],
                 ),
                 shape: BoxShape.circle,
-                border: Border.all(color: AppColors.white, width: 1.8.w),
+                border: Border.all(
+                  color: member.status == HealthStatus.needsAttention ? statusColor : AppColors.white,
+                  width: 2.w,
+                ),
                 boxShadow: [
                   BoxShadow(
                     color: Colors.black.withOpacity(0.10),

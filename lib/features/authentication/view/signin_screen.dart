@@ -140,10 +140,15 @@ class _SignInScreenState extends State<SignInScreen> {
     final bio  = context.read<BiometricProvider>();
 
     final ok = isGoogle
-        ? await auth.signInWithGoogle(intent: OAuthIntent.signin)
-        : await auth.signInWithApple(intent: OAuthIntent.signin);
+      ? await auth.signInWithGoogle(intent: OAuthIntent.signin)
+      : await auth.signInWithApple(intent: OAuthIntent.signin);
 
     if (!ok || !mounted) return;
+
+    // Navigate to the login callback route immediately so the app shows
+    // the callback/loading screen instead of the SignIn screen while
+    // the external OAuth flow completes and returns to the app.
+    if (mounted) context.go(AppRoutes.loginCallback);
 
     // Poll for signed-in user (NOT for long refresh token — Google always gives 12 chars)
     final signedIn = await auth.waitForSignedInUser();

@@ -212,6 +212,12 @@ static const String menu = 'menu';
   static const String justNow = 'just_now';
   static const String hoursAgo = 'hours_ago';
   static const String daysAgo = 'days_ago';
+
+  // Request / Relatives messages
+  static const String userNotFoundAfia = 'user_not_found_afia';
+  static const String cannotRequestSelf = 'cannot_request_self';
+  static const String requestAlreadySent = 'request_already_sent';
+  static const String requestAlreadyAccepted = 'request_already_accepted';
   
   // Health Sharing Request Dialog
   static const String healthDataSharingRequest = 'health_data_sharing_request';
