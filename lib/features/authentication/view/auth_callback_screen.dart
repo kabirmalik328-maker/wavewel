@@ -32,23 +32,53 @@ class _AuthCallbackScreenState extends State<AuthCallbackScreen> {
 
     try {
       final uri = GoRouterState.of(context).uri;
-      
+
       if (kDebugMode) {
         debugPrint('🔗 AuthCallback URI: $uri');
       }
-      
-      // Process the session from URL (works for both OAuth and password recovery)
-      try {
-        await SupabaseService.client.auth.getSessionFromUrl(uri);
-      } catch (e) {
-        // Ignore common 'invalid flow state' errors when the callback is delivered twice
-        if (kDebugMode) {
-          debugPrint('🔗 getSessionFromUrl error (ignored): $e');
-        }
-      }
 
-      // Wait for auth listener to process events (especially passwordRecovery)
-      await Future.delayed(const Duration(milliseconds: 1000));
+      // Check if this is a real OAuth/deeplink callback (has a code or token)
+      // or if we were navigated here programmatically as a loading screen.
+      final hasCode = uri.queryParameters.containsKey('code');
+      final hasToken =
+          uri.queryParameters.containsKey('access_token') ||
+          uri.fragment.contains('access_token');
+
+      if (hasCode || hasToken) {
+        // ── Real deep-link callback: exchange the code for a session ──────────
+        try {
+          await SupabaseService.client.auth.getSessionFromUrl(uri);
+        } catch (e) {
+          // Ignore common 'invalid flow state' errors when the callback is delivered twice
+          if (kDebugMode) {
+            debugPrint('🔗 getSessionFromUrl error (ignored): $e');
+          }
+        }
+
+        // Give supabase a moment to settle and fire auth listeners
+        await Future.delayed(const Duration(milliseconds: 800));
+      } else {
+        // ── Programmatic navigation (loading screen) ────────────────────────
+        // We were pushed here by _launchOAuth BEFORE the browser returned.
+        // Just wait for Supabase to fire the signedIn event (up to 20s).
+        if (kDebugMode) {
+          debugPrint('🔗 No code in URL — waiting for OAuth to complete…');
+        }
+        final authProvider = context.read<AuthProvider>();
+        final signedIn = await authProvider.waitForSignedInUser(
+          timeout: const Duration(seconds: 20),
+        );
+        if (!mounted) return;
+
+        if (signedIn) {
+          if (kDebugMode) debugPrint('🔗 OAuth complete (polled) → home');
+          context.go(AppRoutes.home);
+        } else {
+          if (kDebugMode) debugPrint('🔗 OAuth timed out → signin');
+          context.go(AppRoutes.signin);
+        }
+        return;
+      }
 
       if (!mounted) return;
 
@@ -58,10 +88,14 @@ class _AuthCallbackScreenState extends State<AuthCallbackScreen> {
       var user = SupabaseService.auth.currentUser;
       if (user == null) {
         try {
-          if (kDebugMode) debugPrint('🔗 No session from URL — attempting signInPending');
+          if (kDebugMode) {
+            debugPrint('🔗 No session from URL — attempting signInPending');
+          }
           await authProvider.signInPending();
           // give GoTrue a moment to refresh
-          await SupabaseService.auth.refreshSession();
+          try {
+            await SupabaseService.auth.refreshSession();
+          } catch (_) {}
           user = SupabaseService.auth.currentUser;
         } catch (e) {
           if (kDebugMode) debugPrint('🔗 signInPending failed: $e');
@@ -69,24 +103,24 @@ class _AuthCallbackScreenState extends State<AuthCallbackScreen> {
       }
 
       // Check if password recovery event was fired
-        if (authProvider.isPasswordRecovery) {
+      if (authProvider.isPasswordRecovery) {
         if (kDebugMode) {
           debugPrint('🔗 Password recovery detected → Update Password screen');
         }
         authProvider.clearPasswordRecoveryFlag();
-          context.push(AppRoutes.updatePassword);
+        context.push(AppRoutes.updatePassword);
         return;
       }
 
       if (kDebugMode) {
-        debugPrint('🔗 User: ${user?.email}, navigating to ${user != null ? "HOME" : "SIGNIN"}');
+        debugPrint(
+          '🔗 User: ${user?.email}, navigating to ${user != null ? "HOME" : "SIGNIN"}',
+        );
       }
 
       context.go(user != null ? AppRoutes.home : AppRoutes.signin);
     } catch (e) {
-      if (kDebugMode) {
-        debugPrint('🔗 AuthCallback error: $e');
-      }
+      if (kDebugMode) debugPrint('🔗 AuthCallback error: $e');
       if (!mounted) return;
       context.go(AppRoutes.signin);
     }

@@ -1,5 +1,4 @@
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
-import 'package:flutter/material.dart';
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 
@@ -31,6 +30,24 @@ class LocalNotificationService {
       
     } catch (e) {
       if (kDebugMode) debugPrint('Android notification permission request failed: $e');
+    }
+
+    // Ensure Android notification channel exists with sound enabled so
+    // notifications produce an audible alert.
+    try {
+      final androidImpl = _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
+      if (androidImpl != null) {
+        const channel = AndroidNotificationChannel(
+          'afiawellness_channel',
+          'General',
+          description: 'General notifications',
+          importance: Importance.max,
+          playSound: true,
+        );
+        await androidImpl.createNotificationChannel(channel);
+      }
+    } catch (e) {
+      if (kDebugMode) debugPrint('Failed to create Android notification channel: $e');
     }
 
     

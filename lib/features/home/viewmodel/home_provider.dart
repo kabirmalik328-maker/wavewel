@@ -1,6 +1,8 @@
 import 'dart:async';
+import 'dart:convert';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../../../core/services/supabase_service.dart';
 import '../../../core/services/sahha_service.dart';
 import '../model/family_member.dart';
@@ -9,10 +11,8 @@ import 'package:afiawellness/core/utils/app_strings.dart';
 
 class HomeProvider extends ChangeNotifier {
   HomeProvider() {
-    _init();
-    _sahhaSavedSub = SahhaService.onDataSaved.listen((_) async {
-      await loadSahhaData();
-    });
+    // Initialization deferred to allow auth/session to become available.
+    // Call `initialize()` after providers are created (see main.dart).
   }
 
   StreamSubscription<void>? _sahhaSavedSub;
@@ -32,6 +32,17 @@ class HomeProvider extends ChangeNotifier {
     await debugPrintDatabaseContents();
     await loadSahhaData();
     await loadFamilyMembers();
+  }
+
+  /// Public initializer to be called after the app has set up providers and
+  /// the Supabase auth session is available.
+  Future<void> initialize() async {
+    // subscribe to Sahha saved events
+    _sahhaSavedSub = SahhaService.onDataSaved.listen((_) async {
+      await loadSahhaData();
+    });
+
+    await _init();
   }
 
   
@@ -77,6 +88,22 @@ class HomeProvider extends ChangeNotifier {
     _familyMembers
       ..clear()
       ..addAll(members);
+    _incrementDataVersion();
+  }
+
+  /// Insert a temporary family member (pending request) into the in-memory list.
+  void insertTempFamilyMember(FamilyMember member) {
+    // avoid duplicates
+    final exists = _familyMembers.any((m) => m.id == member.id || m.name == member.name);
+    if (!exists) {
+      _familyMembers.insert(0, member);
+      _incrementDataVersion();
+    }
+  }
+
+  /// Remove a temporary family member by id (used when request is cancelled or accepted).
+  void removeTempFamilyMemberById(String id) {
+    _familyMembers.removeWhere((m) => m.id == id || m.id == 'temp_${id}');
     _incrementDataVersion();
   }
 
@@ -128,8 +155,8 @@ class HomeProvider extends ChangeNotifier {
           .order('fetched_at', ascending: false)
           .limit(5);
 
-      debugPrint('Scores found: ${scores is List ? scores.length : 0}');
-      if (scores is List && scores.isNotEmpty) {
+      debugPrint('Scores found: ${scores.length}');
+      if (scores.isNotEmpty) {
         debugPrint('Latest score row: ${scores.first}');
       }
 
@@ -140,8 +167,8 @@ class HomeProvider extends ChangeNotifier {
           .order('observed_at', ascending: false)
           .limit(5);
 
-      debugPrint('Biomarkers found: ${biomarkers is List ? biomarkers.length : 0}');
-      if (biomarkers is List && biomarkers.isNotEmpty) {
+      debugPrint('Biomarkers found: ${biomarkers.length}');
+      if (biomarkers.isNotEmpty) {
         debugPrint('Latest biomarker: ${biomarkers.first}');
       }
 
@@ -163,8 +190,6 @@ class HomeProvider extends ChangeNotifier {
           .eq('user_id', user.id)
           .eq('is_active', true)
           .order('created_at', ascending: false);
-
-      if (response is! List) return;
 
       
       final rows = response.map((e) => Map<String, dynamic>.from(e as Map)).toList();
@@ -193,6 +218,28 @@ class HomeProvider extends ChangeNotifier {
 
         return m;
       }));
+
+      // Merge any locally persisted pending temp rows so the sender sees
+      // pending requests in the family circle until they are accepted.
+      try {
+        final prefs = await SharedPreferences.getInstance();
+        final key = 'pending_relatives_${user.id}';
+        final raw = prefs.getString(key);
+        if (raw != null && raw.isNotEmpty) {
+          final decoded = jsonDecode(raw);
+          if (decoded is List) {
+            for (final p in decoded) {
+              try {
+                if (p is Map<String, dynamic>) {
+                  final fm = FamilyMember.fromJson(p);
+                  final exists = resolvedMembers.any((m) => m.id == fm.id || m.name == fm.name);
+                  if (!exists) resolvedMembers.insert(0, fm);
+                }
+              } catch (_) {}
+            }
+          }
+        }
+      } catch (_) {}
 
       setFamilyMembers(resolvedMembers);
     } catch (e, st) {
@@ -277,7 +324,7 @@ class HomeProvider extends ChangeNotifier {
           .order('fetched_at', ascending: true)
           .limit(30);
 
-      if (scoreHistory is List && scoreHistory.isNotEmpty) {
+      if (scoreHistory.isNotEmpty) {
         for (final row in scoreHistory) {
           final v = row['score_value'];
           if (v is num) _wellnessChartData.add(v.toDouble());
@@ -300,7 +347,7 @@ class HomeProvider extends ChangeNotifier {
           .limit(300);
 
       final Map<String, Map<String, dynamic>> latestByType = {};
-      if (biomarkerRows is List && biomarkerRows.isNotEmpty) {
+      if (biomarkerRows.isNotEmpty) {
         if (kDebugMode) debugPrint('Biomarker rows count: ${biomarkerRows.length}');
         for (final r in biomarkerRows) {
           final type = r['biomarker_type']?.toString();

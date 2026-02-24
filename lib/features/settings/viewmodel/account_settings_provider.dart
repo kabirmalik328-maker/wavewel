@@ -150,7 +150,7 @@ class AccountSettingsProvider with ChangeNotifier {
   
   
   Future<bool> changePassword({required String oldPassword, required String newPassword}) async {
-    var email = _userEmail?.trim() ?? '';
+    var email = _userEmail.trim() ?? '';
     if (email.isEmpty) {
       email = SupabaseService.currentUser?.email?.trim() ?? '';
     }

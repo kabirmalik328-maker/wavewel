@@ -113,7 +113,6 @@ class SupabaseService {
       }
 
       final url = storage.from(bucket).getPublicUrl(filePath);
-      if (url == null) return null;
       
       return url.toString();
     } catch (e) {
@@ -200,7 +199,7 @@ class SupabaseService {
               .select('id')
               .eq('afia_id', candidate)
               .limit(1);
-          final conflict = exists is List && exists.isNotEmpty;
+          final conflict = exists.isNotEmpty;
           if (!conflict) {
             if (kDebugMode) debugPrint('ensureAfiaId: assigning $candidate to ${u.id}');
             try {

@@ -4,13 +4,12 @@
   "english": "English",
   "arabic": "العربية",
   "international": "International",
-  
   "afia": "Afia",
   "be_well": "Be Well",
   "your_wellness_companion": "Your wellness companion",
   "loading": "Loading...",
   "arabic_in_english": "Arabic",
-"english_in_english": "International",
+  "english_in_english": "International",
   "skip": "Skip",
   "continue": "Continue",
   "get_started": "Get Started",
@@ -20,10 +19,10 @@
   "stay_active_healthy_desc": "Get personalized insights and recommendations to maintain your wellness journey every day.",
   "care_for_family": "Care for Your Family",
   "care_for_family_desc": "Keep track of your loved ones' health and get notified when they need attention.",
-  
   "welcome_back": "Welcome to your wellness",
   "welcome_to_your_wellness": "Welcome to your wellness",
   "sign_in_to_continue": "Sign in to continue your wellness journey",
+  "Sign in to Continue": "Sign in to continue your wellness journey",
   "sign_in_to_continue_wellness": "Sign in to continue your wellness journey",
   "email_address": "Email Address",
   "enter_your_email": "Enter your email",
@@ -37,13 +36,13 @@
   "remembered_your_password": "Remembered your password?",
   "sign_in": "Sign In",
   "or_continue_with": "or continue with",
+  "or": "or",
   "sign_in_with_biometrics": "Sign in with Biometrics",
   "google": "Google",
   "apple": "Apple",
   "dont_have_account": "Don't have an account?",
   "sign_up": "Sign Up",
   "next": "Next",
-  
   "create_account": "Create Account",
   "join_afia": "Join Afia and start your wellness journey",
   "join_afia_wellness": "Join Afia and start your wellness journey",
@@ -59,15 +58,12 @@
   "or_sign_up_with": "or sign up with",
   "already_have_account": "Already have an account?",
   "back_to_sign_in": "Back to Sign In",
-  
   "check_your_email": "Check Your Email",
   "verification_email_sent": "We've sent a verification link to your email address. Please check your inbox and click the link to verify your account.",
   "didnt_receive_email": "Didn't receive the email?",
   "resend_email": "Resend",
   "email_verified": "I've Verified My Email",
-  
   "welcome_to_wellness": "Welcome to your wellness",
-  
   "please_enter_email": "Please enter your email",
   "please_enter_valid_email": "Please enter a valid email",
   "please_enter_password": "Please enter your password",
@@ -78,10 +74,8 @@
   "please_enter_email_and_password": "Please enter email and password first",
   "sign_in_failed": "Sign in failed",
   "biometric_not_available": "Biometric authentication not available on this device",
-  
   "error_occurred": "An error occurred",
   "try_again": "Try Again",
-  
   "scanning": "Scanning...",
   "scanning_description": "Please look at your device or use your fingerprint",
   "authenticated": "Authenticated!",
@@ -94,15 +88,12 @@
   "biometric_no_saved_credentials": "No saved credentials for biometric login.",
   "biometric_sign_in_failed": "Biometric sign-in failed",
   "login_succeeded_no_session": "Login succeeded but session not found.",
-  
   "login": "Login",
   "email": "Email",
-  
   "afia_wellness": "Afia Wellness",
   "welcome_to_afia_wellness": "Welcome to Afia Wellness!",
   "email_verified_successfully": "Your email has been verified successfully.",
   "email_label": "Email: ",
-  
   "current_status": "Current Status:",
   "stable": "Stable",
   "no_concerning_changes": "No concerning changes.",
@@ -127,14 +118,15 @@
   "sleep": "Sleep",
   "heart_rate": "Heart Rate",
   "calories": "Calories",
+  "Steps": "Steps",
+  "Sleep": "Sleep",
+  "Calories": "Calories",
   "bpm": "bpm",
   "home": "Home",
   "profile": "Profile",
   "learning": "Learning",
   "exercise": "Exercise",
-  
   "email_verification_note": "Note: In a production app, email verification would be handled automatically when you click the link in your email.",
-  
   "sending": "Sending...",
   "please_verify_email": "Please verify your email first by clicking the link in your email.",
   "verification_email_success": "Verification email sent successfully!",
@@ -142,14 +134,12 @@
   "email_verified_please_sign_in": "Email verified. Please sign in to continue.",
   "unexpected_error": "An unexpected error occurred",
   "failed_to_sign_out": "Failed to sign out",
-  
   "plans": "Plans",
   "relatives": "Relatives",
   "devices": "Devices",
   "marketplace": "Marketplace",
   "logout": "Logout",
   "afia_health_version": "Afia Health v1.0.0",
-  
   "notifications": "Notifications",
   "no_notifications": "No notifications",
   "clear_all": "Clear All",
@@ -164,11 +154,9 @@
   "wellness_summary_available": "Your wellness summary for this week is available.",
   "device_connected": "Device Connected",
   "apple_watch_synced": "Apple Watch S8 synced successfully.",
-
   "biometric_login": "Authenticate with Biometrics",
   "Wearables": "Wearables",
   "Afia Store": "Afia Store",
-
   "update_password_title": "Update Password",
   "update_password": "Update password",
   "update_password_subtitle": "Please enter your new password below",
@@ -183,12 +171,11 @@
   "just_now": "Just now",
   "hours_ago": "5m ago",
   "days_ago": "1h ago",
-  
   "health_data_sharing_request": "Health Data Sharing Request",
   "review_and_respond": "Review and respond to this request",
-  "afia_id": "Afia ID:",
   "afia_id_label": "Afia ID:",
   "relationship": "Relationship",
+  "Relationship": "Relationship",
   "mother": "Mother",
   "by_accepting_can_do": "By accepting, Sarah will be able to:",
   "view_health_metrics": "View your health metrics and activity data",
@@ -198,7 +185,6 @@
   "revoke_access_anytime": "You can revoke access at any time from your Privacy & Security settings",
   "decline": "Decline",
   "accept": "Accept",
-  
   "sign_out": "Sign Out",
   "account_settings": "Account Settings",
   "biometric_auth": "Biometric Authentication",
@@ -209,12 +195,12 @@
   "complete_health_info": "Complete your health information for better experience",
   "account_information": "Account Information",
   "afia_id": "Afia ID",
+  "afia_id_colon": "Afia ID:",
   "member_since": "Member Since",
   "logout_subtitle": "Sign out of your account",
   "afia_member": "Afia Member",
   "afia_member_welcome": "Thank you for being part of Afia. We're here to support you on your wellness journey and help you achieve your goals.",
   "manage_info_security": "Manage your information and security",
-  
   "personal_information": "PERSONAL INFORMATION",
   "name": "Name",
   "phone": "Phone",
@@ -238,7 +224,6 @@
   "save": "Save",
   "age": "Age",
   "weight": "Weight",
-  
   "afia_plans": "Afia Plans",
   "choose_perfect_plan": "Choose Your Perfect Plan",
   "plan_subtitle": "Elevate your wellness with advanced features and insights",
@@ -259,9 +244,7 @@
   "advanced_tracking": "Advanced Tracking",
   "family_friendly": "Family Friendly",
   "premium_support": "Premium Support",
-  "open_email_app": "Opening email app..."
-
-  ,
+  "open_email_app": "Opening email app...",
   "user_not_found_afia": "User with that Afia ID not found.",
   "cannot_request_self": "You cannot send a request to your own Afia ID.",
   "request_already_sent": "You have already sent a request to this user.",

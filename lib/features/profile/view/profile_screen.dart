@@ -118,7 +118,7 @@ class ProfileScreen extends StatelessWidget {
                               
                               final checks = <String, bool>{
                                 AppStrings.name.tr(): (name != null && name.toString().trim().isNotEmpty),
-                                AppStrings.email.tr(): (emailVal != null && emailVal.toString().trim().isNotEmpty),
+                                AppStrings.email.tr(): (emailVal.toString().trim().isNotEmpty),
                                 'avatar': (avatar != null && avatar.toString().trim().isNotEmpty),
                                 AppStrings.phone.tr(): (profile[AppStrings.phone.tr()]?.toString().trim().isNotEmpty == true),
                                 AppStrings.age.tr(): (profile[AppStrings.age.tr()] != null && profile[AppStrings.age.tr()].toString().trim().isNotEmpty),

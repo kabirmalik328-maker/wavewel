@@ -68,7 +68,8 @@ class LogoutConfirmDialog extends StatelessWidget {
                 textAlign: TextAlign.center,
                 style: AppTextStyles.bodySmall.copyWith(
                   color: AppColors.textSecondary,
-                  fontSize: 15.sp,
+                  fontSize: 14.sp,
+                  fontWeight: FontWeight.w400,
                 ),
               ),
               SizedBox(height: 28.h),

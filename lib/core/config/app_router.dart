@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:afiawellness/features/authentication/view/auth_callback_screen.dart';
+import 'package:afiawellness/features/authentication/viewmodel/auth_provider.dart';
 import 'package:afiawellness/features/authentication/view/email_verification_screen.dart';
 import 'package:afiawellness/features/authentication/view/forgot_password_screen.dart';
 import 'package:afiawellness/features/authentication/view/check_your_email_screen.dart';
@@ -67,24 +68,26 @@ class AppRouter {
   static final _authRefresh = _AuthRefresh();
 
   static final GoRouter router = GoRouter(
-    initialLocation: '/', 
+    initialLocation: '/',
     refreshListenable: _authRefresh,
 
     routes: [
       GoRoute(
         path: '/',
         redirect: (context, state) async {
-          
+          // If OAuth is in progress, show loading screen instead of signin
+          if (AuthProvider.oauthInProgress) {
+            return AppRoutes.loginCallback;
+          }
+
           final lastAuth = await LastAuthRouteHelper.getLastAuthRoute();
           if (lastAuth == AppRoutes.signin || lastAuth == AppRoutes.signup) {
             return lastAuth;
           }
 
-          
           final seen = await LanguageScreenHelper.hasSeenLanguageScreen();
           if (!seen) return AppRoutes.language;
 
-          
           return AppRoutes.signin;
         },
       ),
@@ -121,7 +124,6 @@ class AppRouter {
         builder: (context, state) => const EmailVerificationScreen(),
       ),
 
-      
       GoRoute(
         path: AppRoutes.loginCallback,
         builder: (context, state) => const AuthCallbackScreen(),
@@ -167,14 +169,11 @@ class AppRouter {
     redirect: (context, state) async {
       final currentPath = state.matchedLocation;
 
-      
       if (currentPath == AppRoutes.loginCallback) return null;
 
-      
       final user = SupabaseService.auth.currentUser;
       final isAuthenticated = user != null;
 
-      
       final seenLang = await LanguageScreenHelper.hasSeenLanguageScreen();
       final isPublicRoute =
           currentPath == AppRoutes.splash ||
@@ -188,7 +187,6 @@ class AppRouter {
           currentPath == AppRoutes.checkYourEmail ||
           currentPath == AppRoutes.updatePassword;
 
-      
       final isAuthScreen =
           currentPath == AppRoutes.signin ||
           currentPath == AppRoutes.signup ||
@@ -201,13 +199,15 @@ class AppRouter {
         );
       }
 
-      
       if (isAuthenticated && isAuthScreen) {
         return AppRoutes.home;
       }
 
-      
       if (!isAuthenticated && !isPublicRoute) {
+        // If OAuth is in progress, show loading screen instead of signin
+        if (AuthProvider.oauthInProgress) {
+          return AppRoutes.loginCallback;
+        }
         final lastAuthRoute = await LastAuthRouteHelper.getLastAuthRoute();
         if (lastAuthRoute != null &&
             (lastAuthRoute == AppRoutes.signin ||

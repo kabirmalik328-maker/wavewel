@@ -1,5 +1,8 @@
 import 'package:afiawellness/core/components/app_page_transitions.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:afiawellness/core/services/session_refresh_service.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -23,25 +26,26 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await EasyLocalization.ensureInitialized();
   try {
+    await Firebase.initializeApp();
     await SupabaseService.init().timeout(const Duration(seconds: 8));
   } catch (e) {
     debugPrint('Supabase init timeout/error: $e');
     SupabaseService.init();
   }
-  
+
   try {
     await LocalNotificationService.init();
   } catch (e) {
     debugPrint('LocalNotificationService init failed: $e');
   }
-  
-SupabaseService.auth.onAuthStateChange.listen((authState) {
-  if (authState.session != null) {
-    SessionRefreshService.start();
-  } else {
-    SessionRefreshService.stop();
-  }
-});
+
+  SupabaseService.auth.onAuthStateChange.listen((authState) {
+    if (authState.session != null) {
+      SessionRefreshService.start();
+    } else {
+      SessionRefreshService.stop();
+    }
+  });
 
   runApp(
     EasyLocalization(
@@ -79,12 +83,75 @@ class MyApp extends StatelessWidget {
           ],
           child: Builder(
             builder: (ctx) {
-              
               WidgetsBinding.instance.addPostFrameCallback((_) {
                 try {
-                  final homeProv = Provider.of<HomeProvider>(ctx, listen: false);
-                  final notifProv = Provider.of<NotificationProvider>(ctx, listen: false);
+                  final homeProv = Provider.of<HomeProvider>(
+                    ctx,
+                    listen: false,
+                  );
+                  final notifProv = Provider.of<NotificationProvider>(
+                    ctx,
+                    listen: false,
+                  );
                   homeProv.attachNotificationProvider(notifProv);
+
+                  // Ensure HomeProvider initializes after auth/session is ready.
+                  () async {
+                    try {
+                      await homeProv.initialize();
+                    } catch (e) {
+                      if (kDebugMode) debugPrint('HomeProvider.initialize failed: $e');
+                    }
+                  }();
+
+                  // Firebase Messaging setup: request permission, register token,
+                  // and handle incoming messages to show local notifications
+                  () async {
+                    try {
+                      final messaging = FirebaseMessaging.instance;
+
+                      await messaging.requestPermission(alert: true, badge: true, sound: true);
+
+                      // register token with server if user signed in
+                      try {
+                        final token = await messaging.getToken();
+                        if (token != null) {
+                          final user = SupabaseService.auth.currentUser;
+                          if (user != null) {
+                            try {
+                              await SupabaseService.client.from('profiles').upsert({
+                                'id': user.id,
+                                'fcm_token': token,
+                              }, onConflict: 'id');
+                            } catch (_) {}
+                          }
+                        }
+                      } catch (_) {}
+
+                      FirebaseMessaging.onMessage.listen((RemoteMessage message) {
+                        try {
+                          final title = message.notification?.title ?? 'Notification';
+                          final body = message.notification?.body ?? '';
+                          LocalNotificationService.showNotification(
+                            id: message.messageId ?? DateTime.now().millisecondsSinceEpoch.toString(),
+                            title: title,
+                            body: body,
+                          );
+                        } catch (_) {}
+                        try {
+                          notifProv.refreshNotifications();
+                        } catch (_) {}
+                      });
+
+                      FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
+                        try {
+                          notifProv.refreshNotifications();
+                        } catch (_) {}
+                      });
+                    } catch (e) {
+                      if (kDebugMode) debugPrint('FCM setup failed: $e');
+                    }
+                  }();
                 } catch (_) {}
               });
               return MaterialApp.router(
@@ -110,7 +177,6 @@ class MyApp extends StatelessWidget {
               );
             },
           ),
-          
         );
       },
     );

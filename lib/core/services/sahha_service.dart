@@ -109,8 +109,9 @@ class SahhaService {
     try {
       final decoded = json.decode(res.body);
       if (kDebugMode) {
-        if (decoded is List) debugPrint('  → ${decoded.length} items');
-        else if (decoded is Map) debugPrint('  → keys: ${decoded.keys.toList()}');
+        if (decoded is List) {
+          debugPrint('  → ${decoded.length} items');
+        } else if (decoded is Map) debugPrint('  → keys: ${decoded.keys.toList()}');
       }
       return decoded;
     } catch (_) {
@@ -330,8 +331,9 @@ class SahhaService {
     final List<Map<String, dynamic>> rows = [];
     try {
       final List<dynamic> items = [];
-      if (body is Map && body['scores'] is List) items.addAll(body['scores']);
-      else if (body is Map && body['data'] is List) items.addAll(body['data']);
+      if (body is Map && body['scores'] is List) {
+        items.addAll(body['scores']);
+      } else if (body is Map && body['data'] is List) items.addAll(body['data']);
       else if (body is List) items.addAll(body);
 
       final startDt = DateTime.tryParse(startDate);
@@ -365,8 +367,9 @@ class SahhaService {
     final List<Map<String, dynamic>> rows = [];
     try {
       final List<dynamic> items = [];
-      if (body is Map && body['biomarkers'] is List) items.addAll(body['biomarkers']);
-      else if (body is Map && body['data'] is List) items.addAll(body['data']);
+      if (body is Map && body['biomarkers'] is List) {
+        items.addAll(body['biomarkers']);
+      } else if (body is Map && body['data'] is List) items.addAll(body['data']);
       else if (body is List) items.addAll(body);
 
       final fetchedAt = DateTime.now().toUtc().toIso8601String();
@@ -400,8 +403,9 @@ class SahhaService {
     final List<Map<String, dynamic>> rows = [];
     try {
       final List<dynamic> items = [];
-      if (body is Map && body['archetypes'] is List) items.addAll(body['archetypes']);
-      else if (body is List) items.addAll(body);
+      if (body is Map && body['archetypes'] is List) {
+        items.addAll(body['archetypes']);
+      } else if (body is List) items.addAll(body);
       else if (body is Map) items.add(body);
 
       final fetchedAt = DateTime.now().toUtc().toIso8601String();
@@ -480,8 +484,9 @@ class SahhaService {
   static Future<void> _insertDeviceInformation(String userId, dynamic body) async {
     try {
       final devices = <dynamic>[];
-      if (body is Map && body['devices'] is List) devices.addAll(body['devices']);
-      else if (body is List) devices.addAll(body);
+      if (body is Map && body['devices'] is List) {
+        devices.addAll(body['devices']);
+      } else if (body is List) devices.addAll(body);
       else if (body is Map) devices.add(body);
 
       final rows = <Map<String, dynamic>>[];
@@ -489,11 +494,11 @@ class SahhaService {
         if (d is! Map) continue;
         rows.add({
           'user_id': userId,
-          'device_id': d['id'] ?? d['device_id'] ?? null,
-          'vendor': d['vendor'] ?? d['manufacturer'] ?? null,
-          'model': d['model'] ?? null,
-          'os': d['os'] ?? d['platform'] ?? null,
-          'last_seen': d['last_seen'] ?? d['lastSeen'] ?? null,
+          'device_id': d['id'] ?? d['device_id'],
+          'vendor': d['vendor'] ?? d['manufacturer'],
+          'model': d['model'],
+          'os': d['os'] ?? d['platform'],
+          'last_seen': d['last_seen'] ?? d['lastSeen'],
           'info': d,
           'response': d,
         });
@@ -536,7 +541,7 @@ class SahhaService {
       ]) {
         try {
           final res = await SupabaseService.client.from(t).select().eq('user_id', userId);
-          parts.add('$t: ${res is List ? res.length : 0}');
+          parts.add('$t: ${res.length}');
         } catch (e) {
           parts.add('$t: error');
         }

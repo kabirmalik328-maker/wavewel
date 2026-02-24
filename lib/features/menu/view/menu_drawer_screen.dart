@@ -82,7 +82,7 @@ class MenuDrawer extends StatelessWidget {
                   afiaId: afiaId,
                   // show only the Afia ID value (no extra 'Afia ID:' label)
                   afiaLabel: afiaId == null
-                      ? (localAfia != null ? localAfia : (snap.connectionState == ConnectionState.waiting ? 'Generating Afia ID…' : null))
+                      ? (localAfia ?? (snap.connectionState == ConnectionState.waiting ? 'Generating Afia ID…' : null))
                       : null,
                   onShare: (afiaId ?? localAfia) == null
                       ? null

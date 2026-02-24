@@ -10,7 +10,6 @@ import '../../../core/utils/app_text_styles.dart';
 import '../../../core/utils/app_strings.dart';
 import '../../../core/config/app_routes.dart';
 import '../../settings/view/account_settings_screen.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import '../../../core/components/animated_fade_slide.dart';
 import '../viewmodel/loading_screen_providers.dart';
 import 'widgets/logo_with_glow_widget.dart';

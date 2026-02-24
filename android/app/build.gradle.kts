@@ -51,7 +51,8 @@ android {
 
 dependencies {
     // Add missing annotation libraries required by Tink crypto (used by flutter_secure_storage)
-    compileOnly("com.google.errorprone:error_prone_annotations:2.18.0")
+    // Use 2.9.0 to satisfy Gradle plugin constraints and avoid version conflicts
+    compileOnly("com.google.errorprone:error_prone_annotations:2.9.0")
     compileOnly("javax.annotation:javax.annotation-api:1.3.2")
     // Required to support Java 8+ library APIs on older Android toolchains
     // flutter_local_notifications requires desugar_jdk_libs >= 1.2.2

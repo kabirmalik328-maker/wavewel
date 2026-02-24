@@ -33,7 +33,8 @@ class StatusCard extends StatelessWidget {
     this.center = false,
     this.titleStyle,
     this.valueStyle,
-    this.descriptionStyle, String? score,
+    this.descriptionStyle,
+    String? score,
   });
 
   @override
@@ -53,7 +54,6 @@ class StatusCard extends StatelessWidget {
           fontFamily: AppTextStyles.fontFamily,
         ));
 
-    
     final TextStyle _effectiveValueStyle = _valueStyle.copyWith(
       color: valueStyle?.color ?? _titleStyle.color,
     );
@@ -101,8 +101,9 @@ class StatusCard extends StatelessWidget {
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   ConstrainedBox(
-                    constraints:
-                        BoxConstraints(maxWidth: center ? 260.w : 220.w),
+                    constraints: BoxConstraints(
+                      maxWidth: center ? 260.w : 220.w,
+                    ),
                     child: Text(
                       title,
                       style: _titleStyle,
@@ -110,8 +111,9 @@ class StatusCard extends StatelessWidget {
                     ),
                   ),
                   ConstrainedBox(
-                    constraints:
-                        BoxConstraints(maxWidth: center ? 200.w : 140.w),
+                    constraints: BoxConstraints(
+                      maxWidth: center ? 200.w : 140.w,
+                    ),
                     child: Text(
                       value,
                       style: _effectiveValueStyle,

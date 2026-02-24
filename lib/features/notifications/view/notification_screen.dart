@@ -1,9 +1,12 @@
+import 'package:afiawellness/core/services/supabase_service.dart';
 import 'package:afiawellness/core/utils/app_colors.dart';
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/models/notification_item.dart';
 import '../../../core/utils/app_images.dart';
@@ -21,15 +24,83 @@ class NotificationScreen extends StatefulWidget {
 class _NotificationScreenState extends State<NotificationScreen> with TickerProviderStateMixin {
   final GlobalKey<AnimatedListState> _listKey = GlobalKey<AnimatedListState>();
   final ValueNotifier<bool> _showClearNotifier = ValueNotifier(false);
+  RealtimeChannel? _notifChannel;
+  RealtimeChannel? _agreementsChannel;
+  bool _realtimeSubscribed = false;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    
+    _ensureRealtimeSubscriptions();
+  }
+
+  void _ensureRealtimeSubscriptions() {
+    if (_realtimeSubscribed) return;
+    _realtimeSubscribed = true;
+
+    try {
+      final user = SupabaseService.client.auth.currentUser;
+      if (user == null) return;
+      final uid = user.id;
+
+      final notificationProvider = Provider.of<NotificationProvider>(context, listen: false);
+
+      _notifChannel = SupabaseService.client.channel('public:notifications_user_$uid');
+      _notifChannel!.onPostgresChanges(
+        event: PostgresChangeEvent.all,
+        schema: 'public',
+        table: 'notifications',
+        filter: PostgresChangeFilter(
+          type: PostgresChangeFilterType.eq,
+          column: 'user_id',
+          value: uid.toString(),
+        ),
+        callback: (payload) async {
+          try {
+            if (kDebugMode) debugPrint('NotificationScreen notif payload: ${payload.toString()}');
+            await notificationProvider.refreshNotifications();
+          } catch (_) {}
+        },
+      );
+      _notifChannel!.subscribe();
+
+      _agreementsChannel = SupabaseService.client.channel('public:user_agreements_$uid');
+      _agreementsChannel!.onPostgresChanges(
+        event: PostgresChangeEvent.all,
+        schema: 'public',
+        table: 'user_agreements',
+        filter: PostgresChangeFilter(
+          type: PostgresChangeFilterType.eq,
+          column: 'user_id',
+          value: uid.toString(),
+        ),
+        callback: (payload) async {
+          try {
+            if (kDebugMode) debugPrint('NotificationScreen agreements payload: ${payload.toString()}');
+            await notificationProvider.refreshNotifications();
+          } catch (_) {}
+        },
+      );
+      _agreementsChannel!.subscribe();
+    } catch (e) {
+      if (kDebugMode) debugPrint('NotificationScreen realtime subscribe failed: $e');
+    }
   }
 
   @override
   void dispose() {
+    try {
+      if (_notifChannel != null) {
+        SupabaseService.client.removeChannel(_notifChannel!);
+        _notifChannel = null;
+      }
+    } catch (_) {}
+    try {
+      if (_agreementsChannel != null) {
+        SupabaseService.client.removeChannel(_agreementsChannel!);
+        _agreementsChannel = null;
+      }
+    } catch (_) {}
     _showClearNotifier.dispose();
     super.dispose();
   }

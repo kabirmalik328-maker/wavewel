@@ -1,6 +1,7 @@
 import 'dart:ui';
 
 import 'package:afiawellness/core/services/supabase_service.dart';
+import 'package:afiawellness/features/home/model/family_member.dart';
 import 'package:afiawellness/features/home/view/widgets/home_bottom_nav_bar.dart';
 import 'package:afiawellness/features/home/view/widgets/top_bar.dart';
 import 'package:afiawellness/features/menu/view/menu_drawer_screen.dart';
@@ -11,8 +12,11 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'dart:convert';
 import 'package:afiawellness/features/notifications/view/notification_screen.dart';
 import 'package:afiawellness/features/notifications/viewmodel/notification_provider.dart';
+import 'package:afiawellness/features/home/viewmodel/relatives_provider.dart';
 import 'package:afiawellness/core/models/notification_item.dart';
 import 'package:afiawellness/core/utils/app_strings.dart';
 import 'package:afiawellness/core/utils/app_icons.dart';
@@ -45,10 +49,21 @@ class _RelativesScreenState extends State<RelativesScreen> {
           listen: false,
         );
         notifProv.addListener(_onNotificationsChanged);
+        // Also listen to HomeProvider so we refresh when family data updates
+        try {
+          final homeProv = Provider.of<HomeProvider>(context, listen: false);
+          homeProv.addListener(_onNotificationsChanged);
+        } catch (_) {}
         
         try {
           notifProv.acceptStream.listen((_) {
-            if (mounted) _loadMembers();
+            if (mounted) {
+              _loadMembers();
+              try {
+                final homeProv = Provider.of<HomeProvider>(context, listen: false);
+                homeProv.loadFamilyMembers();
+              } catch (_) {}
+            }
           });
         } catch (_) {}
       } catch (_) {}
@@ -63,6 +78,13 @@ class _RelativesScreenState extends State<RelativesScreen> {
         listen: false,
       );
       notifProv.removeListener(_onNotificationsChanged);
+    } catch (_) {}
+    try {
+      final homeProv = Provider.of<HomeProvider>(
+        context,
+        listen: false,
+      );
+      homeProv.removeListener(_onNotificationsChanged);
     } catch (_) {}
     super.dispose();
   }
@@ -94,23 +116,40 @@ class _RelativesScreenState extends State<RelativesScreen> {
 
       if (!mounted) return;
 
-      if (res is List) {
-        final list = List<Map<String, dynamic>>.from(res);
-        
-        await Future.wait(list.map((m) async {
-          try {
-            final av = m['avatar_url'] ?? m['avatarUrl'] ?? m['profile_image'] ?? m['photo_url'];
-            if (av != null && av.toString().trim().isNotEmpty) {
-              final resolved = await SupabaseService.getPublicUrlForPath(av.toString());
-              if (resolved != null && resolved.isNotEmpty) m['avatar_url'] = resolved;
-            }
-          } catch (e) {
-            if (kDebugMode) debugPrint('Avatar resolve failed: $e');
+      final list = List<Map<String, dynamic>>.from(res);
+      
+      await Future.wait(list.map((m) async {
+        try {
+          final av = m['avatar_url'] ?? m['avatarUrl'] ?? m['profile_image'] ?? m['photo_url'];
+          if (av != null && av.toString().trim().isNotEmpty) {
+            final resolved = await SupabaseService.getPublicUrlForPath(av.toString());
+            if (resolved != null && resolved.isNotEmpty) m['avatar_url'] = resolved;
           }
-        }));
-        setState(() => _members = list);
+        } catch (e) {
+          if (kDebugMode) debugPrint('Avatar resolve failed: $e');
+        }
+      }));
+      // Merge any locally-persisted pending temp rows for this user
+      try {
+        final prefs = await SharedPreferences.getInstance();
+        final key = 'pending_relatives_${user.id}';
+        final raw = prefs.getString(key);
+        if (raw != null && raw.isNotEmpty) {
+          final decoded = jsonDecode(raw);
+          if (decoded is List) {
+            for (final p in decoded) {
+              if (p is Map) {
+                final exists = list.any((m) => (m['id'] ?? '') == (p['id'] ?? ''));
+                if (!exists) list.insert(0, Map<String, dynamic>.from(p));
+              }
+            }
+          }
+        }
+      } catch (e) {
+        if (kDebugMode) debugPrint('Failed to merge pending relatives: $e');
       }
-    } catch (e, st) {
+      setState(() => _members = list);
+        } catch (e, st) {
       if (kDebugMode) {
         debugPrint('Load error: $e');
         debugPrintStack(stackTrace: st);
@@ -830,8 +869,9 @@ class _RelativesScreenState extends State<RelativesScreen> {
                                 final afia = idController.text.trim();
                                 final relationship =
                                     (selectedRelationship ?? '').trim();
-                                if (afia.isEmpty || relationship.isEmpty)
+                                if (afia.isEmpty || relationship.isEmpty) {
                                   return;
+                                }
 
                                 final user =
                                     SupabaseService.client.auth.currentUser;
@@ -869,30 +909,21 @@ class _RelativesScreenState extends State<RelativesScreen> {
                                           .select()
                                           .eq('afia_id', afiaNormalized)
                                           .maybeSingle();
-                                      if (t == null) {
-                                        // 2) case-insensitive / contains match
-                                        t = await SupabaseService.client
+                                      t ??= await SupabaseService.client
                                             .from('profiles')
                                             .select()
                                             .ilike('afia_id', '%${afiaNormalized}%')
                                             .maybeSingle();
-                                      }
-                                      if (t == null) {
-                                        // 3) try local_afia_id column
-                                        t = await SupabaseService.client
+                                      t ??= await SupabaseService.client
                                             .from('profiles')
                                             .select()
                                             .eq('local_afia_id', afiaNormalized)
                                             .maybeSingle();
-                                      }
-                                      if (t == null) {
-                                        // 4) try uppercase version
-                                        t = await SupabaseService.client
+                                      t ??= await SupabaseService.client
                                             .from('profiles')
                                             .select()
                                             .eq('afia_id', afiaNormalized.toUpperCase())
                                             .maybeSingle();
-                                      }
                                       if (t == null) {
                                         // 5) strip dashes and try contains
                                         final noDash = afiaNormalized.replaceAll('-', '');
@@ -900,7 +931,7 @@ class _RelativesScreenState extends State<RelativesScreen> {
                                           t = await SupabaseService.client
                                               .from('profiles')
                                               .select()
-                                              .ilike('afia_id', '%${noDash}%')
+                                              .ilike('afia_id', '%$noDash%')
                                               .maybeSingle();
                                         }
                                       }
@@ -913,7 +944,7 @@ class _RelativesScreenState extends State<RelativesScreen> {
                                       // Try a broader diagnostic search to help surface formatting mismatches
                                       List<Map<String, dynamic>> candidates = [];
                                       try {
-                                        final pattern = '%${afiaNormalized}%';
+                                        final pattern = '%$afiaNormalized%';
                                         final res1 = await SupabaseService.client
                                             .from('profiles')
                                             .select('id,afia_id,local_afia_id,full_name')
@@ -925,8 +956,8 @@ class _RelativesScreenState extends State<RelativesScreen> {
                                             .ilike('local_afia_id', pattern)
                                             .limit(6);
                                         final rows = <dynamic>[];
-                                        if (res1 is List) rows.addAll(res1);
-                                        if (res2 is List) rows.addAll(res2);
+                                        rows.addAll(res1);
+                                        rows.addAll(res2);
                                         // dedupe by id
                                         final seen = <String>{};
                                         for (final r in rows) {
@@ -962,7 +993,13 @@ class _RelativesScreenState extends State<RelativesScreen> {
                                                     final name = c['full_name']?.toString() ?? afi;
                                                     return ListTile(
                                                       title: Text(name),
-                                                      subtitle: Text(afi),
+                                                      subtitle: Text(
+                                                        afi,
+                                                        style: TextStyle(
+                                                          fontSize: 14.sp,
+                                                          fontWeight: FontWeight.w400,
+                                                        ),
+                                                      ),
                                                     );
                                                   }).toList(),
                                                 ),
@@ -1003,25 +1040,23 @@ class _RelativesScreenState extends State<RelativesScreen> {
                                       return;
                                     }
 
-                                    // Avoid duplicate user_agreements (existing pending/accepted)
+                                    // Avoid duplicate requests (existing pending notification)
                                     try {
-                                      final existingAgreement = await SupabaseService.client
-                                          .from('user_agreements')
+                                      final existingNotif = await SupabaseService.client
+                                          .from('notifications')
                                           .select()
                                           .eq('user_id', target['id'])
-                                          .eq('requester_id', user.id)
+                                          .eq('type', 'healthSharingRequest')
+                                          .filter('data->>requesterId', 'eq', user.id)
                                           .maybeSingle();
-                                      if (existingAgreement != null) {
+                                      if (existingNotif != null) {
                                         if (mounted) {
                                           setState(() {
                                             _members.removeWhere((m) => m['id'] == tempId);
                                           });
-                                          final accepted = existingAgreement['accepted'] == true;
                                           ScaffoldMessenger.of(context).showSnackBar(
                                             SnackBar(
-                                              content: Text(accepted
-                                                  ? AppStrings.requestAlreadyAccepted.tr()
-                                                  : AppStrings.requestAlreadySent.tr()),
+                                              content: Text(AppStrings.requestAlreadySent.tr()),
                                             ),
                                           );
                                         }
@@ -1054,27 +1089,9 @@ class _RelativesScreenState extends State<RelativesScreen> {
                                   }
 
                                   
-                                  final agreement = await SupabaseService.client
-                                      .from('user_agreements')
-                                      .insert({
-                                        'user_id': target['id'],
-                                        'requester_id': user.id,
-                                        'agreement_type':
-                                            AppStrings.healthSharingRequest.tr(),
-                                        'accepted': false,
-                                      })
-                                      .select()
-                                      .maybeSingle();
-
-                                  
-                                  final myProfile =
-                                      await SupabaseService.getProfile();
-                                    final requesterName =
-                                      myProfile?['full_name'] ??
-                                      myProfile?['afia_id'] ??
-                                      user.email ??
-                                      'Someone';
-                                    final requesterAfia = myProfile?['afia_id'] ?? '';
+                                  final myProfile = await SupabaseService.getProfile();
+                                  final requesterName = myProfile?['full_name'] ?? myProfile?['afia_id'] ?? user.email ?? 'Someone';
+                                  final requesterAfia = myProfile?['afia_id'] ?? '';
                                   
                                   String? requesterAvatar;
                                   try {
@@ -1090,31 +1107,17 @@ class _RelativesScreenState extends State<RelativesScreen> {
                                         context,
                                         listen: false,
                                       );
-                                  final notifId =
-                                      agreement is Map<String, dynamic> &&
-                                          agreement['id'] != null
-                                      ? agreement['id'].toString()
-                                      : DateTime.now().millisecondsSinceEpoch
-                                            .toString();
+                                  final notifId = DateTime.now().millisecondsSinceEpoch.toString();
 
-                                  provider.addNotification(
-                                    NotificationItem(
-                                      id: notifId,
-                                      type:
-                                          NotificationType.healthSharingRequest,
-                                      title: AppStrings.healthSharingRequest,
-                                      subtitle:
-                                          '$requesterName ${AppStrings.wantsToMonitorHealth}',
-                                      timestamp: AppStrings.justNow,
-                                      icon: AppIcons.healthSharing,
-                                      iconBackgroundColor: AppColors
-                                          .onboardingPink
-                                          .withOpacity(0.1),
-                                      data: {
-                                        'agreementId':
-                                            agreement is Map<String, dynamic>
-                                            ? agreement['id']
-                                            : notifId,
+                                  // Ensure the recipient (target) receives a server-side notification
+                                  try {
+                                    await SupabaseService.client.from('notifications').insert({
+                                      'user_id': target['id'],
+                                      'title': AppStrings.healthSharingRequest.tr(),
+                                      'body': '$requesterName ${AppStrings.wantsToMonitorHealth}',
+                                      'is_read': false,
+                                      'type': 'healthSharingRequest',
+                                      'data': {
                                         'requestId': notifId,
                                         'requesterId': user.id,
                                         'requesterAvatar': requesterAvatar,
@@ -1122,9 +1125,87 @@ class _RelativesScreenState extends State<RelativesScreen> {
                                         'requesterAfiaId': requesterAfia,
                                         AppStrings.relationship.tr(): relationship,
                                       },
-                                    ),
-                                  );
+                                    });
+                                  } catch (e) {
+                                    if (kDebugMode) debugPrint('Failed to create server notification: $e');
+                                  }
 
+                                  // Ensure the sender has a pending family_members row locally in DB
+                                  try {
+                                    final meId = user.id;
+                                    bool updated = false;
+                                    try {
+                                      final updatedRes = await SupabaseService.client
+                                          .from('family_members')
+                                          .update({
+                                            'member_name': fullName,
+                                            'relationship': relationship,
+                                            'avatar_url': resolvedAvatar ?? avatarUrl,
+                                            'health_status': 'pending',
+                                            'is_active': false,
+                                          })
+                                          .eq('user_id', meId)
+                                          .eq('member_name', fullName)
+                                          .select();
+                                      if (updatedRes is List && updatedRes.isNotEmpty) updated = true;
+                                    } catch (_) {}
+
+                                    if (!updated) {
+                                      try {
+                                        await SupabaseService.client.from('family_members').insert({
+                                          'user_id': meId,
+                                          'member_name': fullName,
+                                          'relationship': relationship,
+                                          'avatar_url': resolvedAvatar ?? avatarUrl,
+                                          'health_status': 'pending',
+                                          'is_active': false,
+                                        }).select();
+                                      } catch (_) {}
+                                    }
+                                  } catch (e) {
+                                    if (kDebugMode) debugPrint('Failed to insert/update sender family_members pending row: $e');
+                                  }
+
+                                  // Persist the temporary pending row locally for the sender
+                                  try {
+                                    final prefs = await SharedPreferences.getInstance();
+                                    final key = 'pending_relatives_${user.id}';
+                                    final raw = prefs.getString(key);
+                                    List pending = [];
+                                    if (raw != null && raw.isNotEmpty) {
+                                      final dec = jsonDecode(raw);
+                                      if (dec is List) pending = dec;
+                                    }
+                                    final sentTemp = {
+                                      'id': tempId,
+                                      'member_name': fullName,
+                                      'relationship': relationship,
+                                      'avatar_url': resolvedAvatar ?? avatarUrl,
+                                      'is_active': false,
+                                      'health_status': 'warning',
+                                      'created_at': DateTime.now().toIso8601String(),
+                                    };
+                                    final exists = pending.any((p) => p is Map && (p['id'] == tempId || p['member_name'] == fullName));
+                                    if (!exists) {
+                                      pending.insert(0, sentTemp);
+                                      await prefs.setString(key, jsonEncode(pending));
+                                      try {
+                                        // also update the shared in-memory provider list
+                                        final relProv = Provider.of<RelativesProvider>(context, listen: false);
+                                        relProv.insertTemp(Map<String, dynamic>.from(sentTemp));
+                                      } catch (_) {}
+                                      try {
+                                        final homeProv = Provider.of<HomeProvider>(context, listen: false);
+                                        final fam = FamilyMember.fromJson(sentTemp);
+                                        homeProv.insertTempFamilyMember(fam);
+                                      } catch (_) {}
+                                    }
+                                  } catch (_) {}
+
+                                  // Still show a local confirmation for the sender
+                                  // BUT DO NOT ADD NOTIFICATION TO THE PROVIDER
+                                  // because it will show up in the sender's notification center.
+                                  // The sender doesn't need to see the request they just sent in their own list.
                                   
                                   await _loadMembers();
 
@@ -1302,10 +1383,10 @@ class _RelativesScreenState extends State<RelativesScreen> {
                   'Are you sure you want to disconnect "$name"? This action cannot be undone.',
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    fontSize: 13.sp,
+                    fontSize: 14.sp,
                     height: 1.35,
                     color: const Color(0xFF6E7483),
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w400,
                   ),
                 ),
                 SizedBox(height: 18.h),
@@ -1350,15 +1431,52 @@ class _RelativesScreenState extends State<RelativesScreen> {
                           onPressed: () async {
                             try {
                                 final user = SupabaseService.client.auth.currentUser;
-                                await SupabaseService.client
-                                  .from('family_members')
-                                  .delete()
-                                  .eq('id', id)
-                                  .eq('user_id', user!.id);
 
-                              if (!mounted) return;
-                              Navigator.pop(ctx);
-                              await _loadMembers();
+                                // If this is a temporary local row (temp_...), don't call server delete
+                                if (id.toString().startsWith('temp_')) {
+                                  // remove from locally persisted pending_relatives (if present)
+                                  try {
+                                    final prefs = await SharedPreferences.getInstance();
+                                    final key = 'pending_relatives_${user?.id}';
+                                    final raw = prefs.getString(key);
+                                    if (raw != null && raw.isNotEmpty) {
+                                      try {
+                                        final decoded = jsonDecode(raw);
+                                        if (decoded is List) {
+                                          decoded.removeWhere((p) {
+                                            try {
+                                              final pid = p is Map ? (p['id'] ?? '') : '';
+                                              return pid == id || pid == id.toString();
+                                            } catch (_) {
+                                              return false;
+                                            }
+                                          });
+                                          await prefs.setString(key, jsonEncode(decoded));
+                                        }
+                                      } catch (_) {}
+                                    }
+                                  } catch (_) {}
+
+                                  // Also remove from the in-memory list and refresh UI
+                                  if (mounted) {
+                                    setState(() {
+                                      _members.removeWhere((m) => m['id'] == id);
+                                    });
+                                  }
+                                  Navigator.pop(ctx);
+                                  return;
+                                }
+
+                                // Regular server-side row: attempt delete
+                                await SupabaseService.client
+                                    .from('family_members')
+                                    .delete()
+                                    .eq('id', id)
+                                    .eq('user_id', user!.id);
+
+                                if (!mounted) return;
+                                Navigator.pop(ctx);
+                                await _loadMembers();
                             } catch (e) {
                               if (!mounted) return;
                               Navigator.pop(ctx);

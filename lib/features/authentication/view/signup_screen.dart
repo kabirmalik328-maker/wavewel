@@ -277,6 +277,50 @@ class _SignUpScreenState extends State<SignUpScreen> {
     );
   }
 
+  // ─── OAuth Launch + Wait + Navigate ──────────────────────────────────────────
+  Future<void> _launchOAuth({required bool isGoogle}) async {
+    final authProvider = context.read<AuthProvider>();
+    final bio          = context.read<BiometricProvider>();
+
+    final ok = isGoogle
+      ? await authProvider.signInWithGoogle(intent: OAuthIntent.signup)
+      : await authProvider.signInWithApple(intent: OAuthIntent.signup);
+
+    if (!ok || !mounted) {
+      if (!ok && authProvider.errorMessage != null) {
+        _showError(authProvider.errorMessage!);
+      }
+      return;
+    }
+
+    // Navigate to the login callback route immediately so the app shows
+    // the callback/loading screen instead of the SignUp screen while
+    // the external OAuth flow completes and returns to the app.
+    if (mounted) context.go(AppRoutes.loginCallback);
+
+    // Poll for signed-in user
+    final signedIn = await authProvider.waitForSignedInUser();
+    if (!mounted) return;
+
+    if (signedIn) {
+      final session = SupabaseService.auth.currentSession;
+      final user    = SupabaseService.currentUser;
+
+      // Save credentials for next biometric use
+      if (user?.email != null && session != null) {
+        await bio.saveCredentials(
+          email:        user!.email!,
+          accessToken:  session.accessToken,
+          refreshToken: session.refreshToken,
+        );
+      }
+
+      if (mounted) context.go(AppRoutes.home);
+    } else {
+      _showError('Sign up timed out. Please try again.');
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final authProvider = context.watch<AuthProvider>();
@@ -648,24 +692,16 @@ class _SignUpScreenState extends State<SignUpScreen> {
                       children: [
                         GestureDetector(
                           onTap: () async {
-                            final bio = context.read<BiometricProvider>();
-                            final success = await authProvider.signInWithGoogle(
-                              intent: OAuthIntent.signup,
+                            // Show blocking progress so SignUp screen isn't visible while launching browser
+                            showDialog(
+                              context: context,
+                              barrierDismissible: false,
+                              builder: (_) => const Center(child: CircularProgressIndicator()),
                             );
-                            
-                            if (success &&
-                                authProvider.user != null &&
-                                authProvider.user!.email != null) {
-                              final session =
-                                  SupabaseService.auth.currentSession;
-                              await bio.saveCredentials(
-                                email: authProvider.user!.email!,
-                                accessToken: session?.accessToken,
-                                refreshToken: session?.refreshToken,
-                              );
-                            }
-                            if (!success && authProvider.errorMessage != null) {
-                              _showError(authProvider.errorMessage!);
+                            try {
+                              await _launchOAuth(isGoogle: true);
+                            } finally {
+                              if (mounted && Navigator.of(context).canPop()) Navigator.of(context).pop();
                             }
                           },
                           child: Container(
@@ -705,11 +741,16 @@ class _SignUpScreenState extends State<SignUpScreen> {
                         SizedBox(width: 16.w),
                         GestureDetector(
                           onTap: () async {
-                            final success = await authProvider.signInWithApple(
-                              intent: OAuthIntent.signup,
+                            // Show blocking progress so SignUp screen isn't visible while launching browser
+                            showDialog(
+                              context: context,
+                              barrierDismissible: false,
+                              builder: (_) => const Center(child: CircularProgressIndicator()),
                             );
-                            if (!success && authProvider.errorMessage != null) {
-                              _showError(authProvider.errorMessage!);
+                            try {
+                              await _launchOAuth(isGoogle: false);
+                            } finally {
+                              if (mounted && Navigator.of(context).canPop()) Navigator.of(context).pop();
                             }
                           },
                           child: Container(

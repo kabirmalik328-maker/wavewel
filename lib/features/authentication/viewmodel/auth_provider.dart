@@ -12,47 +12,47 @@ enum OAuthIntent { signin, signup }
 enum AuthProviderType { email, google, apple, unknown }
 
 class AuthProvider extends ChangeNotifier {
-  
-  static const String _pendingEmailKey      = 'pending_email';
-  static const String _pendingPasswordKey   = 'pending_password';
-  static const String _lastRouteKey         = 'last_route';
+  /// True while an OAuth flow (Google/Apple) is in progress.
+  /// Used by the router to show loading screen instead of sign-in during code exchange.
+  static bool oauthInProgress = false;
+
+  static const String _pendingEmailKey = 'pending_email';
+  static const String _pendingPasswordKey = 'pending_password';
+  static const String _lastRouteKey = 'last_route';
   static const String _savedRefreshTokenKey = 'saved_refresh_token';
-  static const String _savedEmailKey        = 'saved_email';
-  static const String _savedAccessTokenKey  = 'saved_access_token';
-  static const String _savedProviderKey     = 'saved_auth_provider';
+  static const String _savedEmailKey = 'saved_email';
+  static const String _savedAccessTokenKey = 'saved_access_token';
+  static const String _savedProviderKey = 'saved_auth_provider';
 
   final FlutterSecureStorage _secureStorage = const FlutterSecureStorage();
 
-  
-  bool             _isLoading             = false;
-  String?          _errorMessage;
-  User?            _user;
-  OAuthIntent?     _oauthIntent;
-  String?          _pendingEmail;
-  String?          _pendingPassword;
-  String?          _lastRoute;
-  bool             _obscurePasswordSignIn = true;
-  bool             _obscurePasswordSignUp = true;
-  bool             _rememberMe            = false;
-  bool             _acceptedTerms         = false;
-  bool             _isPasswordRecovery    = false;
+  bool _isLoading = false;
+  String? _errorMessage;
+  User? _user;
+  OAuthIntent? _oauthIntent;
+  String? _pendingEmail;
+  String? _pendingPassword;
+  String? _lastRoute;
+  bool _obscurePasswordSignIn = true;
+  bool _obscurePasswordSignUp = true;
+  bool _rememberMe = false;
+  bool _acceptedTerms = false;
+  bool _isPasswordRecovery = false;
 
-  
-  bool             get isLoading             => _isLoading;
-  String?          get errorMessage          => _errorMessage;
-  User?            get user                  => _user;
-  bool             get isAuthenticated       => _user != null;
-  OAuthIntent?     get oauthIntent           => _oauthIntent;
-  bool             get obscurePasswordSignIn => _obscurePasswordSignIn;
-  bool             get obscurePasswordSignUp => _obscurePasswordSignUp;
-  bool             get rememberMe            => _rememberMe;
-  bool             get acceptedTerms         => _acceptedTerms;
-  bool             get isPasswordRecovery    => _isPasswordRecovery;
-  String?          get lastRoute             => _lastRoute;
-  String?          get pendingEmail          => _pendingEmail;
-  String?          get pendingPassword       => _pendingPassword;
+  bool get isLoading => _isLoading;
+  String? get errorMessage => _errorMessage;
+  User? get user => _user;
+  bool get isAuthenticated => _user != null;
+  OAuthIntent? get oauthIntent => _oauthIntent;
+  bool get obscurePasswordSignIn => _obscurePasswordSignIn;
+  bool get obscurePasswordSignUp => _obscurePasswordSignUp;
+  bool get rememberMe => _rememberMe;
+  bool get acceptedTerms => _acceptedTerms;
+  bool get isPasswordRecovery => _isPasswordRecovery;
+  String? get lastRoute => _lastRoute;
+  String? get pendingEmail => _pendingEmail;
+  String? get pendingPassword => _pendingPassword;
 
-  
   AuthProvider() {
     _user = SupabaseService.currentUser;
     _listenToAuthChanges();
@@ -61,17 +61,18 @@ class AuthProvider extends ChangeNotifier {
     _syncSessionOnStart();
   }
 
-  
   void _listenToAuthChanges() {
     SupabaseService.auth.onAuthStateChange.listen((data) async {
       final session = data.session;
-      final event   = data.event;
+      final event = data.event;
 
       if (kDebugMode) {
         debugPrint('Auth event: $event, user=${session?.user.email}');
         if (session != null) {
           debugPrint('  accessToken length: ${session.accessToken.length}');
-          debugPrint('  refreshToken length: ${session.refreshToken?.length ?? 'null'}');
+          debugPrint(
+            '  refreshToken length: ${session.refreshToken?.length ?? 'null'}',
+          );
         }
       }
 
@@ -89,40 +90,44 @@ class AuthProvider extends ChangeNotifier {
         if (event == AuthChangeEvent.signedIn ||
             event == AuthChangeEvent.tokenRefreshed) {
           await _saveSessionTokens(session);
+          oauthInProgress = false; // OAuth complete
         }
       }
 
       if (event == AuthChangeEvent.signedOut) {
-        _user               = null;
-        _oauthIntent        = null;
+        _user = null;
+        _oauthIntent = null;
         _isPasswordRecovery = false;
+        oauthInProgress = false;
       }
 
       notifyListeners();
     });
   }
 
-  
   AuthProviderType _detectProvider(User user) {
     final identities = user.identities;
     if (identities != null && identities.isNotEmpty) {
       final p = identities.first.provider.toLowerCase();
       if (p == AppStrings.google.tr()) return AuthProviderType.google;
-      if (p == 'apple')  return AuthProviderType.apple;
-      if (p == AppStrings.email.tr())  return AuthProviderType.email;
+      if (p == 'apple') return AuthProviderType.apple;
+      if (p == AppStrings.email.tr()) return AuthProviderType.email;
     }
     final providers = user.appMetadata['providers'] as List<dynamic>?;
     if (providers != null) {
-      if (providers.contains(AppStrings.google.tr())) return AuthProviderType.google;
-      if (providers.contains('apple'))  return AuthProviderType.apple;
-      if (providers.contains(AppStrings.email.tr()))  return AuthProviderType.email;
+      if (providers.contains(AppStrings.google.tr())) {
+        return AuthProviderType.google;
+      }
+      if (providers.contains('apple')) return AuthProviderType.apple;
+      if (providers.contains(AppStrings.email.tr())) {
+        return AuthProviderType.email;
+      }
     }
     return AuthProviderType.unknown;
   }
 
   bool _isJwtToken(String token) => token.split('.').length == 3;
 
-  
   Future<void> _saveSessionTokens(Session session) async {
     try {
       final at = session.accessToken.trim();
@@ -132,22 +137,27 @@ class AuthProvider extends ChangeNotifier {
       final provider = _detectProvider(session.user);
 
       await _secureStorage.write(
-        key:   _savedEmailKey,
+        key: _savedEmailKey,
         value: _user?.email ?? session.user.email ?? '',
       );
       await _secureStorage.write(key: _savedAccessTokenKey, value: at);
-      await _secureStorage.write(key: _savedProviderKey,    value: provider.name);
+      await _secureStorage.write(key: _savedProviderKey, value: provider.name);
 
       if (provider == AuthProviderType.email &&
-          rt != null && rt.length >= 20 && !_isJwtToken(rt)) {
-        
+          rt != null &&
+          rt.length >= 20 &&
+          !_isJwtToken(rt)) {
         await _secureStorage.write(key: _savedRefreshTokenKey, value: rt);
-        if (kDebugMode) debugPrint('✅ Saved email refreshToken, length: ${rt.length}');
+        if (kDebugMode) {
+          debugPrint('✅ Saved email refreshToken, length: ${rt.length}');
+        }
       } else {
-        
-        
         await _secureStorage.write(key: _savedRefreshTokenKey, value: at);
-        if (kDebugMode) debugPrint('✅ Saved OAuth accessToken (${provider.name}), length: ${at.length}');
+        if (kDebugMode) {
+          debugPrint(
+            '✅ Saved OAuth accessToken (${provider.name}), length: ${at.length}',
+          );
+        }
       }
     } catch (e) {
       if (kDebugMode) debugPrint('Error saving session tokens: $e');
@@ -162,7 +172,6 @@ class AuthProvider extends ChangeNotifier {
     );
   }
 
-  
   Future<String?> getBiometricToken() async {
     if (kDebugMode) debugPrint('=== getBiometricToken START ===');
 
@@ -171,16 +180,18 @@ class AuthProvider extends ChangeNotifier {
       final at = currentSession.accessToken.trim();
       final rt = currentSession.refreshToken?.trim();
 
-      if (kDebugMode) debugPrint('Current session: at.len=${at.length}, rt.len=${rt?.length}');
+      if (kDebugMode) {
+        debugPrint(
+          'Current session: at.len=${at.length}, rt.len=${rt?.length}',
+        );
+      }
 
-      
       if (rt != null && rt.length >= 20 && !_isJwtToken(rt)) {
         if (kDebugMode) debugPrint('✅ Using real refreshToken from session');
         await _saveSessionTokens(currentSession);
         return rt;
       }
 
-      
       if (at.length >= 100) {
         if (kDebugMode) debugPrint('✅ Using accessToken from session (OAuth)');
         await _saveSessionTokens(currentSession);
@@ -190,11 +201,12 @@ class AuthProvider extends ChangeNotifier {
 
     final stored = await _secureStorage.read(key: _savedRefreshTokenKey);
     if (stored != null && stored.length >= 20) {
-      if (kDebugMode) debugPrint('✅ Using stored token, length: ${stored.length}');
+      if (kDebugMode) {
+        debugPrint('✅ Using stored token, length: ${stored.length}');
+      }
       return stored;
     }
 
-    
     try {
       await SupabaseService.auth.refreshSession();
       final refreshed = SupabaseService.auth.currentSession;
@@ -218,21 +230,13 @@ class AuthProvider extends ChangeNotifier {
     return null;
   }
 
-  
-  
-  
-  
-  
-  
-  
-  
   Future<bool> restoreSessionFromBiometric() async {
     try {
       if (kDebugMode) debugPrint('=== restoreSessionFromBiometric START ===');
 
-      final storedToken    = await _secureStorage.read(key: _savedRefreshTokenKey);
-      final storedAccess   = await _secureStorage.read(key: _savedAccessTokenKey);
-      final email          = await _secureStorage.read(key: _savedEmailKey);
+      final storedToken = await _secureStorage.read(key: _savedRefreshTokenKey);
+      final storedAccess = await _secureStorage.read(key: _savedAccessTokenKey);
+      final email = await _secureStorage.read(key: _savedEmailKey);
       final providerString = await _secureStorage.read(key: _savedProviderKey);
 
       if (kDebugMode) {
@@ -247,7 +251,7 @@ class AuthProvider extends ChangeNotifier {
         return false;
       }
 
-      final token    = storedToken.trim();
+      final token = storedToken.trim();
       final provider = AuthProviderType.values.firstWhere(
         (e) => e.name == providerString,
         orElse: () => _isJwtToken(token)
@@ -255,8 +259,6 @@ class AuthProvider extends ChangeNotifier {
             : AuthProviderType.email,
       );
 
-      
-      
       final currentSession = SupabaseService.auth.currentSession;
       if (currentSession != null && SupabaseService.currentUser != null) {
         if (kDebugMode) debugPrint('✅ Session still alive in memory');
@@ -265,22 +267,16 @@ class AuthProvider extends ChangeNotifier {
         return true;
       }
 
-      
       if (provider == AuthProviderType.email && !_isJwtToken(token)) {
         if (kDebugMode) debugPrint('Email user → restoring with refreshToken');
         return await _restoreWithRefreshToken(token);
       }
 
-      
-      
-      
-      
       if (_isJwtToken(token)) {
         if (kDebugMode) debugPrint('OAuth user → trying setSession with JWT…');
         return await _restoreWithJwt(token, storedAccess);
       }
 
-      
       return await _restoreWithRefreshToken(token);
     } catch (e) {
       if (kDebugMode) debugPrint('restoreSessionFromBiometric error: $e');
@@ -288,7 +284,6 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 
-  
   Future<bool> _restoreWithRefreshToken(String refreshToken) async {
     if (kDebugMode) debugPrint('Restoring with refreshToken…');
     try {
@@ -310,24 +305,22 @@ class AuthProvider extends ChangeNotifier {
     return false;
   }
 
-  
-  
-  
   Future<bool> _restoreWithJwt(String accessToken, String? storedAt) async {
     if (kDebugMode) debugPrint('OAuth → trying setSession with JWT…');
-    
-    
-    final at = (storedAt != null && storedAt.length > 100) ? storedAt : accessToken;
-    
+
+    final at = (storedAt != null && storedAt.length > 100)
+        ? storedAt
+        : accessToken;
+
     try {
-      
-      
       await SupabaseService.auth.setSession(at);
       await Future.delayed(const Duration(milliseconds: 500));
 
       final user = SupabaseService.currentUser;
       if (user != null) {
-        if (kDebugMode) debugPrint('✅ Restored OAuth session for ${user.email}');
+        if (kDebugMode) {
+          debugPrint('✅ Restored OAuth session for ${user.email}');
+        }
         _user = user;
         final newSession = SupabaseService.auth.currentSession;
         if (newSession != null) await _saveSessionTokens(newSession);
@@ -337,20 +330,19 @@ class AuthProvider extends ChangeNotifier {
     } catch (e) {
       if (kDebugMode) debugPrint('JWT setSession failed (likely expired): $e');
     }
-    
-    if (kDebugMode) debugPrint('⚠️ JWT expired → UI should trigger fresh OAuth');
+
+    if (kDebugMode) {
+      debugPrint('⚠️ JWT expired → UI should trigger fresh OAuth');
+    }
     return false;
   }
 
-  
-  
-  
   Future<bool> waitForSignedInUser({
     Duration timeout = const Duration(seconds: 15),
   }) async {
     final start = DateTime.now();
     while (DateTime.now().difference(start) < timeout) {
-      final user    = SupabaseService.currentUser;
+      final user = SupabaseService.currentUser;
       final session = SupabaseService.auth.currentSession;
       if (user != null && session != null) return true;
       await Future.delayed(const Duration(milliseconds: 300));
@@ -358,22 +350,18 @@ class AuthProvider extends ChangeNotifier {
     return false;
   }
 
-  
   Future<void> _safeUpsertProfile(User user) async {
     try {
-      await SupabaseService.client.from('profiles').upsert(
-        {
-          'id':         user.id,
-          'email':      user.email,
-          'full_name':  user.userMetadata?['full_name'] ?? user.userMetadata?['name'],
-          'avatar_url': user.userMetadata?['avatar_url'] ?? user.userMetadata?['picture'],
-          'updated_at': DateTime.now().toIso8601String(),
-        },
-        onConflict: 'id',
-      );
-      
-      
-      
+      await SupabaseService.client.from('profiles').upsert({
+        'id': user.id,
+        'email': user.email,
+        'full_name':
+            user.userMetadata?['full_name'] ?? user.userMetadata?['name'],
+        'avatar_url':
+            user.userMetadata?['avatar_url'] ?? user.userMetadata?['picture'],
+        'updated_at': DateTime.now().toIso8601String(),
+      }, onConflict: 'id');
+
       try {
         final existing = await SupabaseService.client
             .from('profiles')
@@ -381,12 +369,11 @@ class AuthProvider extends ChangeNotifier {
             .eq('id', user.id)
             .single();
 
-        final currentAfia = existing is Map ? existing['afia_id'] : null;
+        final currentAfia = existing['afia_id'];
         if (currentAfia == null || currentAfia.toString().trim().isEmpty) {
-          
           String make() {
             final rnd = Random.secure();
-            final n = rnd.nextInt(900000) + 100000; 
+            final n = rnd.nextInt(900000) + 100000;
             return 'AFIA-$n';
           }
 
@@ -394,15 +381,16 @@ class AuthProvider extends ChangeNotifier {
           var tries = 0;
           while (tries < 6) {
             final exists = await SupabaseService.client
-              .from('profiles')
-              .select('id')
-              .eq('afia_id', candidate)
-              .limit(1);
-            if (exists == null || (exists is List && exists.isEmpty)) {
+                .from('profiles')
+                .select('id')
+                .eq('afia_id', candidate)
+                .limit(1);
+            if ((exists.isEmpty)) {
               try {
                 await SupabaseService.client
-                  .from('profiles')
-                  .update({'afia_id': candidate}).eq('id', user.id);
+                    .from('profiles')
+                    .update({'afia_id': candidate})
+                    .eq('id', user.id);
                 break;
               } catch (_) {}
             }
@@ -414,39 +402,32 @@ class AuthProvider extends ChangeNotifier {
         if (kDebugMode) debugPrint('Afia ID generation/assignment failed: $e');
       }
     } catch (e) {
-      
-      
-      
-      
-      
-      if (kDebugMode) debugPrint('Failed initial upsert profile (preserving existing ids): $e');
-      
-      
+      if (kDebugMode) {
+        debugPrint(
+          'Failed initial upsert profile (preserving existing ids): $e',
+        );
+      }
     }
   }
 
   Future<void> upsertCurrentUserProfile({required String name}) async {
-    final user    = SupabaseService.currentUser;
+    final user = SupabaseService.currentUser;
     final session = SupabaseService.auth.currentSession;
     if (user == null || session == null) return;
 
     try {
-      await SupabaseService.client.from('profiles').upsert(
-        {
-          'id':         user.id,
-          'email':      user.email,
-          'full_name':  name,
-          'updated_at': DateTime.now().toIso8601String(),
-        },
-        onConflict: 'id',
-      );
+      await SupabaseService.client.from('profiles').upsert({
+        'id': user.id,
+        'email': user.email,
+        'full_name': name,
+        'updated_at': DateTime.now().toIso8601String(),
+      }, onConflict: 'id');
     } catch (e) {
       if (kDebugMode) debugPrint('Failed to upsert profile: $e');
       rethrow;
     }
   }
 
-  
   Future<void> _syncSessionOnStart() async {
     try {
       final session = SupabaseService.auth.currentSession;
@@ -478,7 +459,6 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 
-  
   Future<bool> signUpWithEmail({
     required String email,
     required String password,
@@ -488,16 +468,16 @@ class AuthProvider extends ChangeNotifier {
       _setLoading(true);
       _errorMessage = null;
       final response = await SupabaseService.auth.signUp(
-        email:           email.trim(),
-        password:        password.trim(),
-        data:            {'full_name': fullName},
+        email: email.trim(),
+        password: password.trim(),
+        data: {'full_name': fullName},
         emailRedirectTo: SupabaseService.authRedirectUrl,
       );
-      _pendingEmail    = email.trim();
+      _pendingEmail = email.trim();
       _pendingPassword = password.trim();
       await _persistPendingCredentials();
       _user = response.session?.user;
-      
+
       if (response.user != null && _acceptedTerms) {
         try {
           await SupabaseService.upsertProfile(
@@ -507,10 +487,8 @@ class AuthProvider extends ChangeNotifier {
             termsAgreed: true,
             termsAgreedAt: DateTime.now().toIso8601String(),
           );
-        } catch (_) {
-          
-        }
-        
+        } catch (_) {}
+
         try {
           await SupabaseService.client.from('user_agreements').insert({
             'user_id': response.user!.id,
@@ -518,9 +496,7 @@ class AuthProvider extends ChangeNotifier {
             'accepted': true,
             'accepted_at': DateTime.now().toIso8601String(),
           });
-        } catch (_) {
-          
-        }
+        } catch (_) {}
       }
       _setLoading(false);
       return response.user != null;
@@ -543,12 +519,12 @@ class AuthProvider extends ChangeNotifier {
       _setLoading(true);
       _errorMessage = null;
       final response = await SupabaseService.auth.signInWithPassword(
-        email:    email.trim(),
+        email: email.trim(),
         password: password.trim(),
       );
-      _user        = response.user;
+      _user = response.user;
       _oauthIntent = null;
-      _pendingEmail    = email.trim();
+      _pendingEmail = email.trim();
       _pendingPassword = password.trim();
       await _persistPendingCredentials();
       _setLoading(false);
@@ -560,7 +536,8 @@ class AuthProvider extends ChangeNotifier {
           _pendingEmail != null &&
           _pendingEmail!.toLowerCase() == email.toLowerCase();
 
-      if (msg.contains('email not confirmed') || msg.contains('not confirmed')) {
+      if (msg.contains('email not confirmed') ||
+          msg.contains('not confirmed')) {
         _errorMessage = AppStrings.pleaseVerifyEmail;
       } else if (msg.contains('invalid login credentials')) {
         _errorMessage = isPendingMatch
@@ -582,7 +559,7 @@ class AuthProvider extends ChangeNotifier {
     try {
       _setLoading(true);
       await SupabaseService.auth.signOut();
-      _user        = null;
+      _user = null;
       _oauthIntent = null;
       await _clearLastRoute();
       _setLoading(false);
@@ -596,7 +573,7 @@ class AuthProvider extends ChangeNotifier {
     await _loadPendingCredentials();
     if (_pendingEmail == null || _pendingPassword == null) return false;
     return await signInWithEmail(
-      email:    _pendingEmail!,
+      email: _pendingEmail!,
       password: _pendingPassword!,
     );
   }
@@ -604,17 +581,21 @@ class AuthProvider extends ChangeNotifier {
   Future<bool> signInWithGoogle({required OAuthIntent intent}) async {
     try {
       _errorMessage = null;
-      _oauthIntent  = intent;
-      return await SupabaseService.client.auth.signInWithOAuth(
+      _oauthIntent = intent;
+      oauthInProgress = true;
+      final ok = await SupabaseService.client.auth.signInWithOAuth(
         OAuthProvider.google,
-        redirectTo:           SupabaseService.authRedirectUrl,
+        redirectTo: SupabaseService.authRedirectUrl,
         authScreenLaunchMode: LaunchMode.externalApplication,
         queryParams: const {
-          'prompt':      'select_account',
+          'prompt': 'select_account',
           'access_type': 'offline',
         },
       );
+      if (!ok) oauthInProgress = false;
+      return ok;
     } catch (e) {
+      oauthInProgress = false;
       _errorMessage = e.toString();
       return false;
     }
@@ -623,13 +604,17 @@ class AuthProvider extends ChangeNotifier {
   Future<bool> signInWithApple({required OAuthIntent intent}) async {
     try {
       _errorMessage = null;
-      _oauthIntent  = intent;
-      return await SupabaseService.client.auth.signInWithOAuth(
+      _oauthIntent = intent;
+      oauthInProgress = true;
+      final ok = await SupabaseService.client.auth.signInWithOAuth(
         OAuthProvider.apple,
-        redirectTo:           SupabaseService.authRedirectUrl,
+        redirectTo: SupabaseService.authRedirectUrl,
         authScreenLaunchMode: LaunchMode.externalApplication,
       );
+      if (!ok) oauthInProgress = false;
+      return ok;
     } catch (e) {
+      oauthInProgress = false;
       _errorMessage = e.toString();
       return false;
     }
@@ -672,7 +657,7 @@ class AuthProvider extends ChangeNotifier {
     try {
       _errorMessage = null;
       await SupabaseService.auth.resend(
-        type:  OtpType.signup,
+        type: OtpType.signup,
         email: email.trim(),
       );
       return true;
@@ -682,7 +667,6 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 
-  
   Future<void> setLastRoute(String route) async {
     _lastRoute = route;
     notifyListeners();
@@ -691,7 +675,10 @@ class AuthProvider extends ChangeNotifier {
 
   Future<void> _loadLastRoute() async {
     final stored = await _secureStorage.read(key: _lastRouteKey);
-    if (stored != null) { _lastRoute = stored; notifyListeners(); }
+    if (stored != null) {
+      _lastRoute = stored;
+      notifyListeners();
+    }
   }
 
   Future<void> _clearLastRoute() async {
@@ -701,18 +688,32 @@ class AuthProvider extends ChangeNotifier {
 
   Future<void> _persistPendingCredentials() async {
     if (_pendingEmail == null || _pendingPassword == null) return;
-    await _secureStorage.write(key: _pendingEmailKey,    value: _pendingEmail);
-    await _secureStorage.write(key: _pendingPasswordKey, value: _pendingPassword);
+    await _secureStorage.write(key: _pendingEmailKey, value: _pendingEmail);
+    await _secureStorage.write(
+      key: _pendingPasswordKey,
+      value: _pendingPassword,
+    );
   }
 
   Future<void> _loadPendingCredentials() async {
-    _pendingEmail    = await _secureStorage.read(key: _pendingEmailKey);
+    _pendingEmail = await _secureStorage.read(key: _pendingEmailKey);
     _pendingPassword = await _secureStorage.read(key: _pendingPasswordKey);
   }
 
-  void clearError()               { _errorMessage = null; notifyListeners(); }
-  void clearPasswordRecoveryFlag(){ _isPasswordRecovery = false; notifyListeners(); }
-  void clearOAuthIntent()         { _oauthIntent = null; notifyListeners(); }
+  void clearError() {
+    _errorMessage = null;
+    notifyListeners();
+  }
+
+  void clearPasswordRecoveryFlag() {
+    _isPasswordRecovery = false;
+    notifyListeners();
+  }
+
+  void clearOAuthIntent() {
+    _oauthIntent = null;
+    notifyListeners();
+  }
 
   void toggleObscurePasswordSignIn() {
     _obscurePasswordSignIn = !_obscurePasswordSignIn;
@@ -724,9 +725,18 @@ class AuthProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  void setRememberMe(bool value)    { _rememberMe = value; notifyListeners(); }
-  void setAcceptedTerms(bool value) { _acceptedTerms = value; notifyListeners(); }
-  void _setLoading(bool value)      { _isLoading = value; notifyListeners(); }
+  void setRememberMe(bool value) {
+    _rememberMe = value;
+    notifyListeners();
+  }
 
-  
+  void setAcceptedTerms(bool value) {
+    _acceptedTerms = value;
+    notifyListeners();
+  }
+
+  void _setLoading(bool value) {
+    _isLoading = value;
+    notifyListeners();
+  }
 }
