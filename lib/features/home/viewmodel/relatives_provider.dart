@@ -19,6 +19,11 @@ class RelativesProvider extends ChangeNotifier {
   }
 
   void _setMembers(List<Map<String, dynamic>> list) {
+    try {
+      final prev = jsonEncode(_members);
+      final next = jsonEncode(list);
+      if (prev == next) return;
+    } catch (_) {}
     _members = list;
     notifyListeners();
   }

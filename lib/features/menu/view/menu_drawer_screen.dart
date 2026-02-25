@@ -133,6 +133,54 @@ class MenuDrawer extends StatelessWidget {
               },
             ),
             DrawerMenuItem(
+              svgAsset: 'assets/images/device.svg',
+              label:    'Sensors',
+              onTap: () {
+                Navigator.pop(context);
+                context.push(AppRoutes.sensors);
+              },
+            ),
+            DrawerMenuItem(
+              svgAsset: 'assets/images/device.svg',
+              label:    'Samples',
+              onTap: () {
+                Navigator.pop(context);
+                context.push(AppRoutes.samples);
+              },
+            ),
+            DrawerMenuItem(
+              svgAsset: 'assets/images/device.svg',
+              label:    'Stats',
+              onTap: () {
+                Navigator.pop(context);
+                context.push(AppRoutes.stats);
+              },
+            ),
+            DrawerMenuItem(
+              svgAsset: 'assets/images/device.svg',
+              label:    'Biomarkers',
+              onTap: () {
+                Navigator.pop(context);
+                context.push(AppRoutes.biomarkers);
+              },
+            ),
+            DrawerMenuItem(
+              svgAsset: 'assets/images/device.svg',
+              label:    'Scores',
+              onTap: () {
+                Navigator.pop(context);
+                context.push(AppRoutes.scores);
+              },
+            ),
+            DrawerMenuItem(
+              svgAsset: 'assets/images/pers.svg',
+              label:    'Demographics',
+              onTap: () {
+                Navigator.pop(context);
+                context.push(AppRoutes.demographics);
+              },
+            ),
+            DrawerMenuItem(
               svgAsset: 'assets/images/market.svg',
               label:    AppStrings.AfiaStore.tr(),
               onTap:    () => Navigator.pop(context),

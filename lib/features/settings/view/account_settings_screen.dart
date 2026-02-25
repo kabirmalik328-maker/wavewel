@@ -318,7 +318,7 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
                         ToggleRow(
                           svgAsset: AppImages.bell,
                           iconBg: const Color(0xFFFFF2D9),
-                          imageColor: AppColors.attentionOrange,
+                          imageColor: AppColors.statusOrangeBrown,
                           title: 'Notification Sound',
                           subtitle: 'Play sound for incoming notifications',
                           value: settingsProvider.notificationSound,

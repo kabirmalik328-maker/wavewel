@@ -28,6 +28,9 @@ subprojects {
             sourceCompatibility = JavaVersion.VERSION_11.toString()
             targetCompatibility = JavaVersion.VERSION_11.toString()
             options.compilerArgs.add("-Xlint:-options")
+            // Suppress noisy unchecked/deprecation warnings coming from some plugins
+            // (e.g., firebase_messaging's Java sources). Remove these to see full warnings.
+            options.compilerArgs.add("-Xlint:-unchecked")
         }
     }
 }

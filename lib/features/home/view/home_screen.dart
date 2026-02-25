@@ -16,6 +16,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:provider/provider.dart';
 import 'package:flutter/services.dart';
+import 'package:sahha_flutter/sahha_flutter.dart';
 
 import '../../../core/utils/app_colors.dart';
 import '../../../core/utils/app_strings.dart';
@@ -24,6 +25,10 @@ import '../viewmodel/home_provider.dart';
 import '../../menu/view/menu_drawer_screen.dart';
 import '../../../core/services/sahha_service.dart';
 import '../../../core/services/supabase_service.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../sensors/view/sensors_page.dart';
+import '../../../core/services/sahha_sensors_service.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -50,6 +55,10 @@ class _HomeScreenContent extends StatelessWidget {
       builder: (context, orientation) {
         return Consumer<HomeProvider>(
           builder: (context, provider, child) {
+            // Show one-time sensor permission prompt on first arrival after signup/sign-in
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              _maybeShowSensorPrompt(context);
+            });
             return SafeArea(
               child: Scaffold(
                 extendBody: true,
@@ -176,6 +185,7 @@ CREATE TABLE IF NOT EXISTS sahha_score (
                               child: _buildTabContent(provider),
                             ),
                           ),
+
                         ],
                       ),
                     ),
@@ -276,6 +286,49 @@ CREATE TABLE IF NOT EXISTS sahha_score (
         );
       },
     );
+  }
+
+  Future<void> _maybeShowSensorPrompt(BuildContext context) async {
+    try {
+      final user = SupabaseService.currentUser;
+      if (user == null) return;
+      final prefs = await SharedPreferences.getInstance();
+      final key = 'sahha_prompt_shown_${user.id}';
+      if (prefs.getBool(key) == true) return;
+
+      // Check current sensor status — if enabled, no prompt needed
+      final sensors = [SahhaSensor.steps, SahhaSensor.sleep];
+      final status = await SahhaSensorsService.checkSensorStatus(sensors);
+      if (status == SahhaSensorStatus.enabled) {
+        await prefs.setBool(key, true);
+        return;
+      }
+
+      // mark shown so we don't repeatedly nag
+      await prefs.setBool(key, true);
+
+      // Immediately attempt to enable sensors so the platform permission dialog appears.
+      try {
+        final res = await SahhaSensorsService.enableSensors(sensors);
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Sensor status: ${res.name}')));
+        }
+
+        // If still disabled, guide user to settings
+        if (res == SahhaSensorStatus.disabled) {
+          await SahhaSensorsService.openAppSettings();
+        }
+      } catch (e) {
+        final msg = e.toString();
+        if (msg.toLowerCase().contains('unauthor') || msg.toLowerCase().contains('unauth')) {
+          // Open settings so user can sign in/grant permissions
+          await SahhaSensorsService.openAppSettings();
+        }
+        if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Enable failed: $e')));
+      }
+    } catch (_) {
+      // ignore errors — do not block app
+    }
   }
 
   Route _createNotificationRoute() {

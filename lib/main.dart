@@ -3,6 +3,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:afiawellness/core/services/session_refresh_service.dart';
 import 'package:flutter/foundation.dart';
+import 'package:sahha_flutter/sahha_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -57,8 +58,29 @@ void main() async {
   );
 }
 
-class MyApp extends StatelessWidget {
+class MyApp extends StatefulWidget {
   const MyApp({super.key});
+
+  @override
+  State<MyApp> createState() => _MyAppState();
+}
+
+class _MyAppState extends State<MyApp> {
+  @override
+  void initState() {
+    super.initState();
+
+    // Configure Sahha (use sandbox for testing)
+    try {
+      SahhaFlutter.configure(environment: SahhaEnvironment.sandbox)
+          .then((success) => debugPrint('Sahha configured: $success'))
+          .catchError(
+            (error, st) => debugPrint('Sahha configure error: $error'),
+          );
+    } catch (e) {
+      if (kDebugMode) debugPrint('Sahha configure failed: $e');
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -100,7 +122,8 @@ class MyApp extends StatelessWidget {
                     try {
                       await homeProv.initialize();
                     } catch (e) {
-                      if (kDebugMode) debugPrint('HomeProvider.initialize failed: $e');
+                      if (kDebugMode)
+                        debugPrint('HomeProvider.initialize failed: $e');
                     }
                   }();
 
@@ -110,7 +133,11 @@ class MyApp extends StatelessWidget {
                     try {
                       final messaging = FirebaseMessaging.instance;
 
-                      await messaging.requestPermission(alert: true, badge: true, sound: true);
+                      await messaging.requestPermission(
+                        alert: true,
+                        badge: true,
+                        sound: true,
+                      );
 
                       // register token with server if user signed in
                       try {
@@ -119,21 +146,29 @@ class MyApp extends StatelessWidget {
                           final user = SupabaseService.auth.currentUser;
                           if (user != null) {
                             try {
-                              await SupabaseService.client.from('profiles').upsert({
-                                'id': user.id,
-                                'fcm_token': token,
-                              }, onConflict: 'id');
+                              await SupabaseService.client
+                                  .from('profiles')
+                                  .upsert({
+                                    'id': user.id,
+                                    'fcm_token': token,
+                                  }, onConflict: 'id');
                             } catch (_) {}
                           }
                         }
                       } catch (_) {}
 
-                      FirebaseMessaging.onMessage.listen((RemoteMessage message) {
+                      FirebaseMessaging.onMessage.listen((
+                        RemoteMessage message,
+                      ) {
                         try {
-                          final title = message.notification?.title ?? 'Notification';
+                          final title =
+                              message.notification?.title ?? 'Notification';
                           final body = message.notification?.body ?? '';
                           LocalNotificationService.showNotification(
-                            id: message.messageId ?? DateTime.now().millisecondsSinceEpoch.toString(),
+                            id:
+                                message.messageId ??
+                                DateTime.now().millisecondsSinceEpoch
+                                    .toString(),
                             title: title,
                             body: body,
                           );
@@ -143,7 +178,9 @@ class MyApp extends StatelessWidget {
                         } catch (_) {}
                       });
 
-                      FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
+                      FirebaseMessaging.onMessageOpenedApp.listen((
+                        RemoteMessage message,
+                      ) {
                         try {
                           notifProv.refreshNotifications();
                         } catch (_) {}
@@ -164,6 +201,16 @@ class MyApp extends StatelessWidget {
                 theme: ThemeData(
                   fontFamily: 'Inter',
                   useMaterial3: true,
+                  textTheme: const TextTheme(
+                    titleMedium: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w400,
+                    ),
+                    titleSmall: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w400,
+                    ),
+                  ),
                   pageTransitionsTheme: PageTransitionsTheme(
                     builders: {
                       TargetPlatform.android: const AppPageTransitionsBuilder(),

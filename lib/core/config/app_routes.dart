@@ -22,4 +22,10 @@ class AppRoutes {
   static const profile = '/profile';
   static const plans = '/plans';
   static const wearables = '/wearables';
+  static const demographics = '/demographics';
+  static const sensors = '/sensors';
+  static const samples = '/samples';
+  static const stats = '/stats';
+  static const biomarkers = '/biomarkers';
+  static const scores = '/scores';
 }

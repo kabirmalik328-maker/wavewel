@@ -19,6 +19,12 @@ import 'package:afiawellness/features/home/view/relatives_screen.dart';
 import 'package:afiawellness/features/profile/view/profile_screen.dart';
 import 'package:afiawellness/features/plans/view/plans_screen.dart';
 import 'package:afiawellness/features/wearables/wearables_screen.dart';
+import 'package:afiawellness/features/demographics/view/demographics_page.dart';
+import 'package:afiawellness/features/sensors/view/sensors_page.dart';
+import 'package:afiawellness/features/sensors/view/samples_page.dart';
+import 'package:afiawellness/features/sensors/view/stats_page.dart';
+import 'package:afiawellness/features/sensors/view/biomarkers_page.dart';
+import 'package:afiawellness/features/sensors/view/scores_page.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
@@ -163,6 +169,30 @@ class AppRouter {
       GoRoute(
         path: AppRoutes.wearables,
         builder: (context, state) => const WearablesScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.sensors,
+        builder: (context, state) => const SensorsPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.samples,
+        builder: (context, state) => const SamplesPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.stats,
+        builder: (context, state) => const StatsPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.biomarkers,
+        builder: (context, state) => const BiomarkersPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.scores,
+        builder: (context, state) => const ScoresPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.demographics,
+        builder: (context, state) => const DemographicsPage(),
       ),
     ],
 

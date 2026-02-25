@@ -1,6 +1,8 @@
+import 'dart:async';
 import 'dart:ui';
 
 import 'package:afiawellness/core/services/supabase_service.dart';
+import 'package:afiawellness/core/utils/app_images.dart';
 import 'package:afiawellness/features/home/model/family_member.dart';
 import 'package:afiawellness/features/home/view/widgets/home_bottom_nav_bar.dart';
 import 'package:afiawellness/features/home/view/widgets/top_bar.dart';
@@ -11,7 +13,9 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_svg/svg.dart';
 import 'package:provider/provider.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
 import 'package:afiawellness/features/notifications/view/notification_screen.dart';
@@ -37,6 +41,9 @@ class _RelativesScreenState extends State<RelativesScreen> {
 
   List<Map<String, dynamic>> _members = [];
   bool _loading = true;
+  Timer? _refreshDebounce;
+  // subscription for notification accept events — store so we can cancel
+  StreamSubscription<dynamic>? _notifAcceptSub;
 
   @override
   void initState() {
@@ -56,14 +63,10 @@ class _RelativesScreenState extends State<RelativesScreen> {
         } catch (_) {}
         
         try {
-          notifProv.acceptStream.listen((_) {
-            if (mounted) {
-              _loadMembers();
-              try {
-                final homeProv = Provider.of<HomeProvider>(context, listen: false);
-                homeProv.loadFamilyMembers();
-              } catch (_) {}
-            }
+          // Route acceptStream events through the debounced handler instead of
+          // calling _loadMembers directly. Store subscription to cancel later.
+          _notifAcceptSub = notifProv.acceptStream.listen((_) {
+            if (mounted) _onNotificationsChanged();
           });
         } catch (_) {}
       } catch (_) {}
@@ -86,13 +89,29 @@ class _RelativesScreenState extends State<RelativesScreen> {
       );
       homeProv.removeListener(_onNotificationsChanged);
     } catch (_) {}
+    try {
+      _notifAcceptSub?.cancel();
+      _notifAcceptSub = null;
+    } catch (_) {}
     super.dispose();
   }
 
   void _onNotificationsChanged() {
-    
-    
-    if (mounted) _loadMembers();
+    // Debounce rapid notification events to avoid repeated refreshes.
+    // Reset the timer on every event so multiple quick events coalesce into one reload.
+    try {
+      if (!mounted) return;
+
+      // If we're already loading, skip scheduling another load until current finishes.
+      if (_loading) return;
+
+      _refreshDebounce?.cancel();
+      _refreshDebounce = Timer(const Duration(milliseconds: 800), () {
+        if (mounted && !_loading) _loadMembers();
+      });
+    } catch (_) {
+      if (mounted && !_loading) _loadMembers();
+    }
   }
 
   Future<void> _loadMembers() async {
@@ -148,7 +167,16 @@ class _RelativesScreenState extends State<RelativesScreen> {
       } catch (e) {
         if (kDebugMode) debugPrint('Failed to merge pending relatives: $e');
       }
-      setState(() => _members = list);
+      // Only update state when the member list actually changed to avoid UI jitter
+      try {
+        final prev = jsonEncode(_members);
+        final next = jsonEncode(list);
+        if (prev != next) {
+          if (mounted) setState(() => _members = list);
+        }
+      } catch (_) {
+        if (mounted) setState(() => _members = list);
+      }
         } catch (e, st) {
       if (kDebugMode) {
         debugPrint('Load error: $e');
@@ -230,11 +258,12 @@ class _RelativesScreenState extends State<RelativesScreen> {
           ),
         ),
         body: SafeArea(
-          child: _loading
+            child: _loading
               ? const Center(child: CircularProgressIndicator())
               : RefreshIndicator(
-                  onRefresh: _loadMembers,
-                  child: SingleChildScrollView(
+                color: AppColors.primary,
+                onRefresh: _loadMembers,
+                child: SingleChildScrollView(
                     physics: const AlwaysScrollableScrollPhysics(),
                     padding: EdgeInsets.fromLTRB(18.w, 18.h, 18.w, 92.h),
                     child: Column(
@@ -297,10 +326,11 @@ class _RelativesScreenState extends State<RelativesScreen> {
                               children: [
                                 Container(
                                   width: 84.w,
-                                  height: 84.w,
+                                  height: 84.h,
                                   decoration: BoxDecoration(
                                     color: Colors.white,
-                                    shape: BoxShape.circle,
+                                    borderRadius: BorderRadius.circular(16.r),
+                                    // shape: BoxShape.circle,
                                     boxShadow: [
                                       BoxShadow(
                                         color: Colors.black.withOpacity(0.05),
@@ -309,10 +339,14 @@ class _RelativesScreenState extends State<RelativesScreen> {
                                       ),
                                     ],
                                   ),
-                                  child: Icon(
-                                    Icons.people_outline,
-                                    size: 40.sp,
-                                    color: const Color(0xFFA0A6B6),
+                                  child: Center(
+                                    child: SvgPicture.asset(
+                                      AppImages.person,
+                                      width: 48.w,
+                                      height: 48.w,
+                                      fit: BoxFit.contain,
+                                      color: const Color(0xFFA0A6B6),
+                                    ),
                                   ),
                                 ),
                                 SizedBox(height: 14.h),
@@ -570,9 +604,9 @@ class _RelativesScreenState extends State<RelativesScreen> {
                 "Last\nupdated:\n${_timeAgo(lastActive)}",
                 style: TextStyle(
                   height: 1.2,
-                  fontSize: 12.sp,
+                  fontSize: 14.sp,
                   color: const Color(0xFF8B91A1),
-                  fontWeight: FontWeight.w600,
+                  fontWeight: FontWeight.w400,
                 ),
               ),
             ],
@@ -658,10 +692,13 @@ class _RelativesScreenState extends State<RelativesScreen> {
                               color: const Color(0xFFDDF6EB),
                               borderRadius: BorderRadius.circular(12.r),
                             ),
-                            child: Icon(
-                              Icons.person_outline,
-                              color: const Color(0xFF0B9B6B),
-                              size: 22.sp,
+                            child: Center(
+                              child: SvgPicture.asset(
+                                AppImages.pers,
+                                width: 22.sp,
+                                height: 22.sp,
+                                color: const Color(0xFF0B9B6B),
+                              ),
                             ),
                           ),
                           SizedBox(width: 12.w),
@@ -670,7 +707,7 @@ class _RelativesScreenState extends State<RelativesScreen> {
                               "Add Relative",
                               style: TextStyle(
                                 fontSize: 18.sp,
-                                fontWeight: FontWeight.w900,
+                                fontWeight: FontWeight.w800,
                                 color: const Color(0xFF1C1D22),
                               ),
                             ),
@@ -695,8 +732,8 @@ class _RelativesScreenState extends State<RelativesScreen> {
                         child: Text(
                           "Afia ID",
                           style: TextStyle(
-                            fontSize: 13.sp,
-                            fontWeight: FontWeight.w900,
+                            fontSize: 14.sp,
+                            fontWeight: FontWeight.w800,
                             color: const Color(0xFF4B4F5C),
                           ),
                         ),
@@ -718,12 +755,12 @@ class _RelativesScreenState extends State<RelativesScreen> {
                               color: const Color(0xFF8B91A1),
                               size: 20.sp,
                             ),
-                            hintText: "Enter Afia ID (e.g., 8829-102)",
-                            hintStyle: TextStyle(
-                              color: const Color(0xFFA0A6B6),
-                              fontSize: 13.sp,
-                              fontWeight: FontWeight.w600,
-                            ),
+                              hintText: "Enter Afia ID (e.g., 8829-102)",
+                              hintStyle: TextStyle(
+                                color: const Color(0xFFA0A6B6),
+                                fontSize: 14.sp,
+                                fontWeight: FontWeight.w400,
+                              ),
                             border: InputBorder.none,
                             contentPadding: EdgeInsets.symmetric(
                               horizontal: 14.w,
@@ -732,7 +769,7 @@ class _RelativesScreenState extends State<RelativesScreen> {
                           ),
                         ),
                       ),
-                      SizedBox(height: 10.h),
+                      SizedBox(height: 4.h),
                       Align(
                         alignment: Alignment.centerLeft,
                         child: Text(
@@ -740,20 +777,20 @@ class _RelativesScreenState extends State<RelativesScreen> {
                           style: TextStyle(
                             fontSize: 12.sp,
                             color: const Color(0xFF8B91A1),
-                            fontWeight: FontWeight.w600,
+                            fontWeight: FontWeight.w400,
                           ),
                         ),
                       ),
 
-                      SizedBox(height: 14.h),
+                      SizedBox(height: 16.h),
 
                       Align(
                         alignment: Alignment.centerLeft,
                         child: Text(
                           AppStrings.relationship.tr(),
                           style: TextStyle(
-                            fontSize: 13.sp,
-                            fontWeight: FontWeight.w900,
+                            fontSize: 14.sp,
+                            fontWeight: FontWeight.w800,
                             color: const Color(0xFF4B4F5C),
                           ),
                         ),
@@ -775,8 +812,8 @@ class _RelativesScreenState extends State<RelativesScreen> {
                               "Select relationship",
                               style: TextStyle(
                                 color: const Color(0xFFA0A6B6),
-                                fontSize: 13.sp,
-                                fontWeight: FontWeight.w600,
+                                fontSize: 14.sp,
+                                fontWeight: FontWeight.w400,
                               ),
                             ),
                             items: [
@@ -821,18 +858,37 @@ class _RelativesScreenState extends State<RelativesScreen> {
                         width: double.infinity,
                         padding: EdgeInsets.all(14.w),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFEFF6FF),
+                          color: AppColors.lightGreenBackground,
                           borderRadius: BorderRadius.circular(14.r),
-                          border: Border.all(color: const Color(0xFFD6E8FF)),
+                          border: Border.all(color: AppColors.statusGreenBorder),
                         ),
-                        child: Text(
-                          "Note: Your relative will receive a notification to accept or decline your request to view their health data.",
-                          style: TextStyle(
-                            fontSize: 12.sp,
-                            height: 1.35,
-                            color: const Color(0xFF3D6DA8),
-                            fontWeight: FontWeight.w700,
-                          ),
+                        child: Column(
+                          children: [
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text("Note:",
+                                    style: TextStyle(
+                                      fontSize: 14.sp,
+                                      fontWeight: FontWeight.w800,
+                                      color: AppColors.primary,
+                                    )),
+                                SizedBox(width: 6.w),
+                                Expanded(
+                                  child: Text(
+                                    "Your relative will receive a notification to accept or decline your request to view their health data.",
+                                    softWrap: true,
+                                    style: TextStyle(
+                                      fontSize: 14.sp,
+                                      height: 1.35,
+                                      color: AppColors.primary,
+                                      fontWeight: FontWeight.w400,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
                         ),
                       ),
 
@@ -846,6 +902,7 @@ class _RelativesScreenState extends State<RelativesScreen> {
                               decoration: BoxDecoration(
                                 color: const Color(0xFFF1F2F6),
                                 borderRadius: BorderRadius.circular(16.r),
+                                border: Border.all(color: AppColors.borderLight),
                               ),
                               child: TextButton(
                                 onPressed: () => Navigator.pop(dialogCtx),
@@ -1263,8 +1320,10 @@ class _RelativesScreenState extends State<RelativesScreen> {
       height: 52.h,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(16.r),
-        gradient: const LinearGradient(
-          colors: [Color(0xFF9AD9B6), Color(0xFF7CC6E6)],
+         gradient: LinearGradient(
+          colors: [Color(0xFF27AE60), Color(0xFF2D9CDB)],
+          begin: Alignment.centerLeft,
+          end: Alignment.centerRight,
         ),
         boxShadow: [
           BoxShadow(
@@ -1321,8 +1380,8 @@ class _RelativesScreenState extends State<RelativesScreen> {
               Positioned.fill(
                 child: IgnorePointer(
                   child: BackdropFilter(
-                    filter: ImageFilter.blur(sigmaX: 2.6, sigmaY: 2.6),
-                    child: Container(color: Colors.white.withOpacity(0.18)),
+                    filter: ImageFilter.blur(sigmaX: 0.6, sigmaY: 0.6),
+                    child: Container(color: Colors.white.withOpacity(0.2)),
                   ),
                 ),
               ),

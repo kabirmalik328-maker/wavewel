@@ -3,13 +3,15 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 class LeadingIcon extends StatelessWidget {
-  final String svgAsset; 
+  final String svgAsset;
   final Color bg;
+  final Color? color;
 
   const LeadingIcon({
     super.key,
     required this.svgAsset,
     required this.bg,
+    this.color,
   });
 
   @override
@@ -21,10 +23,11 @@ class LeadingIcon extends StatelessWidget {
         color: bg,
         borderRadius: BorderRadius.circular(14.r),
       ),
-      padding: EdgeInsets.all(12.w), 
+      padding: EdgeInsets.all(12.w),
       child: SvgPicture.asset(
         svgAsset,
         fit: BoxFit.contain,
+        colorFilter: color != null ? ColorFilter.mode(color!, BlendMode.srcIn) : null,
       ),
     );
   }

@@ -34,6 +34,7 @@ class ToggleRow extends StatelessWidget {
           LeadingIcon(
             svgAsset: svgAsset,
             bg: iconBg,
+            color: imageColor,
           ),
           SizedBox(width: 12.w),
           Expanded(

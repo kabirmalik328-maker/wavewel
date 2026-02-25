@@ -590,6 +590,12 @@
       "languageVersion": "2.12"
     },
     {
+      "name": "sahha_flutter",
+      "rootUri": "file:///C:/Users/LENOVO/AppData/Local/Pub/Cache/git/sahha_flutter-6a8e9ed9b1938dc2fdb6e76a49326c876fb36ca2/",
+      "packageUri": "lib/",
+      "languageVersion": "3.10"
+    },
+    {
       "name": "share_plus",
       "rootUri": "file:///C:/Users/LENOVO/AppData/Local/Pub/Cache/hosted/pub.dev/share_plus-12.0.1",
       "packageUri": "lib/",

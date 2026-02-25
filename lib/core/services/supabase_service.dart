@@ -1,4 +1,5 @@
 import 'dart:math';
+import 'dart:io';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -34,6 +35,20 @@ class SupabaseService {
         debugPrint('Auth event: ${data.event}, user=${data.session?.user.email}');
       }
     });
+  }
+
+  /// Lightweight reachability check for the Supabase host.
+  /// Returns true when DNS resolves and an address is available.
+  static Future<bool> isHostReachable({Duration timeout = const Duration(seconds: 5)}) async {
+    const host = 'riecxbsnasrfsatbuvfb.supabase.co';
+    try {
+      final results = await InternetAddress.lookup(host).timeout(timeout);
+      if (results.isNotEmpty) return true;
+      return false;
+    } catch (e) {
+      if (kDebugMode) debugPrint('Supabase host lookup failed: $e');
+      return false;
+    }
   }
 
   
