@@ -1,3 +1,4 @@
+import 'package:afiawellness/core/utils/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'wearables_consent_dialog.dart';
 
@@ -11,15 +12,11 @@ class LinkWearableButton extends StatelessWidget {
       height: 48,
       child: Container(
         decoration: BoxDecoration(
-          gradient: const LinearGradient(
-            colors: [Color(0xFF20C182), Color(0xFF2A79FF)],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
+          gradient: AppColors.wearableButtonGradient,
           borderRadius: BorderRadius.circular(24),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.12),
+              color: AppColors.cardShadow,
               blurRadius: 14,
               offset: const Offset(0, 10),
               spreadRadius: -6,
@@ -51,11 +48,11 @@ class LinkWearableButton extends StatelessWidget {
           child: const Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(Icons.add, color: Colors.white),
+              Icon(Icons.add, color: AppColors.white),
               SizedBox(width: 8),
               Text(
                 'Link New Wearable',
-                style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 16),
+                style: TextStyle(color: AppColors.white, fontWeight: FontWeight.w600, fontSize: 16),
               ),
             ],
           ),

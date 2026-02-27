@@ -130,6 +130,32 @@ static const Color onboardingOuterBlueEnd   = Color(0xCCEEF2FF);
   static const Color emeraldGreen = Color(0xFF10B981);
   static const Color needsAttentionOrange = Color(0xFFFE9A00);
   static const Color statusOrangeBrown = Color(0xFF9A4510);
+  
+  // Wearable specific colors (moved from feature files)
+  static const Color wearableGreen = Color(0xFF21C187);
+  static const Color wearableLightGreenBg = Color(0xFFF4FDF7);
+  static const Color wearableDisconnectedBg = Color(0xFFFEE2E2);
+  static const Color wearableDanger = Color(0xFFFF3B30);
+  static const Color wearableBorderLight = Color(0xFFE6E8EC);
+  static const Color wearableWifiGray = Color(0xFFB1B5C3);
+  static const Color wearableDarkText = Color(0xFF23262F);
+  static const Color wearableDeleteBg = Color(0xFFFFF6F6);
+  static const Color wearableBtnGradientStart = Color(0xFF20C182);
+  static const Color wearableBtnGradientEnd = Color(0xFF2A79FF);
+  static const LinearGradient wearableButtonGradient = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [wearableBtnGradientStart, wearableBtnGradientEnd],
+  );
+  static const Color wearableDialogBg = Color(0xFFF6FBFF);
+  static const Color wearableTitle = Color(0xFF1F2937);
+  static const Color wearableHighlightBg = Color(0xFFEFFFF6);
+  static const Color wearableHighlightBorder = Color(0xFFBFEED7);
+  static const Color wearableOutlinedBorder = Color(0xFFCBD5E1);
+  static const Color wearableDarkTitle = Color(0xFF111827);
+  static const Color wearableParaDark = Color(0xFF374151);
+  static const Color wearableSearchingBg = Color(0xFFF1FBF6);
+  static const Color wearableButtonAltBg = Color(0xFFEFF2F6);
 
   
   static const Color statusGreenGradientStart = Color(0xFFECFDF5);

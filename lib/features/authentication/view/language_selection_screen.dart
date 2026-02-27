@@ -154,12 +154,6 @@ class _LanguageSelectionScreenState extends State<LanguageSelectionScreen> {
                                 if (selected == 'en' || selected == 'ar') {
                                   await LanguageScreenHelper.setLanguageScreenSeen();
                                   if (!mounted) return;
-
-                                  // If this screen was opened from another screen (can pop),
-                                  // just return the selected language to the caller so
-                                  // they can apply it and continue. Only when this
-                                  // screen is the first screen (cannot pop) should we
-                                  // go to the loading flow.
                                   if (Navigator.canPop(context)) {
                                     Navigator.pop(context, selected);
                                     return;

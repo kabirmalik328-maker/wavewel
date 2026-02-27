@@ -61,9 +61,9 @@ class ToggleRow extends StatelessWidget {
           Switch(
             value: value,
             onChanged: onChanged,
-            activeThumbColor: Colors.white,
+            activeThumbColor: AppColors.white,
             activeTrackColor: AppColors.primaryGreen,
-            inactiveThumbColor: Colors.white,
+            inactiveThumbColor: AppColors.white,
             inactiveTrackColor: AppColors.textSecondary.withOpacity(0.25),
           ),
         ],

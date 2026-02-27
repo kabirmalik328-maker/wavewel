@@ -34,7 +34,6 @@ class _FamilyCircleSectionState extends State<FamilyCircleSection> {
     super.didUpdateWidget(oldWidget);
     final newCount = widget.provider.familyMembers.length;
     if (newCount != _lastCount) {
-      // When family members change (e.g., after accepting a request), ensure list shows from left
       WidgetsBinding.instance.addPostFrameCallback((_) {
         try {
           if (_scrollController.hasClients) _scrollController.jumpTo(0);
@@ -77,9 +76,9 @@ class _FamilyCircleSectionState extends State<FamilyCircleSection> {
           SizedBox(height: 12.h),
           Row(
             children: [
-              LegendItem(color: AppColors.stableGreen, label: '$stableCount ${AppStrings.stable.tr()}'),
+              LegendItem(color: AppColors.stableGreen, label: '$stableCount{AppStrings.stable.tr()}'),
               SizedBox(width: 16.w),
-              LegendItem(color: AppColors.needsAttentionOrange, label: '$attentionCount ${AppStrings.attention.tr()}'),
+              LegendItem(color: AppColors.needsAttentionOrange, label: '$attentionCount{AppStrings.attention.tr()}'),
             ],
           ),
           SizedBox(height: 12.h),

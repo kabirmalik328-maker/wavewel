@@ -1,4 +1,5 @@
 import 'package:afiawellness/core/components/app_page_transitions.dart';
+import 'package:afiawellness/core/services/sahha_service.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:afiawellness/core/services/session_refresh_service.dart';
@@ -46,6 +47,37 @@ void main() async {
     } else {
       SessionRefreshService.stop();
     }
+
+    // When a user signs in for the first time, ensure they have a Sahha profile
+    try {
+      if (authState.event == 'SIGNED_IN' && authState.session != null) {
+        () async {
+          try {
+            final user = SupabaseService.currentUser;
+            if (user == null) return;
+            // Ensure a minimal profiles row exists so subsequent queries don't return 0 rows
+            try {
+              await SupabaseService.upsertProfile(id: user.id, email: user.email);
+            } catch (e) {
+              if (kDebugMode) debugPrint('Failed to create minimal profile row: $e');
+            }
+
+              // Ensure Sahha SDK is configured and then ensure the Sahha profile
+              try {
+                await SahhaService.configure();
+              } catch (e) {
+                if (kDebugMode) debugPrint('SahhaService.configure failed: $e');
+              }
+
+              final profile = await SupabaseService.getProfile();
+              final sahhaId = profile?['sahha_profile_id']?.toString();
+              if (sahhaId == null || sahhaId.trim().isEmpty) {
+                await SupabaseService.ensureSahhaProfile();
+              }
+          } catch (_) {}
+        }();
+      }
+    } catch (_) {}
   });
 
   runApp(

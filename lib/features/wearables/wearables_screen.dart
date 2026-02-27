@@ -1,6 +1,7 @@
 import 'package:afiawellness/features/menu/view/menu_drawer_screen.dart';
 import 'package:afiawellness/features/wearables/widgets/animated_wearable_list.dart';
 import 'package:flutter/material.dart';
+import 'package:afiawellness/core/utils/app_colors.dart';
 import 'widgets/link_wearable_button.dart';
 
 import 'widgets/wearables_app_bar.dart';
@@ -29,7 +30,7 @@ class _WearablesScreenContent extends StatelessWidget {
       child: Scaffold(
         appBar: const WearablesAppBar(),
         drawer: const MenuDrawer(),
-        backgroundColor: const Color(0xFFFAF9F6),
+        backgroundColor: AppColors.backgroundColor,
         body: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -40,10 +41,10 @@ class _WearablesScreenContent extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 20.0),
               child: Text(
                 'Your Devices',
-                style: TextStyle(
+                style: const TextStyle(
                   fontWeight: FontWeight.w700,
                   fontSize: 18,
-                  color: Colors.black,
+                  color: AppColors.black,
                 ),
               ),
             ),

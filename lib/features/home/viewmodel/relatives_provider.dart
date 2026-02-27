@@ -75,10 +75,9 @@ class RelativesProvider extends ChangeNotifier {
             if (resolved != null && resolved.isNotEmpty) m['avatar_url'] = resolved;
           }
         } catch (e) {
-          if (kDebugMode) debugPrint('Avatar resolve failed: $e');
+          if (kDebugMode) debugPrint('Avatar resolve failed:e');
         }
-      }));
-      // merge any locally-persisted pending temp rows for this user
+      }));
       try {
         final prefs = await SharedPreferences.getInstance();
         final key = 'pending_relatives_${user.id}';
@@ -87,8 +86,7 @@ class RelativesProvider extends ChangeNotifier {
           final decoded = jsonDecode(raw);
           if (decoded is List) {
             for (final p in decoded) {
-              if (p is Map<String, dynamic>) {
-                // ensure we don't duplicate server rows
+              if (p is Map<String, dynamic>) {
                 final exists = list.any((m) => m['id'] == p['id']);
                 if (!exists) list.insert(0, Map<String, dynamic>.from(p));
               }
@@ -96,12 +94,8 @@ class RelativesProvider extends ChangeNotifier {
           }
         }
       } catch (e) {
-        if (kDebugMode) debugPrint('Failed to merge pending relatives: $e');
-      }
-
-      // If no local pending entries exist, attempt to recover pending
-      // requests from the server-side `notifications` table so the
-      // NEED ATTENTION card remains visible until the request is accepted.
+        if (kDebugMode) debugPrint('Failed to merge pending relatives:e');
+      }
       try {
         final prefs = await SharedPreferences.getInstance();
         final key = 'pending_relatives_${user.id}';
@@ -142,9 +136,7 @@ class RelativesProvider extends ChangeNotifier {
             }
           } catch (_) {}
         }
-      } catch (_) {}
-
-      // Remove local temp entries if a matching server-side row exists
+      } catch (_) {}
       try {
         final cleaned = List<Map<String, dynamic>>.from(list);
         final temps = cleaned.where((m) => (m['id'] ?? '').toString().startsWith('temp_')).toList();
@@ -157,22 +149,18 @@ class RelativesProvider extends ChangeNotifier {
         }
         _setMembers(cleaned);
       } catch (e) {
-        if (kDebugMode) debugPrint('Failed to clean temp rows: $e');
+        if (kDebugMode) debugPrint('Failed to clean temp rows:e');
         _setMembers(list);
-      }
-
-      // persist pending state (will remove persisted temps if none)
+      }
       try {
         await _persistPendingForCurrentUser();
-      } catch (_) {}
-      // ensure realtime subscription exists so this provider updates
-      // automatically when server-side rows change for this user
+      } catch (_) {}
       try {
         await _ensureSubscription(user.id);
       } catch (_) {}
         } catch (e, st) {
       if (kDebugMode) {
-        debugPrint('Load error: $e');
+        debugPrint('Load error:e');
         debugPrintStack(stackTrace: st);
       }
     } finally {
@@ -196,7 +184,7 @@ class RelativesProvider extends ChangeNotifier {
       final encoded = jsonEncode(pending);
       await prefs.setString(key, encoded);
     } catch (e) {
-      if (kDebugMode) debugPrint('Failed to persist pending relatives: $e');
+      if (kDebugMode) debugPrint('Failed to persist pending relatives:e');
     }
   }
 
@@ -215,15 +203,14 @@ class RelativesProvider extends ChangeNotifier {
             value: uid,
           ),
           callback: (payload) {
-          try {
-            // reload members when any change occurs for this user's family_members rows
+          try {
             loadMembers();
           } catch (_) {}
         },
       );
       _channel!.subscribe();
     } catch (e) {
-      if (kDebugMode) debugPrint('Realtime subscription failed: $e');
+      if (kDebugMode) debugPrint('Realtime subscription failed:e');
       _channel = null;
     }
   }

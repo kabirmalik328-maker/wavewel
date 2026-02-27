@@ -43,7 +43,7 @@ class TermsCheckboxWidget extends StatelessWidget {
                       text: AppStrings.termsOfService.tr(),
                       style: AppTextStyles.linkSmall,
                     ),
-                    TextSpan(text: ' ${AppStrings.and.tr()} '),
+                    TextSpan(text: '{AppStrings.and.tr()} '),
                     TextSpan(
                       text: AppStrings.privacyPolicy.tr(),
                       style: AppTextStyles.linkSmall,

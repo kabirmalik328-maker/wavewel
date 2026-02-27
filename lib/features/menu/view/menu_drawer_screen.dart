@@ -52,7 +52,11 @@ class MenuDrawer extends StatelessWidget {
 
             FutureBuilder<Map<String, dynamic>?>(
               future: () async {
-                // Try server-side ensure, then fallback to locally persisted Afia ID
+                try {
+                  final res = await SupabaseService.getProfile();
+                  if (res != null) return res;
+                } catch (_) {}
+
                 try {
                   final res = await SupabaseService.ensureAfiaId();
                   if (res != null) return res;
@@ -72,22 +76,23 @@ class MenuDrawer extends StatelessWidget {
                 final profile = snap.data;
                 final afiaId = profile?['afia_id']?.toString();
                 final localAfia = profile?['local_afia_id']?.toString();
+                final sahhaId = profile?['sahha_profile_id']?.toString();
 
-                if (kDebugMode) debugPrint('Drawer profile snap: state=${snap.connectionState} afia=$afiaId error=${snap.error}');
+                if (kDebugMode) debugPrint('Drawer profile snap: state=${snap.connectionState} afia=$afiaId sahha=$sahhaId error=${snap.error}');
 
                 return DrawerUserSection(
                   displayName: displayName,
                   email: email,
                   avatarUrl: avatar?.toString(),
                   afiaId: afiaId,
-                  // show only the Afia ID value (no extra 'Afia ID:' label)
+                  sahhaId: sahhaId,
                   afiaLabel: afiaId == null
                       ? (localAfia ?? (snap.connectionState == ConnectionState.waiting ? 'Generating Afia ID…' : null))
                       : null,
                   onShare: (afiaId ?? localAfia) == null
                       ? null
                       : () {
-                          share_plus.Share.share('My Afia ID: ${afiaId ?? localAfia}');
+                          share_plus.Share.share('My Afia ID:${afiaId ?? localAfia}');
                         },
                   onCopy: (afiaId ?? localAfia) == null
                       ? null
@@ -316,7 +321,7 @@ class MenuDrawer extends StatelessWidget {
         return;
       }
 
-      if (kDebugMode) debugPrint('✅ Got token, length: ${token.length}');
+      if (kDebugMode) debugPrint('✅ Got token, length:{token.length}');
 
       
       final currentSession = SupabaseService.auth.currentSession;
@@ -335,7 +340,7 @@ class MenuDrawer extends StatelessWidget {
       if (kDebugMode) {
         await bioProvider.debugPrintStored();
         final valid = await bioProvider.validateStoredCredentials();
-        debugPrint('Stored credentials valid: $valid');
+        debugPrint('Stored credentials valid:valid');
       }
 
       if (!context.mounted) return;
@@ -354,10 +359,10 @@ class MenuDrawer extends StatelessWidget {
 
       _showSnack(context, 'Biometric login enabled successfully ✅', AppColors.success);
     } catch (e) {
-      if (kDebugMode) debugPrint('Error enabling biometric: $e');
+      if (kDebugMode) debugPrint('Error enabling biometric:e');
       safePop();
       if (context.mounted) {
-        _showSnack(context, 'Error: ${e.toString()}', AppColors.error);
+        _showSnack(context, 'Error:{e.toString()}', AppColors.error);
       }
     } finally {
       if (context.mounted) bioProvider.setLoading(false);

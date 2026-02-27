@@ -57,7 +57,7 @@ class _NotificationScreenState extends State<NotificationScreen> with TickerProv
         ),
         callback: (payload) async {
           try {
-            if (kDebugMode) debugPrint('NotificationScreen notif payload: ${payload.toString()}');
+            if (kDebugMode) debugPrint('NotificationScreen notif payload:{payload.toString()}');
             await notificationProvider.refreshNotifications();
           } catch (_) {}
         },
@@ -76,14 +76,14 @@ class _NotificationScreenState extends State<NotificationScreen> with TickerProv
         ),
         callback: (payload) async {
           try {
-            if (kDebugMode) debugPrint('NotificationScreen agreements payload: ${payload.toString()}');
+            if (kDebugMode) debugPrint('NotificationScreen agreements payload:{payload.toString()}');
             await notificationProvider.refreshNotifications();
           } catch (_) {}
         },
       );
       _agreementsChannel!.subscribe();
     } catch (e) {
-      if (kDebugMode) debugPrint('NotificationScreen realtime subscribe failed: $e');
+      if (kDebugMode) debugPrint('NotificationScreen realtime subscribe failed:e');
     }
   }
 

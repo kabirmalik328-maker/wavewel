@@ -39,7 +39,6 @@ class AccountSettingsProvider with ChangeNotifier {
     try {
       final profile = await SupabaseService.getProfile();
       if (profile != null) {
-        // Use raw profile keys (non-localized) to read Supabase profile data
         _userName = profile['full_name']?.toString() ?? '';
         _userEmail = profile['email']?.toString() ?? SupabaseService.currentUser?.email ?? '';
         _userPhone = profile['phone']?.toString() ?? '';
@@ -51,7 +50,7 @@ class AccountSettingsProvider with ChangeNotifier {
       }
       _loaded = true;
     } catch (e) {
-      if (kDebugMode) debugPrint('Failed to load profile: $e');
+      if (kDebugMode) debugPrint('Failed to load profile:e');
     } finally {
       _loading = false;
       notifyListeners();
@@ -71,7 +70,7 @@ class AccountSettingsProvider with ChangeNotifier {
       notifyListeners();
       return true;
     } catch (e) {
-      if (kDebugMode) debugPrint('Failed to save personal info: $e');
+      if (kDebugMode) debugPrint('Failed to save personal info:e');
       return false;
     } finally {
       _loading = false;
@@ -92,7 +91,7 @@ class AccountSettingsProvider with ChangeNotifier {
       notifyListeners();
       return true;
     } catch (e) {
-      if (kDebugMode) debugPrint('Failed to save email: $e');
+      if (kDebugMode) debugPrint('Failed to save email:e');
       return false;
     } finally {
       _loading = false;
@@ -122,7 +121,7 @@ class AccountSettingsProvider with ChangeNotifier {
       notifyListeners();
       return true;
     } catch (e) {
-      if (kDebugMode) debugPrint('Failed to save preferences: $e');
+      if (kDebugMode) debugPrint('Failed to save preferences:e');
       return false;
     } finally {
       _loading = false;
@@ -140,7 +139,7 @@ class AccountSettingsProvider with ChangeNotifier {
       notifyListeners();
       return true;
     } catch (e) {
-      if (kDebugMode) debugPrint('Failed to update password: $e');
+      if (kDebugMode) debugPrint('Failed to update password:e');
       _loading = false;
       notifyListeners();
       return false;
@@ -159,27 +158,22 @@ class AccountSettingsProvider with ChangeNotifier {
     _loading = true;
     notifyListeners();
     try {
-      // Re-authenticate with existing credentials to allow password change.
       try {
         await SupabaseService.auth.signInWithPassword(email: email, password: oldPassword);
       } catch (signInErr) {
-        if (kDebugMode) debugPrint('Failed to re-authenticate user for password change: $signInErr');
-
-        // If re-auth fails (e.g. user signed up via OAuth / no password set), try updating directly
+        if (kDebugMode) debugPrint('Failed to re-authenticate user for password change:signInErr');
         try {
           await SupabaseService.auth.updateUser(UserAttributes(password: newPassword.trim()));
           _loading = false;
           notifyListeners();
           return true;
         } catch (updateErr) {
-          if (kDebugMode) debugPrint('Direct updateUser attempt failed: $updateErr');
-
-          // As a last resort, send a password reset email so the user can recover their account
+          if (kDebugMode) debugPrint('Direct updateUser attempt failed:updateErr');
           try {
             await SupabaseService.auth.resetPasswordForEmail(email, redirectTo: SupabaseService.authRedirectUrl);
-            if (kDebugMode) debugPrint('Password reset email sent to $email');
+            if (kDebugMode) debugPrint('Password reset email sent toemail');
           } catch (resetErr) {
-            if (kDebugMode) debugPrint('Failed to send password reset email: $resetErr');
+            if (kDebugMode) debugPrint('Failed to send password reset email:resetErr');
           }
 
           _loading = false;
@@ -193,7 +187,7 @@ class AccountSettingsProvider with ChangeNotifier {
       notifyListeners();
       return true;
     } catch (e) {
-      if (kDebugMode) debugPrint('Failed to change password: $e');
+      if (kDebugMode) debugPrint('Failed to change password:e');
       _loading = false;
       notifyListeners();
       return false;
@@ -211,7 +205,7 @@ class AccountSettingsProvider with ChangeNotifier {
         try {
           await SupabaseService.client.from('profiles').delete().eq('id', user.id);
         } catch (e) {
-          if (kDebugMode) debugPrint('Failed to delete profile row: $e');
+          if (kDebugMode) debugPrint('Failed to delete profile row:e');
         }
       }
 
@@ -220,7 +214,7 @@ class AccountSettingsProvider with ChangeNotifier {
       notifyListeners();
       return true;
     } catch (e) {
-      if (kDebugMode) debugPrint('Failed to delete account: $e');
+      if (kDebugMode) debugPrint('Failed to delete account:e');
       _loading = false;
       notifyListeners();
       return false;

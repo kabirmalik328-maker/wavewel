@@ -42,7 +42,6 @@ class NotificationProvider with ChangeNotifier {
   NotificationProvider() {
     _init();
     _loadMockNotifications();
-    // Listen for auth state changes to (re)subscribe realtime channels.
     try {
       _authStateSub = SupabaseService.auth.onAuthStateChange.listen((data) async {
         try {
@@ -50,7 +49,6 @@ class NotificationProvider with ChangeNotifier {
           if (sid != null) {
             await _ensureNotificationSubscription(sid.toString());
           } else {
-            // signed out - remove existing channels
             try {
               if (_notifChannel != null) {
                 SupabaseService.client.removeChannel(_notifChannel!);
@@ -74,20 +72,15 @@ class NotificationProvider with ChangeNotifier {
       final prefs = await SharedPreferences.getInstance();
       _playSound = prefs.getBool('notification_sound') ?? true;
     } catch (e) {
-      if (kDebugMode) debugPrint('Failed to load notification preferences: $e');
+      if (kDebugMode) debugPrint('Failed to load notification preferences:e');
     }
-    // load any server-side notifications for the current user
     try {
       await _loadRemoteNotifications();
-      // ensure realtime subscription to notifications for immediacy
       try {
         final me = await SupabaseService.getProfile();
         final userId = me?['id'] ?? SupabaseService.currentUser?.id;
         if (userId != null) await _ensureNotificationSubscription(userId);
       } catch (_) {}
-
-      // start a light-weight periodic poll as a fallback when realtime
-      // events are missed or when the OS suspends realtime sockets.
       try {
         _pollTimer?.cancel();
         _pollTimer = Timer.periodic(const Duration(seconds: 10), (_) async {
@@ -97,7 +90,7 @@ class NotificationProvider with ChangeNotifier {
         });
       } catch (_) {}
     } catch (e) {
-      if (kDebugMode) debugPrint('Remote notification load failed: $e');
+      if (kDebugMode) debugPrint('Remote notification load failed:e');
     }
   }
 
@@ -106,8 +99,6 @@ class NotificationProvider with ChangeNotifier {
       final me = await SupabaseService.getProfile();
       final userId = me?['id'] ?? SupabaseService.currentUser?.id;
       if (userId == null) return;
-
-      // Try loading from 'notifications' table first
       try {
         final res = await SupabaseService.client
             .from('notifications')
@@ -136,11 +127,7 @@ class NotificationProvider with ChangeNotifier {
 
           final exists = _notifications.any((n) => n.id == nid);
           if (!exists) {
-            // Use addNotification so a local/system notification is shown
             addNotification(item);
-
-            // Also persist a temporary pending relative row so the Relatives UI
-            // can show the NEED ATTENTION card until the request is accepted.
             try {
               final prefs = await SharedPreferences.getInstance();
               final key = 'pending_relatives_${userId}';
@@ -167,9 +154,6 @@ class NotificationProvider with ChangeNotifier {
               }
             } catch (_) {}
           }
-          // If this notification represents a pending health-sharing request,
-          // persist a temporary pending relative row so the Relatives UI
-          // shows the NEED ATTENTION card until the request is accepted.
           try {
             if (item.type == NotificationType.healthSharingRequest) {
               final requesterName = item.data?['requesterName']?.toString() ?? '';
@@ -202,15 +186,10 @@ class NotificationProvider with ChangeNotifier {
           } catch (_) {}
         }
       } on PostgrestException catch (e) {
-        // Table doesn't exist yet in Supabase — skip, will use fallback below
         if (kDebugMode) {
-          debugPrint('notifications table not available: ${e.code}');
+          debugPrint('notifications table not available:{e.code}');
         }
       }
-
-      // ── Fallback: Load pending requests from user_agreements table ──────────
-      // This ensures the recipient sees incoming health sharing requests
-      // even if the `notifications` table doesn't exist in Supabase.
       try {
         final pendingAgreements = await SupabaseService.client
             .from('user_agreements')
@@ -222,14 +201,10 @@ class NotificationProvider with ChangeNotifier {
         for (final agreement in pendingAgreements) {
           final agId = agreement['id']?.toString() ?? '';
           final requesterId = agreement['requester_id']?.toString();
-
-          // Skip if we already have a notification for this agreement
           final alreadyExists = _notifications.any(
             (n) => n.data?['agreementId']?.toString() == agId || n.id == agId,
           );
           if (alreadyExists) continue;
-
-          // Fetch requester info from profiles
           String requesterName = 'Someone';
           String requesterAfiaId = '';
           String? requesterAvatar;
@@ -252,8 +227,6 @@ class NotificationProvider with ChangeNotifier {
                     rProfile['avatar_url']?.toString() ??
                     rProfile['avatarUrl']?.toString() ??
                     rProfile['profile_image']?.toString();
-
-                // Resolve avatar URL
                 if (requesterAvatar != null && requesterAvatar.isNotEmpty) {
                   try {
                     final resolved =
@@ -267,7 +240,7 @@ class NotificationProvider with ChangeNotifier {
               }
             } catch (e) {
               if (kDebugMode)
-                debugPrint('Failed to fetch requester profile: $e');
+                debugPrint('Failed to fetch requester profile:e');
             }
           }
 
@@ -278,7 +251,7 @@ class NotificationProvider with ChangeNotifier {
             id: agId,
             type: NotificationType.healthSharingRequest,
             title: AppStrings.healthSharingRequest,
-            subtitle: '$requesterName ${AppStrings.wantsToMonitorHealth}',
+            subtitle: '$requesterName{AppStrings.wantsToMonitorHealth}',
             timestamp: AppStrings.justNow,
             icon: AppIcons.healthSharing,
             iconBackgroundColor: AppColors.onboardingPink.withOpacity(0.1),
@@ -294,9 +267,6 @@ class NotificationProvider with ChangeNotifier {
           );
 
           _notifications.insert(0, item);
-
-            // Persist a temporary pending relative row so the Relatives UI
-            // can show an attention/pending state until the request is accepted.
             try {
               final prefs = await SharedPreferences.getInstance();
               final key = 'pending_relatives_${userId}';
@@ -325,17 +295,15 @@ class NotificationProvider with ChangeNotifier {
         }
             } catch (e) {
         if (kDebugMode) {
-          debugPrint('Failed to load pending user_agreements: $e');
+          debugPrint('Failed to load pending user_agreements:e');
         }
       }
 
       notifyListeners();
     } catch (e) {
-      if (kDebugMode) debugPrint('Error loading remote notifications: $e');
+      if (kDebugMode) debugPrint('Error loading remote notifications:e');
     }
   }
-
-  /// Public helper to trigger an immediate refresh from the server.
   Future<void> refreshNotifications() async {
     await _loadRemoteNotifications();
   }
@@ -361,18 +329,16 @@ class NotificationProvider with ChangeNotifier {
         ),
         callback: (payload) async {
           try {
-            if (kDebugMode) debugPrint('Notif channel payload: ${payload.toString()}');
+            if (kDebugMode) debugPrint('Notif channel payload:{payload.toString()}');
             await _loadRemoteNotifications();
           } catch (e) {
             if (kDebugMode) {
-              debugPrint('Notification subscription callback error: $e');
+              debugPrint('Notification subscription callback error:e');
             }
           }
         },
       );
       _notifChannel!.subscribe();
-
-      // Also subscribe to user_agreements for the fallback logic
       _agreementsChannel = SupabaseService.client.channel(
         'public:user_agreements_$userId',
       );
@@ -387,11 +353,11 @@ class NotificationProvider with ChangeNotifier {
         ),
         callback: (payload) async {
           try {
-            if (kDebugMode) debugPrint('Agreements channel payload: ${payload.toString()}');
+            if (kDebugMode) debugPrint('Agreements channel payload:{payload.toString()}');
             await _loadRemoteNotifications();
           } catch (e) {
             if (kDebugMode) {
-              debugPrint('Agreements subscription callback error: $e');
+              debugPrint('Agreements subscription callback error:e');
             }
           }
         },
@@ -399,7 +365,7 @@ class NotificationProvider with ChangeNotifier {
       _agreementsChannel!.subscribe();
     } catch (e) {
       if (kDebugMode) {
-        debugPrint('Notification realtime subscription failed: $e');
+        debugPrint('Notification realtime subscription failed:e');
       }
       _notifChannel = null;
       _agreementsChannel = null;
@@ -455,7 +421,7 @@ class NotificationProvider with ChangeNotifier {
         playSound: _playSound,
       );
     } catch (e) {
-      if (kDebugMode) debugPrint('Local notification show failed: $e');
+      if (kDebugMode) debugPrint('Local notification show failed:e');
     }
 
     try {
@@ -476,7 +442,7 @@ class NotificationProvider with ChangeNotifier {
         id: '1',
         type: NotificationType.healthSharingRequest,
         title: AppStrings.healthSharingRequest,
-        subtitle: 'Sarah ${AppStrings.wantsToMonitorHealth}',
+        subtitle: 'Sarah{AppStrings.wantsToMonitorHealth}',
         timestamp: AppStrings.justNow,
         icon: AppIcons.healthSharing,
         iconBackgroundColor: AppColors.onboardingPink.withOpacity(0.1),
@@ -546,7 +512,6 @@ class NotificationProvider with ChangeNotifier {
         ],
         privacyNote: AppStrings.revokeAccessAnytime,
       );
-      // attach optional avatar (if provided in notification data)
       final avatarFromData = notification.data?['requesterAvatar']?.toString();
       if (avatarFromData != null && avatarFromData.isNotEmpty) {
         _selectedSharingRequest = HealthSharingRequest(
@@ -605,8 +570,6 @@ class NotificationProvider with ChangeNotifier {
             .eq('id', agreementId);
       } catch (_) {}
     }
-
-    // mark related notification as read in DB (if exists)
     try {
       await SupabaseService.client
           .from('notifications')
@@ -629,7 +592,7 @@ class NotificationProvider with ChangeNotifier {
             requesterProfile = Map<String, dynamic>.from(rp);
           }
         } catch (e) {
-          if (kDebugMode) debugPrint('Failed to fetch requester profile: $e');
+          if (kDebugMode) debugPrint('Failed to fetch requester profile:e');
         }
 
         final requesterName = requesterProfile != null
@@ -664,7 +627,6 @@ class NotificationProvider with ChangeNotifier {
             notif.data?['avatar_url']?.toString();
 
         try {
-          // Prefer updating an existing pending row created when notification arrived.
           final meId = me?['id'] ?? SupabaseService.currentUser?.id;
           bool updated = false;
           if (meId != null) {
@@ -696,18 +658,15 @@ class NotificationProvider with ChangeNotifier {
                   'is_active': true,
                 }).select();
             if (kDebugMode) {
-              debugPrint('Inserted family_members row: $insertRes');
+              debugPrint('Inserted family_members row:insertRes');
             }
           }
         } catch (e) {
           if (kDebugMode) {
-            debugPrint('Failed to insert/update family_members: $e');
+            debugPrint('Failed to insert/update family_members:e');
           }
         }
-
-        // Also ensure the requester has the current user added as a family member
         try {
-          // Build display name and avatar for the current user
           String memberNameForRequester = 'Relative';
           String? meAvatar;
           try {
@@ -759,15 +718,13 @@ class NotificationProvider with ChangeNotifier {
               }).select();
             }
           } catch (e) {
-            if (kDebugMode) debugPrint('Failed to insert/update requester family_members: $e');
+            if (kDebugMode) debugPrint('Failed to insert/update requester family_members:e');
           }
                 } catch (_) {}
       } catch (outer) {
-        if (kDebugMode) debugPrint('acceptSharingRequest outer error: $outer');
+        if (kDebugMode) debugPrint('acceptSharingRequest outer error:outer');
       }
     }
-
-    // remove persisted pending temp relative for this agreement (if present)
     try {
       final me = await SupabaseService.getProfile();
       final meId = me?['id'] ?? SupabaseService.currentUser?.id;
@@ -812,7 +769,7 @@ class NotificationProvider with ChangeNotifier {
         payload: {'requestId': requestId.toString() ?? notif.id},
       );
     } catch (e) {
-      if (kDebugMode) debugPrint('Local notification (accept) failed: $e');
+      if (kDebugMode) debugPrint('Local notification (accept) failed:e');
     }
 
     try {
@@ -840,7 +797,6 @@ class NotificationProvider with ChangeNotifier {
               .eq('id', agreementId);
         } catch (_) {}
       }
-      // mark related notification as read in DB (if exists)
       try {
         final nid = _notifications[idx].id;
         SupabaseService.client

@@ -23,8 +23,6 @@ class ActivityCard extends StatelessWidget {
     final sleepLabel = AppStrings.sleep.tr();
     final heartRateLabel = AppStrings.heartRate.tr();
     final caloriesLabel = AppStrings.calories.tr();
-
-    // Normalize metric.iconType and accept either raw keys or localized labels.
     final normalized = (metric.iconType ?? '').toLowerCase();
     final stepsKey = 'steps';
     final sleepKey = 'sleep';
@@ -156,7 +154,7 @@ class ActivityCard extends StatelessWidget {
                   
                   if (suffixUnit != null)
                     Text(
-                      '${parts.main} $suffixUnit', 
+                      '${parts.main}suffixUnit', 
                       style: mainStyle,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,

@@ -102,7 +102,7 @@ class BiometricProvider extends ChangeNotifier {
         debugPrint('BIOMETRIC: saved to DB enabled=$value deviceId=$deviceId');
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('BIOMETRIC: Failed to save preference to DB: $e');
+      if (kDebugMode) debugPrint('BIOMETRIC: Failed to save preference to DB:e');
     }
   }
 
@@ -203,9 +203,9 @@ class BiometricProvider extends ChangeNotifier {
 
     if (kDebugMode) {
       debugPrint('Validating stored credentials:');
-      debugPrint('  - Email:    ${email ?? 'null'}');
+      debugPrint('  - Email: ${email ?? 'null'}');
       debugPrint('  - Token len: ${rt?.length ?? 'null'}');
-      debugPrint('  - Valid:    ${isValidToken(rt)}');
+      debugPrint('  - Valid: ${isValidToken(rt)}');
     }
 
     return email != null && isValidToken(rt);
@@ -216,7 +216,7 @@ class BiometricProvider extends ChangeNotifier {
     final hasValid = isValidToken(rt);
     if (kDebugMode) {
       debugPrint(
-        'hasSavedCredentials: $hasValid (token length: ${rt?.length ?? 'null'})',
+        'hasSavedCredentials:hasValid (token length:${rt?.length ?? 'null'})',
       );
     }
     return hasValid;
@@ -238,10 +238,10 @@ class BiometricProvider extends ChangeNotifier {
     final rt = await _storage.read(key: _keySavedRefresh);
 
     debugPrint('=== Storage Contents ===');
-    debugPrint('Email:              $e');
+    debugPrint('Email: $e');
     debugPrint('AccessToken length: ${at?.length  ?? 'null'}');
-    debugPrint('RefreshToken length:${rt?.length  ?? 'null'}');
-    debugPrint('Is Valid:           ${isValidToken(rt)}');
+    debugPrint('RefreshToken length: ${rt?.length  ?? 'null'}');
+    debugPrint('Is Valid: ${isValidToken(rt)}');
     debugPrint('========================');
   }
 }

@@ -37,8 +37,8 @@ class _PasswordFieldTileState extends State<PasswordFieldTile> {
           padding: EdgeInsets.symmetric(horizontal: 14.w),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(14.r),
-            border: Border.all(color: const Color(0xFFE2E8F0)),
-            color: Colors.white,
+            border: Border.all(color: AppColors.cardBorderGray),
+            color: AppColors.white,
           ),
           child: Row(
             children: [

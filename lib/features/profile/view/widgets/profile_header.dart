@@ -11,6 +11,7 @@ class ProfileHeader extends StatelessWidget {
   final String name;
   final String email;
   final String? afiaId;
+  final String? sahhaId;
   final String? avatarUrl;
   final VoidCallback? onCompletePressed;
   final VoidCallback? onBack;
@@ -20,6 +21,7 @@ class ProfileHeader extends StatelessWidget {
     required this.name,
     required this.email,
     this.afiaId,
+    this.sahhaId,
     this.avatarUrl,
     this.onCompletePressed,
     this.onBack, 
@@ -244,6 +246,18 @@ class ProfileHeader extends StatelessWidget {
                 SizedBox(height: 6.h),
                 Text(
                   afiaId!,
+                  style: AppTextStyles.bodySmall.copyWith(
+                    color: const Color(0xFF6B7280),
+                    fontSize: 13.sp,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+
+              if (sahhaId != null && sahhaId!.isNotEmpty) ...[
+                SizedBox(height: 6.h),
+                Text(
+                  sahhaId!,
                   style: AppTextStyles.bodySmall.copyWith(
                     color: const Color(0xFF6B7280),
                     fontSize: 13.sp,

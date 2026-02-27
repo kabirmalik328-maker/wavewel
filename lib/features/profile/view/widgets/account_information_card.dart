@@ -10,12 +10,14 @@ import 'package:afiawellness/core/utils/app_strings.dart';
 
 class AccountInformationCard extends StatelessWidget {
   final String afiaId;
+  final String? sahhaId;
   final String name;
   final String memberSince;
 
   const AccountInformationCard({
     super.key,
     required this.afiaId,
+    this.sahhaId,
     required this.name,
     required this.memberSince,
   });
@@ -68,7 +70,7 @@ class AccountInformationCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        "Afia ID",
+                        "AFIA ID",
                         style: AppTextStyles.bodySmall.copyWith(
                           color: AppColors.textSecondary,
                           fontWeight: FontWeight.w600,
@@ -125,6 +127,10 @@ class AccountInformationCard extends StatelessWidget {
           ),
 
           SizedBox(height: 14.h),
+
+          SizedBox(height: 12.h),
+          _InfoTile(label: 'Profile ID', value: (sahhaId != null && sahhaId!.isNotEmpty) ? sahhaId! : 'Not set'),
+          SizedBox(height: 12.h),
 
           _InfoTile(label: AppStrings.name.tr(), value: name),
           SizedBox(height: 12.h),

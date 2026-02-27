@@ -1,4 +1,5 @@
 import 'package:afiawellness/core/utils/app_strings.dart';
+import 'package:afiawellness/core/utils/app_colors.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
@@ -35,12 +36,12 @@ class WearableCard extends StatelessWidget {
         curve: Curves.easeInOut,
         margin: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: AppColors.white,
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: const Color(0xFFE6E8EC), width: 1),
+          border: Border.all(color: AppColors.wearableBorderLight, width: 1),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.06),
+              color: AppColors.shadowLight,
               blurRadius: 12,
               offset: const Offset(0, 4),
             ),
@@ -58,11 +59,11 @@ class WearableCard extends StatelessWidget {
                     width: 56,
                     height: 56,
                     decoration: BoxDecoration(
-                      color: const Color(0xFFF4FDF7),
+                      color: AppColors.wearableLightGreenBg,
                       borderRadius: BorderRadius.circular(16),
                     ),
                     child: const Center(
-                      child: Icon(Icons.watch, color: Color(0xFF21C187), size: 32),
+                      child: Icon(Icons.watch, color: AppColors.wearableGreen, size: 32),
                     ),
                   ),
                   const SizedBox(width: 18),
@@ -80,10 +81,10 @@ class WearableCard extends StatelessWidget {
                         const SizedBox(height: 2),
                         Text(
                           deviceType,
-                          style: const TextStyle(
-                            color: Color(0xFF6B7280),
-                            fontSize: 14,
-                          ),
+                            style: const TextStyle(
+                              color: AppColors.textSecondary,
+                              fontSize: 14,
+                            ),
                         ),
                       ],
                     ),
@@ -100,7 +101,7 @@ class WearableCard extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
                     decoration: BoxDecoration(
-                      color: connected ? const Color(0xFF21C187) : const Color(0xFFFEE2E2),
+                      color: connected ? AppColors.wearableGreen : AppColors.wearableDisconnectedBg,
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Row(
@@ -108,13 +109,13 @@ class WearableCard extends StatelessWidget {
                         Icon(
                           connected ? Icons.check : Icons.close,
                           size: 16,
-                          color: connected ? Colors.white : Colors.red,
+                          color: connected ? AppColors.white : AppColors.wearableDanger,
                         ),
                         const SizedBox(width: 6),
                         Text(
                           connected ? AppStrings.connected.tr() : 'Disconnected',
                           style: TextStyle(
-                            color: connected ? Colors.white : Colors.red,
+                            color: connected ? AppColors.white : AppColors.wearableDanger,
                             fontWeight: FontWeight.w600,
                             fontSize: 14,
                           ),
@@ -127,18 +128,18 @@ class WearableCard extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
                     decoration: BoxDecoration(
-                      color: Colors.white,
-                      border: Border.all(color: const Color(0xFF21C187), width: 1.2),
+                      color: AppColors.white,
+                      border: Border.all(color: AppColors.wearableGreen, width: 1.2),
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Row(
                       children: [
-                        const Icon(Icons.battery_full, size: 16, color: Color(0xFF21C187)),
+                        const Icon(Icons.battery_full, size: 16, color: AppColors.wearableGreen),
                         const SizedBox(width: 6),
                         Text(
                           '$battery%',
                           style: const TextStyle(
-                            color: Color(0xFF21C187),
+                            color: AppColors.wearableGreen,
                             fontWeight: FontWeight.w600,
                             fontSize: 14,
                           ),
@@ -154,19 +155,19 @@ class WearableCard extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 20.0),
               child: Row(
                 children: [
-                  const Icon(Icons.wifi, size: 16, color: Color(0xFFB1B5C3)),
+                  const Icon(Icons.wifi, size: 16, color: AppColors.wearableWifiGray),
                   const SizedBox(width: 6),
                   Text(
                     'Last sync: ',
                     style: const TextStyle(
-                      color: Color(0xFF6B7280),
+                      color: AppColors.textSecondary,
                       fontSize: 13,
                     ),
                   ),
                   Text(
                     lastSync,
                     style: const TextStyle(
-                      color: Color(0xFF23262F),
+                      color: AppColors.wearableDarkText,
                       fontWeight: FontWeight.w700,
                       fontSize: 13,
                     ),
@@ -179,7 +180,7 @@ class WearableCard extends StatelessWidget {
               Container(
                 width: double.infinity,
                 decoration: const BoxDecoration(
-                  color: Color(0xFFFFF6F6),
+                  color: AppColors.wearableDeleteBg,
                   borderRadius: BorderRadius.only(
                     bottomLeft: Radius.circular(20),
                     bottomRight: Radius.circular(20),
@@ -187,20 +188,20 @@ class WearableCard extends StatelessWidget {
                 ),
                 child: TextButton.icon(
                   onPressed: onDelete,
-                  icon: const Icon(Icons.delete, color: Color(0xFFFF3B30)),
+                  icon: const Icon(Icons.delete, color: AppColors.wearableDanger),
                   label: const Padding(
                     padding: EdgeInsets.symmetric(vertical: 8.0),
                     child: Text(
                       'Delete Device',
                       style: TextStyle(
-                        color: Color(0xFFFF3B30),
+                        color: AppColors.wearableDanger,
                         fontWeight: FontWeight.w600,
                         fontSize: 16,
                       ),
                     ),
                   ),
                   style: TextButton.styleFrom(
-                    foregroundColor: const Color(0xFFFF3B30),
+                    foregroundColor: AppColors.wearableDanger,
                     alignment: Alignment.center,
                     shape: const RoundedRectangleBorder(
                       borderRadius: BorderRadius.only(

@@ -1,12 +1,13 @@
 import 'package:afiawellness/core/utils/app_strings.dart';
 import 'package:easy_localization/easy_localization.dart';
+import 'package:afiawellness/core/utils/app_colors.dart';
 import 'package:flutter/material.dart';
 
 Future<bool?> showWearablesConsentDialog(BuildContext context) {
   return showDialog<bool>(
     context: context,
     barrierDismissible: true,
-    barrierColor: Colors.black.withOpacity(0.55),
+    barrierColor: AppColors.black.withOpacity(0.55),
     builder: (_) => const _WearablesConsentDialog(),
   );
 }
@@ -21,7 +22,7 @@ class _WearablesConsentDialog extends StatelessWidget {
       backgroundColor: Colors.transparent,
       child: Container(
         decoration: BoxDecoration(
-          color: const Color(0xFFF6FBFF),
+          color: AppColors.wearableDialogBg,
           borderRadius: BorderRadius.circular(28),
         ),
         child: ClipRRect(
@@ -32,7 +33,7 @@ class _WearablesConsentDialog extends StatelessWidget {
               
               Container(
                 padding: const EdgeInsets.fromLTRB(18, 18, 10, 14),
-                color: const Color(0xFFF6FBFF),
+                color: AppColors.wearableDialogBg,
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -45,13 +46,13 @@ class _WearablesConsentDialog extends StatelessWidget {
                           fontSize: 20,
                           height: 1.15,
                           fontWeight: FontWeight.w800,
-                          color: Color(0xFF1F2937),
+                          color: AppColors.wearableTitle,
                         ),
                       ),
                     ),
                     IconButton(
                       onPressed: () => Navigator.pop(context, false),
-                      icon: const Icon(Icons.close, color: Color(0xFF6B7280)),
+                      icon: const Icon(Icons.close, color: AppColors.textSecondary),
                     )
                   ],
                 ),
@@ -59,7 +60,7 @@ class _WearablesConsentDialog extends StatelessWidget {
 
               
               Container(
-                color: Colors.white,
+                color: AppColors.white,
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxHeight: 420),
                   child: SingleChildScrollView(
@@ -71,7 +72,7 @@ class _WearablesConsentDialog extends StatelessWidget {
 
               
               Container(
-                color: Colors.white,
+                color: AppColors.white,
                 padding: const EdgeInsets.fromLTRB(18, 12, 18, 18),
                 child: Row(
                   children: [
@@ -107,21 +108,17 @@ class _ShieldIcon extends StatelessWidget {
       height: 54,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(16),
-        gradient: const LinearGradient(
-          colors: [Color(0xFF20C182), Color(0xFF2A79FF)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
+        gradient: AppColors.wearableButtonGradient,
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.14),
+            color: AppColors.black.withOpacity(0.14),
             blurRadius: 16,
             offset: const Offset(0, 10),
             spreadRadius: -10,
           )
         ],
       ),
-      child: const Icon(Icons.shield_outlined, color: Colors.white, size: 28),
+      child: const Icon(Icons.shield_outlined, color: AppColors.white, size: 28),
     );
   }
 }
@@ -175,26 +172,26 @@ class _ConsentBody extends StatelessWidget {
         Container(
           padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
           decoration: BoxDecoration(
-            color: const Color(0xFFEFFFF6),
+            color: AppColors.wearableHighlightBg,
             borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: const Color(0xFFBFEED7), width: 1.2),
+            border: Border.all(color: AppColors.wearableHighlightBorder, width: 1.2),
           ),
-          child: const Column(
+          child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
                 'Explicit Consent:',
                 style: TextStyle(
                   fontWeight: FontWeight.w800,
-                  color: Color(0xFF1F2937),
+                  color: AppColors.wearableTitle,
                   fontSize: 15,
                 ),
               ),
-              SizedBox(height: 10),
+              const SizedBox(height: 10),
               Text(
                 'I agree to connect my wearable devices and transfer their data as described above.',
                 style: TextStyle(
-                  color: Color(0xFF374151),
+                  color: AppColors.wearableParaDark,
                   fontSize: 14,
                   height: 1.35,
                 ),
@@ -209,10 +206,10 @@ class _ConsentBody extends StatelessWidget {
   Widget _sectionTitle(String text) {
     return Text(
       text,
-      style: const TextStyle(
+      style: TextStyle(
         fontWeight: FontWeight.w800,
         fontSize: 18,
-        color: Color(0xFF111827),
+        color: AppColors.wearableDarkTitle,
       ),
     );
   }
@@ -223,7 +220,7 @@ class _ConsentBody extends StatelessWidget {
       style: const TextStyle(
         fontSize: 14,
         height: 1.5,
-        color: Color(0xFF6B7280),
+        color: AppColors.textSecondary,
       ),
     );
   }
@@ -236,7 +233,7 @@ class _ConsentBody extends StatelessWidget {
         children: [
           const Padding(
             padding: EdgeInsets.only(top: 7),
-            child: Icon(Icons.circle, size: 6, color: Color(0xFF20C182)),
+            child: Icon(Icons.circle, size: 6, color: AppColors.wearableBtnGradientStart),
           ),
           const SizedBox(width: 10),
           Expanded(
@@ -342,7 +339,7 @@ class _SearchingDialog extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(18),
         decoration: BoxDecoration(
-          color: const Color(0xFFF1FBF6),
+          color: AppColors.wearableSearchingBg,
           borderRadius: BorderRadius.circular(28),
         ),
         child: Column(
@@ -350,9 +347,9 @@ class _SearchingDialog extends StatelessWidget {
           children: [
             Container(
               padding: const EdgeInsets.fromLTRB(18, 22, 18, 22),
-              decoration: BoxDecoration(
-                color: const Color(0xFFEFFFF6),
-                borderRadius: BorderRadius.circular(20),
+                    decoration: BoxDecoration(
+                      color: AppColors.wearableHighlightBg,
+                      borderRadius: BorderRadius.circular(20),
               ),
               child: Column(
                 children: [
@@ -360,18 +357,18 @@ class _SearchingDialog extends StatelessWidget {
                     width: 66,
                     height: 66,
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: AppColors.white,
                       borderRadius: BorderRadius.circular(18),
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.black.withOpacity(0.10),
+                          color: AppColors.black.withOpacity(0.10),
                           blurRadius: 18,
                           offset: const Offset(0, 12),
                           spreadRadius: -12,
                         ),
                       ],
                     ),
-                    child: const Icon(Icons.watch, color: Color(0xFF20C182), size: 30),
+                    child: const Icon(Icons.watch, color: AppColors.wearableBtnGradientStart, size: 30),
                   ),
                   const SizedBox(height: 16),
                   const Text(

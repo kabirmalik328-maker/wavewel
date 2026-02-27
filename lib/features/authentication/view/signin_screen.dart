@@ -41,7 +41,6 @@ class _SignInScreenState extends State<SignInScreen> {
   @override
   void initState() {
     super.initState();
-    // Remember last auth route so returning users land on SignIn after loading
     Future.microtask(
       () => LastAuthRouteHelper.setLastAuthRoute(AppRoutes.signin),
     );
@@ -53,8 +52,6 @@ class _SignInScreenState extends State<SignInScreen> {
     _passwordController.dispose();
     super.dispose();
   }
-
-  // ─── Snack Helper ─────────────────────────────────────────────────────────────
   void _showSnack(String msg, Color color, {int seconds = 3}) {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
@@ -65,8 +62,6 @@ class _SignInScreenState extends State<SignInScreen> {
       ),
     );
   }
-
-  // ─── Biometric Auth ───────────────────────────────────────────────────────────
   Future<void> _handleBiometricAuth() async {
     final bioProvider = context.read<BiometricProvider>();
     final authProvider = context.read<AuthProvider>();
@@ -91,15 +86,12 @@ class _SignInScreenState extends State<SignInScreen> {
     bioProvider.setLoading(true);
 
     try {
-      // Step 1: Hardware check
       final localAuth = LocalAuthentication();
       if (!await localAuth.canCheckBiometrics ||
           !await localAuth.isDeviceSupported()) {
         _showSnack('Biometric not available on this device', Colors.red);
         return;
       }
-
-      // Step 2: Prompt biometric
       final authenticated = await localAuth.authenticate(
         localizedReason: 'Authenticate to sign in',
         options: const AuthenticationOptions(
@@ -108,12 +100,6 @@ class _SignInScreenState extends State<SignInScreen> {
         ),
       );
       if (!authenticated || !mounted) return;
-
-      // Step 3: Try to restore session silently
-      // - Email user:  real refresh token → setSession() → done ✅
-      // - OAuth user (session alive):  already in memory → done ✅
-      // - OAuth user (JWT still valid): setSession(jwt, jwt) → done ✅
-      // - OAuth user (JWT expired >1hr): returns false → trigger fresh OAuth
       final ok = await authProvider.restoreSessionFromBiometric();
       if (!mounted) return;
 
@@ -122,10 +108,8 @@ class _SignInScreenState extends State<SignInScreen> {
         context.go(AppRoutes.home);
         return;
       }
-
-      // Step 4: JWT expired → fresh OAuth (transparent to user)
       final provider = await authProvider.getSavedProviderType();
-      if (kDebugMode) debugPrint('JWT expired, re-auth via ${provider.name}');
+      if (kDebugMode) debugPrint('JWT expired, re-auth via{provider.name}');
 
       if (provider == AuthProviderType.google) {
         _showSnack('Re-authenticating with Google…', Colors.blue, seconds: 3);
@@ -134,7 +118,6 @@ class _SignInScreenState extends State<SignInScreen> {
         _showSnack('Re-authenticating with Apple…', Colors.blue, seconds: 3);
         await _launchOAuth(isGoogle: false);
       } else {
-        // Email user with expired token — should not happen normally
         await bioProvider.clearSavedCredentials();
         _showSnack(
           'Session expired. Please sign in with your password.',
@@ -142,14 +125,12 @@ class _SignInScreenState extends State<SignInScreen> {
         );
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('Biometric error: $e');
-      _showSnack('Error: ${e.toString()}', Colors.red);
+      if (kDebugMode) debugPrint('Biometric error:e');
+      _showSnack('Error:{e.toString()}', Colors.red);
     } finally {
       if (mounted) bioProvider.setLoading(false);
     }
   }
-
-  // ─── OAuth Launch + Wait + Navigate ──────────────────────────────────────────
   Future<void> _launchOAuth({required bool isGoogle}) async {
     final auth = context.read<AuthProvider>();
     final bio = context.read<BiometricProvider>();
@@ -159,21 +140,13 @@ class _SignInScreenState extends State<SignInScreen> {
         : await auth.signInWithApple(intent: OAuthIntent.signin);
 
     if (!ok || !mounted) return;
-
-    // Navigate to the login callback route immediately so the app shows
-    // the callback/loading screen instead of the SignIn screen while
-    // the external OAuth flow completes and returns to the app.
     if (mounted) context.go(AppRoutes.loginCallback);
-
-    // Poll for signed-in user (NOT for long refresh token — Google always gives 12 chars)
     final signedIn = await auth.waitForSignedInUser();
     if (!mounted) return;
 
     if (signedIn) {
       final session = SupabaseService.auth.currentSession;
       final user = SupabaseService.currentUser;
-
-      // Save credentials for next biometric use
       if (user?.email != null && session != null) {
         await bio.saveCredentials(
           email: user!.email!,
@@ -189,13 +162,9 @@ class _SignInScreenState extends State<SignInScreen> {
       _showSnack('Sign in timed out. Please try again.', Colors.red);
     }
   }
-
-  // ─── Build ────────────────────────────────────────────────────────────────────
   @override
   Widget build(BuildContext context) {
     final authProvider = context.watch<AuthProvider>();
-
-    // Error snack — show once per error
     if (authProvider.errorMessage == null) {
       _snackShown = false;
     } else if (!_snackShown) {
@@ -233,7 +202,6 @@ class _SignInScreenState extends State<SignInScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-                      // ── Logo ────────────────────────────────────────────────
                       AppFadeSlide(
                         child: const Center(
                           child: AppLogoWidget(showText: true),
@@ -249,8 +217,6 @@ class _SignInScreenState extends State<SignInScreen> {
                         textAlign: TextAlign.center,
                       ),
                       SizedBox(height: 10.h),
-
-                      // ── Biometric Button ─────────────────────────────────────
                       Consumer<BiometricProvider>(
                         builder: (context, bio, _) => GestureDetector(
                           onTap: bio.isLoading ? null : _handleBiometricAuth,
@@ -307,8 +273,6 @@ class _SignInScreenState extends State<SignInScreen> {
                         ),
                       ),
                       SizedBox(height: 14.h),
-
-                      // ── OR Divider ───────────────────────────────────────────
                       Row(
                         children: [
                           Expanded(
@@ -335,8 +299,6 @@ class _SignInScreenState extends State<SignInScreen> {
                         ],
                       ),
                       SizedBox(height: 10.h),
-
-                      // ── Email Label + Field ──────────────────────────────────
                       Align(
                         alignment: Alignment.centerLeft,
                         child: Text(
@@ -376,8 +338,6 @@ class _SignInScreenState extends State<SignInScreen> {
                         },
                       ),
                       SizedBox(height: 14.h),
-
-                      // ── Password Label + Field ───────────────────────────────
                       Align(
                         alignment: Alignment.centerLeft,
                         child: Text(
@@ -439,8 +399,6 @@ class _SignInScreenState extends State<SignInScreen> {
                         ),
                       ),
                       SizedBox(height: 14.h),
-
-                      // ── Sign In Button ───────────────────────────────────────
                       AppFadeSlide(
                         delay: const Duration(milliseconds: 120),
                         child: GradientButton(
@@ -473,7 +431,6 @@ class _SignInScreenState extends State<SignInScreen> {
                               final session =
                                   SupabaseService.auth.currentSession;
                               final rt = session?.refreshToken;
-                              // Email users get real long refresh tokens (>50 chars)
                               if (rt != null && rt.length > 50) {
                                 await bio.saveCredentials(
                                   email: _emailController.text.trim(),
@@ -497,15 +454,11 @@ class _SignInScreenState extends State<SignInScreen> {
                         ),
                       ),
                       SizedBox(height: 12.h),
-
-                      // ── Social Buttons ───────────────────────────────────────
                       Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          // Google
                           GestureDetector(
                             onTap: () async {
-                              // Show blocking progress so SignIn screen isn't visible
                               showDialog(
                                 context: context,
                                 barrierDismissible: false,
@@ -556,8 +509,6 @@ class _SignInScreenState extends State<SignInScreen> {
                           ),
 
                           SizedBox(width: 16.w),
-
-                          // Apple
                           GestureDetector(
                             onTap: () async {
                               showDialog(

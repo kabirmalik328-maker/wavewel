@@ -8,7 +8,6 @@ import '../../../../core/utils/app_colors.dart';
 import '../../../../core/utils/app_images.dart';
 import '../../../authentication/viewmodel/auth_provider.dart';
 import '../../viewmodel/home_provider.dart';
-// import '../../../core/config/app_routes.dart';
 import 'package:go_router/go_router.dart';
 
 class TopBar extends StatelessWidget {
@@ -93,24 +92,9 @@ class TopBar extends StatelessWidget {
                     builder: (context, authProvider, child) {
                       final user = authProvider.user;
                       final avatar = user?.userMetadata?["avatar_url"] ?? user?.userMetadata?["picture"];
-                      // final displayName = user?.userMetadata?['full_name'] ?? user?.userMetadata?['name'] ?? '';
 
                       return Row(
                         children: [
-                          // if (displayName.isNotEmpty) ...[
-                          //   Padding(
-                          //     padding: EdgeInsets.only(right: 8.w),
-                          //     child: Text(
-                          //       displayName,
-                          //       style: AppTextStyles.bodySmall.copyWith(
-                          //         color: AppColors.textPrimary,
-                          //         fontWeight: FontWeight.w600,
-                          //       ),
-                          //       maxLines: 1,
-                          //       overflow: TextOverflow.ellipsis,
-                          //     ),
-                          //   ),
-                          // ],
                           Stack(
                             children: [
                               GestureDetector(
@@ -119,7 +103,6 @@ class TopBar extends StatelessWidget {
                                     final homeProv = Provider.of<HomeProvider>(context, listen: false);
                                     homeProv.updateBottomNavIndex(0);
                                   } catch (_) {}
-                                  // Navigate to home (selects profile tab there) so behavior matches bottom nav
                                   try {
                                     context.go(AppRoutes.home);
                                     return;

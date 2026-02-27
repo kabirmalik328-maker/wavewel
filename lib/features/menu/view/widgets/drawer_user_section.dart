@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter/services.dart';
 
 import '../../../../core/utils/app_colors.dart';
 import '../../../../core/utils/app_images.dart';
@@ -11,6 +12,7 @@ class DrawerUserSection extends StatelessWidget {
   final String email;
   final String? avatarUrl;
   final String? afiaId;
+  final String? sahhaId;
   final String? afiaLabel;
   final VoidCallback? onShare;
   final VoidCallback? onCopy;
@@ -22,6 +24,7 @@ class DrawerUserSection extends StatelessWidget {
     required this.email,
     this.avatarUrl,
     this.afiaId,
+    this.sahhaId,
     this.afiaLabel,
     this.onShare,
     this.onCopy,
@@ -46,14 +49,12 @@ class DrawerUserSection extends StatelessWidget {
                   color: AppColors.primaryGreen.withOpacity(0.10),
                   shape: BoxShape.circle,
                    boxShadow: [
-          // glow like image (accent)
           BoxShadow(
             color: AppColors.stableGreen.withOpacity(0.18),
             blurRadius: 20,
             spreadRadius: 4,
             offset: const Offset(0, 2),
           ),
-          // primary drop shadow (from design)
           BoxShadow(
             color: Color(0x40000000), // #000000 at 25% opacity
             offset: const Offset(0, 12),
@@ -103,7 +104,6 @@ class DrawerUserSection extends StatelessWidget {
                       style: AppTextStyles.drawerUserName,
                       overflow: TextOverflow.ellipsis,
                     ),
-                    // tightened spacing — show email and Afia ID without extra gap
                     SizedBox(height: 0.h),
                     Text(
                       email,
@@ -155,6 +155,39 @@ class DrawerUserSection extends StatelessWidget {
                                   ),
                               ],
                             ),
+                        ],
+                      ),
+                    ],
+                    if (sahhaId != null) ...[
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              sahhaId!,
+                              style: AppTextStyles.bodySmall.copyWith(
+                                color: AppColors.textSecondary,
+                                fontSize: 12.sp,
+                              ),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                          IconButton(
+                            padding: EdgeInsets.zero,
+                            constraints: BoxConstraints.tight(
+                              Size(30.w, 30.h),
+                            ),
+                            onPressed: () async {
+                              await Clipboard.setData(ClipboardData(text: sahhaId!));
+                              if (context.mounted) {
+                                ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Health ID copied to clipboard')));
+                              }
+                            },
+                            icon: Icon(
+                              Icons.copy,
+                              size: 16.sp,
+                              color: AppColors.textSecondary,
+                            ),
+                          ),
                         ],
                       ),
                     ] else if (afiaLabel != null) ...[

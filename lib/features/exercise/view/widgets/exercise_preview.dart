@@ -43,7 +43,6 @@ class _ExercisePreviewState extends State<ExercisePreview>
       color: Colors.transparent,
       child: Stack(
         children: [
-          
           Positioned.fill(
             child: BackdropFilter(
               filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
@@ -53,24 +52,20 @@ class _ExercisePreviewState extends State<ExercisePreview>
             ),
           ),
 
-          
           Center(
             child: AnimatedBuilder(
               animation: _ctrl,
               builder: (context, _) {
                 final t = _ctrl.value;
 
-                
                 final pulse = 1.0 + 0.035 * math.sin(2 * math.pi * t);
 
                 return Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    
                     Stack(
                       alignment: Alignment.center,
                       children: [
-                        
                         IgnorePointer(
                           child: Container(
                             width: 210.w * pulse,
@@ -89,15 +84,12 @@ class _ExercisePreviewState extends State<ExercisePreview>
                           ),
                         ),
 
-                        
                         _Ring(progress: (t + 0.0) % 1.0, scaleFactor: 1.0),
                         _Ring(progress: (t + 0.33) % 1.0, scaleFactor: 1.05),
                         _Ring(progress: (t + 0.66) % 1.0, scaleFactor: 1.12),
 
-                        
                         for (var i = 0; i < 4; i++) _Particle(index: i, t: t),
 
-                        
                         Transform.scale(
                           scale: pulse,
                           child: Container(
@@ -136,7 +128,6 @@ class _ExercisePreviewState extends State<ExercisePreview>
                       ],
                     ),
 
-                    
                     SizedBox(height: 18.h),
 
                     Text(
@@ -179,7 +170,6 @@ class _ExercisePreviewState extends State<ExercisePreview>
             ),
           ),
 
-          
           Positioned(
             right: 18.w,
             top: 18.h,
@@ -229,7 +219,6 @@ class _Ring extends StatelessWidget {
   Widget build(BuildContext context) {
     final eased = Curves.easeOutCubic.transform(progress);
 
-    
     final baseMin = 160.w;
     final baseMax = 280.w;
 
@@ -281,7 +270,7 @@ class _Particle extends StatelessWidget {
         offset: Offset(dx, dy),
         child: Opacity(
           opacity: opacity.clamp(0.0, 0.22),
-              child: Container(
+          child: Container(
             width: (7 + index * 2).w,
             height: (7 + index * 2).w,
             decoration: BoxDecoration(

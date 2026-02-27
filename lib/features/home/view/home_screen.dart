@@ -17,6 +17,9 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:provider/provider.dart';
 import 'package:flutter/services.dart';
 import 'package:sahha_flutter/sahha_flutter.dart';
+import 'dart:convert';
+import 'package:http/http.dart' as http;
+import '../../../core/config/backend_config.dart';
 
 import '../../../core/utils/app_colors.dart';
 import '../../../core/utils/app_strings.dart';
@@ -27,8 +30,9 @@ import '../../../core/services/sahha_service.dart';
 import '../../../core/services/supabase_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../sensors/view/sensors_page.dart';
+import '../../sensors/view/sensors_screen.dart';
 import '../../../core/services/sahha_sensors_service.dart';
+import 'package:afiawellness/features/sensors/widgets/sahha_auth_required_dialog.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -55,7 +59,6 @@ class _HomeScreenContent extends StatelessWidget {
       builder: (context, orientation) {
         return Consumer<HomeProvider>(
           builder: (context, provider, child) {
-            // Show one-time sensor permission prompt on first arrival after signup/sign-in
             WidgetsBinding.instance.addPostFrameCallback((_) {
               _maybeShowSensorPrompt(context);
             });
@@ -119,13 +122,9 @@ CREATE TABLE IF NOT EXISTS sahha_score (
                                         ClipboardData(text: sahhaSql),
                                       );
                                       if (context.mounted) {
-                                        ScaffoldMessenger.of(
-                                          context,
-                                        ).showSnackBar(
+                                        ScaffoldMessenger.of(context).showSnackBar(
                                           const SnackBar(
-                                            content: Text(
-                                              'SQL copied — paste into Supabase SQL editor',
-                                            ),
+                                            content: Text('SQL copied — paste into Supabase SQL editor'),
                                           ),
                                         );
                                       }
@@ -139,17 +138,15 @@ CREATE TABLE IF NOT EXISTS sahha_score (
                                     onPressed: () async {
                                       await provider.checkSahhaTables();
                                       final msg = provider.sahhaTablesMissing
-                                          ? 'Missing: ${provider.missingSahhaTables.join(', ')}'
+                                          ? "Missing: ${provider.missingSahhaTables.join(', ')}"
                                           : 'All Sahha tables present ✓';
                                       if (context.mounted) {
-                                        ScaffoldMessenger.of(
-                                          context,
-                                        ).showSnackBar(
+                                        ScaffoldMessenger.of(context).showSnackBar(
                                           SnackBar(content: Text(msg)),
                                         );
                                       }
                                     },
-                                      child: const Text(
+                                    child: const Text(
                                       'Verify',
                                       style: TextStyle(color: AppColors.white),
                                     ),
@@ -234,7 +231,6 @@ CREATE TABLE IF NOT EXISTS sahha_score (
                         '${dt.day.toString().padLeft(2, '0')}';
 
                     try {
-                      
                       await SahhaService.fetchAndSaveAll(
                         startDate: fmt(start),
                         endDate: fmt(end),
@@ -250,7 +246,7 @@ CREATE TABLE IF NOT EXISTS sahha_score (
                     } catch (e) {
                       if (!context.mounted) return;
                       final msg = e.toString();
-                      String userMsg = 'Failed to fetch data: $msg';
+                      String userMsg = 'Failed to fetch data:msg';
                       if (msg.contains('401') ||
                           msg.contains('Token expired')) {
                         userMsg =
@@ -295,39 +291,27 @@ CREATE TABLE IF NOT EXISTS sahha_score (
       final prefs = await SharedPreferences.getInstance();
       final key = 'sahha_prompt_shown_${user.id}';
       if (prefs.getBool(key) == true) return;
-
-      // Check current sensor status — if enabled, no prompt needed
       final sensors = [SahhaSensor.steps, SahhaSensor.sleep];
       final status = await SahhaSensorsService.checkSensorStatus(sensors);
       if (status == SahhaSensorStatus.enabled) {
         await prefs.setBool(key, true);
         return;
       }
-
-      // mark shown so we don't repeatedly nag
-      await prefs.setBool(key, true);
-
-      // Immediately attempt to enable sensors so the platform permission dialog appears.
-      try {
-        final res = await SahhaSensorsService.enableSensors(sensors);
-        if (context.mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Sensor status: ${res.name}')));
-        }
-
-        // If still disabled, guide user to settings
-        if (res == SahhaSensorStatus.disabled) {
-          await SahhaSensorsService.openAppSettings();
+        try {
+        final profile = await SupabaseService.getProfile();
+        final sahhaId = profile?['sahha_profile_id']?.toString();
+        if (sahhaId == null || sahhaId.trim().isEmpty) {
+          final open = await showSahhaAuthRequiredDialog(context);
+          await prefs.setBool(key, true);
+          if (open == true) {
+            await SahhaSensorsService.openAppSettings();
+          }
+          return;
         }
       } catch (e) {
-        final msg = e.toString();
-        if (msg.toLowerCase().contains('unauthor') || msg.toLowerCase().contains('unauth')) {
-          // Open settings so user can sign in/grant permissions
-          await SahhaSensorsService.openAppSettings();
-        }
-        if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Enable failed: $e')));
+        if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Health setup failed:e')));
       }
     } catch (_) {
-      // ignore errors — do not block app
     }
   }
 

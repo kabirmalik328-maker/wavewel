@@ -44,9 +44,9 @@ class LabeledFieldTile extends StatelessWidget {
             height: 52.h,
             padding: EdgeInsets.symmetric(horizontal: 14.w),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: AppColors.white,
               borderRadius: BorderRadius.circular(14.r),
-              border: Border.all(color: const Color(0xFFE2E8F0)),
+              border: Border.all(color: AppColors.cardBorderGray),
             ),
             child: Row(
               children: [

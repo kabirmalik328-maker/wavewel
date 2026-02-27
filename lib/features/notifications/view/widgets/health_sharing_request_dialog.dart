@@ -217,7 +217,7 @@ class HealthSharingRequestDialog extends StatelessWidget {
                                           ),
                                           SizedBox(height: 2.h),
                                           Text(
-                                            '${AppStrings.afiaId.tr()} ${request.requesterAfiaId}',
+                                            '${AppStrings.afiaId.tr()}{request.requesterAfiaId}',
                                             style: AppTextStyles.bodySmall
                                                 .copyWith(
                                                   fontSize: 14.sp,

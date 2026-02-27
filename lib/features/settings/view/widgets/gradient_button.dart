@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../core/utils/app_text_styles.dart';
+import '../../../../core/utils/app_colors.dart';
 
 class GradientButton extends StatelessWidget {
   final String text;
@@ -24,14 +25,10 @@ class GradientButton extends StatelessWidget {
       child: DecoratedBox(
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(16.r),
-          gradient: const LinearGradient(
-            begin: Alignment.centerLeft,
-            end: Alignment.centerRight,
-            colors: [Color(0xFF1AAE6A), Color(0xFF1F86D9)],
-          ),
+          gradient: AppColors.primaryGradient,
           boxShadow: [
             BoxShadow(
-              color: const Color(0xFF1AAE6A).withOpacity(0.20),
+              color: AppColors.primaryGreen.withOpacity(0.20),
               blurRadius: 18,
               offset: const Offset(0, 10),
             ),
@@ -50,13 +47,13 @@ class GradientButton extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               if (icon != null) ...[
-                Icon(icon, color: Colors.white, size: 20.sp),
+                Icon(icon, color: AppColors.white, size: 20.sp),
                 SizedBox(width: 10.w),
               ],
               Text(
                 text,
                 style: AppTextStyles.button.copyWith(
-                  color: Colors.white,
+                  color: AppColors.white,
                   fontWeight: FontWeight.w800,
                 ),
               ),

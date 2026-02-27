@@ -28,14 +28,12 @@ class HomeFloatingActionButton extends StatelessWidget {
 
         shape: BoxShape.circle,
         boxShadow: [
-          // glow like image (accent)
           BoxShadow(
             color: AppColors.stableGreen.withOpacity(0.22),
             blurRadius: 40,
             spreadRadius: 10,
             offset: const Offset(0, 10),
           ),
-          // primary drop shadow (from design)
           BoxShadow(
             color: Color(0x40000000), // #000000 at 25% opacity
             offset: const Offset(0, 25),

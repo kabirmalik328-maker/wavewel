@@ -176,14 +176,10 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
 
                                   final effectiveName = newName.isEmpty ? settingsProvider.userName : newName;
                                   final effectivePhone = newPhone.isEmpty ? settingsProvider.userPhone : newPhone;
-
-                                  // If nothing changed, don't call save
                                   if (effectiveName == settingsProvider.userName && effectivePhone == settingsProvider.userPhone) {
                                     if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('No changes to save')));
                                     return;
                                   }
-
-                                  // Prevent saving when both fields would be empty
                                   if ((effectiveName).isEmpty && (effectivePhone).isEmpty) {
                                     if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Please provide a name or phone')));
                                     return;

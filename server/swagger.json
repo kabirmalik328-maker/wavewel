@@ -1,0 +1,2390 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "Sahha Platform v1",
+    "version": "v1"
+  },
+  "paths": {
+    "/api/v1/account/profile/{externalId}": {
+      "get": {
+        "tags": [
+          "Account Profile"
+        ],
+        "parameters": [
+          {
+            "name": "externalId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Returns a profile.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/account/profile/search": {
+      "get": {
+        "tags": [
+          "Account Profile"
+        ],
+        "parameters": [
+          {
+            "name": "searchParameter",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "currentPage",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 0
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 10
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Returns a paged list that match the search parameter.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileSearchResultItemPagedList"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/profile/data/log": {
+      "post": {
+        "tags": [
+          "Data Logs"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/DataLogDto"
+                }
+              }
+            },
+            "text/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/DataLogDto"
+                }
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/DataLogDto"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        }
+      }
+    },
+    "/api/v2/profile/data/log": {
+      "post": {
+        "tags": [
+          "Data Logs"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        }
+      }
+    },
+    "/api/v1/oauth/profile/refreshToken": {
+      "post": {
+        "tags": [
+          "Profile Authentication"
+        ],
+        "summary": "Refresh Token",
+        "description": "Returns a refreshed profile token to be used in the authorization header as 'profile {token}'",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefreshProfileTokenRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefreshProfileTokenRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefreshProfileTokenRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Returns a token response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileTokenResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Returned if the authorization token is invalid."
+          }
+        }
+      }
+    },
+    "/api/v1/oauth/profile/register": {
+      "post": {
+        "tags": [
+          "Profile Authentication"
+        ],
+        "summary": "Register a Profile using Account Token (For Server to Server Integration)",
+        "description": "Creates a new profile a returns a Profile token. A profile represents your end user. <br> <br>Requires a valid <b>Account</b> token in the authorization header.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterProfileRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterProfileRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterProfileRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Initialises a new profile and returns a Profile Token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileTokenResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Returned if the authorization token is invalid."
+          },
+          "400": {
+            "description": "Returned if the provided external id is invalid or already in use."
+          }
+        }
+      }
+    },
+    "/api/v1/oauth/profile/register/appId": {
+      "post": {
+        "tags": [
+          "Profile Authentication"
+        ],
+        "summary": "Register Profile using Application Credentials (For SDK Integration)",
+        "description": "Creates a new profile and returns a profile token. A profile represents your end user. <br> <br> Required valid <b>AppId</b> and <b>AppSecret</b> in the headers.",
+        "parameters": [
+          {
+            "name": "appId",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "appSecret",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterProfileRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterProfileRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterProfileRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Initialises a new Profile and returns a profile token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileTokenResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Returned if the headers are invalid."
+          },
+          "400": {
+            "description": "Returned if the external id provided is invalid."
+          }
+        }
+      }
+    },
+    "/api/v1/oauth/profile/token": {
+      "post": {
+        "tags": [
+          "Profile Authentication"
+        ],
+        "summary": "Get Profile Token using Account Token",
+        "description": "Returns a profile token to be used in the authorization header as 'profile {token}'.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RetrieveProfileTokenRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RetrieveProfileTokenRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/RetrieveProfileTokenRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Returns a token response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileTokenResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Returned if the authorization token is invalid."
+          },
+          "400": {
+            "description": "Returned if the external ID provided is invalid."
+          }
+        }
+      }
+    },
+    "/api/v1/profile": {
+      "delete": {
+        "tags": [
+          "Profile"
+        ],
+        "summary": "Delete profiles (Account authorization)",
+        "description": "Deletes profiles from the user account based on the provided list of external ids.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "text/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Returned if the delete operation is successful."
+          },
+          "401": {
+            "description": "Returned if the authorization token is invalid."
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Profile"
+        ],
+        "summary": "Get Profile Information",
+        "description": "Returns information for a profile. <br> <br>Requires a valid <b>Profile</b> token in the authorization header.",
+        "responses": {
+          "200": {
+            "description": "Returns information for the profile specified by the token in the authorization header.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DemographicDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Returned if the authorization token is invalid."
+          },
+          "204": {
+            "description": "Returned if there are no results for the query."
+          }
+        }
+      }
+    },
+    "/api/v1/profile/{accountId}/{profileId}/data/log/count": {
+      "get": {
+        "tags": [
+          "Profile"
+        ],
+        "parameters": [
+          {
+            "name": "accountId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "profileId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "startDateTimeUtc",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "endDateTimeUtc",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        }
+      }
+    },
+    "/api/v1/profile/archetypes": {
+      "get": {
+        "tags": [
+          "Profile"
+        ],
+        "summary": "Get profile archetypes (Profile Authorization)",
+        "description": "Gets archetypes for a given time window for a profile with profile authorization. Can be filtered by archetype name and periodicity.",
+        "parameters": [
+          {
+            "name": "startDateTime",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "endDateTime",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "name",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "periodicity",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ArchetypeDto"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "401": {
+            "description": "Unauthorized"
+          }
+        }
+      }
+    },
+    "/api/v1/profile/archetypes/{externalId}": {
+      "get": {
+        "tags": [
+          "Profile"
+        ],
+        "summary": "Get profile archetypes (Account Authorization)",
+        "description": "Gets archetypes for a given time window for a profile with account authorization. Can be filtered by archetype name and periodicity.",
+        "parameters": [
+          {
+            "name": "externalId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "startDateTime",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "endDateTime",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "name",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "periodicity",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ArchetypeDto"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "401": {
+            "description": "Unauthorized"
+          }
+        }
+      }
+    },
+    "/api/v1/profile/biomarker": {
+      "get": {
+        "tags": [
+          "Profile"
+        ],
+        "summary": "Get biomarkers, (Profile Authorization).",
+        "description": "Gets biomarkers for a given time window for a profile with profile authorization.",
+        "parameters": [
+          {
+            "name": "categories",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "types",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "startDateTime",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "endDateTime",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/BiomarkerDto"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Returned if the profile id claim in the token is invalid."
+          },
+          "401": {
+            "description": "Returned if the authorization token is invalid."
+          }
+        }
+      }
+    },
+    "/api/v1/profile/biomarker/{externalId}": {
+      "get": {
+        "tags": [
+          "Profile"
+        ],
+        "summary": "Get profile biomarkers (Account Authorization).",
+        "description": "Gets biomarkers for a given time window for a profile with account authorization.",
+        "parameters": [
+          {
+            "name": "externalId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "categories",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "types",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "startDateTime",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "endDateTime",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/BiomarkerDto"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Returned if the provided profile id is invalid."
+          },
+          "401": {
+            "description": "Returned if the authorization token is invalid."
+          }
+        }
+      }
+    },
+    "/api/v1/profile/demographic": {
+      "put": {
+        "tags": [
+          "Profile"
+        ],
+        "summary": "Amend Demographic Information",
+        "description": "Replaces the demographic information for a profile eg. Age, Gender. <br> <br>Requires a valid <b>Profile</b> token in the authorization header.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DemographicDto"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DemographicDto"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/DemographicDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updates the demographic information for the profile."
+          },
+          "401": {
+            "description": "Returned if the authorization token is invalid."
+          },
+          "400": {
+            "description": "Returned if the request data is invalid or empty."
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Profile"
+        ],
+        "summary": "Amend Demographic Information",
+        "description": "Patches the demographic information for a profile eg. Age, Gender. <br> <br>Requires a valid <b>Profile</b> token in the authorization header.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DemographicDto"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DemographicDto"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/DemographicDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updates the demographic information for the profile."
+          },
+          "401": {
+            "description": "Returned if the authorization token is invalid."
+          },
+          "400": {
+            "description": "Returned if the request data is invalid or empty."
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Profile"
+        ],
+        "summary": "Get Profile Demographic Information",
+        "description": "Returns the demographic information for a profile. <br> <br>Requires a valid <b>Profile</b> token in the authorization header.",
+        "responses": {
+          "200": {
+            "description": "Returns demographic information for the profile specified by the token in the authorization header.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DemographicDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Returned if the authorization token is invalid."
+          },
+          "204": {
+            "description": "Returned if there are no results for the query."
+          }
+        }
+      }
+    },
+    "/api/v1/profile/deviceInformation": {
+      "put": {
+        "tags": [
+          "Profile"
+        ],
+        "summary": "Amend Device Information",
+        "description": "Updates the device information for a profile, this is done automatically by the SDK if available. <br> <br>Requires a valid <b>Profile</b> token in the authorization header.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeviceInformationDto"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeviceInformationDto"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeviceInformationDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updates device information."
+          },
+          "401": {
+            "description": "Returned if the authorization token is invalid."
+          },
+          "400": {
+            "description": "Returned if the request data is invalid or empty."
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Profile"
+        ],
+        "summary": "Get Profile Device Information",
+        "description": "Returns the device information for a profile. <br> <br>Requires a valid <b>Profile</b> token in the authorization header.",
+        "responses": {
+          "200": {
+            "description": "Returns device information for the profile specified by the token in the authorization header.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceInformationDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Returned if the authorization token is invalid."
+          },
+          "204": {
+            "description": "Returned if there are no results for the query."
+          }
+        }
+      }
+    },
+    "/api/v1/profile/insight/comparison": {
+      "get": {
+        "tags": [
+          "Profile"
+        ],
+        "summary": "Get profile comparisons (Profile Authorization)",
+        "description": "Gets comparison data for a profile with profile authorization. Can be filtered by name, category, and date range.",
+        "parameters": [
+          {
+            "name": "startDateTime",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "endDateTime",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "name",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "periodicity",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "default": "daily"
+            }
+          },
+          {
+            "name": "version",
+            "in": "query",
+            "schema": {
+              "type": "number",
+              "format": "float"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ComparisonDto"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "401": {
+            "description": "Unauthorized"
+          }
+        }
+      }
+    },
+    "/api/v1/profile/insight/comparison/{externalId}": {
+      "get": {
+        "tags": [
+          "Profile"
+        ],
+        "summary": "Get profile comparisons (Account Authorization)",
+        "description": "Gets comparison data for a profile with account authorization. Can be filtered by name, category, and date range.",
+        "parameters": [
+          {
+            "name": "externalId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "startDateTime",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "endDateTime",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "name",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "periodicity",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "default": "daily"
+            }
+          },
+          {
+            "name": "version",
+            "in": "query",
+            "schema": {
+              "type": "number",
+              "format": "float"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ComparisonDto"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "401": {
+            "description": "Unauthorized"
+          }
+        }
+      }
+    },
+    "/api/v1/profile/insight/trend": {
+      "get": {
+        "tags": [
+          "Profile"
+        ],
+        "summary": "Get profile trends (Profile Authorization)",
+        "description": "Gets trend data for a profile with profile authorization. Can be filtered by name, category, and date range.",
+        "parameters": [
+          {
+            "name": "startDateTime",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "endDateTime",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "name",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "periodicity",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "default": "weekly"
+            }
+          },
+          {
+            "name": "version",
+            "in": "query",
+            "schema": {
+              "type": "number",
+              "format": "float"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TrendDto"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "401": {
+            "description": "Unauthorized"
+          }
+        }
+      }
+    },
+    "/api/v1/profile/insight/trend/{externalId}": {
+      "get": {
+        "tags": [
+          "Profile"
+        ],
+        "summary": "Get profile trends (Account Authorization)",
+        "description": "Gets trend data for a profile with account authorization. Can be filtered by name, category, and date range.",
+        "parameters": [
+          {
+            "name": "externalId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "startDateTime",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "endDateTime",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "name",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "periodicity",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "default": "weekly"
+            }
+          },
+          {
+            "name": "version",
+            "in": "query",
+            "schema": {
+              "type": "number",
+              "format": "float"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TrendDto"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "401": {
+            "description": "Unauthorized"
+          }
+        }
+      }
+    },
+    "/api/v1/profile/score": {
+      "get": {
+        "tags": [
+          "Profile"
+        ],
+        "summary": "Get profile scores (Profile Authorization).",
+        "description": "Gets scores for a given time window for a profile.",
+        "parameters": [
+          {
+            "name": "types",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "startDateTime",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "endDateTime",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "version",
+            "in": "query",
+            "schema": {
+              "type": "number",
+              "format": "float",
+              "default": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ScoreDto"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Returned if the profile id claim in the token is invalid."
+          },
+          "401": {
+            "description": "Returned if the authorization token is invalid."
+          }
+        }
+      }
+    },
+    "/api/v1/profile/score/{externalId}": {
+      "get": {
+        "tags": [
+          "Profile"
+        ],
+        "summary": "Get profile scores (Account Authorization).",
+        "description": "Gets scores for a given time window for a profile.",
+        "parameters": [
+          {
+            "name": "externalId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "types",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "startDateTime",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "endDateTime",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "version",
+            "in": "query",
+            "schema": {
+              "type": "number",
+              "format": "float",
+              "default": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ScoreDto"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Returned if the provided profile id is invalid."
+          },
+          "401": {
+            "description": "Returned if the authorization token is invalid."
+          }
+        }
+      }
+    },
+    "/api/v1/oauth/account/token": {
+      "post": {
+        "tags": [
+          "Account Authentication"
+        ],
+        "summary": "Get Account Token",
+        "description": "Returns an Account access token when provided with a valid ClientId and ClientSecret. This token is used to perform administrative tasks like creating / modifying end user profiles and reporting.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RetrieveClientTokenRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RetrieveClientTokenRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/RetrieveClientTokenRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Returns a token response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RetrieveClientTokenCommandResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Returned if the ClientId or ClientSecret is invalid, or if the X-Environment header is missing."
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ArchetypeDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "value": {
+            "type": "string",
+            "nullable": true
+          },
+          "dataType": {
+            "type": "string",
+            "nullable": true
+          },
+          "periodicity": {
+            "type": "string",
+            "nullable": true
+          },
+          "startDateTime": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endDateTime": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "ordinality": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "version": {
+            "type": "number",
+            "format": "float"
+          }
+        },
+        "additionalProperties": false
+      },
+      "BiomarkerDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "id",
+            "format": "uuid"
+          },
+          "category": {
+            "type": "string",
+            "nullable": true,
+            "example": "activity"
+          },
+          "type": {
+            "type": "string",
+            "nullable": true,
+            "example": "step_count"
+          },
+          "periodicity": {
+            "type": "string",
+            "nullable": true,
+            "example": "daily"
+          },
+          "aggregation": {
+            "type": "string",
+            "nullable": true,
+            "example": "sum"
+          },
+          "value": {
+            "type": "string",
+            "nullable": true,
+            "example": "10000"
+          },
+          "unit": {
+            "type": "string",
+            "nullable": true,
+            "example": "count"
+          },
+          "valueType": {
+            "type": "string",
+            "nullable": true,
+            "example": "long"
+          },
+          "startDateTime": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "example": "2024-02-11T00:00:00Z"
+          },
+          "endDateTime": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "example": "2024-02-12T00:00:00Z"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ComparisonDataPointDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "title": "Type",
+            "type": "string",
+            "description": "The type of comparison (e.g., 'demographic', 'global', 'baseline').",
+            "example": "demographic"
+          },
+          "value": {
+            "title": "Value",
+            "type": "number",
+            "description": "The reference value for this comparison type.",
+            "format": "double",
+            "example": "0.71"
+          },
+          "percentile": {
+            "title": "Percentile",
+            "type": "integer",
+            "description": "The percentile ranking within the reference group, if applicable.",
+            "format": "int32",
+            "nullable": true,
+            "example": "58"
+          },
+          "difference": {
+            "title": "Difference",
+            "type": "number",
+            "description": "The absolute difference between the current value and this reference value.",
+            "format": "double",
+            "example": "0.04"
+          },
+          "percentageDifference": {
+            "title": "PercentageDifference",
+            "type": "number",
+            "description": "The percentage difference between the current value and this reference value.",
+            "format": "double",
+            "example": "0.05"
+          },
+          "state": {
+            "title": "State",
+            "type": "string",
+            "description": "A qualitative assessment of the comparison result (e.g., 'low', 'medium', 'high').",
+            "nullable": true,
+            "example": "medium"
+          },
+          "properties": {
+            "title": "Properties",
+            "type": "object",
+            "additionalProperties": { },
+            "description": "Additional properties specific to this comparison type."
+          }
+        },
+        "additionalProperties": false
+      },
+      "ComparisonDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string",
+            "description": "Unique identifier for the comparison.",
+            "format": "uuid",
+            "example": "2F9EA4F8-8A96-4AC2-88B5-001EE6FC2CCD"
+          },
+          "type": {
+            "title": "Type",
+            "type": "string",
+            "description": "The type of the data structure, always 'comparison'.",
+            "example": "comparison"
+          },
+          "category": {
+            "title": "Category",
+            "type": "string",
+            "description": "The category of the comparison, such as 'score', 'factor', or 'biomarker'.",
+            "example": "score"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string",
+            "description": "The name of the metric being compared.",
+            "example": "readiness"
+          },
+          "value": {
+            "title": "Value",
+            "type": "number",
+            "description": "The current value of the metric being compared.",
+            "format": "double",
+            "example": "0.75"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string",
+            "description": "The unit of measurement for the values.",
+            "example": "index"
+          },
+          "isHigherBetter": {
+            "title": "IsHigherBetter",
+            "type": "boolean",
+            "description": "Indicates if higher values are better for this comparison.",
+            "nullable": true,
+            "example": "true"
+          },
+          "startDateTime": {
+            "title": "StartDateTime",
+            "type": "string",
+            "description": "The start datetime for the comparison period.",
+            "format": "date-time",
+            "example": "2025-04-02T00:00:00Z"
+          },
+          "endDateTime": {
+            "title": "EndDateTime",
+            "type": "string",
+            "description": "The end datetime for the comparison period.",
+            "format": "date-time",
+            "example": "2025-04-02T23:59:59Z"
+          },
+          "periodicity": {
+            "title": "Periodicity",
+            "type": "string",
+            "description": "The time period the comparison represents, e.g., 'daily', 'weekly'.",
+            "example": "daily"
+          },
+          "data": {
+            "title": "Data",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ComparisonDataPointDto"
+            },
+            "description": "The collection of comparison data points."
+          },
+          "createdAtUtc": {
+            "title": "CreatedAtUtc",
+            "type": "string",
+            "description": "The UTC timestamp when this comparison was created.",
+            "format": "date-time",
+            "example": "2023-05-16T09:30:00Z"
+          },
+          "version": {
+            "title": "Version",
+            "type": "number",
+            "description": "The version of the comparison algorithm used.",
+            "format": "float",
+            "example": "1.0"
+          }
+        },
+        "additionalProperties": false
+      },
+      "DataLogDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string",
+            "description": "",
+            "format": "uuid",
+            "nullable": true,
+            "example": ""
+          },
+          "parentId": {
+            "title": "ParentId",
+            "type": "string",
+            "description": "",
+            "format": "uuid",
+            "nullable": true,
+            "example": ""
+          },
+          "logType": {
+            "title": "LogType",
+            "type": "string",
+            "description": "",
+            "example": ""
+          },
+          "dataType": {
+            "title": "DataType",
+            "type": "string",
+            "description": "",
+            "example": ""
+          },
+          "value": {
+            "title": "Value",
+            "type": "number",
+            "description": "The amount of times the data type occurred within the time period.",
+            "format": "double",
+            "example": "55"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string",
+            "description": "The unit of measure for the value.",
+            "example": "55"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string",
+            "description": "Source of this data log. e.g. 'Iphone X', 'Walking Buddy'",
+            "example": "Iphone X"
+          },
+          "sourceId": {
+            "title": "SourceId",
+            "type": "integer",
+            "description": "Unique Source Identifier of this data log for the profile.",
+            "format": "int32",
+            "example": "Iphone X"
+          },
+          "recordingMethod": {
+            "title": "RecordingMethod",
+            "type": "string",
+            "description": "The method used to record the log: RECORDING_METHOD_ACTIVELY_RECORDED (For actively recorded data by the user), RECORDING_METHOD_AUTOMATICALLY_RECORDED (For passively recorded data by the app), RECORDING_METHOD_MANUAL_ENTRY (For manually entered data by the user), RECORDING_METHOD_UNKNOWN (Unknown recording method).",
+            "example": "RECORDING_METHOD_UNKNOWN"
+          },
+          "deviceId": {
+            "title": "DeviceId",
+            "type": "string",
+            "description": "The identifier for the device which recorded the log.",
+            "format": "uuid",
+            "nullable": true,
+            "example": "C85330AD-C691-453C-8CB6-353AB75FD611"
+          },
+          "deviceType": {
+            "title": "DeviceType",
+            "type": "string",
+            "description": "The device which recorded the log.",
+            "example": "iPhone13,2"
+          },
+          "periodicity": {
+            "title": "Periodicity",
+            "type": "string",
+            "description": "If the log is an aggregate this determins it's periodicity - daily, hourly",
+            "example": "daily"
+          },
+          "aggregation": {
+            "title": "Aggregation",
+            "type": "string",
+            "description": "If the log is an aggregate this determines it's aggregation type - sum, avg, max, min",
+            "example": "sum"
+          },
+          "startDateTime": {
+            "title": "StartDateTime",
+            "type": "string",
+            "description": "Denotes the start date and time for the log period. In ISO 8601 format with a timezone offset.",
+            "format": "date-time",
+            "example": "2022-01-01T00:00:00+12:00"
+          },
+          "endDateTime": {
+            "title": "EndDateTime",
+            "type": "string",
+            "description": "Denotes the end date and time for the log period. In ISO 8601 format with a timezone offset.",
+            "format": "date-time",
+            "example": "2022-01-01T00:00:00+12:00"
+          },
+          "additionalProperties": {
+            "title": "",
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "",
+            "example": ""
+          }
+        },
+        "additionalProperties": false
+      },
+      "DataSourceDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sourceId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "profileId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sourceName": {
+            "type": "string",
+            "nullable": true
+          },
+          "deviceType": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "DemographicDto": {
+        "type": "object",
+        "properties": {
+          "age": {
+            "title": "Age",
+            "type": "integer",
+            "description": "Age of the user, must be 18 or more and 100 or less.",
+            "format": "int32",
+            "nullable": true,
+            "example": "35"
+          },
+          "gender": {
+            "title": "Gender",
+            "type": "string",
+            "description": "Gender of the user. Can be Male, Female or Gender Diverse.",
+            "nullable": true,
+            "example": "Male"
+          },
+          "birthDate": {
+            "title": "BirthDate",
+            "type": "string",
+            "description": "Birth Date of the user. In ISO 8601 format.",
+            "format": "date-time",
+            "nullable": true,
+            "example": "1990-01-01"
+          }
+        },
+        "additionalProperties": false
+      },
+      "DeviceInformationDto": {
+        "type": "object",
+        "properties": {
+          "sdkId": {
+            "title": "SDKId",
+            "type": "string",
+            "description": "Sahha SDK identifier (based on customer integration). E.G. 'android_kotlin', 'ios_swift', 'react_native', 'flutter', 'capacitor', 'cordova'.",
+            "example": "ios_swift"
+          },
+          "sdkVersion": {
+            "title": "SDKVersion",
+            "type": "string",
+            "description": "Sahha SDK version string such as 3.4.1.",
+            "example": "3.4.1"
+          },
+          "appId": {
+            "title": "AppId",
+            "type": "string",
+            "description": "Sahha customer's App Bundle Id, e.g. com.sahha.app.",
+            "example": "com.sahha.app"
+          },
+          "appVersion": {
+            "title": "AppVersion",
+            "type": "string",
+            "description": "Sahha customer's App Version, e.g. 0.1.4",
+            "nullable": true,
+            "example": "0.1.4"
+          },
+          "deviceId": {
+            "title": "DeviceId",
+            "type": "string",
+            "description": "The identifier for the device.",
+            "format": "uuid",
+            "nullable": true,
+            "example": "C85330AD-C691-453C-8CB6-353AB75FD611"
+          },
+          "deviceType": {
+            "title": "DeviceType",
+            "type": "string",
+            "description": "User device identifier such as 'Apple iPhone' or 'Samsung Galaxy'.",
+            "example": "iPhone"
+          },
+          "deviceModel": {
+            "title": "DeviceModel",
+            "type": "string",
+            "description": "User device model identifier such as 'iPhone X' or 'Galaxy S10'.",
+            "example": "iPhone X"
+          },
+          "system": {
+            "title": "System",
+            "type": "string",
+            "description": "User device platform such as 'iOS', 'iPadOS', 'Android'.",
+            "example": "iOS"
+          },
+          "systemVersion": {
+            "title": "SystemVersion",
+            "type": "string",
+            "description": "User device platform version such as '15.1' on iOS or '21' on Android.",
+            "example": "15.1"
+          },
+          "timeZone": {
+            "title": "TimeZone",
+            "type": "string",
+            "description": "Time Zone of the profile holder. +12:00 ",
+            "nullable": true,
+            "example": "+12:00"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ProfileDto": {
+        "type": "object",
+        "properties": {
+          "profileId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "accountId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "externalId": {
+            "type": "string",
+            "nullable": true
+          },
+          "dataLastReceivedAtUtc": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "createdAtUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "isSampleProfile": {
+            "type": "boolean"
+          },
+          "dataSources": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DataSourceDto"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "ProfileSearchResultItem": {
+        "type": "object",
+        "properties": {
+          "profileId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "accountId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "externalId": {
+            "type": "string",
+            "nullable": true
+          },
+          "sdkId": {
+            "type": "string",
+            "nullable": true
+          },
+          "sdkVersion": {
+            "type": "string",
+            "nullable": true
+          },
+          "deviceType": {
+            "type": "string",
+            "nullable": true
+          },
+          "dataLastReceivedAtUtc": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "createdAtUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "isSampleProfile": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ProfileSearchResultItemPagedList": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProfileSearchResultItem"
+            },
+            "nullable": true
+          },
+          "currentPage": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalCount": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true
+          },
+          "hasPrevious": {
+            "type": "boolean",
+            "readOnly": true
+          },
+          "hasNext": {
+            "type": "boolean",
+            "readOnly": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "ProfileTokenResponse": {
+        "type": "object",
+        "properties": {
+          "profileToken": {
+            "title": "ProfileToken",
+            "type": "string",
+            "description": "Profile token used in authorization header as 'profile {token}'",
+            "example": "hIw0LuHXHZKMD7bWV0DlGWyTAyHqO8EceLmJ5ez96QrXv3Lhf0qoDqrNDp7jx..."
+          },
+          "expiresIn": {
+            "title": "ExpiresIn",
+            "type": "integer",
+            "description": "Time in seconds until expiry.",
+            "format": "int32",
+            "example": "86400"
+          },
+          "tokenType": {
+            "title": "TokenType",
+            "type": "string",
+            "description": "The type of token being returned, will be 'account' or 'profile'",
+            "example": "Profile"
+          },
+          "refreshToken": {
+            "title": "RefreshToken",
+            "type": "string",
+            "description": "Populated with a token value in response to a refresh token request.",
+            "nullable": true,
+            "example": "hIw0LuHXHZKMD7bWV0DlGWyTAyHqO8EceLmJ5ez96QrXv3Lhf0qoDqrNDp7jx..."
+          }
+        },
+        "additionalProperties": false
+      },
+      "RefreshProfileTokenRequest": {
+        "type": "object",
+        "properties": {
+          "refreshToken": {
+            "title": "RefreshToken",
+            "type": "string",
+            "description": "Profile refresh token",
+            "example": "hIw0LuHXHZKMD7bWV0DlGWyTAyHqO8EceL"
+          }
+        },
+        "additionalProperties": false
+      },
+      "RegisterProfileRequest": {
+        "type": "object",
+        "properties": {
+          "externalId": {
+            "title": "ExternalId",
+            "type": "string",
+            "description": "ExternalId used to reference the created Profile",
+            "example": "6980b34e-14f9-47ef-b6f8-80a18b206a8e"
+          }
+        },
+        "additionalProperties": false
+      },
+      "RetrieveClientTokenCommandResult": {
+        "type": "object",
+        "properties": {
+          "accountToken": {
+            "type": "string",
+            "nullable": true
+          },
+          "tokenType": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "RetrieveClientTokenRequest": {
+        "type": "object",
+        "properties": {
+          "clientId": {
+            "title": "ClientId",
+            "type": "string",
+            "description": "ClientId retrieved from logging in to https://app.sahha.ai.",
+            "example": "12Ch2mfWwgZJdb1hFao7p1sx8xm2GPxA"
+          },
+          "clientSecret": {
+            "title": "ClientSecret",
+            "type": "string",
+            "description": "Client Secret retrieved from logging in to https://app.sahha.ai.",
+            "nullable": true,
+            "example": "a1QB23452qr7z2SX9Cieod5plwSjxu2l4tUjhBpZfE4eDWIhciOqn2jY22UGvWQj"
+          }
+        },
+        "additionalProperties": false
+      },
+      "RetrieveProfileTokenRequest": {
+        "type": "object",
+        "properties": {
+          "externalId": {
+            "type": "string",
+            "nullable": true,
+            "example": "C85330AD-C691-453C-8CB6-353AB75FD611"
+          },
+          "readOnly": {
+            "type": "boolean",
+            "nullable": true,
+            "example": "false"
+          },
+          "lifetime": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true,
+            "example": "86400"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ScoreDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string",
+            "description": "Unique identifier for the inference.",
+            "format": "uuid",
+            "example": "2F9EA4F8-8A96-4AC2-88B5-001EE6FC2CCD"
+          },
+          "type": {
+            "title": "Type",
+            "type": "string",
+            "description": "Specifies the type of score being reported, such as stress_resilience or depression_resilience. The type informs the client about which aspect of health the inference relates to.",
+            "example": "activity"
+          },
+          "state": {
+            "title": "State",
+            "type": "string",
+            "description": "Indicates the category of the score in a descriptive manner. Categories include none, low, medium, or high. This field provides a qualitative summary of the corresponding score.",
+            "example": "medium"
+          },
+          "score": {
+            "title": "Score",
+            "type": "number",
+            "description": "The numerical value of the health score, ranging between 0 and 1. Higher scores typically indicate better mental and physical well-being based on the features analyzed.",
+            "format": "float",
+            "example": "0.88"
+          },
+          "factors": {
+            "title": "Factors",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ScoreFactorDto"
+            },
+            "description": "A list of objects that break down the score contributions of different features such as sleep_routine, daily_activity, etc. Each object in the list specifies how much a particular feature has contributed to the final score.",
+            "example": "[{ \"name\": \"active_hours\",\"value\": 8, \"goal\": 10, \"score\" : 0.65, \"state\" : \"low\" }]"
+          },
+          "dataSources": {
+            "title": "InputData",
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Lists the features that were used to generate the inference. This can include features like age, gender, sleep, and activity.",
+            "example": "[\"age\",\"exercise\",\"activity\"]"
+          },
+          "scoreDateTime": {
+            "title": "ScoreDateTime",
+            "type": "string",
+            "description": "Date and Time the score is for.",
+            "format": "date-time",
+            "example": "2023-01-01 00:00:00.0000000 +00:00"
+          },
+          "createdAtUtc": {
+            "title": "CreatedAt",
+            "type": "string",
+            "description": "Date the inference was generated.",
+            "format": "date-time",
+            "example": "2023-01-01 00:00:00.0000000 +00:00"
+          },
+          "version": {
+            "title": "Version",
+            "type": "number",
+            "description": "Version number for the inference.",
+            "format": "float",
+            "example": "1.0"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ScoreFactorDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "value": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "goal": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "score": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "state": {
+            "type": "string",
+            "nullable": true
+          },
+          "unit": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "TrendDataPointDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string",
+            "description": "Unique identifier for the trend data point.",
+            "format": "uuid",
+            "example": "2F9EA4F8-8A96-4AC2-88B5-001EE6FC2CCD"
+          },
+          "startDateTime": {
+            "title": "StartDateTime",
+            "type": "string",
+            "description": "The start date and time of the period this data point represents.",
+            "format": "date-time",
+            "example": "2023-05-01T00:00:00+05:00"
+          },
+          "endDateTime": {
+            "title": "EndDateTime",
+            "type": "string",
+            "description": "The end date and time of the period this data point represents.",
+            "format": "date-time",
+            "example": "2023-05-08T00:00:00+05:00"
+          },
+          "value": {
+            "title": "Value",
+            "type": "number",
+            "description": "The measured or calculated value for this time period.",
+            "format": "double",
+            "example": "0.65"
+          },
+          "percentChangeFromPrevious": {
+            "title": "PercentChangeFromPrevious",
+            "type": "number",
+            "description": "The percentage change from the previous period's value, expressed as a decimal (e.g., 0.05 = 5% increase).",
+            "format": "double",
+            "nullable": true,
+            "example": "-0.07"
+          }
+        },
+        "additionalProperties": false
+      },
+      "TrendDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string",
+            "description": "Unique identifier for the trend.",
+            "format": "uuid",
+            "example": "2F9EA4F8-8A96-4AC2-88B5-001EE6FC2CCD"
+          },
+          "type": {
+            "title": "Type",
+            "type": "string",
+            "description": "The type of the data structure, always 'trend'.",
+            "example": "trend"
+          },
+          "category": {
+            "title": "Category",
+            "type": "string",
+            "description": "The category of the trend, such as 'score', 'factor', or 'biomarker'.",
+            "example": "score"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string",
+            "description": "The name of the metric being trended.",
+            "example": "sleep"
+          },
+          "state": {
+            "title": "State",
+            "type": "string",
+            "description": "The direction of the trend: 'increasing', 'decreasing', or 'stable'.",
+            "example": "increasing"
+          },
+          "isHigherBetter": {
+            "title": "IsHigherBetter",
+            "type": "boolean",
+            "description": "Indicates whether higher values are better for this metric.",
+            "nullable": true,
+            "example": "true"
+          },
+          "valueRange": {
+            "title": "ValueRange",
+            "type": "array",
+            "items": {
+              "type": "number",
+              "format": "double"
+            },
+            "description": "The minimum and maximum values in the data set, as [min, max].",
+            "example": "[0.0,1.0]"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string",
+            "description": "The unit of measurement for the values.",
+            "example": "index"
+          },
+          "periodicity": {
+            "title": "Periodicity",
+            "type": "string",
+            "description": "The time period each data point represents, typically 'weekly'.",
+            "example": "weekly"
+          },
+          "trendStartDateTime": {
+            "title": "TrendStartDateTime",
+            "type": "string",
+            "description": "The start datetime for the entire trend period.",
+            "format": "date-time",
+            "example": "2023-05-01T00:00:00+05:00"
+          },
+          "trendEndDateTime": {
+            "title": "TrendEndDateTime",
+            "type": "string",
+            "description": "The end datetime for the entire trend period.",
+            "format": "date-time",
+            "example": "2023-05-29T00:00:00+05:00"
+          },
+          "data": {
+            "title": "Data",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TrendDataPointDto"
+            },
+            "description": "The collection of data points that make up the trend."
+          },
+          "createdAtUtc": {
+            "title": "CreatedAtUtc",
+            "type": "string",
+            "description": "The UTC timestamp when this trend was created.",
+            "format": "date-time",
+            "example": "2023-05-16T09:30:00Z"
+          },
+          "version": {
+            "title": "Version",
+            "type": "number",
+            "description": "The version of the trend algorithm used.",
+            "format": "float",
+            "example": "1.0"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "securitySchemes": {
+      "Bearer": {
+        "type": "apiKey",
+        "description": "Sahha uses JWT Bearer authentication, your account will be provided with a Sandbox and Production ClientId and Secret, use these to retrieve a token using the 'Get Account Token' endpoint below. Subsequent requests to the api must include this token in the header. <br><br><b>Please note: </b> Account tokens (used for creating / managing profiles as an administrator) should be added to the header as follows <b>'account {token}'</b> and profile tokens (Used by the SDK on your end users devices) should be <b>'profile {token}'</b>. This is contrary to the usual denotation of 'bearer {token}'.",
+        "name": "Authorization",
+        "in": "header"
+      }
+    }
+  },
+  "security": [
+    {
+      "Bearer": [ ]
+    }
+  ]
+}

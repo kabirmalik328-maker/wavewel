@@ -8,12 +8,20 @@ import 'package:sahha_flutter/sahha_flutter.dart';
 
 import 'supabase_service.dart';
 import 'package:afiawellness/core/utils/app_strings.dart';
+import 'package:afiawellness/core/config/backend_config.dart';
 
 /// Consolidated Sahha service.
 ///
 /// Combines a lightweight `sahha_flutter` SDK wrapper (configure/authenticate)
 /// with HTTP-based helpers that fetch and persist Sahha data into Supabase.
 class SahhaService {
+  // Optional app/client credentials — set these for project-specific registration.
+  // WARNING: Embedding secrets in client builds is insecure; use only for local testing.
+  static const String sahhaAppId = 'ht77zf9YsNa1hWG1fi5Y9fsl4ccPGW2B';
+  static const String sahhaAppSecret = 'iQe8gZH7xriAyfW8AdXZTSSuH1Sn4kmFs416xMCscuyFBYWX8OOrEj1zlBHQBHg3';
+  static const String sahhaClientId = 'v4gRvrLHyFfjFvWdlLHVpKAPAekwJnv4';
+  static const String sahhaClientSecret = 'HpX0JpFEF9PmSbIqG1QxzQCq0NfKxgEJjS86cf6AC51RhjIMJpEIWfwfeNrMqY3P';
+
   // -------- SDK wrapper (sahha_flutter) --------
   /// Configure the Sahha SDK. Returns true on success.
   static Future<bool> configure({
@@ -140,6 +148,66 @@ class SahhaService {
 
   static String _getProfileId([String? override]) =>
       override ?? sahhaProfileId ?? _sampleProfileId;
+
+  /// Create a Sahha profile (server-side account token) for a given externalId.
+  /// Returns a map with keys `profileToken` and `refreshToken` on success.
+  static Future<Map<String, dynamic>> registerProfile({
+    required String externalId,
+  }) async {
+    final uri = Uri.parse('https://sandbox-api.sahha.ai/api/v1/oauth/profile/register');
+    try {
+      final res = await http.post(
+        uri,
+        headers: {
+          'Authorization': authorizationHeader,
+          'Content-Type': 'application/json',
+        },
+        body: json.encode({'externalId': externalId}),
+      ).timeout(const Duration(seconds: 30));
+
+      if (kDebugMode) debugPrint('Sahha register ${res.statusCode}: ${res.body}');
+
+      if (res.statusCode == 401) {
+        if (kDebugMode) debugPrint('Sahha register returned 401 — attempting SDK authenticate fallback using appId/appSecret');
+        // Try SDK authenticate fallback (appId/appSecret) if available (useful for project-specific flows)
+        try {
+          final ok = await authenticate(appId: sahhaAppId, appSecret: sahhaAppSecret, externalId: externalId);
+          if (ok) {
+            final profileToken = await getProfileToken();
+            sahhaProfileId = externalId;
+            return {'profileToken': profileToken, 'refreshToken': null};
+          }
+        } catch (e) {
+          if (kDebugMode) debugPrint('SDK authenticate fallback failed: $e');
+        }
+
+        final hint = 'Sahha register failed: 401 Unauthorized. Either run the server-side registration endpoint at $sahhaBackendBase/sahha/register or configure a valid Sahha sandbox account token in SahhaService.authorizationHeader (only for testing). Do NOT embed production account tokens in client builds.';
+        if (kDebugMode) debugPrint(hint);
+        throw Exception(hint);
+      }
+
+      if (res.statusCode != 200 && res.statusCode != 201) {
+        throw Exception('Sahha register failed: ${res.statusCode} ${res.body}');
+      }
+
+      final decoded = json.decode(res.body) as Map<String, dynamic>;
+      final profileToken = decoded['profileToken']?.toString();
+      final refreshToken = decoded['refreshToken']?.toString();
+
+      if (profileToken == null) throw Exception('Sahha register returned no profileToken');
+
+      // keep local reference to external id
+      sahhaProfileId = externalId;
+
+      return {
+        'profileToken': profileToken,
+        'refreshToken': refreshToken,
+      };
+    } catch (e) {
+      if (kDebugMode) debugPrint('Sahha register error: $e');
+      rethrow;
+    }
+  }
 
   static String _getAuthUserId() {
     final user = SupabaseService.client.auth.currentUser;

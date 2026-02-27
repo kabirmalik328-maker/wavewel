@@ -1,0 +1,78 @@
+import 'package:flutter/material.dart';
+import 'package:afiawellness/core/utils/app_colors.dart';
+import 'package:afiawellness/core/utils/app_text_styles.dart';
+
+Future<bool?> showSahhaAuthRequiredDialog(BuildContext context) {
+  return showDialog<bool>(
+    context: context,
+    barrierDismissible: true,
+    barrierColor: AppColors.black.withOpacity(0.55),
+    builder: (_) => const _SahhaAuthRequiredDialog(),
+  );
+}
+
+class _SahhaAuthRequiredDialog extends StatelessWidget {
+  const _SahhaAuthRequiredDialog();
+
+  @override
+  Widget build(BuildContext context) {
+    return Dialog(
+      backgroundColor: Colors.transparent,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+        decoration: BoxDecoration(
+          color: AppColors.cardBackground,
+          borderRadius: BorderRadius.circular(16),
+          boxShadow: [
+            BoxShadow(color: AppColors.shadowLight, blurRadius: 12, offset: Offset(0, 6)),
+          ],
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Sahha authentication required',
+              style: AppTextStyles.heading4.copyWith(color: AppColors.textPrimary),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'The Sahha SDK needs an authenticated profile before enabling sensors.\n\nOpen app settings to sign in or grant permissions?',
+              style: AppTextStyles.bodySmall.copyWith(height: 1.45, color: AppColors.consentDialogTextGray),
+            ),
+            const SizedBox(height: 18),
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: () => Navigator.pop(context, false),
+                    style: OutlinedButton.styleFrom(
+                      side: BorderSide(color: AppColors.borderLight),
+                      backgroundColor: AppColors.white,
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                    ),
+                    child: Text('Cancel', style: AppTextStyles.buttonSmall.copyWith(color: AppColors.textSecondary)),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: ElevatedButton(
+                    onPressed: () async {
+                      Navigator.pop(context, true);
+                    },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.primaryGreen,
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                    ),
+                    child: Text('Open Settings', style: AppTextStyles.buttonSmall),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

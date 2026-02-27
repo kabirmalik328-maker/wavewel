@@ -69,8 +69,9 @@ class ProfileScreen extends StatelessWidget {
                             FutureBuilder<Map<String, dynamic>?>(
                               future: profileFuture,
                               builder: (ctx, snap) {
-                                final profile = snap.data;
+                                  final profile = snap.data;
                                   final afiaId = profile?['afia_id']?.toString() ?? '';
+                                  final sahhaId = profile?['sahha_profile_id']?.toString();
                                   final name = (settingsProvider.loaded && settingsProvider.userName.trim().isNotEmpty)
                                       ? settingsProvider.userName
                                       : (profile?['full_name']?.toString() ?? userName);
@@ -85,6 +86,7 @@ class ProfileScreen extends StatelessWidget {
                                   email: email,
                                   avatarUrl: avatar,
                                   afiaId: afiaId.isEmpty ? null : afiaId,
+                                  sahhaId: (sahhaId != null && sahhaId.trim().isNotEmpty) ? sahhaId : null,
                                   onCompletePressed: () {
                                     Navigator.push(
                                       context,
@@ -105,6 +107,7 @@ class ProfileScreen extends StatelessWidget {
                             builder: (ctx, snap) {
                               final profile = snap.data ?? {};
                               final afiaId = profile['afia_id']?.toString() ?? '';
+                              final sahhaId = profile['sahha_profile_id']?.toString();
                               final name = (settingsProvider.loaded && settingsProvider.userName.trim().isNotEmpty)
                                   ? settingsProvider.userName
                                   : (profile['full_name']?.toString() ?? userName);
@@ -159,7 +162,7 @@ class ProfileScreen extends StatelessWidget {
                               }).toList();
                               final subtitle = missing.isEmpty
                                   ? 'Profile complete — great job!'
-                                  : 'Complete: ${missing.take(3).join(', ')}${missing.length > 3 ? '...' : ''}';
+                                  : "Complete: ${missing.take(3).join(', ')}${missing.length > 3 ? '...' : ''}";
 
                               return ProfileProgressCard(
                                 progress: progress,
@@ -173,6 +176,7 @@ class ProfileScreen extends StatelessWidget {
                             builder: (ctx, snap) {
                               final profile = snap.data;
                               final afiaId = profile?['afia_id']?.toString() ?? '#-';
+                              final sahhaId = profile?['sahha_profile_id']?.toString();
                               final name = profile?['full_name']?.toString() ?? userName;
                               final created = profile?['created_at']?.toString();
                               String memberSince = 'Unknown';
@@ -183,6 +187,7 @@ class ProfileScreen extends StatelessWidget {
                               }
                               return AccountInformationCard(
                                 afiaId: afiaId,
+                                sahhaId: sahhaId,
                                 name: name,
                                 memberSince: memberSince,
                               );

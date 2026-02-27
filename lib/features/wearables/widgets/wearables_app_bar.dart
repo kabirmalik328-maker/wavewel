@@ -20,16 +20,16 @@ class WearablesAppBar extends StatelessWidget implements PreferredSizeWidget {
         height: preferredSize.height,
         width: double.infinity,
         decoration: BoxDecoration(
-          color: const Color(0xffFFFFFF).withOpacity(0.95),
+          color: AppColors.white.withOpacity(0.95),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.10),
+              color: AppColors.black.withOpacity(0.10),
               offset: const Offset(0, 1),
               blurRadius: 2,
               spreadRadius: -1,
             ),
             BoxShadow(
-              color: Colors.black.withOpacity(0.10),
+              color: AppColors.black.withOpacity(0.10),
               offset: const Offset(0, 1),
               blurRadius: 3,
               spreadRadius: 0,
@@ -44,22 +44,22 @@ class WearablesAppBar extends StatelessWidget implements PreferredSizeWidget {
               children: [
                 GestureDetector(
                   onTap: onBack ?? () => Navigator.maybePop(context),
-                  child: Container(
+                    child: Container(
                     width: 44.w,
                     height: 44.w,
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
-                      color: const Color(0xffFFFFFF).withOpacity(0.9),
+                      color: AppColors.white.withOpacity(0.9),
                       borderRadius: BorderRadius.circular(14.r),
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.black.withOpacity(0.10),
+                          color: AppColors.black.withOpacity(0.10),
                           offset: const Offset(0, 4),
                           blurRadius: 6,
                           spreadRadius: -4,
                         ),
                         BoxShadow(
-                          color: Colors.black.withOpacity(0.10),
+                          color: AppColors.black.withOpacity(0.10),
                           offset: const Offset(0, 10),
                           blurRadius: 15,
                           spreadRadius: -3,
@@ -69,7 +69,7 @@ class WearablesAppBar extends StatelessWidget implements PreferredSizeWidget {
                     child: Icon(
                       Icons.arrow_back,
                       size: 22.sp,
-                      color: const Color(0xff4B5563),
+                      color: AppColors.textGray,
                     ),
                   ),
                 ),
@@ -95,11 +95,11 @@ class WearablesAppBar extends StatelessWidget implements PreferredSizeWidget {
                     onTap: () => Scaffold.of(context).openDrawer(),
                     child: Padding(
                       padding: EdgeInsets.all(10.w),
-                      child: SvgPicture.asset(
+                        child: SvgPicture.asset(
                         AppImages.menu,
                         width: 22.sp,
                         height: 22.sp,
-                        color: const Color(0xff4B5563),
+                        color: AppColors.textGray,
                       ),
                     ),
                   ),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import '../../../../core/utils/app_colors.dart';
 
 class SettingsCard extends StatelessWidget {
   final Widget child;
@@ -12,16 +13,16 @@ class SettingsCard extends StatelessWidget {
     return Container(
       padding: padding ?? EdgeInsets.all(16.w),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.white,
         borderRadius: BorderRadius.circular(18.r),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.06),
+            color: AppColors.shadowLight,
             blurRadius: 20,
             offset: const Offset(0, 10),
           ),
         ],
-        border: Border.all(color: const Color(0xFFE9EEF5), width: 1),
+        border: Border.all(color: AppColors.cardBorderGray, width: 1),
       ),
       child: child,
     );

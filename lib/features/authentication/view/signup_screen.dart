@@ -276,8 +276,6 @@ class _SignUpScreenState extends State<SignUpScreen> {
       SnackBar(content: Text(msg), backgroundColor: AppColors.error),
     );
   }
-
-  // ─── OAuth Launch + Wait + Navigate ──────────────────────────────────────────
   Future<void> _launchOAuth({required bool isGoogle}) async {
     final authProvider = context.read<AuthProvider>();
     final bio          = context.read<BiometricProvider>();
@@ -292,21 +290,13 @@ class _SignUpScreenState extends State<SignUpScreen> {
       }
       return;
     }
-
-    // Navigate to the login callback route immediately so the app shows
-    // the callback/loading screen instead of the SignUp screen while
-    // the external OAuth flow completes and returns to the app.
     if (mounted) context.go(AppRoutes.loginCallback);
-
-    // Poll for signed-in user
     final signedIn = await authProvider.waitForSignedInUser();
     if (!mounted) return;
 
     if (signedIn) {
       final session = SupabaseService.auth.currentSession;
       final user    = SupabaseService.currentUser;
-
-      // Save credentials for next biometric use
       if (user?.email != null && session != null) {
         await bio.saveCredentials(
           email:        user!.email!,
@@ -692,7 +682,6 @@ class _SignUpScreenState extends State<SignUpScreen> {
                       children: [
                         GestureDetector(
                           onTap: () async {
-                            // Show blocking progress so SignUp screen isn't visible while launching browser
                             showDialog(
                               context: context,
                               barrierDismissible: false,
@@ -741,7 +730,6 @@ class _SignUpScreenState extends State<SignUpScreen> {
                         SizedBox(width: 16.w),
                         GestureDetector(
                           onTap: () async {
-                            // Show blocking progress so SignUp screen isn't visible while launching browser
                             showDialog(
                               context: context,
                               barrierDismissible: false,

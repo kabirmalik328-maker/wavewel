@@ -52,7 +52,6 @@ class DrawerBiometricSwitchRow extends StatelessWidget {
               ),
               Switch(
                 value: bioProvider.enabled,
-                // user requested white thumb and green track when enabled
                 activeThumbColor: Colors.white,
                 activeTrackColor: AppColors.primaryGreen,
                 onChanged: bioProvider.isLoading

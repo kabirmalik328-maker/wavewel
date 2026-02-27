@@ -3,8 +3,7 @@ import 'dart:convert';
 import 'package:sahha_flutter/sahha_flutter.dart';
 import 'package:afiawellness/features/demographics/model/demographic_model.dart';
 
-class SahhaDemographicService {
-  /// Validates demographic according to rules from spec.
+class SahhaDemographicService {
   static String? validateDemographic(Demographic d) {
     if (d.age != null && !Demographic.isValidAge(d.age)) {
       return 'Age must be between 1 and 99';
@@ -33,28 +32,21 @@ class SahhaDemographicService {
     }
 
     return null;
-  }
-
-  /// Posts demographic to Sahha SDK. Returns true on success.
+  }
   static Future<bool> postDemographic(Demographic demographic) async {
     final err = validateDemographic(demographic);
     if (err != null) throw ArgumentError(err);
 
-    final payload = demographic.toJson();
-
-    // Ensure string keys/values per SDK expectations
+    final payload = demographic.toJson();
     try {
-      final res = await SahhaFlutter.postDemographic(payload);
-      // SDK may return bool/ string/ map; treat non-exception as success
+      final res = await SahhaFlutter.postDemographic(payload);
       if (res is bool) return res;
       if (res is String) return res.toString().toLowerCase() == 'true';
       return true;
     } catch (e) {
       rethrow;
     }
-  }
-
-  /// Retrieves demographic from Sahha SDK, returns null if none.
+  }
   static Future<Demographic?> getDemographic() async {
     try {
       final res = await SahhaFlutter.getDemographic();
@@ -65,8 +57,7 @@ class SahhaDemographicService {
         try {
           final decoded = jsonDecode(res);
           if (decoded is Map<String, dynamic>) map = decoded;
-        } catch (_) {
-          // not JSON; give up
+        } catch (_) {
         }
       } else if (res is Map) {
         map = Map<String, dynamic>.from(res as Map);

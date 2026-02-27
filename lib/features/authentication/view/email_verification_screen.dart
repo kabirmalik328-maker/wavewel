@@ -103,7 +103,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
                               return Text(
                                 verificationProvider.isResending
                                     ? AppStrings.sending.tr()
-                                    : '${AppStrings.didntReceiveEmail.tr()} ${AppStrings.resendEmail.tr()}',
+                                    : '${AppStrings.didntReceiveEmail.tr()}{AppStrings.resendEmail.tr()}',
                                 style: AppTextStyles.link,
                                 textAlign: TextAlign.center,
                               );
@@ -213,7 +213,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
 
       var current = SupabaseService.auth.currentUser;
       debugPrint(
-        'EmailVerification _checkVerification -> currentUser: ${current?.email}, emailConfirmedAt: ${current?.emailConfirmedAt}',
+        'EmailVerification _checkVerification -> currentUser:{current?.email}, emailConfirmedAt:{current?.emailConfirmedAt}',
       );
 
       final authProvider = Provider.of<AuthProvider>(context, listen: false);
@@ -226,7 +226,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
         await SupabaseService.auth.refreshSession();
         current = SupabaseService.auth.currentUser;
         debugPrint(
-          'After signInPending -> currentUser: ${current?.email}, emailConfirmedAt: ${current?.emailConfirmedAt}',
+          'After signInPending -> currentUser:{current?.email}, emailConfirmedAt:{current?.emailConfirmedAt}',
         );
       }
 
@@ -247,7 +247,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
         );
       }
     } catch (e) {
-      debugPrint('EmailVerification _checkVerification error: $e');
+      debugPrint('EmailVerification _checkVerification error:e');
       if (forceSnackIfNotVerified && mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(

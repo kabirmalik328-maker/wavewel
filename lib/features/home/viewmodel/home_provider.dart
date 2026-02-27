@@ -11,8 +11,6 @@ import 'package:afiawellness/core/utils/app_strings.dart';
 
 class HomeProvider extends ChangeNotifier {
   HomeProvider() {
-    // Initialization deferred to allow auth/session to become available.
-    // Call `initialize()` after providers are created (see main.dart).
   }
 
   StreamSubscription<void>? _sahhaSavedSub;
@@ -33,11 +31,7 @@ class HomeProvider extends ChangeNotifier {
     await loadSahhaData();
     await loadFamilyMembers();
   }
-
-  /// Public initializer to be called after the app has set up providers and
-  /// the Supabase auth session is available.
   Future<void> initialize() async {
-    // subscribe to Sahha saved events
     _sahhaSavedSub = SahhaService.onDataSaved.listen((_) async {
       await loadSahhaData();
     });
@@ -69,9 +63,6 @@ class HomeProvider extends ChangeNotifier {
     if (_wellnessChartData.isEmpty) return '--';
     return '${_wellnessChartData.last.toStringAsFixed(0)}%';
   }
-
-  
-  // activity metrics: label shown to user (localized), iconType holds raw key used to map incoming biomarker rows
   final List<ActivityMetric> _activityMetrics = [
     ActivityMetric(label: AppStrings.steps.tr(), value: '--', unit: '/10k', iconType: 'steps'),
     ActivityMetric(label: AppStrings.sleep.tr(), value: '--', unit: '/8h', iconType: 'sleep'),
@@ -90,18 +81,13 @@ class HomeProvider extends ChangeNotifier {
       ..addAll(members);
     _incrementDataVersion();
   }
-
-  /// Insert a temporary family member (pending request) into the in-memory list.
   void insertTempFamilyMember(FamilyMember member) {
-    // avoid duplicates
     final exists = _familyMembers.any((m) => m.id == member.id || m.name == member.name);
     if (!exists) {
       _familyMembers.insert(0, member);
       _incrementDataVersion();
     }
   }
-
-  /// Remove a temporary family member by id (used when request is cancelled or accepted).
   void removeTempFamilyMemberById(String id) {
     _familyMembers.removeWhere((m) => m.id == id || m.id == 'temp_${id}');
     _incrementDataVersion();
@@ -125,7 +111,7 @@ class HomeProvider extends ChangeNotifier {
       final missing = await SahhaService.checkSahhaTablesExist();
       _setMissingSahhaTables(missing);
     } catch (e) {
-      if (kDebugMode) debugPrint('checkSahhaTables error: $e');
+      if (kDebugMode) debugPrint('checkSahhaTables error:e');
     }
   }
 
@@ -155,9 +141,9 @@ class HomeProvider extends ChangeNotifier {
           .order('fetched_at', ascending: false)
           .limit(5);
 
-      debugPrint('Scores found: ${scores.length}');
+      debugPrint('Scores found:{scores.length}');
       if (scores.isNotEmpty) {
-        debugPrint('Latest score row: ${scores.first}');
+        debugPrint('Latest score row:{scores.first}');
       }
 
       final biomarkers = await SupabaseService.client
@@ -167,14 +153,14 @@ class HomeProvider extends ChangeNotifier {
           .order('observed_at', ascending: false)
           .limit(5);
 
-      debugPrint('Biomarkers found: ${biomarkers.length}');
+      debugPrint('Biomarkers found:{biomarkers.length}');
       if (biomarkers.isNotEmpty) {
-        debugPrint('Latest biomarker: ${biomarkers.first}');
+        debugPrint('Latest biomarker:{biomarkers.first}');
       }
 
       debugPrint('=== END DEBUG ===');
     } catch (e) {
-      debugPrint('Debug error: $e');
+      debugPrint('Debug error:e');
     }
   }
 
@@ -213,14 +199,11 @@ class HomeProvider extends ChangeNotifier {
             return m.copyWith(avatarUrl: publicUrl);
           }
         } catch (e) {
-          if (kDebugMode) debugPrint('Avatar resolve failed for $av: $e');
+          if (kDebugMode) debugPrint('Avatar resolve failed forav:e');
         }
 
         return m;
       }));
-
-      // Merge any locally persisted pending temp rows so the sender sees
-      // pending requests in the family circle until they are accepted.
       try {
         final prefs = await SharedPreferences.getInstance();
         final key = 'pending_relatives_${user.id}';
@@ -244,7 +227,7 @@ class HomeProvider extends ChangeNotifier {
       setFamilyMembers(resolvedMembers);
     } catch (e, st) {
       if (kDebugMode) {
-        debugPrint('Failed to load family members: $e');
+        debugPrint('Failed to load family members:e');
         debugPrintStack(stackTrace: st);
       }
     }
@@ -272,8 +255,6 @@ class HomeProvider extends ChangeNotifier {
 
     try {
       setFetchingSahha(true);
-
-      // Prefer raw score_type keys from Sahha rather than localized labels
       final preferredTypes = <String>[
         'overall',
         'wellbeing',
@@ -348,21 +329,19 @@ class HomeProvider extends ChangeNotifier {
 
       final Map<String, Map<String, dynamic>> latestByType = {};
       if (biomarkerRows.isNotEmpty) {
-        if (kDebugMode) debugPrint('Biomarker rows count: ${biomarkerRows.length}');
+        if (kDebugMode) debugPrint('Biomarker rows count:{biomarkerRows.length}');
         for (final r in biomarkerRows) {
           final type = r['biomarker_type']?.toString();
           if (type == null) continue;
           latestByType.putIfAbsent(type, () => Map<String, dynamic>.from(r));
         }
-        if (kDebugMode) debugPrint('Biomarker types found: ${latestByType.keys.toList()}');
+        if (kDebugMode) debugPrint('Biomarker types found:{latestByType.keys.toList()}');
 
         void updateMetric(String label, List<String> typeKeys) {
           for (final key in typeKeys) {
             final row = latestByType[key];
             if (row == null || row['value'] == null) continue;
             final value = (row['value'] as num).toDouble();
-
-            // Find metric index by matching raw iconType first, then fallback to label
             final idx = _activityMetrics.indexWhere((e) {
               final t = (e.iconType ?? '').toString().toLowerCase();
               final normE = t.replaceAll(RegExp(r'[_\s]'), '');
@@ -376,7 +355,7 @@ class HomeProvider extends ChangeNotifier {
             if (idx == -1) continue;
 
             if (kDebugMode) {
-              debugPrint('Matched biomarker "$key" -> metric index $idx (metric.iconType=${_activityMetrics[idx].iconType}, label=${_activityMetrics[idx].label})');
+              debugPrint('Matched biomarker "$key" -> metric indexidx (metric.iconType=${_activityMetrics[idx].iconType}, label=${_activityMetrics[idx].label})');
             }
 
             String formatted;
@@ -403,7 +382,6 @@ class HomeProvider extends ChangeNotifier {
         }
 
         updateMetric(AppStrings.steps.tr(), [AppStrings.steps.tr()]);
-        // Map raw biomarker type keys (not localized strings)
         updateMetric(AppStrings.steps.tr(), [
           'steps',
           'step_count',
@@ -422,19 +400,16 @@ class HomeProvider extends ChangeNotifier {
         ]);
         updateMetric(AppStrings.calories.tr(), ['active_energy_burned', 'total_energy_burned', 'calories']);
       }
-        // Fallback pass: if some metrics still show '--', try scanning all biomarker types
-        // and match by substring to be resilient against unexpected type names.
         final unmatchedMetricIndexes = <int>[];
         for (var i = 0; i < _activityMetrics.length; i++) {
           if (_activityMetrics[i].value.trim() == '--') unmatchedMetricIndexes.add(i);
         }
 
         if (unmatchedMetricIndexes.isNotEmpty) {
-          if (kDebugMode) debugPrint('Fallback mapping: attempting substring matches for ${unmatchedMetricIndexes.length} metrics');
+          if (kDebugMode) debugPrint('Fallback mapping: attempting substring matches for{unmatchedMetricIndexes.length} metrics');
           for (final idx in unmatchedMetricIndexes) {
             final metric = _activityMetrics[idx];
             final key = (metric.iconType ?? '').toLowerCase();
-            // try to find a biomarker type that contains key fragments
             String? chosenType;
             latestByType.forEach((type, row) {
               final normType = type.toLowerCase().replaceAll(RegExp(r'[_\s]'), '');
@@ -467,7 +442,7 @@ class HomeProvider extends ChangeNotifier {
                     unit: metric.unit,
                     iconType: metric.iconType,
                   );
-                  if (kDebugMode) debugPrint('Fallback mapped biomarker "$chosenType" -> ${metric.label} = $formatted');
+                  if (kDebugMode) debugPrint('Fallback mapped biomarker "$chosenType" ->{metric.label} =formatted');
                 }
               }
             }
@@ -477,7 +452,7 @@ class HomeProvider extends ChangeNotifier {
       _incrementDataVersion();
       if (kDebugMode) debugPrint('Sahha data loaded successfully ✓');
     } catch (e) {
-      if (kDebugMode) debugPrint('Failed to load Sahha data: $e');
+      if (kDebugMode) debugPrint('Failed to load Sahha data:e');
     } finally {
       setFetchingSahha(false);
     }
