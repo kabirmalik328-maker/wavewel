@@ -133,9 +133,10 @@ class SahhaService {
   // -------- HTTP helpers + persistence into Supabase --------
   static const String _base = 'https://sandbox-api.sahha.ai/api/v1/profile';
 
-  // NOTE: keep this token here for sandbox use only (sandbox account token)
-  static String authorizationHeader =
-      'account eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwczovL2FwaS5zYWhyYS5haS9jbGFpbXMvYWNjb3VudElkIjoiMTVkZjA0NzYtNGNhZC00MWJiLWExYzAtMTE3Mzg0ZGFlNGJlIiwiaHR0cHM6Ly9hcGkuc2FoaGEuYWkvY2xhaW1zL2FkbWluIjoiVHJ1ZSIsImh0dHBzOi8vYXBpLnNhaGhhLmFpL2NsYWltcy9hY2NvdW50IjoiVHJ1ZSIsImh0dHBzOi8vYXBpLnNhaGhhLmFpL2NsYWltcy9zYWhoYUFwaVNjb3BlIjoic2FuZGJveCIsImh0dHBzOi8vYXBpLnNhaGhhLmFpL2NsYWltcy9yZWdpb24iOiJVUyIsImV4cCI6MTc3MzkwODIyNCwiaXNzIjoiaHR0cHM6Ly9zYWhoYS1wcm9kdWN0aW9uLmF1LmF1dGgwLmNvbS8iLCJhdWQiOiJodHRwczovL3NhaGhhLXByb2R1Y3Rpb24uYXUuYXV0aDAuY29tL2FwaS92Mi8ifQ.ifrlGlFSgCUTUla_xaG60mXd8-WiHSRUvTLdrtDPjr8';
+    // NOTE: keep this token here for sandbox use only (sandbox account token).
+    // Use the centralized token in `backend_config.dart` to make updates easy.
+    static String authorizationHeader =
+      (sahhaAccountToken.isNotEmpty ? 'account $sahhaAccountToken' : 'account ');
 
   static const String _sampleProfileId =
       'SampleProfile-6e230c30-44ff-4ebd-b06d-25a395e6282f';
@@ -148,7 +149,44 @@ class SahhaService {
 
   static String _getProfileId([String? override]) =>
       override ?? sahhaProfileId ?? _sampleProfileId;
+// ── Token auto-refresh ──────────────────────────────────────────────────
+  static bool _isRefreshing = false;
 
+  static Future<bool> refreshAccountToken() async {
+    if (_isRefreshing) return false;
+    _isRefreshing = true;
+    try {
+      if (kDebugMode) debugPrint('🔄 Refreshing Sahha account token...');
+      final res = await http
+          .post(
+            Uri.parse('https://sandbox-api.sahha.ai/api/v1/oauth/account/token'),
+            headers: {'Content-Type': 'application/json'},
+            body: json.encode({
+              'clientId': sahhaClientId,
+              'clientSecret': sahhaClientSecret,
+            }),
+          )
+          .timeout(const Duration(seconds: 20));
+
+      if (res.statusCode == 200) {
+        final body = json.decode(res.body) as Map<String, dynamic>;
+        final newToken = body['accountToken']?.toString();
+        if (newToken != null && newToken.isNotEmpty) {
+          authorizationHeader = 'account $newToken';
+          if (kDebugMode) debugPrint('✅ Account token refreshed');
+          return true;
+        }
+      }
+      if (kDebugMode) debugPrint('❌ Token refresh failed: ${res.body}');
+      return false;
+    } catch (e) {
+      if (kDebugMode) debugPrint('Token refresh error: $e');
+      return false;
+    } finally {
+      _isRefreshing = false;
+    }
+  }
+  // ────────────────────────────────────────────────────────────────────────
   /// Create a Sahha profile (server-side account token) for a given externalId.
   /// Returns a map with keys `profileToken` and `refreshToken` on success.
   static Future<Map<String, dynamic>> registerProfile({

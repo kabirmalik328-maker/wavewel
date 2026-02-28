@@ -8,6 +8,8 @@
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE"/>
     <!-- Required on Android 13+ to show notifications at runtime -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Required for starting foreground services on Android -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <!-- Sahha SDK sensor permissions (add only those your app requires) -->
     <!-- Health/read permissions -->
     <uses-permission android:name="android.permission.health.READ_HEART_RATE" />
@@ -77,6 +79,20 @@
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />
+        <!-- Provide a valid small icon for background/foreground notifications
+             Some SDKs (WorkManager / 3rd-party workers) create notifications
+             without setting an icon which causes Android to crash. Supply a
+             fallback icon and common metadata keys used by libraries. -->
+        <!-- Firebase removed: default_notification_icon metadata deleted -->
+        <meta-data
+            android:name="ai.sahha.notification.icon"
+            android:resource="@drawable/ic_notification" />
+        <meta-data
+            android:name="com.sahha.notification_icon"
+            android:resource="@drawable/ic_notification" />
+        <meta-data
+            android:name="ai.sahha.notification.small_icon"
+            android:resource="@drawable/ic_notification" />
     </application>
     <!-- Required to query activities that can process text, see:
          https://developer.android.com/training/package-visibility and

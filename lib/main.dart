@@ -1,7 +1,6 @@
 import 'package:afiawellness/core/components/app_page_transitions.dart';
 import 'package:afiawellness/core/services/sahha_service.dart';
-import 'package:firebase_core/firebase_core.dart';
-import 'package:firebase_messaging/firebase_messaging.dart';
+// Firebase removed: imports deleted
 import 'package:afiawellness/core/services/session_refresh_service.dart';
 import 'package:flutter/foundation.dart';
 import 'package:sahha_flutter/sahha_flutter.dart';
@@ -9,6 +8,8 @@ import 'package:flutter/material.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import 'dart:math';
 import 'core/services/supabase_service.dart';
 import 'core/config/app_router.dart';
 import 'features/authentication/viewmodel/auth_provider.dart';
@@ -28,7 +29,6 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await EasyLocalization.ensureInitialized();
   try {
-    await Firebase.initializeApp();
     await SupabaseService.init().timeout(const Duration(seconds: 8));
   } catch (e) {
     debugPrint('Supabase init timeout/error: $e');
@@ -41,6 +41,13 @@ void main() async {
     debugPrint('LocalNotificationService init failed: $e');
   }
 
+  // ── Sahha account token app start pe refresh karo ──
+  try {
+    await SahhaService.refreshAccountToken();
+  } catch (e) {
+    if (kDebugMode) debugPrint('Initial token refresh failed: $e');
+  }
+
   SupabaseService.auth.onAuthStateChange.listen((authState) {
     if (authState.session != null) {
       SessionRefreshService.start();
@@ -48,36 +55,11 @@ void main() async {
       SessionRefreshService.stop();
     }
 
-    // When a user signs in for the first time, ensure they have a Sahha profile
-    try {
-      if (authState.event == 'SIGNED_IN' && authState.session != null) {
-        () async {
-          try {
-            final user = SupabaseService.currentUser;
-            if (user == null) return;
-            // Ensure a minimal profiles row exists so subsequent queries don't return 0 rows
-            try {
-              await SupabaseService.upsertProfile(id: user.id, email: user.email);
-            } catch (e) {
-              if (kDebugMode) debugPrint('Failed to create minimal profile row: $e');
-            }
-
-              // Ensure Sahha SDK is configured and then ensure the Sahha profile
-              try {
-                await SahhaService.configure();
-              } catch (e) {
-                if (kDebugMode) debugPrint('SahhaService.configure failed: $e');
-              }
-
-              final profile = await SupabaseService.getProfile();
-              final sahhaId = profile?['sahha_profile_id']?.toString();
-              if (sahhaId == null || sahhaId.trim().isEmpty) {
-                await SupabaseService.ensureSahhaProfile();
-              }
-          } catch (_) {}
-        }();
-      }
-    } catch (_) {}
+    // ── Har signin pe Sahha profile ensure karo (signup + signin dono) ──
+    if (authState.event == AuthChangeEvent.signedIn &&
+        authState.session != null) {
+      _ensureSahhaProfileOnSignIn();
+    }
   });
 
   runApp(
@@ -88,6 +70,148 @@ void main() async {
       child: const MyApp(),
     ),
   );
+}
+
+/// Har signin pe call hoti hai — signup aur signin dono mein.
+/// Check karta hai kya profile exist karta hai, nahi toh banata hai.
+void _ensureSahhaProfileOnSignIn() {
+  Future(() async {
+    try {
+      final user = SupabaseService.currentUser;
+      if (user == null) return;
+
+      // Minimal profile row ensure karo
+      try {
+        await SupabaseService.upsertProfile(id: user.id, email: user.email);
+      } catch (e) {
+        if (kDebugMode) debugPrint('Minimal profile upsert failed: $e');
+      }
+
+      // Sahha SDK configure karo
+      try {
+        await SahhaService.configure();
+      } catch (e) {
+        if (kDebugMode) debugPrint('SahhaService.configure failed: $e');
+      }
+
+      // Check karo kya sahha_profile_id already exist karta hai
+      final profile = await SupabaseService.client
+          .from('profiles')
+          .select('sahha_profile_id, sahha_profile_token, sahha_refresh_token')
+          .eq('id', user.id)
+          .maybeSingle();
+
+      final existingId = profile?['sahha_profile_id']?.toString();
+
+      if (existingId != null && existingId.trim().isNotEmpty) {
+        // Profile already hai — static ref set karo aur SDK authenticate karo
+        SahhaService.sahhaProfileId = existingId;
+        if (kDebugMode) debugPrint('✅ Sahha profile loaded: $existingId');
+
+        final pt = profile?['sahha_profile_token']?.toString();
+        final rt = profile?['sahha_refresh_token']?.toString();
+        if (pt != null && pt.isNotEmpty) {
+          try {
+            await SahhaService.authenticateToken(
+              profileToken: pt,
+              refreshToken: rt ?? '',
+            );
+          } catch (e) {
+            if (kDebugMode) debugPrint('SDK re-auth failed (non-fatal): $e');
+          }
+        }
+        return; // kaam ho gaya
+      }
+
+      // ── Profile nahi hai — naya banao ──
+      if (kDebugMode) debugPrint('🔄 Creating new Sahha profile for: ${user.id}');
+
+      // Unique externalId generate karo — use format SampleProfile-<uuid>
+      final externalId = 'SampleProfile-${_uuidV4()}';
+
+      // Sahha API pe register karo
+      final tokens = await SahhaService.registerProfile(
+        externalId: externalId,
+      );
+
+      final profileToken = tokens['profileToken']?.toString();
+      final refreshToken = tokens['refreshToken']?.toString();
+
+      if (profileToken == null || profileToken.isEmpty) {
+        if (kDebugMode) debugPrint('❌ registerProfile returned no token');
+        return;
+      }
+
+      // Supabase mein save karo
+      await SupabaseService.upsertProfile(
+        id: user.id,
+        sahhaProfileId: externalId,
+        sahhaProfileToken: profileToken,
+        sahhaRefreshToken: refreshToken,
+      );
+
+      // Static ref set karo
+      SahhaService.sahhaProfileId = externalId;
+
+      // SDK authenticate karo
+      try {
+        await SahhaService.authenticateToken(
+          profileToken: profileToken,
+          refreshToken: refreshToken ?? '',
+        );
+        if (kDebugMode) debugPrint('✅ Sahha SDK authenticated');
+      } catch (e) {
+        if (kDebugMode) debugPrint('SDK auth failed (non-fatal): $e');
+      }
+
+      if (kDebugMode) debugPrint('✅ Sahha profile created: $externalId');
+
+      // Last 7 din ka data fetch karo background mein
+      _fetchInitialSahhaData(externalId);
+    } catch (e) {
+      if (kDebugMode) debugPrint('_ensureSahhaProfileOnSignIn error: $e');
+    }
+  }).catchError((e) {
+    if (kDebugMode) debugPrint('Sahha profile ensure error: $e');
+  });
+}
+
+/// Signup ke baad last 7 din ka data fetch karo
+void _fetchInitialSahhaData(String externalId) {
+  Future(() async {
+    try {
+      final end = DateTime.now();
+      final start = end.subtract(const Duration(days: 6));
+      String fmt(DateTime dt) =>
+          '${dt.year.toString().padLeft(4, '0')}-'
+          '${dt.month.toString().padLeft(2, '0')}-'
+          '${dt.day.toString().padLeft(2, '0')}';
+
+      await SahhaService.fetchAndSaveAll(
+        profileId: externalId,
+        startDate: fmt(start),
+        endDate: fmt(end),
+      );
+      if (kDebugMode) debugPrint('✅ Initial Sahha data fetched');
+    } catch (e) {
+      if (kDebugMode) debugPrint('Initial Sahha fetch failed (non-fatal): $e');
+    }
+  }).catchError((_) {});
+}
+
+String _uuidV4() {
+  final rng = Random.secure();
+  final bytes = List<int>.generate(16, (_) => rng.nextInt(256));
+  bytes[6] = (bytes[6] & 0x0f) | 0x40;
+  bytes[8] = (bytes[8] & 0x3f) | 0x80;
+  String hex(int b) => b.toRadixString(16).padLeft(2, '0');
+  return [
+    bytes.sublist(0, 4).map(hex).join(),
+    bytes.sublist(4, 6).map(hex).join(),
+    bytes.sublist(6, 8).map(hex).join(),
+    bytes.sublist(8, 10).map(hex).join(),
+    bytes.sublist(10).map(hex).join(),
+  ].join('-');
 }
 
 class MyApp extends StatefulWidget {
@@ -101,8 +225,6 @@ class _MyAppState extends State<MyApp> {
   @override
   void initState() {
     super.initState();
-
-    // Configure Sahha (use sandbox for testing)
     try {
       SahhaFlutter.configure(environment: SahhaEnvironment.sandbox)
           .then((success) => debugPrint('Sahha configured: $success'))
@@ -149,7 +271,6 @@ class _MyAppState extends State<MyApp> {
                   );
                   homeProv.attachNotificationProvider(notifProv);
 
-                  // Ensure HomeProvider initializes after auth/session is ready.
                   () async {
                     try {
                       await homeProv.initialize();
@@ -159,68 +280,7 @@ class _MyAppState extends State<MyApp> {
                     }
                   }();
 
-                  // Firebase Messaging setup: request permission, register token,
-                  // and handle incoming messages to show local notifications
-                  () async {
-                    try {
-                      final messaging = FirebaseMessaging.instance;
-
-                      await messaging.requestPermission(
-                        alert: true,
-                        badge: true,
-                        sound: true,
-                      );
-
-                      // register token with server if user signed in
-                      try {
-                        final token = await messaging.getToken();
-                        if (token != null) {
-                          final user = SupabaseService.auth.currentUser;
-                          if (user != null) {
-                            try {
-                              await SupabaseService.client
-                                  .from('profiles')
-                                  .upsert({
-                                    'id': user.id,
-                                    'fcm_token': token,
-                                  }, onConflict: 'id');
-                            } catch (_) {}
-                          }
-                        }
-                      } catch (_) {}
-
-                      FirebaseMessaging.onMessage.listen((
-                        RemoteMessage message,
-                      ) {
-                        try {
-                          final title =
-                              message.notification?.title ?? 'Notification';
-                          final body = message.notification?.body ?? '';
-                          LocalNotificationService.showNotification(
-                            id:
-                                message.messageId ??
-                                DateTime.now().millisecondsSinceEpoch
-                                    .toString(),
-                            title: title,
-                            body: body,
-                          );
-                        } catch (_) {}
-                        try {
-                          notifProv.refreshNotifications();
-                        } catch (_) {}
-                      });
-
-                      FirebaseMessaging.onMessageOpenedApp.listen((
-                        RemoteMessage message,
-                      ) {
-                        try {
-                          notifProv.refreshNotifications();
-                        } catch (_) {}
-                      });
-                    } catch (e) {
-                      if (kDebugMode) debugPrint('FCM setup failed: $e');
-                    }
-                  }();
+                  // Firebase Messaging removed — FCM setup skipped
                 } catch (_) {}
               });
               return MaterialApp.router(
