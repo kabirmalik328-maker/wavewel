@@ -171,20 +171,30 @@ class _InfoTile extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Expanded(
+          Flexible(
+            flex: 1,
             child: Text(
               label,
+              overflow: TextOverflow.ellipsis,
+              maxLines: 1,
               style: AppTextStyles.bodySmall.copyWith(
                 color: AppColors.textSecondary,
                 fontWeight: FontWeight.w600,
               ),
             ),
           ),
-          Text(
-            value,
-            style: AppTextStyles.bodyMedium.copyWith(
-              fontWeight: FontWeight.w700,
-              color: AppColors.textPrimary,
+          SizedBox(width: 12.w),
+          Expanded(
+            flex: 2,
+            child: Text(
+              value,
+              overflow: TextOverflow.ellipsis,
+              maxLines: 1,
+              textAlign: TextAlign.end,
+              style: AppTextStyles.bodyMedium.copyWith(
+                fontWeight: FontWeight.w700,
+                color: AppColors.textPrimary,
+              ),
             ),
           ),
         ],
