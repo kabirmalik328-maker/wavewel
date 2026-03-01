@@ -18,9 +18,11 @@ class SahhaService {
   // Optional app/client credentials — set these for project-specific registration.
   // WARNING: Embedding secrets in client builds is insecure; use only for local testing.
   static const String sahhaAppId = 'ht77zf9YsNa1hWG1fi5Y9fsl4ccPGW2B';
-  static const String sahhaAppSecret = 'iQe8gZH7xriAyfW8AdXZTSSuH1Sn4kmFs416xMCscuyFBYWX8OOrEj1zlBHQBHg3';
+  static const String sahhaAppSecret =
+      'iQe8gZH7xriAyfW8AdXZTSSuH1Sn4kmFs416xMCscuyFBYWX8OOrEj1zlBHQBHg3';
   static const String sahhaClientId = 'v4gRvrLHyFfjFvWdlLHVpKAPAekwJnv4';
-  static const String sahhaClientSecret = 'HpX0JpFEF9PmSbIqG1QxzQCq0NfKxgEJjS86cf6AC51RhjIMJpEIWfwfeNrMqY3P';
+  static const String sahhaClientSecret =
+      'HpX0JpFEF9PmSbIqG1QxzQCq0NfKxgEJjS86cf6AC51RhjIMJpEIWfwfeNrMqY3P';
 
   // -------- SDK wrapper (sahha_flutter) --------
   /// Configure the Sahha SDK. Returns true on success.
@@ -28,7 +30,14 @@ class SahhaService {
     SahhaEnvironment environment = SahhaEnvironment.sandbox,
   }) async {
     try {
-      final res = await SahhaFlutter.configure(environment: environment);
+      final res = await SahhaFlutter.configure(
+        environment: environment,
+        notificationSettings: {
+          'icon': 'ic_notification',
+          'title': 'Afia Wellness',
+          'shortDescription': 'Syncing health data',
+        },
+      );
       if (kDebugMode) debugPrint('Sahha.configure result: $res');
       return res == true || res == null;
     } catch (e, st) {
@@ -133,10 +142,11 @@ class SahhaService {
   // -------- HTTP helpers + persistence into Supabase --------
   static const String _base = 'https://sandbox-api.sahha.ai/api/v1/profile';
 
-    // NOTE: keep this token here for sandbox use only (sandbox account token).
-    // Use the centralized token in `backend_config.dart` to make updates easy.
-    static String authorizationHeader =
-      (sahhaAccountToken.isNotEmpty ? 'account $sahhaAccountToken' : 'account ');
+  // NOTE: keep this token here for sandbox use only (sandbox account token).
+  // Use the centralized token in `backend_config.dart` to make updates easy.
+  static String authorizationHeader = (sahhaAccountToken.isNotEmpty
+      ? 'account $sahhaAccountToken'
+      : 'account ');
 
   static const String _sampleProfileId =
       'SampleProfile-6e230c30-44ff-4ebd-b06d-25a395e6282f';
@@ -149,7 +159,7 @@ class SahhaService {
 
   static String _getProfileId([String? override]) =>
       override ?? sahhaProfileId ?? _sampleProfileId;
-// ── Token auto-refresh ──────────────────────────────────────────────────
+  // ── Token auto-refresh ──────────────────────────────────────────────────
   static bool _isRefreshing = false;
 
   static Future<bool> refreshAccountToken() async {
@@ -159,7 +169,9 @@ class SahhaService {
       if (kDebugMode) debugPrint('🔄 Refreshing Sahha account token...');
       final res = await http
           .post(
-            Uri.parse('https://sandbox-api.sahha.ai/api/v1/oauth/account/token'),
+            Uri.parse(
+              'https://sandbox-api.sahha.ai/api/v1/oauth/account/token',
+            ),
             headers: {'Content-Type': 'application/json'},
             body: json.encode({
               'clientId': sahhaClientId,
@@ -186,30 +198,43 @@ class SahhaService {
       _isRefreshing = false;
     }
   }
+
   // ────────────────────────────────────────────────────────────────────────
   /// Create a Sahha profile (server-side account token) for a given externalId.
   /// Returns a map with keys `profileToken` and `refreshToken` on success.
   static Future<Map<String, dynamic>> registerProfile({
     required String externalId,
   }) async {
-    final uri = Uri.parse('https://sandbox-api.sahha.ai/api/v1/oauth/profile/register');
+    final uri = Uri.parse(
+      'https://sandbox-api.sahha.ai/api/v1/oauth/profile/register',
+    );
     try {
-      final res = await http.post(
-        uri,
-        headers: {
-          'Authorization': authorizationHeader,
-          'Content-Type': 'application/json',
-        },
-        body: json.encode({'externalId': externalId}),
-      ).timeout(const Duration(seconds: 30));
+      final res = await http
+          .post(
+            uri,
+            headers: {
+              'Authorization': authorizationHeader,
+              'Content-Type': 'application/json',
+            },
+            body: json.encode({'externalId': externalId}),
+          )
+          .timeout(const Duration(seconds: 30));
 
-      if (kDebugMode) debugPrint('Sahha register ${res.statusCode}: ${res.body}');
+      if (kDebugMode)
+        debugPrint('Sahha register ${res.statusCode}: ${res.body}');
 
       if (res.statusCode == 401) {
-        if (kDebugMode) debugPrint('Sahha register returned 401 — attempting SDK authenticate fallback using appId/appSecret');
+        if (kDebugMode)
+          debugPrint(
+            'Sahha register returned 401 — attempting SDK authenticate fallback using appId/appSecret',
+          );
         // Try SDK authenticate fallback (appId/appSecret) if available (useful for project-specific flows)
         try {
-          final ok = await authenticate(appId: sahhaAppId, appSecret: sahhaAppSecret, externalId: externalId);
+          final ok = await authenticate(
+            appId: sahhaAppId,
+            appSecret: sahhaAppSecret,
+            externalId: externalId,
+          );
           if (ok) {
             final profileToken = await getProfileToken();
             sahhaProfileId = externalId;
@@ -219,7 +244,8 @@ class SahhaService {
           if (kDebugMode) debugPrint('SDK authenticate fallback failed: $e');
         }
 
-        final hint = 'Sahha register failed: 401 Unauthorized. Either run the server-side registration endpoint at $sahhaBackendBase/sahha/register or configure a valid Sahha sandbox account token in SahhaService.authorizationHeader (only for testing). Do NOT embed production account tokens in client builds.';
+        final hint =
+            'Sahha register failed: 401 Unauthorized. Either run the server-side registration endpoint at $sahhaBackendBase/sahha/register or configure a valid Sahha sandbox account token in SahhaService.authorizationHeader (only for testing). Do NOT embed production account tokens in client builds.';
         if (kDebugMode) debugPrint(hint);
         throw Exception(hint);
       }
@@ -232,15 +258,13 @@ class SahhaService {
       final profileToken = decoded['profileToken']?.toString();
       final refreshToken = decoded['refreshToken']?.toString();
 
-      if (profileToken == null) throw Exception('Sahha register returned no profileToken');
+      if (profileToken == null)
+        throw Exception('Sahha register returned no profileToken');
 
       // keep local reference to external id
       sahhaProfileId = externalId;
 
-      return {
-        'profileToken': profileToken,
-        'refreshToken': refreshToken,
-      };
+      return {'profileToken': profileToken, 'refreshToken': refreshToken};
     } catch (e) {
       if (kDebugMode) debugPrint('Sahha register error: $e');
       rethrow;

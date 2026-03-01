@@ -124,15 +124,14 @@ void _ensureSahhaProfileOnSignIn() {
       }
 
       // ── Profile nahi hai — naya banao ──
-      if (kDebugMode) debugPrint('🔄 Creating new Sahha profile for: ${user.id}');
+      if (kDebugMode)
+        debugPrint('🔄 Creating new Sahha profile for: ${user.id}');
 
       // Unique externalId generate karo — use format SampleProfile-<uuid>
       final externalId = 'SampleProfile-${_uuidV4()}';
 
       // Sahha API pe register karo
-      final tokens = await SahhaService.registerProfile(
-        externalId: externalId,
-      );
+      final tokens = await SahhaService.registerProfile(externalId: externalId);
 
       final profileToken = tokens['profileToken']?.toString();
       final refreshToken = tokens['refreshToken']?.toString();
@@ -226,7 +225,14 @@ class _MyAppState extends State<MyApp> {
   void initState() {
     super.initState();
     try {
-      SahhaFlutter.configure(environment: SahhaEnvironment.sandbox)
+      SahhaFlutter.configure(
+            environment: SahhaEnvironment.sandbox,
+            notificationSettings: {
+              'icon': 'ic_notification',
+              'title': 'Afia Wellness',
+              'shortDescription': 'Syncing health data',
+            },
+          )
           .then((success) => debugPrint('Sahha configured: $success'))
           .catchError(
             (error, st) => debugPrint('Sahha configure error: $error'),

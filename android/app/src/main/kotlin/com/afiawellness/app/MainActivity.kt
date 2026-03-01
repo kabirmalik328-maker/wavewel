@@ -24,17 +24,5 @@ class MainActivity : FlutterFragmentActivity() {
             val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
             manager.createNotificationChannel(channel)
         }
-            // Optional: If you need to configure Sahha's Android notification
-            // appearance natively, you can add code like the following here
-            // (make sure the Sahha Android SDK is added and the drawable exists):
-            /*
-            val notificationSettings = SahhaNotificationConfiguration(
-                icon = R.drawable.ic_test, // add res/drawable/ic_test.png
-                title = "Custom Title",
-                shortDescription = "Custom Description"
-            )
-
-            // Example: SahhaAndroid.configure(notificationSettings)
-            */
     }
 }

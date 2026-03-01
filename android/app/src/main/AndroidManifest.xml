@@ -88,10 +88,37 @@
             android:name="ai.sahha.notification.icon"
             android:resource="@drawable/ic_notification" />
         <meta-data
+            android:name="com.sahha.notification.icon"
+            android:resource="@drawable/ic_notification" />
+        <meta-data
             android:name="com.sahha.notification_icon"
             android:resource="@drawable/ic_notification" />
         <meta-data
             android:name="ai.sahha.notification.small_icon"
+            android:resource="@drawable/ic_notification" />
+        <meta-data
+            android:name="com.sahha.notification.small_icon"
+            android:resource="@drawable/ic_notification" />
+        <meta-data
+            android:name="sahha_notification_icon"
+            android:resource="@drawable/ic_notification" />
+        <meta-data
+            android:name="ai.sahha.SYNC_WORKER_CHANNEL_ID"
+            android:value="ai.sahha.SYNC_WORKER_CHANNEL_ID" />
+        <meta-data
+            android:name="ai.sahha.collect.feature.logger.service.worker.PostErrorsWorker.notification_icon"
+            android:resource="@drawable/ic_notification" />
+        <meta-data
+            android:name="ai.sahha.android.notification_icon"
+            android:resource="@drawable/ic_notification" />
+        <meta-data
+            android:name="ai.sahha.sdk.android.notification_icon"
+            android:resource="@drawable/ic_notification" />
+        <meta-data
+            android:name="com.sahha.sdk.android.notification_icon"
+            android:resource="@drawable/ic_notification" />
+        <meta-data
+            android:name="sahha_notification_icon"
             android:resource="@drawable/ic_notification" />
     </application>
     <!-- Required to query activities that can process text, see:
