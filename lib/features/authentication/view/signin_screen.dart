@@ -105,6 +105,7 @@ class _SignInScreenState extends State<SignInScreen> {
 
       if (ok) {
         if (kDebugMode) debugPrint('✅ Biometric session restored → home');
+        await LastAuthRouteHelper.clearLastAuthRoute();
         context.go(AppRoutes.home);
         return;
       }
@@ -157,7 +158,10 @@ class _SignInScreenState extends State<SignInScreen> {
       }
 
       if (kDebugMode) debugPrint('✅ OAuth complete → home');
-      if (mounted) context.go(AppRoutes.home);
+      if (mounted) {
+        await LastAuthRouteHelper.clearLastAuthRoute();
+        context.go(AppRoutes.home);
+      }
     } else {
       _showSnack('Sign in timed out. Please try again.', Colors.red);
     }
@@ -438,6 +442,7 @@ class _SignInScreenState extends State<SignInScreen> {
                                   refreshToken: rt,
                                 );
                               }
+                              await LastAuthRouteHelper.clearLastAuthRoute();
                               context.go(AppRoutes.home);
                             }
                           },

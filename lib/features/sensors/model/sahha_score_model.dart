@@ -87,7 +87,7 @@ class SahhaScore {
       if (v is List) {
         for (final item in v) {
           try {
-            final map = item is Map ? Map<String, dynamic>.from(item as Map) : (item is String ? <String, dynamic>{} : <String, dynamic>{});
+            final map = item is Map ? Map<String, dynamic>.from(item) : (item is String ? <String, dynamic>{} : <String, dynamic>{});
             out.add(SahhaScoreFactor.fromJson(map));
           } catch (_) {}
         }

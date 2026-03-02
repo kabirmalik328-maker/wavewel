@@ -34,8 +34,11 @@ class ProfileScreen extends StatelessWidget {
     final userName =
       user?.userMetadata?['full_name'] ?? user?.userMetadata?['name'] ?? 'Mohammad Ahmad';
     final userEmail = user?.email ?? 'mohammad@example.com';
-    final settingsProvider = Provider.of<AccountSettingsProvider>(context);
-    final profileFuture = SupabaseService.getProfile();
+    
+    return Consumer<AccountSettingsProvider>(
+      builder: (context, settingsProvider, _) {
+        
+        final profileFuture = SupabaseService.getProfile();
 
     return SafeArea(
       child: Scaffold(
@@ -251,6 +254,8 @@ class ProfileScreen extends StatelessWidget {
           ),
         ),
       ),
+    );
+      },
     );
   }
 }

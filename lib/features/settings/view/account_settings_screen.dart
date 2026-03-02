@@ -9,7 +9,6 @@ import 'package:flutter/services.dart';
 import '../../../core/services/local_notification_service.dart';
 import '../../notifications/viewmodel/notification_provider.dart';
 import 'package:afiawellness/features/authentication/viewmodel/auth_provider.dart';
-import 'package:afiawellness/features/profile/view/widgets/logout_confirm_dialog.dart' as logout_widget;
 import 'package:afiawellness/features/profile/view/widgets/delete_confirm_dialog.dart';
 import '../../../core/config/app_routes.dart';
 

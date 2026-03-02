@@ -10,8 +10,7 @@ import '../model/activity_metric.dart';
 import 'package:afiawellness/core/utils/app_strings.dart';
 
 class HomeProvider extends ChangeNotifier {
-  HomeProvider() {
-  }
+  HomeProvider();
 
   StreamSubscription<void>? _sahhaSavedSub;
 
@@ -89,7 +88,7 @@ class HomeProvider extends ChangeNotifier {
     }
   }
   void removeTempFamilyMemberById(String id) {
-    _familyMembers.removeWhere((m) => m.id == id || m.id == 'temp_${id}');
+    _familyMembers.removeWhere((m) => m.id == id || m.id == 'temp_$id');
     _incrementDataVersion();
   }
 

@@ -220,48 +220,63 @@ class ProfileHeader extends StatelessWidget {
               SizedBox(height: 18.h),
 
               
-              Text(
-                name,
-                textAlign: TextAlign.center,
-                style: AppTextStyles.heading2.copyWith(
-                  fontWeight: FontWeight.w800,
-                  color: const Color(0xFF2B2B2B),
-                  fontSize: 26.sp,
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: 16.w),
+                child: Text(
+                  name,
+                  textAlign: TextAlign.center,
+                  style: AppTextStyles.heading2.copyWith(
+                    fontWeight: FontWeight.w800,
+                    color: const Color(0xFF2B2B2B),
+                    fontSize: 26.sp,
+                  ),
                 ),
               ),
 
               SizedBox(height: 6.h),
 
               
-              Text(
-                email,
-                style: AppTextStyles.bodyMedium.copyWith(
-                  color: const Color(0xFF6B7280),
-                  fontSize: 14.sp,
-                  fontWeight: FontWeight.w500,
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: 16.w),
+                child: Text(
+                  email,
+                  textAlign: TextAlign.center,
+                  style: AppTextStyles.bodyMedium.copyWith(
+                    color: const Color(0xFF6B7280),
+                    fontSize: 14.sp,
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
               ),
 
               if (afiaId != null) ...[
                 SizedBox(height: 6.h),
-                Text(
-                  afiaId!,
-                  style: AppTextStyles.bodySmall.copyWith(
-                    color: const Color(0xFF6B7280),
-                    fontSize: 13.sp,
-                    fontWeight: FontWeight.w600,
+                Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 16.w),
+                  child: Text(
+                    afiaId!,
+                    textAlign: TextAlign.center,
+                    style: AppTextStyles.bodySmall.copyWith(
+                      color: const Color(0xFF6B7280),
+                      fontSize: 13.sp,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
               ],
 
               if (sahhaId != null && sahhaId!.isNotEmpty) ...[
                 SizedBox(height: 6.h),
-                Text(
-                  sahhaId!,
-                  style: AppTextStyles.bodySmall.copyWith(
-                    color: const Color(0xFF6B7280),
-                    fontSize: 13.sp,
-                    fontWeight: FontWeight.w600,
+                Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 16.w),
+                  child: Text(
+                    sahhaId!,
+                    textAlign: TextAlign.center,
+                    style: AppTextStyles.bodySmall.copyWith(
+                      color: const Color(0xFF6B7280),
+                      fontSize: 13.sp,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
               ],

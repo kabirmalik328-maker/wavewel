@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:ui';
-
 import 'package:afiawellness/core/services/supabase_service.dart';
 import 'package:afiawellness/core/services/sahha_service.dart';
 import 'package:afiawellness/core/utils/app_images.dart';
@@ -80,10 +79,12 @@ class _RelativesScreenState extends State<RelativesScreen> {
       final profile = await SupabaseService.getProfile();
       final afia = profile?['afia_id']?.toString() ?? profile?['local_afia_id']?.toString();
       final sahha = profile?['sahha_profile_id']?.toString();
-      if (mounted) setState(() {
+      if (mounted) {
+        setState(() {
         _afiaId = afia;
         _sahhaId = sahha;
       });
+      }
     } catch (e) {
       if (kDebugMode) debugPrint('Failed to load profile ids: $e');
     }
@@ -1079,7 +1080,7 @@ class _RelativesScreenState extends State<RelativesScreen> {
                                       t ??= await SupabaseService.client
                                             .from('profiles')
                                             .select()
-                                            .ilike('afia_id', '%${afiaNormalized}%')
+                                            .ilike('afia_id', '%$afiaNormalized%')
                                             .maybeSingle();
                                       t ??= await SupabaseService.client
                                             .from('profiles')
@@ -1301,7 +1302,7 @@ class _RelativesScreenState extends State<RelativesScreen> {
                                           .eq('user_id', meId)
                                           .eq('member_name', fullName)
                                           .select();
-                                      if (updatedRes is List && updatedRes.isNotEmpty) updated = true;
+                                      if (updatedRes.isNotEmpty) updated = true;
                                     } catch (_) {}
 
                                     if (!updated) {

@@ -95,7 +95,7 @@ class _ScoresPageState extends State<ScoresPage> {
                         final s = _scores[i];
                         return ExpansionTile(
                           title: Text('${s.type} — ${s.score}'),
-                          subtitle: Text('${s.scoreDateTime.toIso8601String()}'),
+                          subtitle: Text(s.scoreDateTime.toIso8601String()),
                           children: [
                             Padding(
                               padding: const EdgeInsets.all(8.0),
@@ -107,7 +107,7 @@ class _ScoresPageState extends State<ScoresPage> {
                                   Text('Sources: ${s.dataSources.join(', ')}'),
                                   const SizedBox(height: 8),
                                   const Text('Factors:'),
-                                  ...s.factors.map((f) => ListTile(title: Text(f.name), subtitle: Text('value: ${f.value}${f.unit} — score: ${f.score}'))).toList(),
+                                  ...s.factors.map((f) => ListTile(title: Text(f.name), subtitle: Text('value: ${f.value}${f.unit} — score: ${f.score}'))),
                                 ],
                               ),
                             ),

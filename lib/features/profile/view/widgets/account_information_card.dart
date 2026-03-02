@@ -171,8 +171,7 @@ class _InfoTile extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Flexible(
-            flex: 1,
+          Expanded(
             child: Text(
               label,
               overflow: TextOverflow.ellipsis,
@@ -183,7 +182,8 @@ class _InfoTile extends StatelessWidget {
               ),
             ),
           ),
-          SizedBox(width: 12.w),
+          // SizedBox(width: 12.w),
+          Spacer(),
           Expanded(
             flex: 2,
             child: Text(

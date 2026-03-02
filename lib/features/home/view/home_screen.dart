@@ -17,10 +17,6 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:provider/provider.dart';
 import 'package:flutter/services.dart';
 import 'package:sahha_flutter/sahha_flutter.dart';
-import 'dart:convert';
-import 'package:http/http.dart' as http;
-import '../../../core/config/backend_config.dart';
-
 import '../../../core/utils/app_colors.dart';
 import '../../../core/utils/app_strings.dart';
 import '../../../core/utils/app_icons.dart';
@@ -29,8 +25,6 @@ import '../../menu/view/menu_drawer_screen.dart';
 import '../../../core/services/sahha_service.dart';
 import '../../../core/services/supabase_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-
-import '../../sensors/view/sensors_screen.dart';
 import '../../../core/services/sahha_sensors_service.dart';
 import 'package:afiawellness/features/sensors/widgets/sahha_auth_required_dialog.dart';
 
@@ -360,7 +354,7 @@ CREATE TABLE IF NOT EXISTS sahha_score (
                 SizedBox(height: 20.h),
                 FamilyCircleSection(provider: provider),
                 SizedBox(height: 20.h),
-                TodaysActivitySection(provider: provider),
+                TodaysActivitySection(),
               ],
             ),
           ),

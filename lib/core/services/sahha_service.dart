@@ -39,7 +39,7 @@ class SahhaService {
         },
       );
       if (kDebugMode) debugPrint('Sahha.configure result: $res');
-      return res == true || res == null;
+      return res == true;
     } catch (e, st) {
       if (kDebugMode) {
         debugPrint('Sahha.configure error: $e');
@@ -220,14 +220,16 @@ class SahhaService {
           )
           .timeout(const Duration(seconds: 30));
 
-      if (kDebugMode)
+      if (kDebugMode) {
         debugPrint('Sahha register ${res.statusCode}: ${res.body}');
+      }
 
       if (res.statusCode == 401) {
-        if (kDebugMode)
+        if (kDebugMode) {
           debugPrint(
             'Sahha register returned 401 — attempting SDK authenticate fallback using appId/appSecret',
           );
+        }
         // Try SDK authenticate fallback (appId/appSecret) if available (useful for project-specific flows)
         try {
           final ok = await authenticate(
@@ -258,8 +260,9 @@ class SahhaService {
       final profileToken = decoded['profileToken']?.toString();
       final refreshToken = decoded['refreshToken']?.toString();
 
-      if (profileToken == null)
+      if (profileToken == null) {
         throw Exception('Sahha register returned no profileToken');
+      }
 
       // keep local reference to external id
       sahhaProfileId = externalId;
@@ -350,10 +353,11 @@ class SahhaService {
         'response': parsedForStorage,
         'fetched_at': DateTime.now().toUtc().toIso8601String(),
       });
-      if (kDebugMode)
+      if (kDebugMode) {
         debugPrint(
           '  raw response saved to sahha_responses ✓ (len=${res.body.length})',
         );
+      }
     } catch (e) {
       if (kDebugMode) debugPrint('  Failed to save raw response: $e');
     }
@@ -404,8 +408,9 @@ class SahhaService {
 
   static Future<void> _ensureSahhaTablesExist() async {
     final missing = await checkSahhaTablesExist();
-    if (missing.isNotEmpty)
+    if (missing.isNotEmpty) {
       throw Exception('Missing Sahha tables: ${missing.join(', ')}');
+    }
   }
 
   /// Fetch a single Sahha endpoint and save raw response + optionally perform structured inserts.
@@ -483,8 +488,9 @@ class SahhaService {
           );
         }
       } catch (e) {
-        if (kDebugMode)
+        if (kDebugMode) {
           debugPrint('Structured insert error for $endpointName: $e');
+        }
       }
     } catch (e) {
       if (kDebugMode) debugPrint('Sahha fetch error for $path: $e');
@@ -688,8 +694,9 @@ class SahhaService {
           'fetched_at': DateTime.now().toUtc().toIso8601String(),
         });
       }
-      if (rows.isNotEmpty)
+      if (rows.isNotEmpty) {
         await SupabaseService.client.from('sahha_score').insert(rows);
+      }
       return rows.length;
     } catch (e) {
       if (kDebugMode) debugPrint('Error inserting score: $e');
@@ -734,8 +741,9 @@ class SahhaService {
           'fetched_at': fetchedAt,
         });
       }
-      if (rows.isNotEmpty)
+      if (rows.isNotEmpty) {
         await SupabaseService.client.from('sahha_biomarkers').insert(rows);
+      }
       return rows.length;
     } catch (e) {
       if (kDebugMode) debugPrint('Error inserting biomarkers: $e');
@@ -780,8 +788,9 @@ class SahhaService {
           'fetched_at': fetchedAt,
         });
       }
-      if (rows.isNotEmpty)
+      if (rows.isNotEmpty) {
         await SupabaseService.client.from('sahha_archetypes').insert(rows);
+      }
       return rows.length;
     } catch (e) {
       if (kDebugMode) debugPrint('Error inserting archetypes: $e');
@@ -880,10 +889,11 @@ class SahhaService {
           'response': d,
         });
       }
-      if (rows.isNotEmpty)
+      if (rows.isNotEmpty) {
         await SupabaseService.client
             .from('sahha_device_information')
             .insert(rows);
+      }
     } catch (e) {
       if (kDebugMode) debugPrint('Error inserting device information: $e');
     }

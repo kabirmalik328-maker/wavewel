@@ -28,4 +28,5 @@ class AppRoutes {
   static const stats = '/stats';
   static const biomarkers = '/biomarkers';
   static const scores = '/scores';
+  static const webhooks = '/webhooks';
 }

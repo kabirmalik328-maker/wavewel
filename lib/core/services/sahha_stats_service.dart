@@ -23,13 +23,14 @@ class SahhaStatsService {
     if (res is String) {
       try {
         final decoded = jsonDecode(res);
-        if (decoded is List) arr = decoded;
-        else if (decoded is Map && decoded['stats'] is List) arr = decoded['stats'];
+        if (decoded is List) {
+          arr = decoded;
+        } else if (decoded is Map && decoded['stats'] is List) arr = decoded['stats'];
       } catch (_) {
         return [];
       }
     } else if (res is List) {
-      arr = res as List<dynamic>;
+      arr = res;
     } else if (res is Map && res['stats'] is List) {
       arr = res['stats'] as List<dynamic>;
     }

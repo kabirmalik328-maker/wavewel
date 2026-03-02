@@ -24,13 +24,14 @@ class SahhaBiomarkersService {
     if (res is String) {
       try {
         final decoded = jsonDecode(res);
-        if (decoded is List) arr = decoded;
-        else if (decoded is Map && decoded['biomarkers'] is List) arr = decoded['biomarkers'];
+        if (decoded is List) {
+          arr = decoded;
+        } else if (decoded is Map && decoded['biomarkers'] is List) arr = decoded['biomarkers'];
       } catch (_) {
         return [];
       }
     } else if (res is List) {
-      arr = res as List<dynamic>;
+      arr = res;
     } else if (res is Map && res['biomarkers'] is List) {
       arr = res['biomarkers'] as List<dynamic>;
     }

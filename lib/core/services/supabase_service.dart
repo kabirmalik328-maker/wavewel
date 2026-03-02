@@ -347,8 +347,9 @@ class SupabaseService {
     if (age != null) row['age'] = age;
     if (weight != null) row['weight'] = weight;
     if (biometricEnabled != null) row['biometric_enabled'] = biometricEnabled;
-    if (biometricDeviceId != null)
+    if (biometricDeviceId != null) {
       row['biometric_device_id'] = biometricDeviceId;
+    }
     if (termsAgreed != null) row['terms_agreed'] = termsAgreed;
     if (termsAgreedAt != null) row['terms_agreed_at'] = termsAgreedAt;
     if (sahhaProfileId != null) row['sahha_profile_id'] = sahhaProfileId;
@@ -405,8 +406,9 @@ class SupabaseService {
               .limit(1);
           final conflict = exists.isNotEmpty;
           if (!conflict) {
-            if (kDebugMode)
+            if (kDebugMode) {
               debugPrint('ensureAfiaId: assigning $candidate to ${u.id}');
+            }
             try {
               // try upsert first (handles missing profile row)
               try {
@@ -418,11 +420,13 @@ class SupabaseService {
                     }, onConflict: 'id')
                     .select()
                     .maybeSingle();
-                if (kDebugMode)
+                if (kDebugMode) {
                   debugPrint('ensureAfiaId: upsertRes=$upsertRes');
+                }
               } catch (upsertErr) {
-                if (kDebugMode)
+                if (kDebugMode) {
                   debugPrint('ensureAfiaId: upsert failed: $upsertErr');
+                }
               }
 
               // verify
@@ -437,11 +441,13 @@ class SupabaseService {
                       .insert({'id': u.id, 'afia_id': candidate})
                       .select()
                       .maybeSingle();
-                  if (kDebugMode)
+                  if (kDebugMode) {
                     debugPrint('ensureAfiaId: insertRes=$insertRes');
+                  }
                 } catch (insErr) {
-                  if (kDebugMode)
+                  if (kDebugMode) {
                     debugPrint('ensureAfiaId: insert failed: $insErr');
+                  }
                   try {
                     final updRes = await client
                         .from('profiles')
@@ -449,11 +455,13 @@ class SupabaseService {
                         .eq('id', u.id)
                         .select()
                         .maybeSingle();
-                    if (kDebugMode)
+                    if (kDebugMode) {
                       debugPrint('ensureAfiaId: updateRes=$updRes');
+                    }
                   } catch (updErr) {
-                    if (kDebugMode)
+                    if (kDebugMode) {
                       debugPrint('ensureAfiaId: update failed: $updErr');
+                    }
                   }
                 }
                 // final verify
@@ -462,14 +470,16 @@ class SupabaseService {
                 } catch (_) {}
               }
 
-              if (kDebugMode)
+              if (kDebugMode) {
                 debugPrint(
                   'ensureAfiaId: final profile after attempts: $updated',
                 );
+              }
               if (updated != null &&
                   updated['afia_id'] != null &&
-                  updated['afia_id'].toString().trim().isNotEmpty)
+                  updated['afia_id'].toString().trim().isNotEmpty) {
                 return updated;
+              }
             } catch (e) {
               if (kDebugMode) debugPrint('ensureAfiaId: assignment failed: $e');
             }
@@ -479,17 +489,19 @@ class SupabaseService {
 
           try {
             if (e is PostgrestException && e.code == '42703') {
-              if (kDebugMode)
+              if (kDebugMode) {
                 debugPrint(
                   'ensureAfiaId: profiles.afia_id column missing — saving local Afia ID',
                 );
+              }
               final prefs = await SharedPreferences.getInstance();
               await prefs.setString('local_afia_${u.id}', candidate);
               return {'local_afia_id': candidate};
             }
           } catch (inner) {
-            if (kDebugMode)
+            if (kDebugMode) {
               debugPrint('ensureAfiaId: failed to save local Afia ID: $inner');
+            }
           }
         }
         tries++;

@@ -162,6 +162,7 @@ static const String menu = 'menu';
   static const String brother = 'brother';
   static const String todaysActivity = 'todays_activity';
   static const String connected = 'connected';
+  static const String disconnected = 'disconnected';
   static const String steps = 'steps';
   static const String sleep = 'sleep';
   static const String heartRate = 'heart_rate';
@@ -302,5 +303,55 @@ static const String menu = 'menu';
   static const String advancedTracking = 'advanced_tracking';
   static const String familyFriendly = 'family_friendly';
   static const String premiumSupport = 'premium_support';
+
+  // Webhooks
+  static const String webhooks = 'webhooks';
+  static const String scores = 'scores';
+  static const String biomarkers = 'biomarkers';
+  static const String archetypes = 'archetypes';
+  static const String dataLogs = 'data_logs';
+  static const String noScoreEvents = 'no_score_events';
+  static const String noBiomarkerEvents = 'no_biomarker_events';
+  static const String noArchetypeEvents = 'no_archetype_events';
+  static const String noDataLogEvents = 'no_data_log_events';
+  static const String score = 'score';
+  static const String date = 'date';
+  static const String factors = 'factors';
+  static const String period = 'period';
+  static const String aggregation = 'aggregation';
+  static const String dateRange = 'date_range';
+  static const String logs = 'logs';
+  static const String received = 'received';
+  static const String latestLog = 'latest_log';
+  static const String source = 'source';
+  static const String retry = 'retry';
+
+  // Demographics
+  static const String demographics = 'demographics';
+  static const String demographicSaved = 'demographic_saved';
+  static const String saveFailed = 'save_failed';
+  static const String noDemographicFound = 'no_demographic_found';
+  static const String loadFailed = 'load_failed';
+  static const String male = 'male';
+  static const String female = 'female';
+  static const String genderDiverse = 'gender_diverse';
+  static const String load = 'load';
+
+  // Sensors & Health
+  static const String sensors = 'sensors';
+  static const String pleaseSignInFirst = 'please_sign_in_first';
+  static const String healthDataFetched = 'health_data_fetched';
+  static const String healthSetupFailed = 'health_setup_failed';
+  static const String syncSahha = 'sync_sahha';
+  static const String father = 'father';
+  static const String spouse = 'spouse';
+  static const String child = 'child';
+  static const String other = 'other';
+  static const String requestSent = 'request_sent';
+  static const String failedToDisconnect = 'failed_to_disconnect';
+  static const String afiaIdCopied = 'afia_id_copied';
+  static const String profileUpdated = 'profile_updated';
+  static const String preferencesSaved = 'preferences_saved';
+  static const String sqlCopied = 'sql_copied';
 
 }

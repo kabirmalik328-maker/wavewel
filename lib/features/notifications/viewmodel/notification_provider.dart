@@ -130,14 +130,14 @@ class NotificationProvider with ChangeNotifier {
             addNotification(item);
             try {
               final prefs = await SharedPreferences.getInstance();
-              final key = 'pending_relatives_${userId}';
+              final key = 'pending_relatives_$userId';
               final raw = prefs.getString(key);
               List pending = [];
               if (raw != null && raw.isNotEmpty) {
                 final dec = jsonDecode(raw);
                 if (dec is List) pending = dec;
               }
-              final tempId = 'temp_${nid}';
+              final tempId = 'temp_$nid';
               final already = pending.any((p) => (p is Map && (p['id'] == tempId || p['id'] == nid)));
               if (!already) {
                 final temp = {
@@ -160,14 +160,14 @@ class NotificationProvider with ChangeNotifier {
               final requesterAvatar = item.data?['requesterAvatar']?.toString();
               final relationship = item.data?[AppStrings.relationship.tr()]?.toString() ?? 'Other';
               final prefs = await SharedPreferences.getInstance();
-              final key = 'pending_relatives_${userId}';
+              final key = 'pending_relatives_$userId';
               final raw = prefs.getString(key);
               List pending = [];
               if (raw != null && raw.isNotEmpty) {
                 final dec = jsonDecode(raw);
                 if (dec is List) pending = dec;
               }
-              final tempId = 'temp_${nid}';
+              final tempId = 'temp_$nid';
               final already = pending.any((p) => (p is Map && (p['id'] == tempId || p['id'] == nid)));
               if (!already) {
                 final temp = {
@@ -185,7 +185,7 @@ class NotificationProvider with ChangeNotifier {
             }
           } catch (_) {}
         }
-      } on PostgrestException catch (e) {
+      } on PostgrestException {
         if (kDebugMode) {
           debugPrint('notifications table not available:{e.code}');
         }
@@ -216,7 +216,7 @@ class NotificationProvider with ChangeNotifier {
                   .select()
                   .eq('id', requesterId)
                   .maybeSingle();
-              if (rProfile != null && rProfile is Map) {
+              if (rProfile != null) {
                 requesterName =
                     rProfile['full_name']?.toString() ??
                     rProfile['name']?.toString() ??
@@ -233,14 +233,16 @@ class NotificationProvider with ChangeNotifier {
                         await SupabaseService.getPublicUrlForPath(
                           requesterAvatar,
                         );
-                    if (resolved != null && resolved.isNotEmpty)
+                    if (resolved != null && resolved.isNotEmpty) {
                       requesterAvatar = resolved;
+                    }
                   } catch (_) {}
                 }
               }
             } catch (e) {
-              if (kDebugMode)
+              if (kDebugMode) {
                 debugPrint('Failed to fetch requester profile:e');
+              }
             }
           }
 
@@ -269,14 +271,14 @@ class NotificationProvider with ChangeNotifier {
           _notifications.insert(0, item);
             try {
               final prefs = await SharedPreferences.getInstance();
-              final key = 'pending_relatives_${userId}';
+              final key = 'pending_relatives_$userId';
               final raw = prefs.getString(key);
               List pending = [];
               if (raw != null && raw.isNotEmpty) {
                 final dec = jsonDecode(raw);
                 if (dec is List) pending = dec;
               }
-              final tempId = 'temp_${agId}';
+              final tempId = 'temp_$agId';
               final already = pending.any((p) => (p is Map && (p['id'] == tempId || p['id'] == agId)));
               if (!already) {
                 final temp = {
@@ -670,7 +672,7 @@ class NotificationProvider with ChangeNotifier {
           String memberNameForRequester = 'Relative';
           String? meAvatar;
           try {
-            if (me != null && me is Map<String, dynamic>) {
+            if (me != null) {
               memberNameForRequester = (me['full_name'] ?? me['name'] ?? me['display_name'] ?? memberNameForRequester).toString();
               final keys = [
                 'avatar_url',
@@ -705,7 +707,7 @@ class NotificationProvider with ChangeNotifier {
                 .eq('user_id', requesterId)
                 .eq('member_name', memberNameForRequester)
                 .select();
-            if (updatedRes is List && updatedRes.isNotEmpty) updatedRequester = true;
+            if (updatedRes.isNotEmpty) updatedRequester = true;
 
             if (!updatedRequester) {
               await SupabaseService.client.from('family_members').insert({
@@ -730,7 +732,7 @@ class NotificationProvider with ChangeNotifier {
       final meId = me?['id'] ?? SupabaseService.currentUser?.id;
       if (meId != null) {
         final prefs = await SharedPreferences.getInstance();
-        final key = 'pending_relatives_${meId}';
+        final key = 'pending_relatives_$meId';
         final raw = prefs.getString(key);
         if (raw != null && raw.isNotEmpty) {
           try {
@@ -739,7 +741,7 @@ class NotificationProvider with ChangeNotifier {
               decoded.removeWhere((p) {
                 try {
                   final pid = p is Map ? (p['id'] ?? '') : '';
-                  return pid == ('temp_${agreementId}') || pid == agreementId;
+                  return pid == ('temp_$agreementId') || pid == agreementId;
                 } catch (_) {
                   return false;
                 }

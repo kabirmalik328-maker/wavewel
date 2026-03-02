@@ -75,7 +75,7 @@ class _SamplesPageState extends State<SamplesPage> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
             DropdownButtonFormField<SahhaSensor>(
-              value: _sensor,
+              initialValue: _sensor,
               items: SahhaSensor.values.map((s) => DropdownMenuItem(value: s, child: Text(s.name))).toList(),
               onChanged: (v) => setState(() => _sensor = v ?? _sensor),
               decoration: const InputDecoration(labelText: 'Sensor'),

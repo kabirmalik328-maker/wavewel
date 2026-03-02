@@ -1,5 +1,9 @@
 import 'package:afiawellness/core/components/app_page_transitions.dart';
 import 'package:afiawellness/core/services/sahha_service.dart';
+import 'package:afiawellness/core/services/sahha_sensors_service.dart';
+import 'package:afiawellness/features/demographics/model/demographic_model.dart';
+import 'package:afiawellness/features/demographics/services/sahha_demographic_service.dart';
+// import 'package:afiawellness/core/models/demographic.dart';
 // Firebase removed: imports deleted
 import 'package:afiawellness/core/services/session_refresh_service.dart';
 import 'package:flutter/foundation.dart';
@@ -23,6 +27,7 @@ import 'features/home/viewmodel/home_provider.dart';
 import 'features/notifications/viewmodel/notification_provider.dart';
 import 'features/profile/viewmodel/profile_provider.dart';
 import 'features/settings/viewmodel/account_settings_provider.dart';
+import 'features/sensors/viewmodel/webhook_provider.dart';
 import 'core/services/local_notification_service.dart';
 
 void main() async {
@@ -116,6 +121,19 @@ void _ensureSahhaProfileOnSignIn() {
               profileToken: pt,
               refreshToken: rt ?? '',
             );
+            
+            // Enable sensors for existing profiles too
+            try {
+              await SahhaSensorsService.enableSensors([
+                SahhaSensor.sleep,
+                SahhaSensor.steps   ,
+                SahhaSensor.heart_rate,
+                SahhaSensor.exercise,
+              ]);
+              if (kDebugMode) debugPrint('🔔 Sensors re-enabled for existing profile');
+            } catch (e) {
+              if (kDebugMode) debugPrint('Sensor enable failed (non-fatal): $e');
+            }
           } catch (e) {
             if (kDebugMode) debugPrint('SDK re-auth failed (non-fatal): $e');
           }
@@ -124,8 +142,9 @@ void _ensureSahhaProfileOnSignIn() {
       }
 
       // ── Profile nahi hai — naya banao ──
-      if (kDebugMode)
+      if (kDebugMode) {
         debugPrint('🔄 Creating new Sahha profile for: ${user.id}');
+      }
 
       // Unique externalId generate karo — use format SampleProfile-<uuid>
       final externalId = 'SampleProfile-${_uuidV4()}';
@@ -159,6 +178,40 @@ void _ensureSahhaProfileOnSignIn() {
           refreshToken: refreshToken ?? '',
         );
         if (kDebugMode) debugPrint('✅ Sahha SDK authenticated');
+        
+        // Enable sensors to activate the profile
+        try {
+          final sensorStatus = await SahhaSensorsService.enableSensors([
+            SahhaSensor.sleep,
+            SahhaSensor.steps,
+            SahhaSensor.heart_rate,
+            SahhaSensor.exercise,
+          ]);
+          if (kDebugMode) debugPrint('🔔 Sensors enabled: $sensorStatus');
+        } catch (e) {
+          if (kDebugMode) debugPrint('Sensor enable failed (non-fatal): $e');
+        }
+        
+      
+        try {
+          final demographic = Demographic(
+            age: 25,
+            gender: 'male',
+            country: 'US',
+          );
+          await SahhaDemographicService.postDemographic(demographic);
+          if (kDebugMode) debugPrint('📊 Demographics posted to activate profile');
+          
+          
+          try {
+            await SahhaSensorsService.openAppSettings();
+            if (kDebugMode) debugPrint('📱 Sensor permissions requested');
+          } catch (e) {
+            if (kDebugMode) debugPrint('Permission dialog failed (non-fatal): $e');
+          }
+        } catch (e) {
+          if (kDebugMode) debugPrint('Demographics post failed (non-fatal): $e');
+        }
       } catch (e) {
         if (kDebugMode) debugPrint('SDK auth failed (non-fatal): $e');
       }
@@ -262,6 +315,7 @@ class _MyAppState extends State<MyApp> {
             ChangeNotifierProvider(create: (_) => NotificationProvider()),
             ChangeNotifierProvider(create: (_) => ProfileProvider()),
             ChangeNotifierProvider(create: (_) => AccountSettingsProvider()),
+            ChangeNotifierProvider(create: (_) => WebhookProvider()),
           ],
           child: Builder(
             builder: (ctx) {
@@ -281,8 +335,9 @@ class _MyAppState extends State<MyApp> {
                     try {
                       await homeProv.initialize();
                     } catch (e) {
-                      if (kDebugMode)
+                      if (kDebugMode) {
                         debugPrint('HomeProvider.initialize failed: $e');
+                      }
                     }
                   }();
 

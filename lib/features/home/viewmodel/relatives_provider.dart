@@ -77,7 +77,8 @@ class RelativesProvider extends ChangeNotifier {
         } catch (e) {
           if (kDebugMode) debugPrint('Avatar resolve failed:e');
         }
-      }));
+      }));
+
       try {
         final prefs = await SharedPreferences.getInstance();
         final key = 'pending_relatives_${user.id}';
@@ -86,7 +87,8 @@ class RelativesProvider extends ChangeNotifier {
           final decoded = jsonDecode(raw);
           if (decoded is List) {
             for (final p in decoded) {
-              if (p is Map<String, dynamic>) {
+              if (p is Map<String, dynamic>) {
+
                 final exists = list.any((m) => m['id'] == p['id']);
                 if (!exists) list.insert(0, Map<String, dynamic>.from(p));
               }
@@ -95,7 +97,10 @@ class RelativesProvider extends ChangeNotifier {
         }
       } catch (e) {
         if (kDebugMode) debugPrint('Failed to merge pending relatives:e');
-      }
+      }
+
+
+
       try {
         final prefs = await SharedPreferences.getInstance();
         final key = 'pending_relatives_${user.id}';
@@ -115,10 +120,10 @@ class RelativesProvider extends ChangeNotifier {
               try {
                 final nid = n['id']?.toString() ?? '';
                 final data = n['data'] is Map ? Map<String, dynamic>.from(n['data']) : <String, dynamic>{};
-                final tempId = 'temp_${nid}';
+                final tempId = 'temp_$nid';
                 final requesterName = data['requesterName']?.toString() ?? '';
                 final avatar = data['requesterAvatar']?.toString();
-                final relationship = data['${AppStrings.relationship.tr()}']?.toString() ?? data['relationship']?.toString() ?? 'Other';
+                final relationship = data[AppStrings.relationship.tr()]?.toString() ?? data['relationship']?.toString() ?? 'Other';
                 final exists = list.any((m) => (m['id'] ?? '') == tempId || (m['member_name'] ?? '') == requesterName);
                 if (!exists) {
                   final temp = {
@@ -136,7 +141,8 @@ class RelativesProvider extends ChangeNotifier {
             }
           } catch (_) {}
         }
-      } catch (_) {}
+      } catch (_) {}
+
       try {
         final cleaned = List<Map<String, dynamic>>.from(list);
         final temps = cleaned.where((m) => (m['id'] ?? '').toString().startsWith('temp_')).toList();
@@ -151,10 +157,13 @@ class RelativesProvider extends ChangeNotifier {
       } catch (e) {
         if (kDebugMode) debugPrint('Failed to clean temp rows:e');
         _setMembers(list);
-      }
+      }
+
       try {
         await _persistPendingForCurrentUser();
-      } catch (_) {}
+      } catch (_) {}
+
+
       try {
         await _ensureSubscription(user.id);
       } catch (_) {}
@@ -203,7 +212,8 @@ class RelativesProvider extends ChangeNotifier {
             value: uid,
           ),
           callback: (payload) {
-          try {
+          try {
+
             loadMembers();
           } catch (_) {}
         },

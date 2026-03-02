@@ -221,4 +221,10 @@ static const Color onboardingOuterBlueEnd   = Color(0xCCEEF2FF);
   
   static const Color accentAmber = Color(0xFFE09A2D);
   static const Color accentAmberBg = Color(0xFFFFF6E8);
+
+  // Additional utility colors
+  static const Color tealGreen = Color(0xFF13B66B);
+  static const Color lightGreen = Color(0xFFDDF6EB);
+  static const Color grayText = Color(0xFF8B91A1);
+  static const Color transparent = Colors.transparent;
 }

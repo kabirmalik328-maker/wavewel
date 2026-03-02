@@ -28,7 +28,7 @@ class SahhaSamplesService {
         return [];
       }
     } else if (res is List) {
-      arr = res as List<dynamic>;
+      arr = res;
     } else if (res is Map && res['samples'] is List) {
       arr = res['samples'] as List<dynamic>;
     }

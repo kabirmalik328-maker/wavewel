@@ -18,6 +18,7 @@ import '../../../core/utils/app_strings.dart';
 import '../../../core/utils/app_text_styles.dart';
 import '../viewmodel/auth_provider.dart';
 import '../viewmodel/email_verification_provider.dart';
+import '../../../core/utils/last_auth_route_helper.dart';
 import 'widgets/email_icon_widget.dart';
 
 class EmailVerificationScreen extends StatefulWidget {
@@ -234,7 +235,8 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
       if (current != null && current.emailConfirmedAt != null) {
         _pollTimer?.cancel();
         if (!mounted) return;
-        context.push(AppRoutes.home);
+        await LastAuthRouteHelper.clearLastAuthRoute();
+        context.go(AppRoutes.home);
         return;
       }
 

@@ -3,7 +3,6 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
 import 'package:afiawellness/core/utils/app_strings.dart';
 
 class AccountSettingsProvider with ChangeNotifier {
@@ -67,6 +66,7 @@ class AccountSettingsProvider with ChangeNotifier {
       await SupabaseService.upsertProfile(id: user.id, fullName: name, phone: phone, email: user.email);
       _userName = name;
       _userPhone = phone;
+      _loaded = true;
       notifyListeners();
       return true;
     } catch (e) {
@@ -88,6 +88,7 @@ class AccountSettingsProvider with ChangeNotifier {
       await SupabaseService.auth.updateUser(UserAttributes(email: email.trim()));
       await SupabaseService.upsertProfile(id: user.id, email: email.trim());
       _userEmail = email.trim();
+      _loaded = true;
       notifyListeners();
       return true;
     } catch (e) {
@@ -117,6 +118,7 @@ class AccountSettingsProvider with ChangeNotifier {
         weight: weight,
       );
       if (age != null) _age = age;
+      _loaded = true;
       if (weight != null) _weight = weight;
       notifyListeners();
       return true;
@@ -149,7 +151,7 @@ class AccountSettingsProvider with ChangeNotifier {
   
   
   Future<bool> changePassword({required String oldPassword, required String newPassword}) async {
-    var email = _userEmail.trim() ?? '';
+    var email = _userEmail.trim();
     if (email.isEmpty) {
       email = SupabaseService.currentUser?.email?.trim() ?? '';
     }

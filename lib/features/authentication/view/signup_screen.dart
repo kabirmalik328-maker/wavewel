@@ -294,7 +294,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
     final signedIn = await authProvider.waitForSignedInUser();
     if (!mounted) return;
 
-    if (signedIn) {
+      if (signedIn) {
       final session = SupabaseService.auth.currentSession;
       final user    = SupabaseService.currentUser;
       if (user?.email != null && session != null) {
@@ -304,6 +304,9 @@ class _SignUpScreenState extends State<SignUpScreen> {
           refreshToken: session.refreshToken,
         );
       }
+
+      // Clear last auth route so router won't redirect back to signup/signin
+      await LastAuthRouteHelper.clearLastAuthRoute();
 
       if (mounted) context.go(AppRoutes.home);
     } else {
@@ -631,9 +634,10 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
                           
                           if (authProvider.isAuthenticated) {
+                            await LastAuthRouteHelper.clearLastAuthRoute();
                             context.push(AppRoutes.home);
                           } else {
-                            
+                            await LastAuthRouteHelper.clearLastAuthRoute();
                             context.push(AppRoutes.emailVerification);
                           }
                         },

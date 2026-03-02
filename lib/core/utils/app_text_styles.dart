@@ -533,4 +533,40 @@ class AppTextStyles {
     fontWeight: FontWeight.w500,
     color: AppColors.primaryGreen,
   );
+
+  // Additional utility text styles
+  static TextStyle headerMedium = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 18.sp,
+    fontWeight: FontWeight.w700,
+    color: AppColors.textPrimary,
+  );
+
+  static TextStyle headingSmall = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 16.sp,
+    fontWeight: FontWeight.w700,
+    color: AppColors.textPrimary,
+  );
+
+  static TextStyle labelMedium = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 14.sp,
+    fontWeight: FontWeight.w600,
+    color: AppColors.textPrimary,
+  );
+
+  static TextStyle bodyText = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 14.sp,
+    fontWeight: FontWeight.w400,
+    color: AppColors.textPrimary,
+  );
+
+  static TextStyle captionSmall = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 10.sp,
+    fontWeight: FontWeight.w400,
+    color: AppColors.textSecondary,
+  );
 }

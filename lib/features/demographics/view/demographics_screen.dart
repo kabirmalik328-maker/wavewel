@@ -149,7 +149,7 @@ class _DemographicsPageState extends State<DemographicsPage> {
               ),
               const SizedBox(height: 8),
               DropdownButtonFormField<String>(
-                value: _gender,
+                initialValue: _gender,
                 items: const [
                   DropdownMenuItem(value: 'male', child: Text('Male')),
                   DropdownMenuItem(value: 'female', child: Text('Female')),

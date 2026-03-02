@@ -2,10 +2,10 @@ import 'package:afiawellness/core/services/supabase_service.dart';
 import 'package:flutter/material.dart';
 import 'package:sahha_flutter/sahha_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:afiawellness/features/sensors/widgets/sahha_consent_dialog.dart';
 import 'package:afiawellness/core/services/sahha_sensors_service.dart';
 import 'package:afiawellness/core/services/sahha_service.dart';
-import 'package:afiawellness/features/sensors/widgets/sahha_auth_required_dialog.dart';
+import 'package:go_router/go_router.dart';
+import 'package:afiawellness/core/config/app_routes.dart';
 
 class SensorsPage extends StatefulWidget {
   const SensorsPage({super.key});
@@ -157,6 +157,12 @@ class _SensorsPageState extends State<SensorsPage> {
             ElevatedButton(
               onPressed: _openSettings,
               child: const Text('Open App Settings'),
+            ),
+            const SizedBox(height: 16),
+            OutlinedButton.icon(
+              onPressed: () => context.push(AppRoutes.webhooks),
+              icon: const Icon(Icons.webhook),
+              label: const Text('View Webhook Events'),
             ),
           ],
         ),
