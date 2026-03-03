@@ -39,23 +39,24 @@ class StatusCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final TextStyle _titleStyle =
+    final TextStyle resolvedTitleStyle =
         titleStyle ??
         AppTextStyles.statusTitle.copyWith(
           fontSize: 14.sp,
           fontWeight: FontWeight.w600,
           fontFamily: AppTextStyles.fontFamily,
         );
-    final TextStyle _valueStyle =
+
+    final TextStyle resolvedValueStyle =
         valueStyle ??
-        (_titleStyle.copyWith(
+        resolvedTitleStyle.copyWith(
           fontSize: 14.sp,
           fontWeight: FontWeight.w600,
           fontFamily: AppTextStyles.fontFamily,
-        ));
+        );
 
-    final TextStyle _effectiveValueStyle = _valueStyle.copyWith(
-      color: valueStyle?.color ?? _titleStyle.color,
+    final TextStyle effectiveValueStyle = resolvedValueStyle.copyWith(
+      color: resolvedValueStyle.color ?? resolvedTitleStyle.color,
     );
 
     return OrientationBuilder(
@@ -106,7 +107,7 @@ class StatusCard extends StatelessWidget {
                     ),
                     child: Text(
                       title,
-                      style: _titleStyle,
+                      style: resolvedTitleStyle,
                       textAlign: center ? TextAlign.center : TextAlign.start,
                     ),
                   ),
@@ -116,7 +117,7 @@ class StatusCard extends StatelessWidget {
                     ),
                     child: Text(
                       value,
-                      style: _effectiveValueStyle,
+                      style: effectiveValueStyle,
                       textAlign: center ? TextAlign.center : TextAlign.start,
                     ),
                   ),

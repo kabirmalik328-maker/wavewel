@@ -13,7 +13,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-import 'dart:math';
+
 import 'core/services/supabase_service.dart';
 import 'core/config/app_router.dart';
 import 'features/authentication/viewmodel/auth_provider.dart';
@@ -131,6 +131,9 @@ void _ensureSahhaProfileOnSignIn() {
                 SahhaSensor.exercise,
               ]);
               if (kDebugMode) debugPrint('🔔 Sensors re-enabled for existing profile');
+              
+              // Trigger analysis to activate profile and send data to Sahha
+              await SahhaService.triggerAnalyze();
             } catch (e) {
               if (kDebugMode) debugPrint('Sensor enable failed (non-fatal): $e');
             }
@@ -146,8 +149,8 @@ void _ensureSahhaProfileOnSignIn() {
         debugPrint('🔄 Creating new Sahha profile for: ${user.id}');
       }
 
-      // Unique externalId generate karo — use format SampleProfile-<uuid>
-      final externalId = 'SampleProfile-${_uuidV4()}';
+      // Use user's Supabase UUID directly as external ID (clean, unique identifier)
+      final externalId = user.id;
 
       // Sahha API pe register karo
       final tokens = await SahhaService.registerProfile(externalId: externalId);
@@ -179,17 +182,22 @@ void _ensureSahhaProfileOnSignIn() {
         );
         if (kDebugMode) debugPrint('✅ Sahha SDK authenticated');
         
-        // Enable sensors to activate the profile
-        try {
-          final sensorStatus = await SahhaSensorsService.enableSensors([
-            SahhaSensor.sleep,
-            SahhaSensor.steps,
-            SahhaSensor.heart_rate,
-            SahhaSensor.exercise,
-          ]);
-          if (kDebugMode) debugPrint('🔔 Sensors enabled: $sensorStatus');
-        } catch (e) {
-          if (kDebugMode) debugPrint('Sensor enable failed (non-fatal): $e');
+        // Use comprehensive activation flow to enable sensors, analyze, and fetch data
+        if (kDebugMode) debugPrint('🚀 Starting profile activation...');
+        final activationResult = await SahhaService.activateProfileAndSync();
+        
+        if (kDebugMode) {
+          debugPrint('📊 Activation Result:');
+          debugPrint('   Authenticated: ${activationResult['authenticated']}');
+          debugPrint('   Sensors: ${activationResult['sensorsEnabled']}');
+          debugPrint('   Analyzed: ${activationResult['analyzed']}');
+          debugPrint('   Data Fetched: ${activationResult['dataFetched']}');
+          if (activationResult['dataCounts'] != null) {
+            debugPrint('   Data Counts: ${activationResult['dataCounts']}');
+          }
+          if (activationResult['error'] != null) {
+            debugPrint('   ⚠️ Error: ${activationResult['error']}');
+          }
         }
         
       
@@ -249,21 +257,6 @@ void _fetchInitialSahhaData(String externalId) {
       if (kDebugMode) debugPrint('Initial Sahha fetch failed (non-fatal): $e');
     }
   }).catchError((_) {});
-}
-
-String _uuidV4() {
-  final rng = Random.secure();
-  final bytes = List<int>.generate(16, (_) => rng.nextInt(256));
-  bytes[6] = (bytes[6] & 0x0f) | 0x40;
-  bytes[8] = (bytes[8] & 0x3f) | 0x80;
-  String hex(int b) => b.toRadixString(16).padLeft(2, '0');
-  return [
-    bytes.sublist(0, 4).map(hex).join(),
-    bytes.sublist(4, 6).map(hex).join(),
-    bytes.sublist(6, 8).map(hex).join(),
-    bytes.sublist(8, 10).map(hex).join(),
-    bytes.sublist(10).map(hex).join(),
-  ].join('-');
 }
 
 class MyApp extends StatefulWidget {

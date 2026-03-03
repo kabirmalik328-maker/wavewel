@@ -34,8 +34,13 @@ class _AuthCallbackScreenState extends State<AuthCallbackScreen> {
       final uri = GoRouterState.of(context).uri;
 
       if (kDebugMode) {
-        debugPrint('🔗 AuthCallback URI:uri');
+        debugPrint('🔗 AuthCallback URI: $uri');
       }
+      
+      // Check if this is email verification callback
+      final isEmailVerification = uri.queryParameters['type'] == 'signup' ||
+          uri.fragment.contains('type=signup');
+      
       final hasCode = uri.queryParameters.containsKey('code');
       final hasToken =
           uri.queryParameters.containsKey('access_token') ||
@@ -44,9 +49,16 @@ class _AuthCallbackScreenState extends State<AuthCallbackScreen> {
       if (hasCode || hasToken) {
         try {
           await SupabaseService.client.auth.getSessionFromUrl(uri);
+          
+          // For email verification, refresh session to ensure emailConfirmedAt is set
+          if (isEmailVerification) {
+            if (kDebugMode) debugPrint('🔗 Email verification detected, refreshing session...');
+            await Future.delayed(const Duration(milliseconds: 500));
+            await SupabaseService.auth.refreshSession();
+          }
         } catch (e) {
           if (kDebugMode) {
-            debugPrint('🔗 getSessionFromUrl error (ignored):e');
+            debugPrint('🔗 getSessionFromUrl error (ignored): $e');
           }
         }
         await Future.delayed(const Duration(milliseconds: 800));
@@ -84,9 +96,10 @@ class _AuthCallbackScreenState extends State<AuthCallbackScreen> {
           } catch (_) {}
           user = SupabaseService.auth.currentUser;
         } catch (e) {
-          if (kDebugMode) debugPrint('🔗 signInPending failed:e');
+          if (kDebugMode) debugPrint('🔗 signInPending failed: $e');
         }
       }
+      
       if (authProvider.isPasswordRecovery) {
         if (kDebugMode) {
           debugPrint('🔗 Password recovery detected → Update Password screen');
@@ -96,15 +109,25 @@ class _AuthCallbackScreenState extends State<AuthCallbackScreen> {
         return;
       }
 
+      // For email verification, always go to home regardless of verification status
+      // because we just verified the email
+      if (isEmailVerification && user != null) {
+        if (kDebugMode) {
+          debugPrint('🔗 Email verified successfully → HOME (direct)');
+        }
+        context.go(AppRoutes.home);
+        return;
+      }
+
       if (kDebugMode) {
         debugPrint(
-          '🔗 User:{user?.email}, navigating to{user != null ? "HOME" : "SIGNIN"}',
+          '🔗 User: ${user?.email}, navigating to ${user != null ? "HOME" : "SIGNIN"}',
         );
       }
 
       context.go(user != null ? AppRoutes.home : AppRoutes.signin);
     } catch (e) {
-      if (kDebugMode) debugPrint('🔗 AuthCallback error:e');
+      if (kDebugMode) debugPrint('🔗 AuthCallback error: $e');
       if (!mounted) return;
       context.go(AppRoutes.signin);
     }

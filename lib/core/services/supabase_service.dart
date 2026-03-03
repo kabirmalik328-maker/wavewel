@@ -25,24 +25,28 @@ class SupabaseService {
     final u = currentUser;
     if (u == null) return null;
 
-    String? extId;
+    // ✅ ALWAYS use Supabase user ID as external ID (consistent with main.dart)
+    final extId = u.id;
+    
     try {
       final profile = await getProfile();
       final current = profile?['sahha_profile_id']?.toString();
-      if (current != null && current.trim().isNotEmpty) return profile;
-
-      // assign to outer extId variable (do not redeclare)
-      try {
-        final profileWithAfia = await ensureAfiaId();
-        final afia = profileWithAfia?['afia_id']?.toString() ?? profileWithAfia?['local_afia_id']?.toString();
-        if (afia != null && afia.trim().isNotEmpty) {
-          extId = afia;
-        } else {
-          // Use SampleProfile-<uuid4> format to match requested pattern
-          extId = 'SampleProfile-${_uuidV4()}';
+      
+      // If profile already exists with correct ID and tokens, return it
+      if (current == extId) {
+        final token = profile?['sahha_profile_token']?.toString();
+        if (token != null && token.isNotEmpty) {
+          if (kDebugMode) debugPrint('ensureSahhaProfile: already configured with id=$extId');
+          SahhaService.sahhaProfileId = extId;
+          return profile;
         }
-      } catch (_) {
-        extId = 'SampleProfile-${_uuidV4()}';
+      }
+      
+      // If different ID found, log warning (migration scenario)
+      if (current != null && current != extId) {
+        if (kDebugMode) {
+          debugPrint('⚠️ ensureSahhaProfile: Found old sahha_profile_id=$current (migrating to $extId)');
+        }
       }
 
       try {
@@ -197,21 +201,23 @@ class SupabaseService {
       if (kDebugMode) debugPrint('ensureSahhaProfile error: $e');
     }
 
-    // Final fallback: ensure we at least persist a unique sahha_profile_id
+    // Clean up: ensure consistent ID in database
     try {
       final stored = await getProfile();
       final storedId = stored?['sahha_profile_id']?.toString();
-      if ((storedId == null || storedId.trim().isEmpty) && extId != null) {
-        if (kDebugMode) debugPrint('ensureSahhaProfile: final fallback upsert of sahha_profile_id=$extId for user ${u.id}');
+      
+      // If stored ID is different from user.id, update to use consistent ID
+      if (storedId != extId) {
+        if (kDebugMode) debugPrint('ensureSahhaProfile: updating sahha_profile_id to $extId for consistency');
         try {
           await upsertProfile(id: u.id, sahhaProfileId: extId);
+          SahhaService.sahhaProfileId = extId;
         } catch (up) {
-          if (kDebugMode) debugPrint('ensureSahhaProfile: final upsert failed: $up');
+          if (kDebugMode) debugPrint('ensureSahhaProfile: ID update failed: $up');
         }
-        SahhaService.sahhaProfileId = extId;
       }
     } catch (finalErr) {
-      if (kDebugMode) debugPrint('ensureSahhaProfile final fallback error: $finalErr');
+      if (kDebugMode) debugPrint('ensureSahhaProfile final check error: $finalErr');
     }
 
     return await getProfile();
@@ -221,8 +227,10 @@ class SupabaseService {
     await Supabase.initialize(
       url: 'https://riecxbsnasrfsatbuvfb.supabase.co',
       anonKey: 'sb_publishable_tlyOD4UODMIkYXEa36r_jQ_C4421E7i',
-      authOptions: const FlutterAuthClientOptions(
+      authOptions: FlutterAuthClientOptions(
         authFlowType: AuthFlowType.pkce,
+        autoRefreshToken: true,
+        detectSessionInUri: true, // Enable deep link detection for email verification
       ),
       debug: kDebugMode,
     );
@@ -350,8 +358,9 @@ class SupabaseService {
     if (biometricDeviceId != null) {
       row['biometric_device_id'] = biometricDeviceId;
     }
-    if (termsAgreed != null) row['terms_agreed'] = termsAgreed;
-    if (termsAgreedAt != null) row['terms_agreed_at'] = termsAgreedAt;
+    // Skip terms_agreed fields if not in schema to avoid PGRST204 error
+    // if (termsAgreed != null) row['terms_agreed'] = termsAgreed;
+    // if (termsAgreedAt != null) row['terms_agreed_at'] = termsAgreedAt;
     if (sahhaProfileId != null) row['sahha_profile_id'] = sahhaProfileId;
     if (sahhaProfileToken != null) row['sahha_profile_token'] = sahhaProfileToken;
     if (sahhaRefreshToken != null) row['sahha_refresh_token'] = sahhaRefreshToken;
@@ -510,23 +519,5 @@ class SupabaseService {
       if (kDebugMode) debugPrint('ensureAfiaId error: $e');
     }
     return await getProfile();
-  }
-
-  // Simple UUID v4 generator (no external package) using Random.secure().
-  static String _uuidV4() {
-    final rnd = Random.secure();
-    final bytes = List<int>.generate(16, (_) => rnd.nextInt(256));
-    // set version and variant
-    bytes[6] = (bytes[6] & 0x0f) | 0x40; // version 4
-    bytes[8] = (bytes[8] & 0x3f) | 0x80; // variant
-    String toHex(int b) => b.toRadixString(16).padLeft(2, '0');
-    final parts = [
-      bytes.sublist(0, 4).map(toHex).join(),
-      bytes.sublist(4, 6).map(toHex).join(),
-      bytes.sublist(6, 8).map(toHex).join(),
-      bytes.sublist(8, 10).map(toHex).join(),
-      bytes.sublist(10, 16).map(toHex).join(),
-    ];
-    return parts.join('-');
   }
 }

@@ -1,8 +1,10 @@
 import 'dart:async';
 
 import 'package:afiawellness/core/services/supabase_service.dart';
+import 'package:afiawellness/core/services/sahha_service.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
@@ -236,7 +238,39 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
         _pollTimer?.cancel();
         if (!mounted) return;
         await LastAuthRouteHelper.clearLastAuthRoute();
-        context.go(AppRoutes.home);
+        
+        // Navigate directly to home (skip loading screen to avoid redirect loops)
+        if (kDebugMode) {
+          debugPrint('✅ Email verified! Navigating directly to home...');
+        }
+        
+        if (mounted) {
+          context.go(AppRoutes.home);
+        }
+        
+        // Auto-fetch Sahha data in background after navigation
+        Future.delayed(const Duration(milliseconds: 1000), () async {
+          try {
+            final now = DateTime.now();
+            final start = now.subtract(const Duration(days: 7));
+            String fmt(DateTime d) =>
+                '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+            
+            await SahhaService.fetchAndSaveAll(
+              startDate: fmt(start),
+              endDate: fmt(now),
+            );
+            
+            if (kDebugMode) {
+              debugPrint('✅ Auto-fetch completed after email verification');
+            }
+          } catch (e) {
+            if (kDebugMode) {
+              debugPrint('Auto-fetch failed (non-critical): $e');
+            }
+          }
+        });
+        
         return;
       }
 

@@ -225,22 +225,26 @@ CREATE TABLE IF NOT EXISTS sahha_score (
                         '${dt.day.toString().padLeft(2, '0')}';
 
                     try {
+                      // Direct fetch for immediate results
+                      // (Background BigQuery processing happens via webhook queue)
                       await SahhaService.fetchAndSaveAll(
                         startDate: fmt(start),
                         endDate: fmt(end),
                       );
+                      
                       await provider.loadSahhaData();
+                      
                       if (context.mounted) {
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(
-                            content: Text('Health data fetched and loaded ✓'),
+                            content: Text('✓ Health data fetched and loaded'),
                           ),
                         );
                       }
                     } catch (e) {
                       if (!context.mounted) return;
                       final msg = e.toString();
-                      String userMsg = 'Failed to fetch data:msg';
+                      String userMsg = 'Failed to fetch data: $msg';
                       if (msg.contains('401') ||
                           msg.contains('Token expired')) {
                         userMsg =

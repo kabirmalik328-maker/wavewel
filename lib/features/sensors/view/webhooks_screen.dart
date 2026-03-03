@@ -4,7 +4,6 @@ import 'package:provider/provider.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:afiawellness/core/utils/app_colors.dart';
 import 'package:afiawellness/core/utils/app_text_styles.dart';
-import 'package:afiawellness/core/utils/app_strings.dart';
 import 'package:afiawellness/features/sensors/viewmodel/webhook_provider.dart';
 import 'package:afiawellness/core/services/supabase_service.dart';
 

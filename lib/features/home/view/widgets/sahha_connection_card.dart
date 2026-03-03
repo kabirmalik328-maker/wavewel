@@ -20,6 +20,7 @@ class _SahhaConnectionCardState extends State<SahhaConnectionCard> {
   bool _isConnected = false;
   String? _profileId;
   bool _reconnecting = false;
+  bool _retryingActivation = false;
 
   @override
   void initState() {
@@ -140,6 +141,43 @@ class _SahhaConnectionCardState extends State<SahhaConnectionCard> {
     } finally {
       if (mounted) {
         setState(() => _reconnecting = false);
+      }
+    }
+  }
+
+  Future<void> _retryActivation() async {
+    if (!mounted) return;
+    setState(() => _retryingActivation = true);
+
+    try {
+      final success = await SahhaService.retryActivation();
+      
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(success 
+              ? 'Activation triggered! Check Sahha Dashboard in 5-10 minutes'
+              : 'Activation failed. Ensure sensors are enabled and app has collected data.'),
+            backgroundColor: success ? AppColors.primaryGreen : AppColors.attentionOrange,
+            duration: const Duration(seconds: 4),
+          ),
+        );
+      }
+
+      // Refresh connection status
+      await _checkConnection();
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Retry failed: $e'),
+            backgroundColor: AppColors.error,
+          ),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _retryingActivation = false);
       }
     }
   }
@@ -270,6 +308,44 @@ class _SahhaConnectionCardState extends State<SahhaConnectionCard> {
               'Profile ID: ${_profileId!.substring(0, _profileId!.length > 20 ? 20 : _profileId!.length)}...',
               style: AppTextStyles.bodySmall.copyWith(
                 color: AppColors.textSecondary,
+                fontSize: 10.sp,
+              ),
+            ),
+            SizedBox(height: 8.h),
+            // Retry Activation button for profiles that might be inactive
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton.icon(
+                onPressed: _retryingActivation ? null : _retryActivation,
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: AppColors.primaryGreen,
+                  side: BorderSide(color: AppColors.primaryGreen, width: 1.5),
+                  padding: EdgeInsets.symmetric(vertical: 10.h),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12.r),
+                  ),
+                ),
+                icon: _retryingActivation
+                    ? SizedBox(
+                        width: 14.w,
+                        height: 14.h,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          valueColor: AlwaysStoppedAnimation<Color>(
+                            AppColors.primaryGreen,
+                          ),
+                        ),
+                      )
+                    : Icon(Icons.refresh, size: 16.sp),
+                label: Text(
+                  'Activate Profile',
+                  style: AppTextStyles.bodySmall.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.primaryGreen,
+                  ),
+                ),
+              ),
+            ),
                 fontSize: 10.sp,
               ),
             ),

@@ -21,9 +21,7 @@ import 'dart:convert';
 import 'package:afiawellness/features/notifications/view/notification_screen.dart';
 import 'package:afiawellness/features/notifications/viewmodel/notification_provider.dart';
 import 'package:afiawellness/features/home/viewmodel/relatives_provider.dart';
-import 'package:afiawellness/core/models/notification_item.dart';
 import 'package:afiawellness/core/utils/app_strings.dart';
-import 'package:afiawellness/core/utils/app_icons.dart';
 import 'package:afiawellness/core/utils/app_colors.dart';
 import 'package:afiawellness/features/home/view/home_screen.dart';
 import 'package:afiawellness/features/profile/view/profile_screen.dart';
@@ -427,7 +425,7 @@ class _RelativesScreenState extends State<RelativesScreen> {
                   } else if (i == 0) {
                     Navigator.of(ctx).pushReplacement(
                       MaterialPageRoute(
-                        builder: (_) => const ProfileScreen(),
+                        builder: (_) =>  ProfileScreen(),
                       ),
                     );
                   } else if (i == 2) {

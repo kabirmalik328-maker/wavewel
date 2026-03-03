@@ -482,8 +482,7 @@ class AuthProvider extends ChangeNotifier {
             id: response.user!.id,
             fullName: fullName,
             email: email.trim(),
-            termsAgreed: true,
-            termsAgreedAt: DateTime.now().toIso8601String(),
+            // Removed termsAgreed fields - not in database schema
           );
         } catch (_) {}
 
