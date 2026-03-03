@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../core/utils/app_colors.dart';
 import '../../../../core/utils/app_text_styles.dart';
@@ -344,9 +345,6 @@ class _SahhaConnectionCardState extends State<SahhaConnectionCard> {
                     color: AppColors.primaryGreen,
                   ),
                 ),
-              ),
-            ),
-                fontSize: 10.sp,
               ),
             ),
           ],
