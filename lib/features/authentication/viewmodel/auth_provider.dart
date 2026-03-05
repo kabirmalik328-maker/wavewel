@@ -65,11 +65,11 @@ class AuthProvider extends ChangeNotifier {
       final event = data.event;
 
       if (kDebugMode) {
-        debugPrint('Auth event:event, user=${session?.user.email}');
+        debugPrint('Auth event: $event, user=${session?.user.email}');
         if (session != null) {
-          debugPrint('  accessToken length:{session.accessToken.length}');
+          debugPrint('  accessToken length: ${session.accessToken.length}');
           debugPrint(
-            '  refreshToken length:${session.refreshToken?.length ?? 'null'}',
+            '  refreshToken length: ${session.refreshToken?.length ?? 'null'}',
           );
         }
       }
@@ -147,18 +147,18 @@ class AuthProvider extends ChangeNotifier {
           !_isJwtToken(rt)) {
         await _secureStorage.write(key: _savedRefreshTokenKey, value: rt);
         if (kDebugMode) {
-          debugPrint('✅ Saved email refreshToken, length:{rt.length}');
+          debugPrint('✅ Saved email refreshToken, length: ${rt.length}');
         }
       } else {
         await _secureStorage.write(key: _savedRefreshTokenKey, value: at);
         if (kDebugMode) {
           debugPrint(
-            '✅ Saved OAuth accessToken (${provider.name}), length:{at.length}',
+            '✅ Saved OAuth accessToken (${provider.name}), length: ${at.length}',
           );
         }
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('Error saving session tokens:e');
+      if (kDebugMode) debugPrint('Error saving session tokens: $e');
     }
   }
 
@@ -200,7 +200,7 @@ class AuthProvider extends ChangeNotifier {
     final stored = await _secureStorage.read(key: _savedRefreshTokenKey);
     if (stored != null && stored.length >= 20) {
       if (kDebugMode) {
-        debugPrint('✅ Using stored token, length:{stored.length}');
+        debugPrint('✅ Using stored token, length: ${stored.length}');
       }
       return stored;
     }
@@ -221,7 +221,7 @@ class AuthProvider extends ChangeNotifier {
         }
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('Force refresh failed:e');
+      if (kDebugMode) debugPrint('Force refresh failed: $e');
     }
 
     if (kDebugMode) debugPrint('❌ getBiometricToken failed');
@@ -234,14 +234,14 @@ class AuthProvider extends ChangeNotifier {
 
       final storedToken = await _secureStorage.read(key: _savedRefreshTokenKey);
       final storedAccess = await _secureStorage.read(key: _savedAccessTokenKey);
-      final email = await _secureStorage.read(key: _savedEmailKey);
+      final storedEmail = await _secureStorage.read(key: _savedEmailKey);
       final providerString = await _secureStorage.read(key: _savedProviderKey);
 
       if (kDebugMode) {
-        debugPrint('Stored email:email');
-        debugPrint('Stored provider:providerString');
-        debugPrint('Stored RT len:${storedToken?.length ?? 'null'}');
-        debugPrint('Stored AT len:${storedAccess?.length ?? 'null'}');
+        debugPrint('Stored email: $storedEmail');
+        debugPrint('Stored provider: $providerString');
+        debugPrint('Stored RT len: ${storedToken?.length ?? 'null'}');
+        debugPrint('Stored AT len: ${storedAccess?.length ?? 'null'}');
       }
 
       if (storedToken == null || storedToken.trim().length < 20) {
@@ -277,7 +277,7 @@ class AuthProvider extends ChangeNotifier {
 
       return await _restoreWithRefreshToken(token);
     } catch (e) {
-      if (kDebugMode) debugPrint('restoreSessionFromBiometric error:e');
+      if (kDebugMode) debugPrint('restoreSessionFromBiometric error: $e');
       return false;
     }
   }
@@ -290,7 +290,7 @@ class AuthProvider extends ChangeNotifier {
 
       final user = SupabaseService.currentUser;
       if (user != null) {
-        if (kDebugMode) debugPrint('✅ Restored session for{user.email}');
+        if (kDebugMode) debugPrint('✅ Restored session for ${user.email}');
         _user = user;
         final newSession = SupabaseService.auth.currentSession;
         if (newSession != null) await _saveSessionTokens(newSession);
@@ -298,7 +298,7 @@ class AuthProvider extends ChangeNotifier {
         return true;
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('refreshToken restore failed:e');
+      if (kDebugMode) debugPrint('refreshToken restore failed: $e');
     }
     return false;
   }
@@ -317,7 +317,7 @@ class AuthProvider extends ChangeNotifier {
       final user = SupabaseService.currentUser;
       if (user != null) {
         if (kDebugMode) {
-          debugPrint('✅ Restored OAuth session for{user.email}');
+          debugPrint('✅ Restored OAuth session for ${user.email}');
         }
         _user = user;
         final newSession = SupabaseService.auth.currentSession;
@@ -326,7 +326,7 @@ class AuthProvider extends ChangeNotifier {
         return true;
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('JWT setSession failed (likely expired):e');
+      if (kDebugMode) debugPrint('JWT setSession failed (likely expired): $e');
     }
 
     if (kDebugMode) {

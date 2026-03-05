@@ -30,11 +30,20 @@ class HomeProvider extends ChangeNotifier {
     await loadSahhaData();
     await loadFamilyMembers();
   }
+  bool _initialized = false;
+
   Future<void> initialize() async {
+    // Cancel any previous subscription before creating a new one so repeated
+    // calls to initialize() (e.g. from widget rebuilds) don't stack up.
+    try {
+      await _sahhaSavedSub?.cancel();
+    } catch (_) {}
     _sahhaSavedSub = SahhaService.onDataSaved.listen((_) async {
       await loadSahhaData();
     });
 
+    if (_initialized) return; // don't re-run _init on subsequent calls
+    _initialized = true;
     await _init();
   }
 
@@ -140,9 +149,9 @@ class HomeProvider extends ChangeNotifier {
           .order('fetched_at', ascending: false)
           .limit(5);
 
-      debugPrint('Scores found:{scores.length}');
+      debugPrint('Scores found: ${scores.length}');
       if (scores.isNotEmpty) {
-        debugPrint('Latest score row:{scores.first}');
+        debugPrint('Latest score row: ${scores.first}');
       }
 
       final biomarkers = await SupabaseService.client
@@ -152,9 +161,9 @@ class HomeProvider extends ChangeNotifier {
           .order('observed_at', ascending: false)
           .limit(5);
 
-      debugPrint('Biomarkers found:{biomarkers.length}');
+      debugPrint('Biomarkers found: ${biomarkers.length}');
       if (biomarkers.isNotEmpty) {
-        debugPrint('Latest biomarker:{biomarkers.first}');
+        debugPrint('Latest biomarker: ${biomarkers.first}');
       }
 
       debugPrint('=== END DEBUG ===');
@@ -328,7 +337,7 @@ class HomeProvider extends ChangeNotifier {
 
       final Map<String, Map<String, dynamic>> latestByType = {};
       if (biomarkerRows.isNotEmpty) {
-        if (kDebugMode) debugPrint('Biomarker rows count:{biomarkerRows.length}');
+        if (kDebugMode) debugPrint('Biomarker rows count: ${biomarkerRows.length}');
         for (final r in biomarkerRows) {
           final type = r['biomarker_type']?.toString();
           if (type == null) continue;
@@ -405,7 +414,7 @@ class HomeProvider extends ChangeNotifier {
         }
 
         if (unmatchedMetricIndexes.isNotEmpty) {
-          if (kDebugMode) debugPrint('Fallback mapping: attempting substring matches for{unmatchedMetricIndexes.length} metrics');
+          if (kDebugMode) debugPrint('Fallback mapping: attempting substring matches for ${unmatchedMetricIndexes.length} metrics');
           for (final idx in unmatchedMetricIndexes) {
             final metric = _activityMetrics[idx];
             final key = (metric.iconType ?? '').toLowerCase();
@@ -441,7 +450,7 @@ class HomeProvider extends ChangeNotifier {
                     unit: metric.unit,
                     iconType: metric.iconType,
                   );
-                  if (kDebugMode) debugPrint('Fallback mapped biomarker "$chosenType" ->{metric.label} =formatted');
+                  if (kDebugMode) debugPrint('Fallback mapped biomarker "$chosenType" -> ${metric.label} = $formatted');
                 }
               }
             }

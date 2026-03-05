@@ -3,6 +3,15 @@ import 'dart:io' show Platform;
 import 'package:sahha_flutter/sahha_flutter.dart';
 
 class SahhaSensorsService {
+  // Temporary mitigation: Sleep sensor is excluded because some devices throw
+  // NoSuchMethodError inside SleepDataWorker (Health Connect API mismatch).
+  // Steps/heart_rate/exercise continue working normally.
+  static const List<SahhaSensor> trackedSensors = <SahhaSensor>[
+    SahhaSensor.steps,
+    SahhaSensor.heart_rate,
+    SahhaSensor.exercise,
+  ];
+
   /// Get sensor status for the requested sensors.
   /// Example: await SahhaSensorsService.getSensorStatus([SahhaSensor.steps, SahhaSensor.sleep]);
   static Future<SahhaSensorStatus> getSensorStatus(List<SahhaSensor> sensors) async {
@@ -14,6 +23,53 @@ class SahhaSensorsService {
   static Future<SahhaSensorStatus> enableSensors(List<SahhaSensor> sensors) async {
     final status = await SahhaFlutter.enableSensors(sensors);
     return status;
+  }
+
+  /// Returns per-sensor status map so callers can see exactly which sensor is blocked.
+  static Future<Map<SahhaSensor, SahhaSensorStatus>> getIndividualStatuses(
+    List<SahhaSensor> sensors,
+  ) async {
+    final map = <SahhaSensor, SahhaSensorStatus>{};
+    for (final sensor in sensors) {
+      try {
+        final status = await getSensorStatus(<SahhaSensor>[sensor]);
+        map[sensor] = status;
+      } catch (_) {
+        map[sensor] = SahhaSensorStatus.unavailable;
+      }
+    }
+    return map;
+  }
+
+  static bool hasAnyEnabled(Map<SahhaSensor, SahhaSensorStatus> statusMap) {
+    return statusMap.values.any((s) => s == SahhaSensorStatus.enabled);
+  }
+
+  static String sensorName(SahhaSensor sensor) {
+    switch (sensor) {
+      case SahhaSensor.sleep:
+        return 'sleep';
+      case SahhaSensor.steps:
+        return 'steps';
+      case SahhaSensor.heart_rate:
+        return 'heart_rate';
+      case SahhaSensor.exercise:
+        return 'exercise';
+      case SahhaSensor.gender:
+        return 'gender';
+      case SahhaSensor.date_of_birth:
+        return 'date_of_birth';
+      case SahhaSensor.device_lock:
+        return 'device_lock';
+      default:
+        return sensor.name;
+    }
+  }
+
+  static String statusesForLog(Map<SahhaSensor, SahhaSensorStatus> statusMap) {
+    return statusMap.entries
+        .map((e) => '${sensorName(e.key)}=${e.value.name}')
+        .join(', ');
   }
 
   /// Open the application settings page.

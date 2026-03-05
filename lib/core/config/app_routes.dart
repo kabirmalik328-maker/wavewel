@@ -29,4 +29,5 @@ class AppRoutes {
   static const biomarkers = '/biomarkers';
   static const scores = '/scores';
   static const webhooks = '/webhooks';
+  static const sahhaProfileDemo = '/sahha-profile-demo';
 }

@@ -516,7 +516,7 @@ class SahhaService {
               'clientSecret': sahhaClientSecret,
             }),
           )
-          .timeout(const Duration(seconds: 20));
+          .timeout(const Duration(seconds: 10));
 
       if (res.statusCode == 200) {
         final body = json.decode(res.body) as Map<String, dynamic>;
@@ -527,7 +527,14 @@ class SahhaService {
           return true;
         }
       }
-      if (kDebugMode) debugPrint('❌ Token refresh failed: ${res.body}');
+      if (kDebugMode) {
+        debugPrint('❌ Token refresh failed: status=${res.statusCode} body=${res.body}');
+      }
+      return false;
+    } on TimeoutException {
+      if (kDebugMode) {
+        debugPrint('⚠️ Token refresh timeout (10s) - continuing with existing token');
+      }
       return false;
     } catch (e) {
       if (kDebugMode) debugPrint('Token refresh error: $e');

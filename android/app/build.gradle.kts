@@ -58,6 +58,10 @@ dependencies {
     // Required to support Java 8+ library APIs on older Android toolchains
     // flutter_local_notifications requires desugar_jdk_libs >= 1.2.2
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:1.2.2")
+    
+    // Do not force Health Connect client version here.
+    // Sahha SDK brings a compatible transitive version; overriding it can cause
+    // runtime NoSuchMethodError on some devices (SleepSessionRecord.Builder).
 }
 
 flutter {

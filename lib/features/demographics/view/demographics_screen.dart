@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:afiawellness/features/demographics/model/demographic_model.dart';
 import 'package:afiawellness/features/demographics/services/sahha_demographic_service.dart';
 
@@ -87,12 +88,44 @@ class _DemographicsPageState extends State<DemographicsPage> {
 
     setState(() => _saving = true);
     try {
-      await SahhaDemographicService.postDemographic(demographic);
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Demographic saved')));
+      final success = await SahhaDemographicService.postDemographic(demographic);
+      if (!mounted) return;
+      
+      if (success) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('✅ Demographic saved successfully'),
+            backgroundColor: Colors.green,
+          ),
+        );
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('❌ Failed to save demographic'),
+            backgroundColor: Colors.orange,
+          ),
+        );
+      }
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Save failed:e')));
+      if (!mounted) return;
+      
+      // Show detailed error message
+      final errorMsg = e.toString().replaceFirst('Exception: ', '').replaceFirst('ArgumentError: ', '');
+      
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('❌ Error: $errorMsg'),
+          backgroundColor: Colors.red,
+          duration: const Duration(seconds: 5),
+        ),
+      );
+      
+      // Also log to console
+      debugPrint('❌ Demographic save error: $e');
     } finally {
-      setState(() => _saving = false);
+      if (mounted) {
+        setState(() => _saving = false);
+      }
     }
   }
 
@@ -100,7 +133,13 @@ class _DemographicsPageState extends State<DemographicsPage> {
     try {
       final d = await SahhaDemographicService.getDemographic();
       if (d == null) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('No demographic found')));
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('⚠️ No demographic data found'),
+            backgroundColor: Colors.orange,
+          ),
+        );
         return;
       }
 
@@ -119,8 +158,28 @@ class _DemographicsPageState extends State<DemographicsPage> {
         _localeController.text = d.locale ?? '';
         _livingArrangementController.text = d.livingArrangement ?? '';
       });
+      
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('✅ Demographic data loaded'),
+          backgroundColor: Colors.green,
+        ),
+      );
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Load failed:e')));
+      if (!mounted) return;
+      
+      final errorMsg = e.toString().replaceFirst('Exception: ', '').replaceFirst('ArgumentError: ', '');
+      
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('❌ Load failed: $errorMsg'),
+          backgroundColor: Colors.red,
+          duration: const Duration(seconds: 5),
+        ),
+      );
+      
+      debugPrint('❌ Demographic load error: $e');
     }
   }
 

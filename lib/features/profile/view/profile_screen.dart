@@ -180,7 +180,10 @@ class ProfileScreen extends StatelessWidget {
                               final profile = snap.data;
                               final afiaId = profile?['afia_id']?.toString() ?? '#-';
                               final sahhaId = profile?['sahha_profile_id']?.toString();
-                              final name = profile?['full_name']?.toString() ?? userName;
+                              // Use settingsProvider name when available, just like ProfileHeader
+                              final name = (settingsProvider.loaded && settingsProvider.userName.trim().isNotEmpty)
+                                  ? settingsProvider.userName
+                                  : (profile?['full_name']?.toString() ?? userName);
                               final created = profile?['created_at']?.toString();
                               String memberSince = 'Unknown';
                               if (created != null) {

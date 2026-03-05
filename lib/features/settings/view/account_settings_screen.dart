@@ -113,13 +113,25 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
   }
 
   void _initControllersIfNeeded(AccountSettingsProvider provider) {
-    if (_controllersInitialized) return;
-    _nameController.text = provider.userName;
-    _phoneController.text = provider.userPhone;
-    _emailController.text = provider.userEmail;
-    _ageController.text = provider.age ?? '';
-    _weightController.text = provider.weight ?? '';
-    _controllersInitialized = true;
+    if (!_controllersInitialized) {
+      _controllersInitialized = true;
+    }
+    // Always sync controllers with provider state
+    if (_nameController.text != provider.userName) {
+      _nameController.text = provider.userName;
+    }
+    if (_phoneController.text != provider.userPhone) {
+      _phoneController.text = provider.userPhone;
+    }
+    if (_emailController.text != provider.userEmail) {
+      _emailController.text = provider.userEmail;
+    }
+    if (_ageController.text != (provider.age ?? '')) {
+      _ageController.text = provider.age ?? '';
+    }
+    if (_weightController.text != (provider.weight ?? '')) {
+      _weightController.text = provider.weight ?? '';
+    }
   }
 
   @override

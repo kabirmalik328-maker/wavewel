@@ -1,8 +1,8 @@
+import 'dart:async';
+
 import 'package:afiawellness/core/components/app_page_transitions.dart';
 import 'package:afiawellness/core/services/sahha_service.dart';
 import 'package:afiawellness/core/services/sahha_sensors_service.dart';
-import 'package:afiawellness/features/demographics/model/demographic_model.dart';
-import 'package:afiawellness/features/demographics/services/sahha_demographic_service.dart';
 // import 'package:afiawellness/core/models/demographic.dart';
 // Firebase removed: imports deleted
 import 'package:afiawellness/core/services/session_refresh_service.dart';
@@ -47,11 +47,12 @@ void main() async {
   }
 
   // ── Sahha account token app start pe refresh karo ──
-  try {
-    await SahhaService.refreshAccountToken();
-  } catch (e) {
-    if (kDebugMode) debugPrint('Initial token refresh failed: $e');
-  }
+  unawaited(
+    SahhaService.refreshAccountToken().catchError((e) {
+      if (kDebugMode) debugPrint('Initial token refresh failed: $e');
+      return false;
+    }),
+  );
 
   SupabaseService.auth.onAuthStateChange.listen((authState) {
     if (authState.session != null) {
@@ -124,16 +125,23 @@ void _ensureSahhaProfileOnSignIn() {
             
             // Enable sensors for existing profiles too
             try {
-              await SahhaSensorsService.enableSensors([
-                SahhaSensor.sleep,
-                SahhaSensor.steps   ,
-                SahhaSensor.heart_rate,
-                SahhaSensor.exercise,
-              ]);
-              if (kDebugMode) debugPrint('🔔 Sensors re-enabled for existing profile');
-              
-              // Trigger analysis to activate profile and send data to Sahha
-              await SahhaService.triggerAnalyze();
+              final combinedStatus = await SahhaSensorsService.enableSensors(
+                SahhaSensorsService.trackedSensors,
+              );
+              final perSensor = await SahhaSensorsService.getIndividualStatuses(
+                SahhaSensorsService.trackedSensors,
+              );
+              if (kDebugMode) {
+                debugPrint('Sensors re-enabled for existing profile: $combinedStatus');
+                debugPrint('Per-sensor status: ${SahhaSensorsService.statusesForLog(perSensor)}');
+              }
+
+              // Trigger analysis when at least one sensor is enabled.
+              if (SahhaSensorsService.hasAnyEnabled(perSensor)) {
+                await SahhaService.triggerAnalyze();
+              } else if (kDebugMode) {
+                debugPrint('No enabled sensors yet; skip analyze until permissions are granted.');
+              }
             } catch (e) {
               if (kDebugMode) debugPrint('Sensor enable failed (non-fatal): $e');
             }
@@ -181,44 +189,30 @@ void _ensureSahhaProfileOnSignIn() {
           refreshToken: refreshToken ?? '',
         );
         if (kDebugMode) debugPrint('✅ Sahha SDK authenticated');
-        
-        // Use comprehensive activation flow to enable sensors, analyze, and fetch data
-        if (kDebugMode) debugPrint('🚀 Starting profile activation...');
-        final activationResult = await SahhaService.activateProfileAndSync();
-        
-        if (kDebugMode) {
-          debugPrint('📊 Activation Result:');
-          debugPrint('   Authenticated: ${activationResult['authenticated']}');
-          debugPrint('   Sensors: ${activationResult['sensorsEnabled']}');
-          debugPrint('   Analyzed: ${activationResult['analyzed']}');
-          debugPrint('   Data Fetched: ${activationResult['dataFetched']}');
-          if (activationResult['dataCounts'] != null) {
-            debugPrint('   Data Counts: ${activationResult['dataCounts']}');
-          }
-          if (activationResult['error'] != null) {
-            debugPrint('   ⚠️ Error: ${activationResult['error']}');
-          }
-        }
-        
-      
+
+        // Enable sensors — shows Android permission dialog in-app.
+        // Do NOT call openAppSettings here; it backgrounds the app and
+        // spuriously fires the resume lifecycle handler.
         try {
-          final demographic = Demographic(
-            age: 25,
-            gender: 'male',
-            country: 'US',
+          final sensorStatus = await SahhaSensorsService.enableSensors(
+            SahhaSensorsService.trackedSensors,
           );
-          await SahhaDemographicService.postDemographic(demographic);
-          if (kDebugMode) debugPrint('📊 Demographics posted to activate profile');
-          
-          
-          try {
-            await SahhaSensorsService.openAppSettings();
-            if (kDebugMode) debugPrint('📱 Sensor permissions requested');
-          } catch (e) {
-            if (kDebugMode) debugPrint('Permission dialog failed (non-fatal): $e');
+          final perSensor = await SahhaSensorsService.getIndividualStatuses(
+            SahhaSensorsService.trackedSensors,
+          );
+          if (kDebugMode) {
+            debugPrint('Sensors requested (combined): $sensorStatus');
+            debugPrint('Per-sensor status: ${SahhaSensorsService.statusesForLog(perSensor)}');
           }
         } catch (e) {
-          if (kDebugMode) debugPrint('Demographics post failed (non-fatal): $e');
+          if (kDebugMode) debugPrint('Sensor enable warning (non-fatal): $e');
+        }
+
+        // Trigger analysis so Sahha starts processing any collected data
+        try {
+          await SahhaService.triggerAnalyze();
+        } catch (e) {
+          if (kDebugMode) debugPrint('triggerAnalyze warning (non-fatal): $e');
         }
       } catch (e) {
         if (kDebugMode) debugPrint('SDK auth failed (non-fatal): $e');
@@ -266,10 +260,14 @@ class MyApp extends StatefulWidget {
   State<MyApp> createState() => _MyAppState();
 }
 
-class _MyAppState extends State<MyApp> {
+class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
+  bool _sensorCheckInProgress = false;
+  BuildContext? _providerContext;
+
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     try {
       SahhaFlutter.configure(
             environment: SahhaEnvironment.sandbox,
@@ -285,6 +283,134 @@ class _MyAppState extends State<MyApp> {
           );
     } catch (e) {
       if (kDebugMode) debugPrint('Sahha configure failed: $e');
+    }
+  }
+
+  @override
+  void dispose() {
+    try {
+      WidgetsBinding.instance.removeObserver(this);
+    } catch (_) {}
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    super.didChangeAppLifecycleState(state);
+    if (state == AppLifecycleState.resumed) {
+      // When user returns from app settings (after granting permissions),
+      // attempt to fetch Sahha data and refresh webhook events so the
+      // home screen shows newly-available device data.
+      if (_sensorCheckInProgress) return;
+      _sensorCheckInProgress = true;
+      Future(() async {
+        try {
+          final user = SupabaseService.client.auth.currentUser;
+          if (user == null) return;
+
+          // Check sensor status; if enabled, trigger analyze + fetch
+          try {
+            final status = await SahhaSensorsService.checkSensorStatus(
+              SahhaSensorsService.trackedSensors,
+            );
+            final perSensor = await SahhaSensorsService.getIndividualStatuses(
+              SahhaSensorsService.trackedSensors,
+            );
+            final hasAnyEnabled = SahhaSensorsService.hasAnyEnabled(perSensor);
+
+            if (kDebugMode) {
+              debugPrint('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+              debugPrint('📱 PERMISSION DEBUG: App Resumed');
+              debugPrint('🔍 Sensor Status (combined): $status');
+              debugPrint('🔍 Sensor Status (per sensor): ${SahhaSensorsService.statusesForLog(perSensor)}');
+              debugPrint('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+            }
+
+            if (hasAnyEnabled) {
+              try {
+                if (kDebugMode) debugPrint('🎯 Triggering analyze...');
+                final analyzed = await SahhaService.triggerAnalyze();
+                if (kDebugMode) {
+                  if (analyzed) {
+                    debugPrint('✅ Analyze triggered');
+                  } else {
+                    debugPrint('⚠️ Analyze not triggered (profile may still need more sensor data)');
+                  }
+                }
+              } catch (e) {
+                if (kDebugMode) debugPrint('⚠️ Analyze failed: $e');
+              }
+
+              try {
+                final end = DateTime.now();
+                final start = end.subtract(const Duration(days: 6));
+                String fmt(DateTime dt) =>
+                    '${dt.year.toString().padLeft(4, '0')}-'
+                    '${dt.month.toString().padLeft(2, '0')}-'
+                    '${dt.day.toString().padLeft(2, '0')}';
+
+                if (kDebugMode) debugPrint('🔄 Fetching Sahha data: ${fmt(start)} → ${fmt(end)}');
+                final counts = await SahhaService.fetchAndSaveAll(
+                  startDate: fmt(start),
+                  endDate: fmt(end),
+                );
+                if (kDebugMode) {
+                  debugPrint('✅ Fetch complete:');
+                  debugPrint('   📊 Scores: ${counts['score'] ?? 0}');
+                  debugPrint('   🧬 Biomarkers: ${counts['biomarker'] ?? 0}');
+                  debugPrint('   📈 Trends: ${counts['trend'] ?? 0}');
+                  debugPrint('   🔄 Comparisons: ${counts['comparison'] ?? 0}');
+                  debugPrint('   🎯 Archetypes: ${counts['archetype'] ?? 0}');
+                }
+              } catch (e) {
+                if (kDebugMode) debugPrint('⚠️ Fetch failed: $e');
+              }
+            } else {
+              if (kDebugMode) {
+                debugPrint('⏸️ Sensors NOT enabled yet - combined status: $status');
+              }
+            }
+          } catch (e) {
+            if (kDebugMode) debugPrint('⚠️ Sensor check on resume failed: $e');
+          }
+
+          // Refresh webhook events and home data
+          if (_providerContext != null && _providerContext!.mounted) {
+            try {
+              final webhookProv = Provider.of<WebhookProvider>(_providerContext!, listen: false);
+              if (kDebugMode) debugPrint('🔄 Fetching webhook events...');
+              await webhookProv.fetchWebhookEvents(user.id);
+              if (kDebugMode) {
+                debugPrint('📨 Webhook events loaded:');
+                debugPrint('   Scores: ${webhookProv.scoreEvents.length}');
+                debugPrint('   Biomarkers: ${webhookProv.biomarkerEvents.length}');
+                debugPrint('   Archetypes: ${webhookProv.archetypeEvents.length}');
+                debugPrint('   DataLogs: ${webhookProv.dataLogEvents.length}');
+              }
+            } catch (e) {
+              if (kDebugMode) debugPrint('⚠️ Webhook fetch failed: $e');
+            }
+
+            try {
+              final homeProv = Provider.of<HomeProvider>(_providerContext!, listen: false);
+              if (kDebugMode) debugPrint('🔄 Refreshing home screen data...');
+              await homeProv.refreshData();
+              if (kDebugMode) {
+                debugPrint('✅ Home data refreshed:');
+                debugPrint('   Health Score: ${homeProv.healthScore}');
+                debugPrint('   Metrics: ${homeProv.activityMetrics.length}');
+                debugPrint('   Family: ${homeProv.familyMembers.length}');
+              }
+            } catch (e) {
+              if (kDebugMode) debugPrint('⚠️ Home refresh failed: $e');
+            }
+          }
+        } catch (e) {
+          if (kDebugMode) debugPrint('App resumed handler failed: $e');
+        } finally {
+          _sensorCheckInProgress = false;
+        }
+      });
     }
   }
 
@@ -312,6 +438,9 @@ class _MyAppState extends State<MyApp> {
           ],
           child: Builder(
             builder: (ctx) {
+              // Save builder context for lifecycle observer to access providers
+              _providerContext = ctx;
+              
               WidgetsBinding.instance.addPostFrameCallback((_) {
                 try {
                   final homeProv = Provider.of<HomeProvider>(

@@ -39,14 +39,22 @@ class SahhaDemographicService {
     final err = validateDemographic(demographic);
     if (err != null) throw ArgumentError(err);
 
+    // Check authentication status first
+    try {
+      final isAuth = await SahhaFlutter.isAuthenticated();
+      if (!isAuth) {
+        throw Exception('Sahha is not authenticated. Please authenticate first.');
+      }
+    } catch (authErr) {
+      throw Exception('Authentication check failed: $authErr');
+    }
+
     final payload = demographic.toJson();
 
     try {
       final res = await SahhaFlutter.postDemographic(payload);
-
-      return res;
       if (res is String) return res.toString().toLowerCase() == 'true';
-      return true;
+      return res == true;
     } catch (e) {
       rethrow;
     }

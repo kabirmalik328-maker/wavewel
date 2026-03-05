@@ -121,11 +121,17 @@ class DemographicsProvider with ChangeNotifier {
       );
 
       final success = await SahhaDemographicService.postDemographic(demographic);
-      if (kDebugMode) debugPrint('Demographic saved: $success');
+      if (kDebugMode) {
+        if (success) {
+          debugPrint('✅ Demographic saved successfully');
+        } else {
+          debugPrint('⚠️ Demographic save returned false');
+        }
+      }
       return success == true;
     } catch (e) {
-      if (kDebugMode) debugPrint('Error saving demographic: $e');
-      return false;
+      if (kDebugMode) debugPrint('❌ Error saving demographic: $e');
+      rethrow; // Re-throw so UI can catch and display the error
     } finally {
       _saving = false;
       notifyListeners();
@@ -136,7 +142,7 @@ class DemographicsProvider with ChangeNotifier {
     try {
       final demographic = await SahhaDemographicService.getDemographic();
       if (demographic == null) {
-        if (kDebugMode) debugPrint('No demographic found');
+        if (kDebugMode) debugPrint('⚠️ No demographic data found');
         return false;
       }
 
@@ -155,11 +161,11 @@ class DemographicsProvider with ChangeNotifier {
       _birthDate = demographic.birthDate ?? '';
 
       notifyListeners();
-      if (kDebugMode) debugPrint('Demographic loaded successfully');
+      if (kDebugMode) debugPrint('✅ Demographic loaded successfully');
       return true;
     } catch (e) {
-      if (kDebugMode) debugPrint('Error loading demographic: $e');
-      return false;
+      if (kDebugMode) debugPrint('❌ Error loading demographic: $e');
+      rethrow; // Re-throw so UI can catch the error
     }
   }
 

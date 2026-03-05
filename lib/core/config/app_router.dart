@@ -26,6 +26,7 @@ import 'package:afiawellness/features/sensors/view/stats_screen.dart';
 import 'package:afiawellness/features/sensors/view/biomarkers_screen.dart';
 import 'package:afiawellness/features/sensors/view/scores_screen.dart';
 import 'package:afiawellness/features/sensors/view/webhooks_screen.dart';
+import 'package:afiawellness/features/authentication/view/sahha_profile_demo_screen.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
@@ -206,6 +207,10 @@ class AppRouter {
       GoRoute(
         path: AppRoutes.demographics,
         builder: (context, state) => const DemographicsPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.sahhaProfileDemo,
+        builder: (context, state) => const SahhaProfileDemoScreen(),
       ),
     ],
 
