@@ -14,6 +14,7 @@ class AppStrings {
   static const String openEmailApp = 'open_email_app';
   static const String Wearables = 'Wearables';
   static const String AfiaStore = 'Afia Store';
+  static const String linkNewWearable = 'link_new_wearable';
   
   // Onboarding
   static const String skip = 'skip';
@@ -348,10 +349,51 @@ static const String menu = 'menu';
   static const String child = 'child';
   static const String other = 'other';
   static const String requestSent = 'request_sent';
+  static const String failedToSendRequest = 'failed_to_send_request';
   static const String failedToDisconnect = 'failed_to_disconnect';
+  static const String healthIdCopied = 'health_id_copied';
+  static const String noChangesToSave = 'no_changes_to_save';
+  static const String provideNameOrPhone = 'provide_name_or_phone';
+  static const String enterCurrentAndNewPassword = 'enter_current_and_new_password';
+  static const String accountDeletedSignedOut = 'account_deleted_signed_out';
   static const String afiaIdCopied = 'afia_id_copied';
   static const String profileUpdated = 'profile_updated';
   static const String preferencesSaved = 'preferences_saved';
   static const String sqlCopied = 'sql_copied';
+
+  // Sensors (advanced)
+  static const String selectAtLeastOneSensor = 'select_at_least_one_sensor';
+  static const String chooseSensorsToEnable = 'choose_sensors_to_enable';
+  static const String sahhaAuthRequiredEnableSensors = 'sahha_auth_required_enable_sensors';
+  static const String enableFailed = 'enable_failed';
+  static const String openSettingsFailed = 'open_settings_failed';
+  static const String lastStatus = 'last_status';
+  static const String checkStatus = 'check_status';
+  static const String enableSensors = 'enable_sensors';
+  static const String openAppSettings = 'open_app_settings';
+  static const String viewWebhookEvents = 'view_webhook_events';
+  static const String selectCategoryAndType = 'select_category_and_type';
+  static const String categoriesSelect = 'categories_select';
+  static const String typesSelect = 'types_select';
+  static const String getBiomarkers = 'get_biomarkers';
+  static const String noBiomarkers = 'no_biomarkers';
+  static const String selectScoreType = 'select_score_type';
+  static const String selectScoreTypes = 'select_score_types';
+  static const String getScores = 'get_scores';
+  static const String noScores = 'no_scores';
+  static const String stats = 'stats';
+  static const String getStats = 'get_stats';
+  static const String noStats = 'no_stats';
+
+  // Samples
+  static const String samples = 'samples';
+  static const String sensor = 'sensor';
+  static const String start = 'start';
+  static const String end = 'end';
+  static const String pick = 'pick';
+  static const String getSamples = 'get_samples';
+  static const String noSamples = 'no_samples';
+  static const String startBeforeEnd = 'start_before_end';
+  static const String fetchFailed = 'fetch_failed';
 
 }

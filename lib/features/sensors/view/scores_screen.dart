@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:sahha_flutter/sahha_flutter.dart';
 import 'package:afiawellness/core/services/sahha_scores_service.dart';
 import 'package:afiawellness/features/sensors/model/sahha_score_model.dart';
+import 'package:easy_localization/easy_localization.dart';
 import '../../../core/utils/app_colors.dart';
+import '../../../core/utils/app_strings.dart';
 
 class ScoresPage extends StatefulWidget {
   const ScoresPage({super.key});
@@ -34,11 +36,15 @@ class _ScoresPageState extends State<ScoresPage> {
 
   Future<void> _fetch() async {
     if (_chosenTypes.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Select at least one score type')));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(AppStrings.selectScoreType.tr())));
       return;
     }
     if (_start.isAfter(_end)) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Start must be before end')));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(AppStrings.startBeforeEnd.tr())));
       return;
     }
 
@@ -50,7 +56,9 @@ class _ScoresPageState extends State<ScoresPage> {
       final res = await SahhaScoresService.getScores(_chosenTypes, _start, _end);
       setState(() => _scores = res);
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Fetch failed: $e')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('${AppStrings.fetchFailed.tr()}: $e')),
+      );
     } finally {
       setState(() => _loading = false);
     }
@@ -60,14 +68,14 @@ class _ScoresPageState extends State<ScoresPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.backgroundColor,
-      appBar: AppBar(title: const Text('Scores')),
+      appBar: AppBar(title: Text(AppStrings.scores.tr())),
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(16.0),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-            const Text('Select score types:'),
+            Text(AppStrings.selectScoreTypes.tr()),
             SizedBox(
               height: 120,
               child: ListView(
@@ -76,19 +84,19 @@ class _ScoresPageState extends State<ScoresPage> {
             ),
             Row(children: [
               Expanded(child: Text("Start: ${_start.toIso8601String().split('T').first}")),
-              TextButton(onPressed: _pickStart, child: const Text('Pick')),
+              TextButton(onPressed: _pickStart, child: Text(AppStrings.pick.tr())),
             ]),
             Row(children: [
               Expanded(child: Text("End: ${_end.toIso8601String().split('T').first}")),
-              TextButton(onPressed: _pickEnd, child: const Text('Pick')),
+              TextButton(onPressed: _pickEnd, child: Text(AppStrings.pick.tr())),
             ]),
             const SizedBox(height: 12),
-            ElevatedButton(onPressed: _loading ? null : _fetch, child: const Text('Get Scores')),
+            ElevatedButton(onPressed: _loading ? null : _fetch, child: Text(AppStrings.getScores.tr())),
             const SizedBox(height: 12),
             if (_loading) const Center(child: CircularProgressIndicator()),
             Expanded(
               child: _scores.isEmpty
-                  ? const Center(child: Text('No scores'))
+                  ? Center(child: Text(AppStrings.noScores.tr()))
                   : ListView.builder(
                       itemCount: _scores.length,
                       itemBuilder: (ctx, i) {

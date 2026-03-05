@@ -210,7 +210,7 @@ CREATE TABLE IF NOT EXISTS sahha_score (
                   onPressed: () async {
                     if (SupabaseService.currentUser == null) {
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Please sign in first.')),
+                        SnackBar(content: Text(AppStrings.pleaseSignInFirst.tr())),
                       );
                       return;
                     }
@@ -307,7 +307,11 @@ CREATE TABLE IF NOT EXISTS sahha_score (
           return;
         }
       } catch (e) {
-        if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Health setup failed:e')));
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('${AppStrings.healthSetupFailed.tr()}: $e')),
+          );
+        }
       }
     } catch (_) {
     }

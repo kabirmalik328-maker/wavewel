@@ -110,7 +110,7 @@ class _SignInScreenState extends State<SignInScreen> {
         return;
       }
       final provider = await authProvider.getSavedProviderType();
-      if (kDebugMode) debugPrint('JWT expired, re-auth via{provider.name}');
+      if (kDebugMode) debugPrint('JWT expired, re-auth via ${provider.name}');
 
       if (provider == AuthProviderType.google) {
         _showSnack('Re-authenticating with Google…', Colors.blue, seconds: 3);
@@ -126,8 +126,8 @@ class _SignInScreenState extends State<SignInScreen> {
         );
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('Biometric error:e');
-      _showSnack('Error:{e.toString()}', Colors.red);
+      if (kDebugMode) debugPrint('Biometric error: $e');
+      _showSnack('${AppStrings.errorOccurred.tr()}: ${e.toString()}', Colors.red);
     } finally {
       if (mounted) bioProvider.setLoading(false);
     }

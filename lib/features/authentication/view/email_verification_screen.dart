@@ -283,7 +283,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
         );
       }
     } catch (e) {
-      debugPrint('EmailVerification _checkVerification error:e');
+      debugPrint('EmailVerification _checkVerification error: $e');
       if (forceSnackIfNotVerified && mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(

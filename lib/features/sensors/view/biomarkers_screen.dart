@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:sahha_flutter/sahha_flutter.dart';
 import 'package:afiawellness/core/services/sahha_biomarkers_service.dart';
 import 'package:afiawellness/features/sensors/model/sahha_biomarker_model.dart';
+import 'package:easy_localization/easy_localization.dart';
 import '../../../core/utils/app_colors.dart';
+import '../../../core/utils/app_strings.dart';
 
 class BiomarkersPage extends StatefulWidget {
   const BiomarkersPage({super.key});
@@ -41,11 +43,15 @@ class _BiomarkersPageState extends State<BiomarkersPage> {
 
   Future<void> _fetch() async {
     if (_chosenCategories.isEmpty || _chosenTypes.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Select at least one category and one type')));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(AppStrings.selectCategoryAndType.tr())));
       return;
     }
     if (_start.isAfter(_end)) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Start must be before end')));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(AppStrings.startBeforeEnd.tr())));
       return;
     }
 
@@ -57,7 +63,9 @@ class _BiomarkersPageState extends State<BiomarkersPage> {
       final res = await SahhaBiomarkersService.getBiomarkers(categories: _chosenCategories, types: _chosenTypes, start: _start, end: _end);
       setState(() => _biomarkers = res);
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Fetch failed: $e')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('${AppStrings.fetchFailed.tr()}: $e')),
+      );
     } finally {
       setState(() => _loading = false);
     }
@@ -67,14 +75,14 @@ class _BiomarkersPageState extends State<BiomarkersPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.backgroundColor,
-      appBar: AppBar(title: const Text('Biomarkers')),
+      appBar: AppBar(title: Text(AppStrings.biomarkers.tr())),
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(16.0),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-            const Text('Categories (select one or more):'),
+            Text(AppStrings.categoriesSelect.tr()),
             SizedBox(
               height: 80,
               child: ListView(
@@ -92,7 +100,7 @@ class _BiomarkersPageState extends State<BiomarkersPage> {
               ),
             ),
             const SizedBox(height: 12),
-            const Text('Types (select one or more):'),
+            Text(AppStrings.typesSelect.tr()),
             SizedBox(
               height: 120,
               child: ListView(
@@ -101,19 +109,19 @@ class _BiomarkersPageState extends State<BiomarkersPage> {
             ),
             Row(children: [
               Expanded(child: Text("Start: ${_start.toIso8601String().split('T').first}")),
-              TextButton(onPressed: _pickStart, child: const Text('Pick')),
+              TextButton(onPressed: _pickStart, child: Text(AppStrings.pick.tr())),
             ]),
             Row(children: [
               Expanded(child: Text("End: ${_end.toIso8601String().split('T').first}")),
-              TextButton(onPressed: _pickEnd, child: const Text('Pick')),
+              TextButton(onPressed: _pickEnd, child: Text(AppStrings.pick.tr())),
             ]),
             const SizedBox(height: 12),
-            ElevatedButton(onPressed: _loading ? null : _fetch, child: const Text('Get Biomarkers')),
+            ElevatedButton(onPressed: _loading ? null : _fetch, child: Text(AppStrings.getBiomarkers.tr())),
             const SizedBox(height: 12),
             if (_loading) const Center(child: CircularProgressIndicator()),
             Expanded(
               child: _biomarkers.isEmpty
-                  ? const Center(child: Text('No biomarkers'))
+                  ? Center(child: Text(AppStrings.noBiomarkers.tr()))
                   : ListView.builder(
                       itemCount: _biomarkers.length,
                       itemBuilder: (ctx, i) {

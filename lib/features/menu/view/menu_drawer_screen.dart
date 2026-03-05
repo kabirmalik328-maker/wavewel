@@ -100,7 +100,7 @@ class MenuDrawer extends StatelessWidget {
                           await Clipboard.setData(ClipboardData(text: (afiaId ?? localAfia)!));
                           if (ctx.mounted) {
                             ScaffoldMessenger.of(ctx).showSnackBar(
-                              const SnackBar(content: Text('Afia ID copied to clipboard')),
+                              SnackBar(content: Text(AppStrings.afiaIdCopied.tr())),
                             );
                           }
                         },
@@ -321,7 +321,7 @@ class MenuDrawer extends StatelessWidget {
         return;
       }
 
-      if (kDebugMode) debugPrint('✅ Got token, length:{token.length}');
+      if (kDebugMode) debugPrint('✅ Got token, length: ${token.length}');
 
       
       final currentSession = SupabaseService.auth.currentSession;
@@ -340,7 +340,7 @@ class MenuDrawer extends StatelessWidget {
       if (kDebugMode) {
         await bioProvider.debugPrintStored();
         final valid = await bioProvider.validateStoredCredentials();
-        debugPrint('Stored credentials valid:valid');
+        debugPrint('Stored credentials valid: $valid');
       }
 
       if (!context.mounted) return;
@@ -359,10 +359,10 @@ class MenuDrawer extends StatelessWidget {
 
       _showSnack(context, 'Biometric login enabled successfully ✅', AppColors.success);
     } catch (e) {
-      if (kDebugMode) debugPrint('Error enabling biometric:e');
+      if (kDebugMode) debugPrint('Error enabling biometric: $e');
       safePop();
       if (context.mounted) {
-        _showSnack(context, 'Error:{e.toString()}', AppColors.error);
+        _showSnack(context, '${AppStrings.errorOccurred.tr()}: ${e.toString()}', AppColors.error);
       }
     } finally {
       if (context.mounted) bioProvider.setLoading(false);

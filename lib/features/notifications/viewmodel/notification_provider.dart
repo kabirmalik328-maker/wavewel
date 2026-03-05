@@ -71,7 +71,7 @@ class NotificationProvider with ChangeNotifier {
       final prefs = await SharedPreferences.getInstance();
       _playSound = prefs.getBool('notification_sound') ?? true;
     } catch (e) {
-      if (kDebugMode) debugPrint('Failed to load notification preferences:e');
+      if (kDebugMode) debugPrint('Failed to load notification preferences: $e');
     }
     try {
       await _loadRemoteNotifications();
@@ -89,7 +89,7 @@ class NotificationProvider with ChangeNotifier {
         });
       } catch (_) {}
     } catch (e) {
-      if (kDebugMode) debugPrint('Remote notification load failed:e');
+      if (kDebugMode) debugPrint('Remote notification load failed: $e');
     }
   }
 
@@ -240,7 +240,7 @@ class NotificationProvider with ChangeNotifier {
               }
             } catch (e) {
               if (kDebugMode) {
-                debugPrint('Failed to fetch requester profile:e');
+                debugPrint('Failed to fetch requester profile: $e');
               }
             }
           }
@@ -296,13 +296,13 @@ class NotificationProvider with ChangeNotifier {
         }
             } catch (e) {
         if (kDebugMode) {
-          debugPrint('Failed to load pending user_agreements:e');
+          debugPrint('Failed to load pending user_agreements: $e');
         }
       }
 
       notifyListeners();
     } catch (e) {
-      if (kDebugMode) debugPrint('Error loading remote notifications:e');
+      if (kDebugMode) debugPrint('Error loading remote notifications: $e');
     }
   }
   Future<void> refreshNotifications() async {
@@ -334,7 +334,7 @@ class NotificationProvider with ChangeNotifier {
             await _loadRemoteNotifications();
           } catch (e) {
             if (kDebugMode) {
-              debugPrint('Notification subscription callback error:e');
+              debugPrint('Notification subscription callback error: $e');
             }
           }
         },
@@ -358,7 +358,7 @@ class NotificationProvider with ChangeNotifier {
             await _loadRemoteNotifications();
           } catch (e) {
             if (kDebugMode) {
-              debugPrint('Agreements subscription callback error:e');
+              debugPrint('Agreements subscription callback error: $e');
             }
           }
         },
@@ -366,7 +366,7 @@ class NotificationProvider with ChangeNotifier {
       _agreementsChannel!.subscribe();
     } catch (e) {
       if (kDebugMode) {
-        debugPrint('Notification realtime subscription failed:e');
+        debugPrint('Notification realtime subscription failed: $e');
       }
       _notifChannel = null;
       _agreementsChannel = null;
@@ -422,7 +422,7 @@ class NotificationProvider with ChangeNotifier {
         playSound: _playSound,
       );
     } catch (e) {
-      if (kDebugMode) debugPrint('Local notification show failed:e');
+      if (kDebugMode) debugPrint('Local notification show failed: $e');
     }
 
     try {
@@ -593,7 +593,7 @@ class NotificationProvider with ChangeNotifier {
             requesterProfile = Map<String, dynamic>.from(rp);
           }
         } catch (e) {
-          if (kDebugMode) debugPrint('Failed to fetch requester profile:e');
+          if (kDebugMode) debugPrint('Failed to fetch requester profile: $e');
         }
 
         final requesterName = requesterProfile != null
@@ -664,7 +664,7 @@ class NotificationProvider with ChangeNotifier {
           }
         } catch (e) {
           if (kDebugMode) {
-            debugPrint('Failed to insert/update family_members:e');
+            debugPrint('Failed to insert/update family_members: $e');
           }
         }
         try {
@@ -719,7 +719,7 @@ class NotificationProvider with ChangeNotifier {
               }).select();
             }
           } catch (e) {
-            if (kDebugMode) debugPrint('Failed to insert/update requester family_members:e');
+            if (kDebugMode) debugPrint('Failed to insert/update requester family_members: $e');
           }
                 } catch (_) {}
       } catch (outer) {
@@ -770,7 +770,7 @@ class NotificationProvider with ChangeNotifier {
         payload: {'requestId': requestId.toString() ?? notif.id},
       );
     } catch (e) {
-      if (kDebugMode) debugPrint('Local notification (accept) failed:e');
+      if (kDebugMode) debugPrint('Local notification (accept) failed: $e');
     }
 
     try {
@@ -834,3 +834,4 @@ class NotificationProvider with ChangeNotifier {
     }
   }
 }
+

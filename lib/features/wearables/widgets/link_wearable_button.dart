@@ -1,4 +1,6 @@
 import 'package:afiawellness/core/utils/app_colors.dart';
+import 'package:afiawellness/core/utils/app_strings.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'wearables_consent_dialog.dart';
 
@@ -39,20 +41,20 @@ class LinkWearableButton extends StatelessWidget {
                   
                   
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Device connected (simulated)!')),
+                    SnackBar(content: Text(AppStrings.deviceConnected.tr())),
                   );
                 },
               );
             }
           },
-          child: const Row(
+          child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(Icons.add, color: AppColors.white),
-              SizedBox(width: 8),
+              const Icon(Icons.add, color: AppColors.white),
+              const SizedBox(width: 8),
               Text(
-                'Link New Wearable',
-                style: TextStyle(color: AppColors.white, fontWeight: FontWeight.w600, fontSize: 16),
+                AppStrings.linkNewWearable.tr(),
+                style: const TextStyle(color: AppColors.white, fontWeight: FontWeight.w600, fontSize: 16),
               ),
             ],
           ),

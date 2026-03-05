@@ -102,7 +102,7 @@ class BiometricProvider extends ChangeNotifier {
         debugPrint('BIOMETRIC: saved to DB enabled=$value deviceId=$deviceId');
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('BIOMETRIC: Failed to save preference to DB:e');
+      if (kDebugMode) debugPrint('BIOMETRIC: Failed to save preference to DB: $e');
     }
   }
 

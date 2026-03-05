@@ -119,7 +119,7 @@ class HomeProvider extends ChangeNotifier {
       final missing = await SahhaService.checkSahhaTablesExist();
       _setMissingSahhaTables(missing);
     } catch (e) {
-      if (kDebugMode) debugPrint('checkSahhaTables error:e');
+      if (kDebugMode) debugPrint('checkSahhaTables error: $e');
     }
   }
 
@@ -168,7 +168,7 @@ class HomeProvider extends ChangeNotifier {
 
       debugPrint('=== END DEBUG ===');
     } catch (e) {
-      debugPrint('Debug error:e');
+      debugPrint('Debug error: $e');
     }
   }
 
@@ -207,7 +207,7 @@ class HomeProvider extends ChangeNotifier {
             return m.copyWith(avatarUrl: publicUrl);
           }
         } catch (e) {
-          if (kDebugMode) debugPrint('Avatar resolve failed forav:e');
+          if (kDebugMode) debugPrint('Avatar resolve failed forav: $e');
         }
 
         return m;
@@ -235,7 +235,7 @@ class HomeProvider extends ChangeNotifier {
       setFamilyMembers(resolvedMembers);
     } catch (e, st) {
       if (kDebugMode) {
-        debugPrint('Failed to load family members:e');
+        debugPrint('Failed to load family members: $e');
         debugPrintStack(stackTrace: st);
       }
     }
@@ -460,7 +460,7 @@ class HomeProvider extends ChangeNotifier {
       _incrementDataVersion();
       if (kDebugMode) debugPrint('Sahha data loaded successfully ✓');
     } catch (e) {
-      if (kDebugMode) debugPrint('Failed to load Sahha data:e');
+      if (kDebugMode) debugPrint('Failed to load Sahha data: $e');
     } finally {
       setFetchingSahha(false);
     }

@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:sahha_flutter/sahha_flutter.dart';
 import 'package:afiawellness/core/services/sahha_samples_service.dart';
 import 'package:afiawellness/features/sensors/model/sahha_sample_model.dart';
+import 'package:easy_localization/easy_localization.dart';
 import '../../../core/utils/app_colors.dart';
+import '../../../core/utils/app_strings.dart';
 
 class SamplesPage extends StatefulWidget {
   const SamplesPage({super.key});
@@ -46,7 +48,9 @@ class _SamplesPageState extends State<SamplesPage> {
 
   Future<void> _fetch() async {
     if (_start.isAfter(_end)) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Start must be before end')));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(AppStrings.startBeforeEnd.tr())));
       return;
     }
     setState(() {
@@ -57,7 +61,9 @@ class _SamplesPageState extends State<SamplesPage> {
       final res = await SahhaSamplesService.getSamples(_sensor, _start, _end);
       setState(() => _samples = res);
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Fetch failed:e')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('${AppStrings.fetchFailed.tr()}: $e')),
+      );
     } finally {
       setState(() => _loading = false);
     }
@@ -67,7 +73,7 @@ class _SamplesPageState extends State<SamplesPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.backgroundColor,
-      appBar: AppBar(title: const Text('Samples')),
+      appBar: AppBar(title: Text(AppStrings.samples.tr())),
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(16.0),
@@ -78,31 +84,31 @@ class _SamplesPageState extends State<SamplesPage> {
               initialValue: _sensor,
               items: SahhaSensor.values.map((s) => DropdownMenuItem(value: s, child: Text(s.name))).toList(),
               onChanged: (v) => setState(() => _sensor = v ?? _sensor),
-              decoration: const InputDecoration(labelText: 'Sensor'),
+              decoration: InputDecoration(labelText: AppStrings.sensor.tr()),
             ),
             const SizedBox(height: 12),
             Row(children: [
-              Expanded(child: Text('Start:{_start.toIso8601String()}')),
-              TextButton(onPressed: _pickStart, child: const Text('Pick')),
+              Expanded(child: Text('${AppStrings.start.tr()}: ${_start.toIso8601String()}')),
+              TextButton(onPressed: _pickStart, child: Text(AppStrings.pick.tr())),
             ]),
             Row(children: [
-              Expanded(child: Text('End:{_end.toIso8601String()}')),
-              TextButton(onPressed: _pickEnd, child: const Text('Pick')),
+              Expanded(child: Text('${AppStrings.end.tr()}: ${_end.toIso8601String()}')),
+              TextButton(onPressed: _pickEnd, child: Text(AppStrings.pick.tr())),
             ]),
             const SizedBox(height: 12),
-            ElevatedButton(onPressed: _loading ? null : _fetch, child: const Text('Get Samples')),
+            ElevatedButton(onPressed: _loading ? null : _fetch, child: Text(AppStrings.getSamples.tr())),
             const SizedBox(height: 12),
             if (_loading) const Center(child: CircularProgressIndicator()),
             Expanded(
               child: _samples.isEmpty
-                  ? const Center(child: Text('No samples'))
+                  ? Center(child: Text(AppStrings.noSamples.tr()))
                   : ListView.builder(
                       itemCount: _samples.length,
                       itemBuilder: (ctx, i) {
                         final s = _samples[i];
                         return ListTile(
-                          title: Text('${s.type} —{s.value}{s.unit}'),
-                          subtitle: Text('${s.startDateTime.toIso8601String()} →{s.endDateTime.toIso8601String()}\n${s.source}'),
+                          title: Text('${s.type} - ${s.value}${s.unit}'),
+                          subtitle: Text('${s.startDateTime.toIso8601String()} -> ${s.endDateTime.toIso8601String()}\n${s.source}'),
                         );
                       },
                     ),
@@ -114,3 +120,4 @@ class _SamplesPageState extends State<SamplesPage> {
     );
   }
 }
+

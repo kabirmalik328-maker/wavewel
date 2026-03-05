@@ -397,12 +397,12 @@ class AuthProvider extends ChangeNotifier {
           }
         }
       } catch (e) {
-        if (kDebugMode) debugPrint('Afia ID generation/assignment failed:e');
+        if (kDebugMode) debugPrint('Afia ID generation/assignment failed: $e');
       }
     } catch (e) {
       if (kDebugMode) {
         debugPrint(
-          'Failed initial upsert profile (preserving existing ids):e',
+          'Failed initial upsert profile (preserving existing ids): $e',
         );
       }
     }
@@ -421,7 +421,7 @@ class AuthProvider extends ChangeNotifier {
         'updated_at': DateTime.now().toIso8601String(),
       }, onConflict: 'id');
     } catch (e) {
-      if (kDebugMode) debugPrint('Failed to upsert profile:e');
+      if (kDebugMode) debugPrint('Failed to upsert profile: $e');
       rethrow;
     }
   }
@@ -438,7 +438,7 @@ class AuthProvider extends ChangeNotifier {
         }
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('Session sync failed:e');
+      if (kDebugMode) debugPrint('Session sync failed: $e');
     }
     notifyListeners();
   }
@@ -452,7 +452,7 @@ class AuthProvider extends ChangeNotifier {
       notifyListeners();
       return _user != null;
     } catch (e) {
-      if (kDebugMode) debugPrint('Session refresh failed:e');
+      if (kDebugMode) debugPrint('Session refresh failed: $e');
       return false;
     }
   }

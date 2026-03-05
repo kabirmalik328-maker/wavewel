@@ -75,7 +75,7 @@ class RelativesProvider extends ChangeNotifier {
             if (resolved != null && resolved.isNotEmpty) m['avatar_url'] = resolved;
           }
         } catch (e) {
-          if (kDebugMode) debugPrint('Avatar resolve failed:e');
+          if (kDebugMode) debugPrint('Avatar resolve failed: $e');
         }
       }));
 
@@ -96,7 +96,7 @@ class RelativesProvider extends ChangeNotifier {
           }
         }
       } catch (e) {
-        if (kDebugMode) debugPrint('Failed to merge pending relatives:e');
+        if (kDebugMode) debugPrint('Failed to merge pending relatives: $e');
       }
 
 
@@ -155,7 +155,7 @@ class RelativesProvider extends ChangeNotifier {
         }
         _setMembers(cleaned);
       } catch (e) {
-        if (kDebugMode) debugPrint('Failed to clean temp rows:e');
+        if (kDebugMode) debugPrint('Failed to clean temp rows: $e');
         _setMembers(list);
       }
 
@@ -169,7 +169,7 @@ class RelativesProvider extends ChangeNotifier {
       } catch (_) {}
         } catch (e, st) {
       if (kDebugMode) {
-        debugPrint('Load error:e');
+        debugPrint('Load error: $e');
         debugPrintStack(stackTrace: st);
       }
     } finally {
@@ -193,7 +193,7 @@ class RelativesProvider extends ChangeNotifier {
       final encoded = jsonEncode(pending);
       await prefs.setString(key, encoded);
     } catch (e) {
-      if (kDebugMode) debugPrint('Failed to persist pending relatives:e');
+      if (kDebugMode) debugPrint('Failed to persist pending relatives: $e');
     }
   }
 
@@ -220,7 +220,7 @@ class RelativesProvider extends ChangeNotifier {
       );
       _channel!.subscribe();
     } catch (e) {
-      if (kDebugMode) debugPrint('Realtime subscription failed:e');
+      if (kDebugMode) debugPrint('Realtime subscription failed: $e');
       _channel = null;
     }
   }
@@ -238,3 +238,4 @@ class RelativesProvider extends ChangeNotifier {
     super.dispose();
   }
 }
+

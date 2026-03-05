@@ -83,7 +83,7 @@ class _NotificationScreenState extends State<NotificationScreen> with TickerProv
       );
       _agreementsChannel!.subscribe();
     } catch (e) {
-      if (kDebugMode) debugPrint('NotificationScreen realtime subscribe failed:e');
+      if (kDebugMode) debugPrint('NotificationScreen realtime subscribe failed: $e');
     }
   }
 
@@ -423,3 +423,4 @@ Widget _buildNotificationItem(
     ),
   );
 }
+

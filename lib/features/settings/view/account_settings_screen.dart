@@ -188,11 +188,11 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
                                   final effectiveName = newName.isEmpty ? settingsProvider.userName : newName;
                                   final effectivePhone = newPhone.isEmpty ? settingsProvider.userPhone : newPhone;
                                   if (effectiveName == settingsProvider.userName && effectivePhone == settingsProvider.userPhone) {
-                                    if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('No changes to save')));
+                                    if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppStrings.noChangesToSave.tr())));
                                     return;
                                   }
                                   if ((effectiveName).isEmpty && (effectivePhone).isEmpty) {
-                                    if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Please provide a name or phone')));
+                                    if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppStrings.provideNameOrPhone.tr())));
                                     return;
                                   }
 
@@ -200,7 +200,7 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
                                     name: effectiveName,
                                     phone: effectivePhone,
                                   );
-                                  if (ok && context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Profile updated'), backgroundColor: AppColors.primaryGreen));
+                                  if (ok && context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppStrings.profileUpdated.tr()), backgroundColor: AppColors.primaryGreen));
                                 },
                         ),
                       ],
@@ -244,7 +244,7 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
                                   final effectiveWeight = newWeight.isEmpty ? settingsProvider.weight : newWeight;
 
                                   if (effectiveAge == settingsProvider.age && effectiveWeight == settingsProvider.weight) {
-                                    if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('No changes to save')));
+                                    if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppStrings.noChangesToSave.tr())));
                                     return;
                                   }
 
@@ -252,7 +252,7 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
                                     age: effectiveAge,
                                     weight: effectiveWeight,
                                   );
-                                  if (ok && context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Preferences saved'), backgroundColor: AppColors.primaryGreen));
+                                  if (ok && context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppStrings.preferencesSaved.tr()), backgroundColor: AppColors.primaryGreen));
                                 },
                         ),
                       ],
@@ -284,7 +284,7 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
                                   final confirm = _confirmPassController.text.trim();
 
                                   if (newPass.isEmpty || oldPass.isEmpty) {
-                                    if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Please enter your current and new password')));
+                                    if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppStrings.enterCurrentAndNewPassword.tr())));
                                     return;
                                   }
 
@@ -400,7 +400,7 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
                                 await auth.signOut();
                               } catch (_) {}
                               if (context.mounted) {
-                                ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Account deleted / signed out')));
+                                ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppStrings.accountDeletedSignedOut.tr())));
                                 context.go(AppRoutes.signin);
                               }
                             } else {

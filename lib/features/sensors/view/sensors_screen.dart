@@ -6,6 +6,8 @@ import 'package:afiawellness/core/services/sahha_sensors_service.dart';
 import 'package:afiawellness/core/services/sahha_service.dart';
 import 'package:go_router/go_router.dart';
 import 'package:afiawellness/core/config/app_routes.dart';
+import 'package:afiawellness/core/utils/app_strings.dart';
+import 'package:easy_localization/easy_localization.dart';
 
 class SensorsPage extends StatefulWidget {
   const SensorsPage({super.key});
@@ -32,7 +34,7 @@ class _SensorsPageState extends State<SensorsPage> {
   Future<void> _checkStatus() async {
     if (_chosenSensors.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Select at least one sensor')),
+        SnackBar(content: Text(AppStrings.selectAtLeastOneSensor.tr())),
       );
       return;
     }
@@ -43,7 +45,9 @@ class _SensorsPageState extends State<SensorsPage> {
     } catch (e) {
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text('Error:e')));
+      ).showSnackBar(
+        SnackBar(content: Text('${AppStrings.errorOccurred.tr()}: $e')),
+      );
     } finally {
       setState(() => _loading = false);
     }
@@ -52,7 +56,7 @@ class _SensorsPageState extends State<SensorsPage> {
   Future<void> _enable() async {
     if (_chosenSensors.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Select at least one sensor')),
+        SnackBar(content: Text(AppStrings.selectAtLeastOneSensor.tr())),
       );
       return;
     }
@@ -76,9 +80,9 @@ class _SensorsPageState extends State<SensorsPage> {
       final isAuthNow = await SahhaService.isAuthenticated();
       if (!isAuthNow) {
         if (context.mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-            content: Text('Sahha authentication required — please sign in from Profile to enable sensors.'),
-          ));
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(AppStrings.sahhaAuthRequiredEnableSensors.tr())),
+          );
         }
         return;
       }
@@ -88,7 +92,9 @@ class _SensorsPageState extends State<SensorsPage> {
     } catch (e) {
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text('Enable failed:e')));
+      ).showSnackBar(
+        SnackBar(content: Text('${AppStrings.enableFailed.tr()}: $e')),
+      );
     } finally {
       setState(() => _loading = false);
     }
@@ -100,20 +106,22 @@ class _SensorsPageState extends State<SensorsPage> {
     } catch (e) {
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text('Open settings failed:e')));
+      ).showSnackBar(
+        SnackBar(content: Text('${AppStrings.openSettingsFailed.tr()}: $e')),
+      );
     }
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Sensors')),
+      appBar: AppBar(title: Text(AppStrings.sensors.tr())),
       body: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Text('Choose sensors to request / enable:'),
+            Text(AppStrings.chooseSensorsToEnable.tr()),
             const SizedBox(height: 12),
             Expanded(
               child: ListView(
@@ -127,7 +135,7 @@ class _SensorsPageState extends State<SensorsPage> {
               ),
             ),
             if (_lastStatus != null) ...[
-              Text('Last status:{_lastStatus!.name}'),
+              Text('${AppStrings.lastStatus.tr()}: ${_lastStatus!.name}'),
               const SizedBox(height: 8),
             ],
             Row(
@@ -141,14 +149,14 @@ class _SensorsPageState extends State<SensorsPage> {
                             width: 16,
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
-                        : const Text('Check Status'),
+                        : Text(AppStrings.checkStatus.tr()),
                   ),
                 ),
                 const SizedBox(width: 8),
                 Expanded(
                   child: ElevatedButton(
                     onPressed: _loading ? null : _enable,
-                    child: const Text('Enable Sensors'),
+                    child: Text(AppStrings.enableSensors.tr()),
                   ),
                 ),
               ],
@@ -156,13 +164,13 @@ class _SensorsPageState extends State<SensorsPage> {
             const SizedBox(height: 8),
             ElevatedButton(
               onPressed: _openSettings,
-              child: const Text('Open App Settings'),
+              child: Text(AppStrings.openAppSettings.tr()),
             ),
             const SizedBox(height: 16),
             OutlinedButton.icon(
               onPressed: () => context.push(AppRoutes.webhooks),
               icon: const Icon(Icons.webhook),
-              label: const Text('View Webhook Events'),
+              label: Text(AppStrings.viewWebhookEvents.tr()),
             ),
           ],
         ),
@@ -170,3 +178,4 @@ class _SensorsPageState extends State<SensorsPage> {
     );
   }
 }
+

@@ -49,7 +49,7 @@ class AccountSettingsProvider with ChangeNotifier {
       }
       _loaded = true;
     } catch (e) {
-      if (kDebugMode) debugPrint('Failed to load profile:e');
+      if (kDebugMode) debugPrint('Failed to load profile: $e');
     } finally {
       _loading = false;
       notifyListeners();
@@ -70,7 +70,7 @@ class AccountSettingsProvider with ChangeNotifier {
       notifyListeners();
       return true;
     } catch (e) {
-      if (kDebugMode) debugPrint('Failed to save personal info:e');
+      if (kDebugMode) debugPrint('Failed to save personal info: $e');
       return false;
     } finally {
       _loading = false;
@@ -92,7 +92,7 @@ class AccountSettingsProvider with ChangeNotifier {
       notifyListeners();
       return true;
     } catch (e) {
-      if (kDebugMode) debugPrint('Failed to save email:e');
+      if (kDebugMode) debugPrint('Failed to save email: $e');
       return false;
     } finally {
       _loading = false;
@@ -123,7 +123,7 @@ class AccountSettingsProvider with ChangeNotifier {
       notifyListeners();
       return true;
     } catch (e) {
-      if (kDebugMode) debugPrint('Failed to save preferences:e');
+      if (kDebugMode) debugPrint('Failed to save preferences: $e');
       return false;
     } finally {
       _loading = false;
@@ -141,7 +141,7 @@ class AccountSettingsProvider with ChangeNotifier {
       notifyListeners();
       return true;
     } catch (e) {
-      if (kDebugMode) debugPrint('Failed to update password:e');
+      if (kDebugMode) debugPrint('Failed to update password: $e');
       _loading = false;
       notifyListeners();
       return false;
@@ -163,19 +163,19 @@ class AccountSettingsProvider with ChangeNotifier {
       try {
         await SupabaseService.auth.signInWithPassword(email: email, password: oldPassword);
       } catch (signInErr) {
-        if (kDebugMode) debugPrint('Failed to re-authenticate user for password change:signInErr');
+        if (kDebugMode) debugPrint('Failed to re-authenticate user for password change: $signInErr');
         try {
           await SupabaseService.auth.updateUser(UserAttributes(password: newPassword.trim()));
           _loading = false;
           notifyListeners();
           return true;
         } catch (updateErr) {
-          if (kDebugMode) debugPrint('Direct updateUser attempt failed:updateErr');
+          if (kDebugMode) debugPrint('Direct updateUser attempt failed: $updateErr');
           try {
             await SupabaseService.auth.resetPasswordForEmail(email, redirectTo: SupabaseService.authRedirectUrl);
-            if (kDebugMode) debugPrint('Password reset email sent toemail');
+            if (kDebugMode) debugPrint('Password reset email sent to $email');
           } catch (resetErr) {
-            if (kDebugMode) debugPrint('Failed to send password reset email:resetErr');
+            if (kDebugMode) debugPrint('Failed to send password reset email: $resetErr');
           }
 
           _loading = false;
@@ -189,7 +189,7 @@ class AccountSettingsProvider with ChangeNotifier {
       notifyListeners();
       return true;
     } catch (e) {
-      if (kDebugMode) debugPrint('Failed to change password:e');
+      if (kDebugMode) debugPrint('Failed to change password: $e');
       _loading = false;
       notifyListeners();
       return false;
@@ -207,7 +207,7 @@ class AccountSettingsProvider with ChangeNotifier {
         try {
           await SupabaseService.client.from('profiles').delete().eq('id', user.id);
         } catch (e) {
-          if (kDebugMode) debugPrint('Failed to delete profile row:e');
+          if (kDebugMode) debugPrint('Failed to delete profile row: $e');
         }
       }
 
@@ -216,7 +216,7 @@ class AccountSettingsProvider with ChangeNotifier {
       notifyListeners();
       return true;
     } catch (e) {
-      if (kDebugMode) debugPrint('Failed to delete account:e');
+      if (kDebugMode) debugPrint('Failed to delete account: $e');
       _loading = false;
       notifyListeners();
       return false;
@@ -261,3 +261,4 @@ class AccountSettingsProvider with ChangeNotifier {
     notifyListeners();
   }
 }
+

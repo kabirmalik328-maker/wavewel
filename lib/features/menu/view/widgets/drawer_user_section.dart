@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter/services.dart';
+import 'package:easy_localization/easy_localization.dart';
 
 import '../../../../core/utils/app_colors.dart';
 import '../../../../core/utils/app_images.dart';
+import '../../../../core/utils/app_strings.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../../../../core/utils/app_text_styles.dart';
 
@@ -179,7 +181,9 @@ class DrawerUserSection extends StatelessWidget {
                             onPressed: () async {
                               await Clipboard.setData(ClipboardData(text: sahhaId!));
                               if (context.mounted) {
-                                ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Health ID copied to clipboard')));
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(content: Text(AppStrings.healthIdCopied.tr())),
+                                );
                               }
                             },
                             icon: Icon(

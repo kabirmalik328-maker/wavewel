@@ -176,7 +176,7 @@ class _RelativesScreenState extends State<RelativesScreen> {
             if (resolved != null && resolved.isNotEmpty) m['avatar_url'] = resolved;
           }
         } catch (e) {
-          if (kDebugMode) debugPrint('Avatar resolve failed:e');
+          if (kDebugMode) debugPrint('Avatar resolve failed: $e');
         }
       }));
       try {
@@ -195,7 +195,7 @@ class _RelativesScreenState extends State<RelativesScreen> {
           }
         }
       } catch (e) {
-        if (kDebugMode) debugPrint('Failed to merge pending relatives:e');
+        if (kDebugMode) debugPrint('Failed to merge pending relatives: $e');
       }
       try {
         final prev = jsonEncode(_members);
@@ -208,7 +208,7 @@ class _RelativesScreenState extends State<RelativesScreen> {
       }
         } catch (e, st) {
       if (kDebugMode) {
-        debugPrint('Load error:e');
+        debugPrint('Load error: $e');
         debugPrintStack(stackTrace: st);
       }
     } finally {
@@ -1102,7 +1102,7 @@ class _RelativesScreenState extends State<RelativesScreen> {
                                       }
                                       if (t is Map<String, dynamic>) target = Map<String, dynamic>.from(t);
                                     } catch (e) {
-                                      if (kDebugMode) debugPrint('Afia lookup attempts failed:e');
+                                      if (kDebugMode) debugPrint('Afia lookup attempts failed: $e');
                                     }
 
                                     if (target == null) {
@@ -1133,7 +1133,7 @@ class _RelativesScreenState extends State<RelativesScreen> {
                                           }
                                         }
                                       } catch (e) {
-                                        if (kDebugMode) debugPrint('Candidates lookup failed:e');
+                                        if (kDebugMode) debugPrint('Candidates lookup failed: $e');
                                       }
 
                                       if (mounted) {
@@ -1229,7 +1229,7 @@ class _RelativesScreenState extends State<RelativesScreen> {
                                   try {
                                     resolvedAvatar = await SupabaseService.getPublicUrlForPath(avatarUrl?.toString());
                                   } catch (e) {
-                                    if (kDebugMode) debugPrint('Failed to resolve optimistic avatar:e');
+                                    if (kDebugMode) debugPrint('Failed to resolve optimistic avatar: $e');
                                   }
                                   if (mounted) {
                                     setState(() {
@@ -1256,7 +1256,7 @@ class _RelativesScreenState extends State<RelativesScreen> {
                                     final resolved = await SupabaseService.getPublicUrlForPath(requesterAvatar?.toString());
                                     if (resolved != null && resolved.isNotEmpty) requesterAvatar = resolved;
                                   } catch (e) {
-                                    if (kDebugMode) debugPrint('Failed to resolve requester avatar:e');
+                                    if (kDebugMode) debugPrint('Failed to resolve requester avatar: $e');
                                   }
 
                                   final provider =
@@ -1282,7 +1282,7 @@ class _RelativesScreenState extends State<RelativesScreen> {
                                       },
                                     });
                                   } catch (e) {
-                                    if (kDebugMode) debugPrint('Failed to create server notification:e');
+                                    if (kDebugMode) debugPrint('Failed to create server notification: $e');
                                   }
                                   try {
                                     final meId = user.id;
@@ -1316,7 +1316,7 @@ class _RelativesScreenState extends State<RelativesScreen> {
                                       } catch (_) {}
                                     }
                                   } catch (e) {
-                                    if (kDebugMode) debugPrint('Failed to insert/update sender family_members pending row:e');
+                                    if (kDebugMode) debugPrint('Failed to insert/update sender family_members pending row: $e');
                                   }
                                   try {
                                     final prefs = await SharedPreferences.getInstance();
@@ -1356,14 +1356,14 @@ class _RelativesScreenState extends State<RelativesScreen> {
 
                                   if (mounted) {
                                     ScaffoldMessenger.of(context).showSnackBar(
-                                      const SnackBar(
-                                        content: Text('Request sent'),
+                                      SnackBar(
+                                        content: Text(AppStrings.requestSent.tr()),
                                       ),
                                     );
                                   }
                                 } catch (e, st) {
                                   if (kDebugMode) {
-                                    debugPrint('Request failed:e');
+                                    debugPrint('Request failed: $e');
                                     debugPrintStack(stackTrace: st);
                                   }
                                   if (!mounted) return;
@@ -1377,7 +1377,7 @@ class _RelativesScreenState extends State<RelativesScreen> {
                                   ScaffoldMessenger.of(context).showSnackBar(
                                     SnackBar(
                                       content: Text(
-                                        'Failed to send request:e',
+                                        '${AppStrings.failedToSendRequest.tr()}: $e',
                                       ),
                                     ),
                                   );
@@ -1622,7 +1622,7 @@ class _RelativesScreenState extends State<RelativesScreen> {
                               Navigator.pop(ctx);
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(
-                                  content: Text('Failed to disconnect:e'),
+                                  content: Text('${AppStrings.failedToDisconnect.tr()}: $e'),
                                   backgroundColor: Colors.red,
                                 ),
                               );
@@ -1649,3 +1649,4 @@ class _RelativesScreenState extends State<RelativesScreen> {
     );
   }
 }
+
