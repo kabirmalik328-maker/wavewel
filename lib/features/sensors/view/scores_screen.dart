@@ -5,6 +5,7 @@ import 'package:afiawellness/features/sensors/model/sahha_score_model.dart';
 import 'package:easy_localization/easy_localization.dart';
 import '../../../core/utils/app_colors.dart';
 import '../../../core/utils/app_strings.dart';
+import '../../../core/services/notification_service.dart';
 
 class ScoresPage extends StatefulWidget {
   const ScoresPage({super.key});
@@ -36,15 +37,11 @@ class _ScoresPageState extends State<ScoresPage> {
 
   Future<void> _fetch() async {
     if (_chosenTypes.isEmpty) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(AppStrings.selectScoreType.tr())));
+      NotificationService.show(context, AppStrings.selectScoreType.tr());
       return;
     }
     if (_start.isAfter(_end)) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(AppStrings.startBeforeEnd.tr())));
+      NotificationService.show(context, AppStrings.startBeforeEnd.tr());
       return;
     }
 
@@ -56,9 +53,7 @@ class _ScoresPageState extends State<ScoresPage> {
       final res = await SahhaScoresService.getScores(_chosenTypes, _start, _end);
       setState(() => _scores = res);
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('${AppStrings.fetchFailed.tr()}: $e')),
-      );
+      NotificationService.show(context, '${AppStrings.fetchFailed.tr()}: $e');
     } finally {
       setState(() => _loading = false);
     }

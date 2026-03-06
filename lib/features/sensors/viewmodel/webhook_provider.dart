@@ -1,7 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'dart:async';
 import 'dart:convert';
-
 import 'package:afiawellness/core/models/webhook_events.dart';
 import 'package:afiawellness/core/services/sahha_webhook_service.dart';
 import 'package:afiawellness/core/services/supabase_service.dart';
@@ -128,7 +127,7 @@ class WebhookProvider with ChangeNotifier {
           try {
             // Payload may be a List or Map depending on realtime message
             Map<String, dynamic>? row;
-            if (payload is List && payload.isNotEmpty) {
+            if (payload.isNotEmpty) {
               row = Map<String, dynamic>.from(payload.first as Map);
             } else if (payload is Map) {
               row = Map<String, dynamic>.from(payload as Map);
@@ -144,7 +143,7 @@ class WebhookProvider with ChangeNotifier {
               rawBodyString = rawPayload;
               parsedPayload = jsonDecode(rawPayload) as Map<String, dynamic>;
             } else if (rawPayload is Map) {
-              parsedPayload = Map<String, dynamic>.from(rawPayload as Map);
+              parsedPayload = Map<String, dynamic>.from(rawPayload);
               rawBodyString = jsonEncode(parsedPayload);
             } else {
               rawBodyString = rawPayload?.toString() ?? '{}';

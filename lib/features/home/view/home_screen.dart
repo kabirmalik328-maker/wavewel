@@ -26,7 +26,7 @@ import '../../../core/services/sahha_service.dart';
 import '../../../core/services/supabase_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../core/services/sahha_sensors_service.dart';
-import 'package:afiawellness/features/sensors/widgets/sahha_auth_required_dialog.dart';
+import '../../sensors/widgets/sahha_auth_required_dialog.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -225,13 +225,17 @@ CREATE TABLE IF NOT EXISTS sahha_score (
                         '${dt.day.toString().padLeft(2, '0')}';
 
                     try {
-                      // Direct fetch for immediate results
+                      // 1. Load local device stats first (instant real-time data)
+                      await provider.loadLocalStats();
+                      
+                      // 2. Direct fetch from API for historical data
                       // (Background BigQuery processing happens via webhook queue)
                       await SahhaService.fetchAndSaveAll(
                         startDate: fmt(start),
                         endDate: fmt(end),
                       );
                       
+                      // 3. Reload database data
                       await provider.loadSahhaData();
                       
                       if (context.mounted) {
@@ -287,25 +291,44 @@ CREATE TABLE IF NOT EXISTS sahha_score (
       final user = SupabaseService.currentUser;
       if (user == null) return;
       final prefs = await SharedPreferences.getInstance();
-      final key = 'sahha_prompt_shown_${user.id}';
+      final key = 'sahha_auto_sensor_prompt_${user.id}';
       if (prefs.getBool(key) == true) return;
-      final sensors = [SahhaSensor.steps, SahhaSensor.sleep];
+
+      final sensors = SahhaSensorsService.trackedSensors;
       final status = await SahhaSensorsService.checkSensorStatus(sensors);
       if (status == SahhaSensorStatus.enabled) {
         await prefs.setBool(key, true);
         return;
       }
-        try {
+
+      // Mark first-time prompt as handled before showing dialog
+      await prefs.setBool(key, true);
+
+      if (!context.mounted) return;
+
+      // Show dialog first
+      final shouldOpenSettings = await showSahhaAuthRequiredDialog(context);
+      
+      if (shouldOpenSettings != true) return;
+      if (!context.mounted) return;
+
+      try {
         final profile = await SupabaseService.getProfile();
         final sahhaId = profile?['sahha_profile_id']?.toString();
         if (sahhaId == null || sahhaId.trim().isEmpty) {
-          final open = await showSahhaAuthRequiredDialog(context);
-          await prefs.setBool(key, true);
-          if (open == true) {
-            await SahhaSensorsService.openAppSettings();
-          }
-          return;
+          await SupabaseService.ensureSahhaProfile();
         }
+
+        // Open app settings so user can grant permissions
+        await SahhaSensorsService.openAppSettings();
+
+        if (!context.mounted) return;
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Please enable health permissions in settings and return to the app.'),
+          ),
+        );
       } catch (e) {
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(

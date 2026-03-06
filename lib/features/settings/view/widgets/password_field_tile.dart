@@ -10,7 +10,15 @@ class PasswordFieldTile extends StatefulWidget {
   final String label;
   final TextEditingController controller;
   final TextInputType? keyboardType;
-  const PasswordFieldTile({super.key, required this.label, required this.controller, this.keyboardType});
+  final String? Function(String?)? validator;
+  
+  const PasswordFieldTile({
+    super.key, 
+    required this.label, 
+    required this.controller, 
+    this.keyboardType,
+    this.validator,
+  });
 
   @override
   State<PasswordFieldTile> createState() => _PasswordFieldTileState();
@@ -50,10 +58,11 @@ class _PasswordFieldTileState extends State<PasswordFieldTile> {
               ),
               SizedBox(width: 10.w),
               Expanded(
-                child: TextField(
+                child: TextFormField(
                   controller: widget.controller,
                   keyboardType: widget.keyboardType,
                   obscureText: _obscure,
+                  validator: widget.validator,
                   decoration: const InputDecoration(border: InputBorder.none),
                 ),
               ),

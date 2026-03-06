@@ -368,7 +368,10 @@ class SupabaseService {
     try {
       await client.from('profiles').upsert(row, onConflict: 'id');
     } catch (e) {
-      if (kDebugMode) debugPrint('Failed to upsert profile: $e');
+      if (kDebugMode) {
+        // 42501 = RLS violation; expected during unverified email signup — suppress
+        if (!e.toString().contains('42501')) debugPrint('Failed to upsert profile: $e');
+      }
     }
   }
 

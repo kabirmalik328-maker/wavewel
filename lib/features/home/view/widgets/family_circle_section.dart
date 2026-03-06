@@ -68,40 +68,87 @@ class _FamilyCircleSectionState extends State<FamilyCircleSection> {
         children: [
           Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
             Text(AppStrings.familyCircle.tr(), style: AppTextStyles.sectionTitle),
-            InkWell(
-              onTap: () => context.push('/relatives'),
-              child: Text(AppStrings.viewAll.tr(), style: AppTextStyles.viewAllLink),
-            ),
+            if (provider.familyMembers.isNotEmpty)
+              InkWell(
+                onTap: () => context.push('/relatives'),
+                child: Text(AppStrings.viewAll.tr(), style: AppTextStyles.viewAllLink),
+              ),
           ]),
           SizedBox(height: 12.h),
-          Row(
-            children: [
-              LegendItem(color: AppColors.stableGreen, label: '$stableCount{AppStrings.stable.tr()}'),
-              SizedBox(width: 16.w),
-              LegendItem(color: AppColors.needsAttentionOrange, label: '$attentionCount{AppStrings.attention.tr()}'),
-            ],
-          ),
-          SizedBox(height: 12.h),
-
-          SizedBox(
-            width: double.infinity,
-            height: 100.h,
-            child: SingleChildScrollView(
-              controller: _scrollController,
-              scrollDirection: Axis.horizontal,
-              padding: EdgeInsets.symmetric(horizontal: 4.w),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.start,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: provider.familyMembers
-                    .map((member) => Padding(
-                          padding: EdgeInsets.only(right: 12.w),
-                          child: FamilyMemberCard(member: member),
-                        ))
-                    .toList(),
+          if (provider.familyMembers.isNotEmpty) ...[
+            Row(
+              children: [
+                LegendItem(color: AppColors.stableGreen, label: '$stableCount Stable'),
+                SizedBox(width: 16.w),
+                LegendItem(color: AppColors.needsAttentionOrange, label: '$attentionCount Attention'),
+              ],
+            ),
+            SizedBox(height: 12.h),
+            SizedBox(
+              width: double.infinity,
+              height: 100.h,
+              child: SingleChildScrollView(
+                controller: _scrollController,
+                scrollDirection: Axis.horizontal,
+                padding: EdgeInsets.symmetric(horizontal: 4.w),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: provider.familyMembers
+                      .map((member) => Padding(
+                            padding: EdgeInsets.only(right: 12.w),
+                            child: FamilyMemberCard(member: member),
+                          ))
+                      .toList(),
+                ),
               ),
             ),
-          ),
+          ] else
+            Padding(
+              padding: EdgeInsets.symmetric(vertical: 12.h),
+              child: InkWell(
+                onTap: () => context.push('/relatives'),
+                borderRadius: BorderRadius.circular(12.r),
+                child: Container(
+                  padding: EdgeInsets.symmetric(vertical: 16.h, horizontal: 16.w),
+                  decoration: BoxDecoration(
+                    color: AppColors.lightGreenBackground,
+                    borderRadius: BorderRadius.circular(12.r),
+                    border: Border.all(
+                      color: AppColors.primary.withOpacity(0.3),
+                      width: 1.5,
+                    ),
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Container(
+                        width: 32.w,
+                        height: 32.w,
+                        decoration: BoxDecoration(
+                          color: AppColors.primary.withOpacity(0.15),
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(
+                          Icons.add,
+                          size: 18.sp,
+                          color: AppColors.primary,
+                        ),
+                      ),
+                      SizedBox(width: 10.w),
+                      Text(
+                        'Add Relative',
+                        style: TextStyle(
+                          fontSize: 15.sp,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.primary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
         ],
       ),
     );

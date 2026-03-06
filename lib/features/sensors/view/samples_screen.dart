@@ -5,6 +5,7 @@ import 'package:afiawellness/features/sensors/model/sahha_sample_model.dart';
 import 'package:easy_localization/easy_localization.dart';
 import '../../../core/utils/app_colors.dart';
 import '../../../core/utils/app_strings.dart';
+import '../../../core/services/notification_service.dart';
 
 class SamplesPage extends StatefulWidget {
   const SamplesPage({super.key});
@@ -48,9 +49,7 @@ class _SamplesPageState extends State<SamplesPage> {
 
   Future<void> _fetch() async {
     if (_start.isAfter(_end)) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(AppStrings.startBeforeEnd.tr())));
+      NotificationService.show(context, AppStrings.startBeforeEnd.tr());
       return;
     }
     setState(() {
@@ -61,9 +60,7 @@ class _SamplesPageState extends State<SamplesPage> {
       final res = await SahhaSamplesService.getSamples(_sensor, _start, _end);
       setState(() => _samples = res);
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('${AppStrings.fetchFailed.tr()}: $e')),
-      );
+      NotificationService.show(context, '${AppStrings.fetchFailed.tr()}: $e');
     } finally {
       setState(() => _loading = false);
     }

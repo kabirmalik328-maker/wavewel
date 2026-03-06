@@ -5,6 +5,7 @@ import 'package:afiawellness/features/sensors/model/sahha_biomarker_model.dart';
 import 'package:easy_localization/easy_localization.dart';
 import '../../../core/utils/app_colors.dart';
 import '../../../core/utils/app_strings.dart';
+import '../../../core/services/notification_service.dart';
 
 class BiomarkersPage extends StatefulWidget {
   const BiomarkersPage({super.key});
@@ -43,15 +44,11 @@ class _BiomarkersPageState extends State<BiomarkersPage> {
 
   Future<void> _fetch() async {
     if (_chosenCategories.isEmpty || _chosenTypes.isEmpty) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(AppStrings.selectCategoryAndType.tr())));
+      NotificationService.show(context, AppStrings.selectCategoryAndType.tr());
       return;
     }
     if (_start.isAfter(_end)) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(AppStrings.startBeforeEnd.tr())));
+      NotificationService.show(context, AppStrings.startBeforeEnd.tr());
       return;
     }
 
@@ -63,9 +60,7 @@ class _BiomarkersPageState extends State<BiomarkersPage> {
       final res = await SahhaBiomarkersService.getBiomarkers(categories: _chosenCategories, types: _chosenTypes, start: _start, end: _end);
       setState(() => _biomarkers = res);
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('${AppStrings.fetchFailed.tr()}: $e')),
-      );
+      NotificationService.show(context, '${AppStrings.fetchFailed.tr()}: $e');
     } finally {
       setState(() => _loading = false);
     }

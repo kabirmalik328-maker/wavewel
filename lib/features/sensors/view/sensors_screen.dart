@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:sahha_flutter/sahha_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:afiawellness/core/services/sahha_sensors_service.dart';
+import '../../../core/services/notification_service.dart';
 import 'package:afiawellness/core/services/sahha_service.dart';
 import 'package:go_router/go_router.dart';
 import 'package:afiawellness/core/config/app_routes.dart';
@@ -38,16 +39,13 @@ class _SensorsPageState extends State<SensorsPage> {
       );
       return;
     }
+    NotificationService.show(context, AppStrings.selectAtLeastOneSensor.tr());
     setState(() => _loading = true);
     try {
       final status = await SahhaSensorsService.getSensorStatus(_chosenSensors);
       setState(() => _lastStatus = status);
     } catch (e) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(
-        SnackBar(content: Text('${AppStrings.errorOccurred.tr()}: $e')),
-      );
+      NotificationService.show(context, '${AppStrings.errorOccurred.tr()}: $e');
     } finally {
       setState(() => _loading = false);
     }
@@ -60,6 +58,7 @@ class _SensorsPageState extends State<SensorsPage> {
       );
       return;
     }
+    NotificationService.show(context, AppStrings.selectAtLeastOneSensor.tr());
     setState(() => _loading = true);
     try {
       // Do not show any dialogs from Sensors. If the user has not yet
@@ -80,9 +79,7 @@ class _SensorsPageState extends State<SensorsPage> {
       final isAuthNow = await SahhaService.isAuthenticated();
       if (!isAuthNow) {
         if (context.mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(AppStrings.sahhaAuthRequiredEnableSensors.tr())),
-          );
+          NotificationService.show(context, AppStrings.sahhaAuthRequiredEnableSensors.tr());
         }
         return;
       }
@@ -90,11 +87,7 @@ class _SensorsPageState extends State<SensorsPage> {
       final status = await SahhaSensorsService.enableSensors(_chosenSensors);
       setState(() => _lastStatus = status);
     } catch (e) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(
-        SnackBar(content: Text('${AppStrings.enableFailed.tr()}: $e')),
-      );
+      NotificationService.show(context, '${AppStrings.enableFailed.tr()}: $e');
     } finally {
       setState(() => _loading = false);
     }
@@ -104,11 +97,7 @@ class _SensorsPageState extends State<SensorsPage> {
     try {
       await SahhaSensorsService.openAppSettings();
     } catch (e) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(
-        SnackBar(content: Text('${AppStrings.openSettingsFailed.tr()}: $e')),
-      );
+      NotificationService.show(context, '${AppStrings.openSettingsFailed.tr()}: $e');
     }
   }
 

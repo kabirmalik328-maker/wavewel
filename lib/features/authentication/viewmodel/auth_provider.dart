@@ -84,7 +84,10 @@ class AuthProvider extends ChangeNotifier {
       _user = session?.user;
 
       if (session != null && _user != null) {
-        await _safeUpsertProfile(_user!);
+        // Only upsert profile when email is confirmed or OAuth provider (avoids RLS 42501)
+        final isEmailUnconfirmed = _user!.emailConfirmedAt == null &&
+            (_user!.appMetadata['provider'] ?? '') == 'email';
+        if (!isEmailUnconfirmed) await _safeUpsertProfile(_user!);
         if (event == AuthChangeEvent.signedIn ||
             event == AuthChangeEvent.tokenRefreshed) {
           await _saveSessionTokens(session);
@@ -371,8 +374,8 @@ class AuthProvider extends ChangeNotifier {
         if (currentAfia == null || currentAfia.toString().trim().isEmpty) {
           String make() {
             final rnd = Random.secure();
-            final n = rnd.nextInt(900000) + 100000;
-            return 'AFIA-$n';
+            final n = rnd.nextInt(9000000) + 1000000;
+            return '$n';
           }
 
           String candidate = make();
@@ -465,6 +468,8 @@ class AuthProvider extends ChangeNotifier {
     try {
       _setLoading(true);
       _errorMessage = null;
+      oauthInProgress = false; // Reset OAuth flag for email signup
+      if (kDebugMode) debugPrint('🔐 Email signup → oauthInProgress = false');
       final response = await SupabaseService.auth.signUp(
         email: email.trim(),
         password: password.trim(),
@@ -515,6 +520,8 @@ class AuthProvider extends ChangeNotifier {
     try {
       _setLoading(true);
       _errorMessage = null;
+      oauthInProgress = false; // Reset OAuth flag for email signin
+      if (kDebugMode) debugPrint('🔐 Email signin → oauthInProgress = false');
       final response = await SupabaseService.auth.signInWithPassword(
         email: email.trim(),
         password: password.trim(),
@@ -695,6 +702,20 @@ class AuthProvider extends ChangeNotifier {
   Future<void> _loadPendingCredentials() async {
     _pendingEmail = await _secureStorage.read(key: _pendingEmailKey);
     _pendingPassword = await _secureStorage.read(key: _pendingPasswordKey);
+  }
+
+  Future<void> clearPendingCredentials() async {
+    _pendingEmail = null;
+    _pendingPassword = null;
+    await _secureStorage.delete(key: _pendingEmailKey);
+    await _secureStorage.delete(key: _pendingPasswordKey);
+    if (kDebugMode) debugPrint('✅ Cleared pending credentials');
+  }
+
+  Future<void> ensurePendingCredentialsLoaded() async {
+    if (_pendingEmail == null || _pendingPassword == null) {
+      await _loadPendingCredentials();
+    }
   }
 
   void clearError() {

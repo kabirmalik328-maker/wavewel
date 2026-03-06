@@ -301,5 +301,8 @@
   "get_samples": "جلب العينات",
   "no_samples": "لا توجد عينات",
   "start_before_end": "يجب أن يكون وقت البداية قبل النهاية",
-  "fetch_failed": "فشل الجلب"
+  "fetch_failed": "فشل الجلب",
+  "Back": "رجوع",
+  "We've sent a password reset link to": "لقد أرسلنا رابط إعادة تعيين كلمة المرور إلى",
+  "Click the link in the email to reset your password": "انقر على الرابط في البريد الإلكتروني لإعادة تعيين كلمة المرور"
 }

@@ -1,4 +1,5 @@
 import 'package:afiawellness/core/config/app_routes.dart';
+import 'package:afiawellness/core/services/notification_service.dart';
 import 'package:afiawellness/core/services/supabase_service.dart';
 import 'package:afiawellness/features/authentication/viewmodel/auth_provider.dart';
 import 'package:afiawellness/features/authentication/viewmodel/biometric_provider.dart';
@@ -371,8 +372,6 @@ class MenuDrawer extends StatelessWidget {
 
   void _showSnack(BuildContext context, String message, Color color) {
     if (!context.mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message), backgroundColor: color),
-    );
+    NotificationService.show(context, message, backgroundColor: color);
   }
 }

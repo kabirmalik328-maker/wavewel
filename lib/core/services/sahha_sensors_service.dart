@@ -45,6 +45,24 @@ class SahhaSensorsService {
     return statusMap.values.any((s) => s == SahhaSensorStatus.enabled);
   }
 
+  static SahhaSensorStatus aggregateStatuses(
+    Map<SahhaSensor, SahhaSensorStatus> statusMap,
+  ) {
+    if (statusMap.isEmpty) return SahhaSensorStatus.unavailable;
+
+    final statuses = statusMap.values.toList();
+    if (statuses.any((s) => s == SahhaSensorStatus.enabled)) {
+      return SahhaSensorStatus.enabled;
+    }
+    if (statuses.any((s) => s == SahhaSensorStatus.pending)) {
+      return SahhaSensorStatus.pending;
+    }
+    if (statuses.every((s) => s == SahhaSensorStatus.unavailable)) {
+      return SahhaSensorStatus.unavailable;
+    }
+    return SahhaSensorStatus.disabled;
+  }
+
   static String sensorName(SahhaSensor sensor) {
     switch (sensor) {
       case SahhaSensor.sleep:
@@ -78,10 +96,12 @@ class SahhaSensorsService {
   }
 
   /// Check current status for requested sensors and return it.
-  /// This wraps `getSensorStatus` but catches errors and returns `SahhaSensorStatus.unavailable` on failure.
+  /// This uses per-sensor status so one blocked sensor does not incorrectly
+  /// mark the whole group as disabled when another tracked sensor is enabled.
   static Future<SahhaSensorStatus> checkSensorStatus(List<SahhaSensor> sensors) async {
     try {
-      return await getSensorStatus(sensors);
+      final perSensor = await getIndividualStatuses(sensors);
+      return aggregateStatuses(perSensor);
     } catch (_) {
       return SahhaSensorStatus.unavailable;
     }

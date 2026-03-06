@@ -31,15 +31,43 @@ class EmailVerificationScreen extends StatefulWidget {
 }
 
 class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
-  Timer? _pollTimer;
+  StreamSubscription? _authSub;
 
   @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _pollTimer ??= Timer.periodic(
-      const Duration(seconds: 2),
-      (_) => _checkVerification(),
-    );
+  void initState() {
+    super.initState();
+    // Listen for auth state changes — fires when deep link establishes session
+    _authSub = SupabaseService.auth.onAuthStateChange.listen((data) {
+      final user = data.session?.user;
+      if (user != null && user.emailConfirmedAt != null && mounted) {
+        _authSub?.cancel();
+        _navigateToHome();
+      }
+    });
+  }
+
+  void _navigateToHome() {
+    LastAuthRouteHelper.clearLastAuthRoute();
+    if (mounted) context.go(AppRoutes.home);
+    _triggerSahhaFetch();
+  }
+
+  void _triggerSahhaFetch() {
+    Future.delayed(const Duration(milliseconds: 1000), () async {
+      try {
+        final now = DateTime.now();
+        final start = now.subtract(const Duration(days: 7));
+        String fmt(DateTime d) =>
+            '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+        await SahhaService.fetchAndSaveAll(
+          startDate: fmt(start),
+          endDate: fmt(now),
+        );
+        if (kDebugMode) debugPrint('✅ Auto-fetch completed after email verification');
+      } catch (e) {
+        if (kDebugMode) debugPrint('Auto-fetch failed (non-critical): $e');
+      }
+    });
   }
 
   @override
@@ -212,65 +240,22 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
   
   Future<void> _checkVerification({bool forceSnackIfNotVerified = false}) async {
     try {
-      await SupabaseService.auth.refreshSession();
-
+      // Check current user directly — do NOT call refreshSession() (throws when no session exists)
       var current = SupabaseService.auth.currentUser;
-      debugPrint(
-        'EmailVerification _checkVerification -> currentUser:{current?.email}, emailConfirmedAt:{current?.emailConfirmedAt}',
-      );
 
-      final authProvider = Provider.of<AuthProvider>(context, listen: false);
-
-      
       if (current == null || current.emailConfirmedAt == null) {
-        debugPrint('Attempting signInPending...');
-        await authProvider.signInPending();
-
-        await SupabaseService.auth.refreshSession();
-        current = SupabaseService.auth.currentUser;
-        debugPrint(
-          'After signInPending -> currentUser:{current?.email}, emailConfirmedAt:{current?.emailConfirmedAt}',
-        );
+        final authProvider = Provider.of<AuthProvider>(context, listen: false);
+        if (authProvider.pendingEmail != null && authProvider.pendingPassword != null) {
+          await authProvider.signInPending();
+          current = SupabaseService.auth.currentUser;
+        }
       }
 
-      
       if (current != null && current.emailConfirmedAt != null) {
-        _pollTimer?.cancel();
+        _authSub?.cancel();
         if (!mounted) return;
-        await LastAuthRouteHelper.clearLastAuthRoute();
-        
-        // Navigate directly to home (skip loading screen to avoid redirect loops)
-        if (kDebugMode) {
-          debugPrint('✅ Email verified! Navigating directly to home...');
-        }
-        
-        if (mounted) {
-          context.go(AppRoutes.home);
-        }
-        
-        // Auto-fetch Sahha data in background after navigation
-        Future.delayed(const Duration(milliseconds: 1000), () async {
-          try {
-            final now = DateTime.now();
-            final start = now.subtract(const Duration(days: 7));
-            String fmt(DateTime d) =>
-                '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
-            
-            await SahhaService.fetchAndSaveAll(
-              startDate: fmt(start),
-              endDate: fmt(now),
-            );
-            
-            if (kDebugMode) {
-              debugPrint('✅ Auto-fetch completed after email verification');
-            }
-          } catch (e) {
-            if (kDebugMode) {
-              debugPrint('Auto-fetch failed (non-critical): $e');
-            }
-          }
-        });
-        
+        if (kDebugMode) debugPrint('✅ Email verified! Navigating to home...');
+        _navigateToHome();
         return;
       }
 
@@ -283,7 +268,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
         );
       }
     } catch (e) {
-      debugPrint('EmailVerification _checkVerification error: $e');
+      if (kDebugMode) debugPrint('_checkVerification error: $e');
       if (forceSnackIfNotVerified && mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -297,7 +282,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
 
   @override
   void dispose() {
-    _pollTimer?.cancel();
+    _authSub?.cancel();
     super.dispose();
   }
 }

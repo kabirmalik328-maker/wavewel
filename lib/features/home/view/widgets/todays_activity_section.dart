@@ -119,17 +119,21 @@ class _TodaysActivitySectionState extends State<TodaysActivitySection> {
             SizedBox(height: 12.h),
             
             Consumer<HomeProvider>(builder: (context, provider, _) {
-              return GridView.count(
-                crossAxisCount: 2,
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                mainAxisSpacing: 12.h,
-                crossAxisSpacing: 12.w,
-                childAspectRatio:
-                    2.05, 
-                children: provider.activityMetrics
-                    .map((m) => ActivityCard(metric: m))
-                    .toList(),
+              return Column(
+                children: [
+                  // Activity metrics grid
+                  GridView.count(
+                    crossAxisCount: 2,
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    mainAxisSpacing: 12.h,
+                    crossAxisSpacing: 12.w,
+                    childAspectRatio: 2.05,
+                    children: provider.activityMetrics
+                        .map((m) => ActivityCard(metric: m))
+                        .toList(),
+                  ),
+                ],
               );
             }),
           ],

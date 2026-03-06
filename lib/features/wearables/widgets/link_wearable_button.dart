@@ -3,6 +3,7 @@ import 'package:afiawellness/core/utils/app_strings.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'wearables_consent_dialog.dart';
+import '../../../core/services/notification_service.dart';
 
 class LinkWearableButton extends StatelessWidget {
   const LinkWearableButton({super.key});
@@ -40,9 +41,7 @@ class LinkWearableButton extends StatelessWidget {
                 onSimulateConnected: () {
                   
                   
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text(AppStrings.deviceConnected.tr())),
-                  );
+                  NotificationService.show(context, AppStrings.deviceConnected.tr());
                 },
               );
             }

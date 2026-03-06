@@ -61,10 +61,14 @@ void main() async {
       SessionRefreshService.stop();
     }
 
-    // ── Har signin pe Sahha profile ensure karo (signup + signin dono) ──
+    // ── Har signin pe Sahha profile ensure karo — sirf confirmed email ya OAuth ──
     if (authState.event == AuthChangeEvent.signedIn &&
         authState.session != null) {
-      _ensureSahhaProfileOnSignIn();
+      final signingUser = authState.session?.user;
+      // Skip if email is unconfirmed (prevents RLS 42501 during signup flow)
+      if (signingUser?.emailConfirmedAt != null) {
+        _ensureSahhaProfileOnSignIn();
+      }
     }
   });
 
@@ -123,30 +127,36 @@ void _ensureSahhaProfileOnSignIn() {
               refreshToken: rt ?? '',
             );
             
-            // Enable sensors for existing profiles too
+            if (kDebugMode) debugPrint('✅ SDK re-authenticated successfully');
+            
+            // Do not request permissions on app launch.
+            // Only inspect status here; the home screen button should own the permission prompt.
             try {
-              final combinedStatus = await SahhaSensorsService.enableSensors(
-                SahhaSensorsService.trackedSensors,
-              );
               final perSensor = await SahhaSensorsService.getIndividualStatuses(
                 SahhaSensorsService.trackedSensors,
               );
               if (kDebugMode) {
-                debugPrint('Sensors re-enabled for existing profile: $combinedStatus');
-                debugPrint('Per-sensor status: ${SahhaSensorsService.statusesForLog(perSensor)}');
+                debugPrint('📊 Existing profile sensor status: ${SahhaSensorsService.statusesForLog(perSensor)}');
               }
 
-              // Trigger analysis when at least one sensor is enabled.
               if (SahhaSensorsService.hasAnyEnabled(perSensor)) {
+                if (kDebugMode) debugPrint('🔄 Triggering analyze (sensor already enabled)...');
                 await SahhaService.triggerAnalyze();
+                if (kDebugMode) debugPrint('✅ Analyze triggered successfully');
               } else if (kDebugMode) {
-                debugPrint('No enabled sensors yet; skip analyze until permissions are granted.');
+                debugPrint('ℹ️ Sensors not enabled yet; waiting for home screen permission action.');
               }
-            } catch (e) {
-              if (kDebugMode) debugPrint('Sensor enable failed (non-fatal): $e');
+            } catch (e, st) {
+              if (kDebugMode) {
+                debugPrint('⚠️ Sensor status check failed (non-fatal): $e');
+                debugPrintStack(stackTrace: st);
+              }
             }
-          } catch (e) {
-            if (kDebugMode) debugPrint('SDK re-auth failed (non-fatal): $e');
+          } catch (e, st) {
+            if (kDebugMode) {
+              debugPrint('⚠️ SDK re-auth failed (non-fatal): $e');
+              debugPrintStack(stackTrace: st);
+            }
           }
         }
         return; // kaam ho gaya
@@ -190,32 +200,38 @@ void _ensureSahhaProfileOnSignIn() {
         );
         if (kDebugMode) debugPrint('✅ Sahha SDK authenticated');
 
-        // Enable sensors — shows Android permission dialog in-app.
-        // Do NOT call openAppSettings here; it backgrounds the app and
-        // spuriously fires the resume lifecycle handler.
+        // Do not request sensor permissions during signup/init.
+        // The home screen button will prompt the user at the right moment.
         try {
-          final sensorStatus = await SahhaSensorsService.enableSensors(
-            SahhaSensorsService.trackedSensors,
-          );
           final perSensor = await SahhaSensorsService.getIndividualStatuses(
             SahhaSensorsService.trackedSensors,
           );
           if (kDebugMode) {
-            debugPrint('Sensors requested (combined): $sensorStatus');
-            debugPrint('Per-sensor status: ${SahhaSensorsService.statusesForLog(perSensor)}');
+            debugPrint('📊 New profile sensor status: ${SahhaSensorsService.statusesForLog(perSensor)}');
           }
-        } catch (e) {
-          if (kDebugMode) debugPrint('Sensor enable warning (non-fatal): $e');
+        } catch (e, st) {
+          if (kDebugMode) {
+            debugPrint('⚠️ Sensor status check warning (non-fatal): $e');
+            debugPrintStack(stackTrace: st);
+          }
         }
 
         // Trigger analysis so Sahha starts processing any collected data
         try {
+          if (kDebugMode) debugPrint('🔄 Triggering initial analyze...');
           await SahhaService.triggerAnalyze();
-        } catch (e) {
-          if (kDebugMode) debugPrint('triggerAnalyze warning (non-fatal): $e');
+          if (kDebugMode) debugPrint('✅ Initial analyze triggered');
+        } catch (e, st) {
+          if (kDebugMode) {
+            debugPrint('⚠️ triggerAnalyze warning (non-fatal): $e');
+            debugPrintStack(stackTrace: st);
+          }
         }
-      } catch (e) {
-        if (kDebugMode) debugPrint('SDK auth failed (non-fatal): $e');
+      } catch (e, st) {
+        if (kDebugMode) {
+          debugPrint('⚠️ SDK auth failed (non-fatal): $e');
+          debugPrintStack(stackTrace: st);
+        }
       }
 
       if (kDebugMode) debugPrint('✅ Sahha profile created: $externalId');

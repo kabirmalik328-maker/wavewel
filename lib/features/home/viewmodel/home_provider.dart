@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../core/services/supabase_service.dart';
 import '../../../core/services/sahha_service.dart';
+import '../../../core/services/sahha_stats_service.dart';
 import '../model/family_member.dart';
 import '../model/activity_metric.dart';
 import 'package:afiawellness/core/utils/app_strings.dart';
@@ -13,6 +14,7 @@ class HomeProvider extends ChangeNotifier {
   HomeProvider();
 
   StreamSubscription<void>? _sahhaSavedSub;
+  StreamSubscription<void>? _acceptRequestSub;
 
   
   int _dataVersion = 0;
@@ -28,6 +30,14 @@ class HomeProvider extends ChangeNotifier {
     await checkSahhaTables();
     await debugPrintDatabaseContents();
     await loadSahhaData();
+    
+    // If no data in database, try loading local stats
+    final hasData = _activityMetrics.any((m) => m.value != '--');
+    if (!hasData) {
+      if (kDebugMode) debugPrint('No database data, attempting local stats...');
+      await loadLocalStats();
+    }
+    
     await loadFamilyMembers();
   }
   bool _initialized = false;
@@ -466,14 +476,124 @@ class HomeProvider extends ChangeNotifier {
     }
   }
 
+  /// Load local sensor stats from device (real-time data)
+  /// This is called when Sahha API data is empty but sensors are enabled
+  Future<void> loadLocalStats() async {
+    try {
+      if (kDebugMode) debugPrint('📱 Fetching local sensor stats...');
+      
+      final statsMap = await SahhaStatsService.getTodaysStats();
+      
+      if (statsMap.isEmpty) {
+        if (kDebugMode) debugPrint('No local stats available yet');
+        return;
+      }
+
+      // Update steps
+      if (statsMap.containsKey('steps')) {
+        final stepStats = statsMap['steps']!;
+        final totalSteps = SahhaStatsService.getAggregatedValue(stepStats);
+        if (totalSteps > 0) {
+          final idx = _activityMetrics.indexWhere((m) => m.iconType == 'steps');
+          if (idx != -1) {
+            final formatted = totalSteps >= 1000
+                ? '${(totalSteps / 1000).toStringAsFixed(1)}k'
+                : totalSteps.round().toString();
+            _activityMetrics[idx] = ActivityMetric(
+              label: _activityMetrics[idx].label,
+              value: formatted,
+              unit: _activityMetrics[idx].unit,
+              iconType: 'steps',
+            );
+            if (kDebugMode) debugPrint('✅ Steps updated: $formatted');
+          }
+        }
+      }
+
+      // Update sleep
+      if (statsMap.containsKey('sleep')) {
+        final sleepStats = statsMap['sleep']!;
+        final totalMinutes = SahhaStatsService.getAggregatedValue(sleepStats);
+        if (totalMinutes > 0) {
+          final idx = _activityMetrics.indexWhere((m) => m.iconType == 'sleep');
+          if (idx != -1) {
+            final hours = totalMinutes / 60.0;
+            _activityMetrics[idx] = ActivityMetric(
+              label: _activityMetrics[idx].label,
+              value: hours.toStringAsFixed(1),
+              unit: _activityMetrics[idx].unit,
+              iconType: 'sleep',
+            );
+            if (kDebugMode) debugPrint('✅ Sleep updated: ${hours.toStringAsFixed(1)}h');
+          }
+        }
+      }
+
+      // Update heart rate (average instead of sum)
+      if (statsMap.containsKey('heart_rate')) {
+        final hrStats = statsMap['heart_rate']!;
+        if (hrStats.isNotEmpty) {
+          final avgHr = SahhaStatsService.getAggregatedValue(hrStats) / hrStats.length;
+          final idx = _activityMetrics.indexWhere((m) => m.iconType == 'heart_rate');
+          if (idx != -1) {
+            _activityMetrics[idx] = ActivityMetric(
+              label: _activityMetrics[idx].label,
+              value: avgHr.round().toString(),
+              unit: _activityMetrics[idx].unit,
+              iconType: 'heart_rate',
+            );
+            if (kDebugMode) debugPrint('✅ Heart rate updated: ${avgHr.round()} bpm');
+          }
+        }
+      }
+
+      // Update exercise/calories
+      if (statsMap.containsKey('exercise')) {
+        final exStats = statsMap['exercise']!;
+        final totalCal = SahhaStatsService.getAggregatedValue(exStats);
+        if (totalCal > 0) {
+          final idx = _activityMetrics.indexWhere((m) => m.iconType == 'calories');
+          if (idx != -1) {
+            final formatted = totalCal >= 1000
+                ? '${(totalCal / 1000).toStringAsFixed(1)}k'
+                : totalCal.round().toString();
+            _activityMetrics[idx] = ActivityMetric(
+              label: _activityMetrics[idx].label,
+              value: formatted,
+              unit: _activityMetrics[idx].unit,
+              iconType: 'calories',
+            );
+            if (kDebugMode) debugPrint('✅ Calories updated: $formatted');
+          }
+        }
+      }
+
+      _incrementDataVersion();
+      if (kDebugMode) debugPrint('✅ Local stats loaded successfully');
+    } catch (e, st) {
+      if (kDebugMode) {
+        debugPrint('❌ Failed to load local stats: $e');
+        debugPrintStack(stackTrace: st);
+      }
+    }
+  }
+
   Future<void> refreshData() async {
     await loadFamilyMembers();
     await loadSahhaData();
+    
+    // If still no data after database load, try local stats
+    final hasData = _activityMetrics.any((m) => m.value != '--');
+    if (!hasData) {
+      if (kDebugMode) debugPrint('No data after refresh, trying local stats...');
+      await loadLocalStats();
+    }
   }
 
   @override
   void dispose() {
     _sahhaSavedSub?.cancel();
+    _acceptRequestSub?.cancel();
     try {
       _notificationProvider?.removeListener(_onNotificationChanged);
     } catch (_) {}
@@ -488,13 +608,29 @@ class HomeProvider extends ChangeNotifier {
     try {
       _notificationProvider?.removeListener(_onNotificationChanged);
     } catch (_) {}
-    _notificationProvider = provider;
     try {
-      _notificationProvider?.addListener(_onNotificationChanged);
+      _acceptRequestSub?.cancel();
     } catch (_) {}
+    
+    _notificationProvider = provider;
+    
+    // Listen to acceptStream to refresh family members when a request is accepted
+    if (provider != null) {
+      try {
+        _acceptRequestSub = provider.acceptStream.listen((_) async {
+          if (kDebugMode) debugPrint('🔄 Accept request detected → refreshing family members');
+          await loadFamilyMembers();
+        });
+      } catch (e) {
+        if (kDebugMode) debugPrint('Failed to subscribe to acceptStream: $e');
+      }
+    }
+    // Intentionally not adding listener to notification provider
+    // to avoid automatic refreshes caused by notification state changes.
   }
 
   void _onNotificationChanged() {
-    loadFamilyMembers();
+    // Auto-refresh disabled: do not trigger data reloads on notification changes.
+    return;
   }
 } 

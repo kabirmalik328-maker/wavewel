@@ -280,6 +280,11 @@ Widget _buildNotificationItem(
       iconColor = const Color(0xFF9757D7);
       iconBg = const Color(0xFFF4EEFC);
       break;
+    case NotificationType.healthSharingAccepted:
+      svgAsset = AppImages.check;
+      iconColor = const Color(0xFF009966);
+      iconBg = const Color(0xFFD0FAE5);
+      break;
     case NotificationType.goalAchieved:
       svgAsset = AppImages.check;
       iconColor = const Color(0xFF009966);

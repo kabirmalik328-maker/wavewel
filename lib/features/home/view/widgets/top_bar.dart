@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 import '../../../../core/utils/app_colors.dart';
 import '../../../../core/utils/app_images.dart';
 import '../../../authentication/viewmodel/auth_provider.dart';
+import '../../../notifications/viewmodel/notification_provider.dart';
 import '../../viewmodel/home_provider.dart';
 import 'package:go_router/go_router.dart';
 
@@ -61,31 +62,38 @@ class TopBar extends StatelessWidget {
               ),
               Row(
                 children: [
-                  Stack(
-                    children: [
-                      IconButton(
-                        icon: SvgPicture.asset(
-                          AppImages.bell,
-                          width: 24.w,
-                          height: 24.h,
-                        ),
-                        onPressed: onNotificationTap ?? () {},
-                        padding: EdgeInsets.zero,
-                        constraints: const BoxConstraints(),
-                      ),
-                      Positioned(
-                        top: 8.h,
-                        right: 10.w,
-                        child: Container(
-                          width: 8.w,
-                          height: 8.h,
-                          decoration: BoxDecoration(
-                            color: AppColors.attentionOrange,
-                            shape: BoxShape.circle,
+                  Consumer<NotificationProvider>(
+                    builder: (context, notifProvider, child) {
+                      final hasNotifications = notifProvider.notifications.isNotEmpty;
+                      
+                      return Stack(
+                        children: [
+                          IconButton(
+                            icon: SvgPicture.asset(
+                              AppImages.bell,
+                              width: 24.w,
+                              height: 24.h,
+                            ),
+                            onPressed: onNotificationTap ?? () {},
+                            padding: EdgeInsets.zero,
+                            constraints: const BoxConstraints(),
                           ),
-                        ),
-                      ),
-                    ],
+                          if (hasNotifications)
+                            Positioned(
+                              top: 8.h,
+                              right: 10.w,
+                              child: Container(
+                                width: 8.w,
+                                height: 8.h,
+                                decoration: BoxDecoration(
+                                  color: AppColors.attentionOrange,
+                                  shape: BoxShape.circle,
+                                ),
+                              ),
+                            ),
+                        ],
+                      );
+                    },
                   ),
                   SizedBox(width: 6.w),
                   Consumer<AuthProvider>(

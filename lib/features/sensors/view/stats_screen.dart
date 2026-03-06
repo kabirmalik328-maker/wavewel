@@ -5,6 +5,7 @@ import 'package:afiawellness/features/sensors/model/sahha_stat_model.dart';
 import 'package:easy_localization/easy_localization.dart';
 import '../../../core/utils/app_colors.dart';
 import '../../../core/utils/app_strings.dart';
+import '../../../core/services/notification_service.dart';
 
 class StatsPage extends StatefulWidget {
   const StatsPage({super.key});
@@ -44,9 +45,7 @@ class _StatsPageState extends State<StatsPage> {
 
   Future<void> _fetch() async {
     if (_start.isAfter(_end)) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(AppStrings.startBeforeEnd.tr())));
+      NotificationService.show(context, AppStrings.startBeforeEnd.tr());
       return;
     }
     setState(() {
@@ -57,9 +56,7 @@ class _StatsPageState extends State<StatsPage> {
       final res = await SahhaStatsService.getStats(_sensor, _start, _end);
       setState(() => _stats = res);
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('${AppStrings.fetchFailed.tr()}: $e')),
-      );
+      NotificationService.show(context, '${AppStrings.fetchFailed.tr()}: $e');
     } finally {
       setState(() => _loading = false);
     }

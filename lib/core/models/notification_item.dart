@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 enum NotificationType {
   healthSharingRequest,
+  healthSharingAccepted,
   goalAchieved,
   healthAlert,
   weeklyReport,

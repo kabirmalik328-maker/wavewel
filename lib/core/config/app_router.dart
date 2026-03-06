@@ -217,10 +217,14 @@ class AppRouter {
     redirect: (context, state) async {
       final currentPath = state.matchedLocation;
 
-      if (currentPath == AppRoutes.loginCallback) return null;
-
       final user = SupabaseService.auth.currentUser;
       final isAuthenticated = user != null;
+
+      if (currentPath == AppRoutes.loginCallback) {
+        // If user becomes authenticated while on loading screen, go to home
+        if (isAuthenticated) return AppRoutes.home;
+        return null;
+      }
 
       final seenLang = await LanguageScreenHelper.hasSeenLanguageScreen();
       final isPublicRoute =

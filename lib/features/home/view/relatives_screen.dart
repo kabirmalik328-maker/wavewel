@@ -13,6 +13,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:provider/provider.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -23,6 +24,7 @@ import 'package:afiawellness/features/notifications/viewmodel/notification_provi
 import 'package:afiawellness/features/home/viewmodel/relatives_provider.dart';
 import 'package:afiawellness/core/utils/app_strings.dart';
 import 'package:afiawellness/core/utils/app_colors.dart';
+import '../../../core/services/notification_service.dart';
 import 'package:afiawellness/features/home/view/home_screen.dart';
 import 'package:afiawellness/features/profile/view/profile_screen.dart';
 import 'package:afiawellness/features/exercise/view/exercise_screen.dart';
@@ -52,22 +54,16 @@ class _RelativesScreenState extends State<RelativesScreen> {
     _loadMembers();
     _loadProfileIds();
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      // Attach only to accept events so sender UI updates when a
+      // recipient accepts a sharing request, without enabling full
+      // automatic refreshes that cause jank.
       try {
-        final notifProv = Provider.of<NotificationProvider>(
-          context,
-          listen: false,
-        );
-        notifProv.addListener(_onNotificationsChanged);
-        try {
-          final homeProv = Provider.of<HomeProvider>(context, listen: false);
-          homeProv.addListener(_onNotificationsChanged);
-        } catch (_) {}
-        
-        try {
-          _notifAcceptSub = notifProv.acceptStream.listen((_) {
-            if (mounted) _onNotificationsChanged();
-          });
-        } catch (_) {}
+        final notifProv = Provider.of<NotificationProvider>(context, listen: false);
+        _notifAcceptSub = notifProv.acceptStream.listen((_) {
+          try {
+            _loadMembers();
+          } catch (_) {}
+        });
       } catch (_) {}
     });
   }
@@ -132,17 +128,8 @@ class _RelativesScreenState extends State<RelativesScreen> {
   }
 
   void _onNotificationsChanged() {
-    try {
-      if (!mounted) return;
-      if (_loading) return;
-
-      _refreshDebounce?.cancel();
-      _refreshDebounce = Timer(const Duration(milliseconds: 800), () {
-        if (mounted && !_loading) _loadMembers();
-      });
-    } catch (_) {
-      if (mounted && !_loading) _loadMembers();
-    }
+    // Auto-refresh disabled: do nothing when notifications change.
+    return;
   }
 
   Future<void> _loadMembers() async {
@@ -291,7 +278,8 @@ class _RelativesScreenState extends State<RelativesScreen> {
               ? const Center(child: CircularProgressIndicator())
               : RefreshIndicator(
                 color: AppColors.primary,
-                onRefresh: _loadMembers,
+                // pull-to-refresh disabled: replace with no-op to prevent auto reload
+                onRefresh: () async {},
                 child: SingleChildScrollView(
                     physics: const AlwaysScrollableScrollPhysics(),
                     padding: EdgeInsets.fromLTRB(18.w, 18.h, 18.w, 92.h),
@@ -300,8 +288,8 @@ class _RelativesScreenState extends State<RelativesScreen> {
                       children: [
                         _linkNewRelativeButton(),
                         SizedBox(height: 12.h),
-                        _buildProfileInfo(),
-                        SizedBox(height: 18.h),
+                        // _buildProfileInfo(), // Your IDs card commented out as requested
+                        // SizedBox(height: 18.h),
 
                         if (attentionMembers.isNotEmpty) ...[
                           _sectionHeader(
@@ -764,6 +752,7 @@ class _RelativesScreenState extends State<RelativesScreen> {
   
 
   Future<void> _showAddRelativeDialogImageLike(BuildContext context) async {
+    final formKey = GlobalKey<FormState>();
     final idController = TextEditingController();
     String? selectedRelationship;
 
@@ -782,7 +771,9 @@ class _RelativesScreenState extends State<RelativesScreen> {
             return Dialog(
               backgroundColor: Colors.transparent,
               insetPadding: EdgeInsets.symmetric(horizontal: 16.w),
-              child: Container(
+              child: Form(
+                key: formKey,
+                child: Container(
                 width: double.infinity,
                 decoration: BoxDecoration(
                   color: const Color(0xFFF7F6F2),
@@ -855,17 +846,28 @@ class _RelativesScreenState extends State<RelativesScreen> {
                           borderRadius: BorderRadius.circular(14.r),
                           border: Border.all(color: const Color(0xFFE8E8EE)),
                         ),
-                        child: TextField(
+                        child: TextFormField(
                           controller: idController,
+                          keyboardType: TextInputType.text,
+                          textCapitalization: TextCapitalization.characters,
                           textInputAction: TextInputAction.next,
                           onChanged: (_) => setDialogState(() {}),
+                          validator: (value) {
+                            if (value == null || value.trim().isEmpty) {
+                              return 'Please enter Afia ID';
+                            }
+                            if (value.trim().length < 3) {
+                              return 'Afia ID must be at least 3 characters';
+                            }
+                            return null;
+                          },
                           decoration: InputDecoration(
                             prefixIcon: Icon(
                               Icons.search,
                               color: const Color(0xFF8B91A1),
                               size: 20.sp,
                             ),
-                              hintText: "Enter Afia ID (e.g., 8829-102)",
+                              hintText: "Enter Afia ID exactly as shown (e.g., 1234567)",
                               hintStyle: TextStyle(
                                 color: const Color(0xFFA0A6B6),
                                 fontSize: 14.sp,
@@ -1175,11 +1177,7 @@ class _RelativesScreenState extends State<RelativesScreen> {
                                             ),
                                           );
                                         } else {
-                                          ScaffoldMessenger.of(context).showSnackBar(
-                                            SnackBar(
-                                              content: Text(AppStrings.userNotFoundAfia.tr()),
-                                            ),
-                                          );
+                                          NotificationService.show(context, AppStrings.userNotFoundAfia.tr());
                                         }
                                       }
                                       return;
@@ -1191,11 +1189,7 @@ class _RelativesScreenState extends State<RelativesScreen> {
                                             (m) => m['id'] == tempId,
                                           );
                                         });
-                                        ScaffoldMessenger.of(context).showSnackBar(
-                                          SnackBar(
-                                            content: Text(AppStrings.cannotRequestSelf.tr()),
-                                          ),
-                                        );
+                                        NotificationService.show(context, AppStrings.cannotRequestSelf.tr());
                                       }
                                       return;
                                     }
@@ -1212,11 +1206,7 @@ class _RelativesScreenState extends State<RelativesScreen> {
                                           setState(() {
                                             _members.removeWhere((m) => m['id'] == tempId);
                                           });
-                                          ScaffoldMessenger.of(context).showSnackBar(
-                                            SnackBar(
-                                              content: Text(AppStrings.requestAlreadySent.tr()),
-                                            ),
-                                          );
+                                          NotificationService.show(context, AppStrings.requestAlreadySent.tr());
                                         }
                                         return;
                                       }
@@ -1269,7 +1259,7 @@ class _RelativesScreenState extends State<RelativesScreen> {
                                     await SupabaseService.client.from('notifications').insert({
                                       'user_id': target['id'],
                                       'title': AppStrings.healthSharingRequest.tr(),
-                                      'body': '$requesterName{AppStrings.wantsToMonitorHealth}',
+                                      'body': '$requesterName ${AppStrings.wantsToMonitorHealth.tr()}',
                                       'is_read': false,
                                       'type': 'healthSharingRequest',
                                       'data': {
@@ -1355,11 +1345,7 @@ class _RelativesScreenState extends State<RelativesScreen> {
                                   await _loadMembers();
 
                                   if (mounted) {
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      SnackBar(
-                                        content: Text(AppStrings.requestSent.tr()),
-                                      ),
-                                    );
+                                    NotificationService.show(context, AppStrings.requestSent.tr());
                                   }
                                 } catch (e, st) {
                                   if (kDebugMode) {
@@ -1374,13 +1360,7 @@ class _RelativesScreenState extends State<RelativesScreen> {
                                     );
                                   });
 
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      content: Text(
-                                        '${AppStrings.failedToSendRequest.tr()}: $e',
-                                      ),
-                                    ),
-                                  );
+                                  NotificationService.show(context, '${AppStrings.failedToSendRequest.tr()}: $e');
                                 }
                               },
                             ),
@@ -1391,6 +1371,7 @@ class _RelativesScreenState extends State<RelativesScreen> {
                   ),
                 ),
               ),
+            ),
             );
           },
         );
@@ -1516,27 +1497,7 @@ class _RelativesScreenState extends State<RelativesScreen> {
                     size: 30,
                   ),
                 ),
-                SizedBox(height: 14.h),
-                Text(
-                  "Disconnect Relative",
-                  style: TextStyle(
-                    fontSize: 18.sp,
-                    fontWeight: FontWeight.w900,
-                    color: const Color(0xFF1C1D22),
-                  ),
-                ),
-                SizedBox(height: 10.h),
-                Text(
-                  'Are you sure you want to disconnect "$name"? This action cannot be undone.',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 14.sp,
-                    height: 1.35,
-                    color: const Color(0xFF6E7483),
-                    fontWeight: FontWeight.w400,
-                  ),
-                ),
-                SizedBox(height: 18.h),
+                          SizedBox(width: 12.w),
                 Row(
                   children: [
                     Expanded(
@@ -1576,9 +1537,9 @@ class _RelativesScreenState extends State<RelativesScreen> {
                             ),
                           ),
                           onPressed: () async {
-                            try {
-                                final user = SupabaseService.client.auth.currentUser;
-                                if (id.toString().startsWith('temp_')) {
+                                try {
+                                	final user = SupabaseService.client.auth.currentUser;
+                                	if (id.toString().startsWith('temp_')) {
                                   try {
                                     final prefs = await SharedPreferences.getInstance();
                                     final key = 'pending_relatives_${user?.id}';
@@ -1614,18 +1575,64 @@ class _RelativesScreenState extends State<RelativesScreen> {
                                     .eq('id', id)
                                     .eq('user_id', user!.id);
 
+                                // Also attempt to remove reciprocal entry from the other user's family_members
+                                try {
+                                  final me = await SupabaseService.getProfile();
+                                  final myName = (me?['full_name'] ?? me?['name'] ?? me?['display_name'] ?? '').toString();
+
+                                  // Try to inspect the deleted row for hints about the other user's id
+                                  try {
+                                    final row = await SupabaseService.client
+                                        .from('family_members')
+                                        .select()
+                                        .eq('id', id)
+                                        .maybeSingle();
+                                    if (row is Map<String, dynamic>) {
+                                      final candidateIds = <String?>[
+                                        row['member_user_id']?.toString(),
+                                        row['member_id']?.toString(),
+                                        row['profile_id']?.toString(),
+                                      ];
+                                      for (final cid in candidateIds) {
+                                        if (cid != null && cid.isNotEmpty) {
+                                          try {
+                                            await SupabaseService.client
+                                                .from('family_members')
+                                                .delete()
+                                                .eq('user_id', cid)
+                                                .eq('member_name', myName);
+                                          } catch (_) {}
+                                        }
+                                      }
+                                    }
+                                  } catch (_) {}
+
+                                  // Fallback: try to find a profile matching the member name and delete any reciprocal rows
+                                  try {
+                                    final possible = await SupabaseService.client
+                                        .from('profiles')
+                                        .select('id,full_name,afia_id,local_afia_id')
+                                        .ilike('full_name', name)
+                                        .limit(1)
+                                        .maybeSingle();
+                                    if (possible is Map<String, dynamic> && possible['id'] != null) {
+                                      final otherId = possible['id'].toString();
+                                      await SupabaseService.client
+                                          .from('family_members')
+                                          .delete()
+                                          .eq('user_id', otherId)
+                                          .eq('member_name', myName);
+                                    }
+                                  } catch (_) {}
+                                } catch (_) {}
+
                                 if (!mounted) return;
                                 Navigator.pop(ctx);
                                 await _loadMembers();
                             } catch (e) {
                               if (!mounted) return;
                               Navigator.pop(ctx);
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text('${AppStrings.failedToDisconnect.tr()}: $e'),
-                                  backgroundColor: Colors.red,
-                                ),
-                              );
+                              NotificationService.show(context, '${AppStrings.failedToDisconnect.tr()}: $e', backgroundColor: Colors.red);
                             }
                           },
                           child: Text(

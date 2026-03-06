@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/foundation.dart';
 import 'package:afiawellness/features/demographics/model/demographic_model.dart';
 import 'package:afiawellness/features/demographics/services/sahha_demographic_service.dart';
+import 'package:afiawellness/core/services/notification_service.dart';
 
 class DemographicsPage extends StatefulWidget {
   const DemographicsPage({super.key});
@@ -82,7 +82,7 @@ class _DemographicsPageState extends State<DemographicsPage> {
 
     final validation = SahhaDemographicService.validateDemographic(demographic);
     if (validation != null) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(validation)));
+      NotificationService.show(context, validation, backgroundColor: Colors.orange);
       return;
     }
 
@@ -92,19 +92,9 @@ class _DemographicsPageState extends State<DemographicsPage> {
       if (!mounted) return;
       
       if (success) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('✅ Demographic saved successfully'),
-            backgroundColor: Colors.green,
-          ),
-        );
+        NotificationService.show(context, '✅ Demographic saved successfully', backgroundColor: Colors.green);
       } else {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('❌ Failed to save demographic'),
-            backgroundColor: Colors.orange,
-          ),
-        );
+        NotificationService.show(context, '❌ Failed to save demographic', backgroundColor: Colors.orange);
       }
     } catch (e) {
       if (!mounted) return;
@@ -112,13 +102,7 @@ class _DemographicsPageState extends State<DemographicsPage> {
       // Show detailed error message
       final errorMsg = e.toString().replaceFirst('Exception: ', '').replaceFirst('ArgumentError: ', '');
       
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('❌ Error: $errorMsg'),
-          backgroundColor: Colors.red,
-          duration: const Duration(seconds: 5),
-        ),
-      );
+      NotificationService.show(context, '❌ Error: $errorMsg', backgroundColor: Colors.red, duration: const Duration(seconds: 5));
       
       // Also log to console
       debugPrint('❌ Demographic save error: $e');
@@ -134,12 +118,7 @@ class _DemographicsPageState extends State<DemographicsPage> {
       final d = await SahhaDemographicService.getDemographic();
       if (d == null) {
         if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('⚠️ No demographic data found'),
-            backgroundColor: Colors.orange,
-          ),
-        );
+        NotificationService.show(context, '⚠️ No demographic data found', backgroundColor: Colors.orange);
         return;
       }
 
@@ -160,24 +139,13 @@ class _DemographicsPageState extends State<DemographicsPage> {
       });
       
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('✅ Demographic data loaded'),
-          backgroundColor: Colors.green,
-        ),
-      );
+      NotificationService.show(context, '✅ Demographic data loaded', backgroundColor: Colors.green);
     } catch (e) {
       if (!mounted) return;
       
       final errorMsg = e.toString().replaceFirst('Exception: ', '').replaceFirst('ArgumentError: ', '');
       
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('❌ Load failed: $errorMsg'),
-          backgroundColor: Colors.red,
-          duration: const Duration(seconds: 5),
-        ),
-      );
+      NotificationService.show(context, '❌ Load failed: $errorMsg', backgroundColor: Colors.red, duration: const Duration(seconds: 5));
       
       debugPrint('❌ Demographic load error: $e');
     }

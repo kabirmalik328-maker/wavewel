@@ -7,6 +7,7 @@
       "name": "afiawellness",
       "version": "1.0.0+1",
       "dependencies": [
+        "another_flushbar",
         "app_links",
         "crypto",
         "cupertino_icons",
@@ -69,6 +70,13 @@
         "stream_channel",
         "test_api",
         "vector_math"
+      ]
+    },
+    {
+      "name": "another_flushbar",
+      "version": "1.12.32",
+      "dependencies": [
+        "flutter"
       ]
     },
     {

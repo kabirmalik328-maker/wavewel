@@ -331,5 +331,8 @@
   "get_samples": "Get Samples",
   "no_samples": "No samples",
   "start_before_end": "Start must be before end",
-  "fetch_failed": "Fetch failed"
+  "fetch_failed": "Fetch failed",
+  "Back": "Back",
+  "We've sent a password reset link to": "We've sent a password reset link to",
+  "Click the link in the email to reset your password": "Click the link in the email to reset your password"
 }

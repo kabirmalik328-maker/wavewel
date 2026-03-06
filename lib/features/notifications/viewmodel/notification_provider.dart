@@ -40,7 +40,7 @@ class NotificationProvider with ChangeNotifier {
 
   NotificationProvider() {
     _init();
-    _loadMockNotifications();
+    // _loadMockNotifications(); // Commented out - show only real notifications
     try {
       _authStateSub = SupabaseService.auth.onAuthStateChange.listen((data) async {
         try {
@@ -113,9 +113,33 @@ class NotificationProvider with ChangeNotifier {
           final data = row['data'] is Map
               ? Map<String, dynamic>.from(row['data'])
               : <String, dynamic>{};
+          
+          // Parse notification type from database
+          final typeString = row['type']?.toString() ?? 'healthSharingRequest';
+          NotificationType notifType;
+          switch (typeString) {
+            case 'healthSharingAccepted':
+              notifType = NotificationType.healthSharingAccepted;
+              break;
+            case 'goalAchieved':
+              notifType = NotificationType.goalAchieved;
+              break;
+            case 'healthAlert':
+              notifType = NotificationType.healthAlert;
+              break;
+            case 'weeklyReport':
+              notifType = NotificationType.weeklyReport;
+              break;
+            case 'deviceConnected':
+              notifType = NotificationType.deviceConnected;
+              break;
+            default:
+              notifType = NotificationType.healthSharingRequest;
+          }
+          
           final item = NotificationItem(
             id: nid,
-            type: NotificationType.healthSharingRequest,
+            type: notifType,
             title: row['title']?.toString() ?? '',
             subtitle: row['body']?.toString() ?? '',
             timestamp: AppStrings.justNow,
@@ -252,7 +276,7 @@ class NotificationProvider with ChangeNotifier {
             id: agId,
             type: NotificationType.healthSharingRequest,
             title: AppStrings.healthSharingRequest,
-            subtitle: '$requesterName{AppStrings.wantsToMonitorHealth}',
+            subtitle: '$requesterName ${AppStrings.wantsToMonitorHealth.tr()}',
             timestamp: AppStrings.justNow,
             icon: AppIcons.healthSharing,
             iconBackgroundColor: AppColors.onboardingPink.withOpacity(0.1),
@@ -435,68 +459,69 @@ class NotificationProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  void _loadMockNotifications() {
-    if (_notifications.isNotEmpty) return;
+  // Commented out - Mock notifications disabled, showing only real notifications
+  // void _loadMockNotifications() {
+  //   if (_notifications.isNotEmpty) return;
 
-    _notifications = [
-      NotificationItem(
-        id: '1',
-        type: NotificationType.healthSharingRequest,
-        title: AppStrings.healthSharingRequest,
-        subtitle: 'Sarah{AppStrings.wantsToMonitorHealth}',
-        timestamp: AppStrings.justNow,
-        icon: AppIcons.healthSharing,
-        iconBackgroundColor: AppColors.onboardingPink.withOpacity(0.1),
-        data: {
-          'requestId': 'req_001',
-          'requesterName': 'Sarah',
-          'requesterAfiaId': '8829-105',
-          AppStrings.relationship.tr(): 'Mother',
-        },
-      ),
-      NotificationItem(
-        id: '2',
-        type: NotificationType.goalAchieved,
-        title: AppStrings.dailyGoalAchieved,
-        subtitle: AppStrings.greatJobSteps,
-        timestamp: AppStrings.hoursAgo,
-        icon: AppIcons.goalAchieved,
-        iconBackgroundColor: AppColors.stableGreen.withOpacity(0.1),
-        isRead: true,
-      ),
-      NotificationItem(
-        id: '3',
-        type: NotificationType.healthAlert,
-        title: AppStrings.healthAlert,
-        subtitle: AppStrings.brotherNeedsAttention,
-        timestamp: AppStrings.daysAgo,
-        icon: AppIcons.healthAlert,
-        iconBackgroundColor: AppColors.attentionOrange.withOpacity(0.1),
-        isRead: true,
-      ),
-      NotificationItem(
-        id: '4',
-        type: NotificationType.weeklyReport,
-        title: AppStrings.weeklyReportReady,
-        subtitle: AppStrings.wellnessSummaryAvailable,
-        timestamp: '2h ago',
-        icon: AppIcons.weeklyReport,
-        iconBackgroundColor: AppColors.primaryBlue.withOpacity(0.1),
-        isRead: true,
-      ),
-      NotificationItem(
-        id: '5',
-        type: NotificationType.deviceConnected,
-        title: AppStrings.deviceConnected,
-        subtitle: AppStrings.appleWatchSynced,
-        timestamp: '1d ago',
-        icon: AppIcons.deviceIcon,
-        iconBackgroundColor: AppColors.primaryGreen.withOpacity(0.1),
-        isRead: true,
-      ),
-    ];
-    notifyListeners();
-  }
+  //   _notifications = [
+  //     NotificationItem(
+  //       id: '1',
+  //       type: NotificationType.healthSharingRequest,
+  //       title: AppStrings.healthSharingRequest,
+  //       subtitle: 'Sarah{AppStrings.wantsToMonitorHealth}',
+  //       timestamp: AppStrings.justNow,
+  //       icon: AppIcons.healthSharing,
+  //       iconBackgroundColor: AppColors.onboardingPink.withOpacity(0.1),
+  //       data: {
+  //         'requestId': 'req_001',
+  //         'requesterName': 'Sarah',
+  //         'requesterAfiaId': '8829-105',
+  //         AppStrings.relationship.tr(): 'Mother',
+  //       },
+  //     ),
+  //     NotificationItem(
+  //       id: '2',
+  //       type: NotificationType.goalAchieved,
+  //       title: AppStrings.dailyGoalAchieved,
+  //       subtitle: AppStrings.greatJobSteps,
+  //       timestamp: AppStrings.hoursAgo,
+  //       icon: AppIcons.goalAchieved,
+  //       iconBackgroundColor: AppColors.stableGreen.withOpacity(0.1),
+  //       isRead: true,
+  //     ),
+  //     NotificationItem(
+  //       id: '3',
+  //       type: NotificationType.healthAlert,
+  //       title: AppStrings.healthAlert,
+  //       subtitle: AppStrings.brotherNeedsAttention,
+  //       timestamp: AppStrings.daysAgo,
+  //       icon: AppIcons.healthAlert,
+  //       iconBackgroundColor: AppColors.attentionOrange.withOpacity(0.1),
+  //       isRead: true,
+  //     ),
+  //     NotificationItem(
+  //       id: '4',
+  //       type: NotificationType.weeklyReport,
+  //       title: AppStrings.weeklyReportReady,
+  //       subtitle: AppStrings.wellnessSummaryAvailable,
+  //       timestamp: '2h ago',
+  //       icon: AppIcons.weeklyReport,
+  //       iconBackgroundColor: AppColors.primaryBlue.withOpacity(0.1),
+  //       isRead: true,
+  //     ),
+  //     NotificationItem(
+  //       id: '5',
+  //       type: NotificationType.deviceConnected,
+  //       title: AppStrings.deviceConnected,
+  //       subtitle: AppStrings.appleWatchSynced,
+  //       timestamp: '1d ago',
+  //       icon: AppIcons.deviceIcon,
+  //       iconBackgroundColor: AppColors.primaryGreen.withOpacity(0.1),
+  //       isRead: true,
+  //     ),
+  //   ];
+  //   notifyListeners();
+  // }
 
   void onNotificationTap(NotificationItem notification) {
     if (notification.type == NotificationType.healthSharingRequest) {
@@ -531,6 +556,14 @@ class NotificationProvider with ChangeNotifier {
         );
       }
       notifyListeners();
+    } else if (notification.type == NotificationType.healthSharingAccepted) {
+      // When sender receives acceptance notification, trigger family members refresh
+      try {
+        _acceptController.add(null);
+        if (kDebugMode) debugPrint('✅ Sharing accepted notification tapped → triggering refresh');
+      } catch (e) {
+        if (kDebugMode) debugPrint('Failed to trigger accept event: $e');
+      }
     }
   }
 
@@ -638,7 +671,7 @@ class NotificationProvider with ChangeNotifier {
                     'member_name': requesterName ?? 'Relative',
                     'relationship': relationship,
                     'avatar_url': requesterAvatar,
-                    'health_status': AppStrings.stable.tr(),
+                    'health_status': 'stable',
                     'is_active': true,
                   })
                   .eq('user_id', meId)
@@ -655,11 +688,11 @@ class NotificationProvider with ChangeNotifier {
                   'member_name': requesterName ?? 'Relative',
                   'relationship': relationship,
                   'avatar_url': requesterAvatar,
-                  'health_status': AppStrings.stable.tr(),
+                  'health_status': 'stable',
                   'is_active': true,
                 }).select();
             if (kDebugMode) {
-              debugPrint('Inserted family_members row:insertRes');
+              debugPrint('✅ Inserted family_members row for recipient: $insertRes');
             }
           }
         } catch (e) {
@@ -700,7 +733,7 @@ class NotificationProvider with ChangeNotifier {
                   'member_name': memberNameForRequester,
                   'relationship': relationship,
                   'avatar_url': meAvatar,
-                  'health_status': AppStrings.stable.tr(),
+                  'health_status': 'stable',
                   'is_active': true,
                 })
                 .eq('user_id', requesterId)
@@ -714,13 +747,32 @@ class NotificationProvider with ChangeNotifier {
                 'member_name': memberNameForRequester,
                 'relationship': relationship,
                 'avatar_url': meAvatar,
-                'health_status': AppStrings.stable.tr(),
+                'health_status': 'stable',
                 'is_active': true,
               }).select();
+              if (kDebugMode) {
+                debugPrint('✅ Inserted family_members row for requester (sender): $requesterId');
+              }
             }
           } catch (e) {
             if (kDebugMode) debugPrint('Failed to insert/update requester family_members: $e');
           }
+          try {
+            // Notify requester that their request was accepted
+            final meName = (me?['full_name'] ?? me?['name'] ?? me?['display_name'] ?? '').toString();
+            await SupabaseService.client.from('notifications').insert({
+              'user_id': requesterId,
+              'title': AppStrings.healthSharingAccepted.tr(),
+              'body': '$meName accepted your request',
+              'is_read': false,
+              'type': 'healthSharingAccepted',
+              'data': {
+                'requestId': requestId,
+                'acceptorId': me?['id'] ?? SupabaseService.currentUser?.id,
+                'acceptorName': meName,
+              },
+            });
+          } catch (_) {}
                 } catch (_) {}
       } catch (outer) {
         if (kDebugMode) debugPrint('acceptSharingRequest outer error:outer');
@@ -779,7 +831,7 @@ class NotificationProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  void declineSharingRequest(String requestId) {
+  Future<void> declineSharingRequest(String requestId) async {
     _selectedSharingRequest = null;
 
     final idx = _notifications.indexWhere(
@@ -789,6 +841,7 @@ class NotificationProvider with ChangeNotifier {
           n.id == requestId,
     );
     if (idx != -1) {
+      final notif = _notifications[idx];
       final agreementId = _notifications[idx].data?['agreementId']?.toString();
       if (agreementId != null) {
         try {
@@ -804,6 +857,43 @@ class NotificationProvider with ChangeNotifier {
             .from('notifications')
             .update({'is_read': true})
             .eq('id', nid);
+      } catch (_) {}
+
+      // Try to update reciprocal family_members rows and inform requester
+      try {
+        final requesterId = notif.data?['requesterId']?.toString();
+        final requesterName = notif.data?['requesterName']?.toString();
+
+        final me = await SupabaseService.getProfile();
+        final myName = (me?['full_name'] ?? me?['name'] ?? me?['display_name'] ?? '').toString();
+
+        if (requesterId != null && requesterId.isNotEmpty) {
+          try {
+            await SupabaseService.client
+                .from('family_members')
+                .update({'is_active': false, 'health_status': 'declined'})
+                .eq('user_id', requesterId)
+                .eq('member_name', myName);
+          } catch (_) {}
+
+          try {
+            await SupabaseService.client
+                .from('notifications')
+                .insert({
+              'user_id': requesterId,
+              'title': AppStrings.healthSharingRequest.tr(),
+              'body': '$myName declined your request',
+              'is_read': false,
+              'type': 'healthSharingDeclined',
+              'data': {
+                'requestId': requestId,
+                'requesterId': requesterId,
+                'requesterName': requesterName,
+                'declinerName': myName,
+              },
+            });
+          } catch (_) {}
+        }
       } catch (_) {}
 
       _notifications.removeAt(idx);

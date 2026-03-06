@@ -5,6 +5,7 @@ import '../../../../core/utils/app_text_styles.dart';
 import '../../../../core/services/supabase_service.dart';
 import '../../../../core/services/sahha_service.dart';
 import '../../../../core/services/sahha_sensors_service.dart';
+import '../../../../core/services/notification_service.dart';
 import 'package:sahha_flutter/sahha_flutter.dart';
 
 /// Card displaying Sahha connection status on home screen
@@ -119,24 +120,14 @@ class _SahhaConnectionCardState extends State<SahhaConnectionCard> {
       }
 
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: const Text('Successfully reconnected to Sahha'),
-            backgroundColor: AppColors.primaryGreen,
-          ),
-        );
+        NotificationService.show(context, 'Successfully reconnected to Sahha', backgroundColor: AppColors.primaryGreen);
       }
 
       // Refresh connection status
       await _checkConnection();
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Failed to reconnect: $e'),
-            backgroundColor: AppColors.error,
-          ),
-        );
+        NotificationService.show(context, 'Failed to reconnect: $e', backgroundColor: AppColors.error);
       }
     } finally {
       if (mounted) {
@@ -153,14 +144,10 @@ class _SahhaConnectionCardState extends State<SahhaConnectionCard> {
       final success = await SahhaService.retryActivation();
       
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(success 
-              ? 'Activation triggered! Check Sahha Dashboard in 5-10 minutes'
-              : 'Activation failed. Ensure sensors are enabled and app has collected data.'),
-            backgroundColor: success ? AppColors.primaryGreen : AppColors.attentionOrange,
-            duration: const Duration(seconds: 4),
-          ),
+        NotificationService.show(context, success
+            ? 'Activation triggered! Check Sahha Dashboard in 5-10 minutes'
+            : 'Activation failed. Ensure sensors are enabled and app has collected data.',
+          backgroundColor: success ? AppColors.primaryGreen : AppColors.attentionOrange,
         );
       }
 
@@ -168,12 +155,7 @@ class _SahhaConnectionCardState extends State<SahhaConnectionCard> {
       await _checkConnection();
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Retry failed: $e'),
-            backgroundColor: AppColors.error,
-          ),
-        );
+        NotificationService.show(context, 'Retry failed: $e', backgroundColor: AppColors.error);
       }
     } finally {
       if (mounted) {

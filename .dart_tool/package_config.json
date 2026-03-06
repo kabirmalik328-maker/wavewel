@@ -8,6 +8,12 @@
       "languageVersion": "2.12"
     },
     {
+      "name": "another_flushbar",
+      "rootUri": "file:///C:/Users/LENOVO/AppData/Local/Pub/Cache/hosted/pub.dev/another_flushbar-1.12.32",
+      "packageUri": "lib/",
+      "languageVersion": "2.12"
+    },
+    {
       "name": "app_links",
       "rootUri": "file:///C:/Users/LENOVO/AppData/Local/Pub/Cache/hosted/pub.dev/app_links-6.4.1",
       "packageUri": "lib/",
