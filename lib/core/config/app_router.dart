@@ -220,9 +220,11 @@ class AppRouter {
       final user = SupabaseService.auth.currentUser;
       final isAuthenticated = user != null;
 
+      // IMPORTANT: Don't interfere with callback screen navigation
+      // Let the callback screen handle its own navigation logic
       if (currentPath == AppRoutes.loginCallback) {
-        // If user becomes authenticated while on loading screen, go to home
-        if (isAuthenticated) return AppRoutes.home;
+        // Only redirect if auth state changes while on callback screen
+        // This allows the callback screen to complete its processing
         return null;
       }
 

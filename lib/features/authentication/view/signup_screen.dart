@@ -1,4 +1,3 @@
-import 'package:afiawellness/core/services/supabase_service.dart';
 import 'package:afiawellness/core/utils/app_images.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -18,7 +17,6 @@ import '../../../core/components/gradient_button.dart';
 import '../../../core/components/animated_fade_slide.dart';
 import '../../../core/components/responsive_scaffold.dart';
 import '../viewmodel/auth_provider.dart';
-import '../viewmodel/biometric_provider.dart';
 import 'widgets/app_logo_widget.dart';
 import 'widgets/auth_header_widget.dart';
 import 'widgets/back_button_widget.dart';
@@ -278,7 +276,6 @@ class _SignUpScreenState extends State<SignUpScreen> {
   }
   Future<void> _launchOAuth({required bool isGoogle}) async {
     final authProvider = context.read<AuthProvider>();
-    final bio          = context.read<BiometricProvider>();
 
     final ok = isGoogle
       ? await authProvider.signInWithGoogle(intent: OAuthIntent.signup)
@@ -290,27 +287,9 @@ class _SignUpScreenState extends State<SignUpScreen> {
       }
       return;
     }
-    if (mounted) context.go(AppRoutes.loginCallback);
-    final signedIn = await authProvider.waitForSignedInUser();
-    if (!mounted) return;
 
-      if (signedIn) {
-      final session = SupabaseService.auth.currentSession;
-      final user    = SupabaseService.currentUser;
-      if (user?.email != null && session != null) {
-        await bio.saveCredentials(
-          email:        user!.email!,
-          accessToken:  session.accessToken,
-          refreshToken: session.refreshToken,
-        );
-      }
-
-      // Clear last auth route so router won't redirect back to signup/signin
-      await LastAuthRouteHelper.clearLastAuthRoute();
-
-      if (mounted) context.go(AppRoutes.home);
-    } else {
-      _showError('Sign up timed out. Please try again.');
+    if (mounted) {
+      context.go(AppRoutes.loading);
     }
   }
 
@@ -325,12 +304,6 @@ class _SignUpScreenState extends State<SignUpScreen> {
           authProvider.clearPasswordRecoveryFlag();
           context.push(AppRoutes.updatePassword);
         }
-      });
-    }
-    
-    else if (authProvider.isAuthenticated && authProvider.user != null) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) context.push(AppRoutes.home);
       });
     }
 

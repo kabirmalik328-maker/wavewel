@@ -1,16 +1,13 @@
-import 'package:afiawellness/core/utils/app_images.dart';
-import 'package:afiawellness/core/utils/app_text_styles.dart';
 import 'package:afiawellness/features/authentication/viewmodel/auth_provider.dart';
+import 'package:afiawellness/features/home/view/widgets/ai_health_timeline_section.dart';
 import 'package:afiawellness/features/home/view/widgets/family_circle_section.dart';
-import 'package:afiawellness/features/home/view/widgets/health_score_card.dart';
 import 'package:afiawellness/features/home/view/widgets/home_bottom_nav_bar.dart';
-import 'package:afiawellness/features/home/view/widgets/status_card.dart';
 import 'package:afiawellness/features/home/view/widgets/todays_activity_section.dart';
 import 'package:afiawellness/features/home/view/widgets/top_bar.dart';
+import 'package:afiawellness/features/home/view/widgets/wellness_past_days_section.dart';
 import 'package:afiawellness/features/notifications/view/notification_screen.dart';
 import 'package:afiawellness/features/profile/view/profile_screen.dart';
 import 'package:afiawellness/features/exercise/view/exercise_screen.dart';
-import 'package:afiawellness/features/home/view/widgets/wellness_trend_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -19,7 +16,6 @@ import 'package:flutter/services.dart';
 import 'package:sahha_flutter/sahha_flutter.dart';
 import '../../../core/utils/app_colors.dart';
 import '../../../core/utils/app_strings.dart';
-import '../../../core/utils/app_icons.dart';
 import '../viewmodel/home_provider.dart';
 import '../../menu/view/menu_drawer_screen.dart';
 import '../../../core/services/sahha_service.dart';
@@ -185,7 +181,7 @@ CREATE TABLE IF NOT EXISTS sahha_score (
                     if (provider.isFetchingSahha)
                       Positioned.fill(
                         child: Container(
-                          color: AppColors.black.withOpacity(0.35),
+                          color: AppColors.black.withValues(alpha: 0.35),
                           alignment: Alignment.center,
                           child: const Column(
                             mainAxisSize: MainAxisSize.min,
@@ -379,82 +375,17 @@ CREATE TABLE IF NOT EXISTS sahha_score (
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _buildStatusCards(provider),
+                const AiHealthTimelineSection(),
                 SizedBox(height: 16.h),
-                _buildHealthAndWellnessCards(provider),
+                TodaysActivitySection(),
+                SizedBox(height: 20.h),
+                const WellnessPastDaysSection(),
                 SizedBox(height: 20.h),
                 FamilyCircleSection(provider: provider),
-                SizedBox(height: 20.h),
-                TodaysActivitySection(),
               ],
             ),
           ),
         );
     }
-  }
-
-  Widget _buildStatusCards(HomeProvider provider) {
-    return Row(
-      children: [
-        Expanded(
-          child: StatusCard(
-            icon: AppIcons.checkCircleOutline,
-            iconColor: AppColors.stableGreen,
-            backgroundColor: AppColors.statusGreenBackground.withOpacity(0.8),
-            gradient: const LinearGradient(
-              colors: [
-                AppColors.statusGreenGradientStart,
-                AppColors.statusGreenGradientEnd,
-              ],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
-            borderColor: AppColors.statusGreenBorder.withOpacity(0.8),
-            iconAsset: AppImages.check,
-            titleStyle: AppTextStyles.statusCardTitleGreen,
-            valueStyle: AppTextStyles.statusCardValueGreen,
-            descriptionStyle: AppTextStyles.statusCardDescription,
-            title: AppStrings.currentStatus.tr(),
-            value: provider.healthScoreLabel,
-            description: '',
-          ),
-        ),
-        SizedBox(width: 12.w),
-        Expanded(
-          child: StatusCard(
-            icon: AppIcons.warningAmber,
-            iconColor: AppColors.attentionOrange,
-            backgroundColor: AppColors.statusOrangeBackground.withOpacity(0.8),
-            gradient: const LinearGradient(
-              colors: [
-                AppColors.statusOrangeGradientStart,
-                AppColors.statusOrangeGradientEnd,
-              ],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
-            borderColor: AppColors.statusOrangeBorder.withOpacity(0.8),
-            iconAsset: AppImages.invalid,
-            center: true,
-            titleStyle: AppTextStyles.statusCardTitleOrange,
-            valueStyle: AppTextStyles.statusCardValueOrange,
-            descriptionStyle: AppTextStyles.statusCardDescription,
-            title: AppStrings.futureOutlook.tr(),
-            value: '--',
-            description: '',
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildHealthAndWellnessCards(HomeProvider provider) {
-    return Row(
-      children: [
-        Expanded(child: HealthScoreCard()),
-        SizedBox(width: 12.w),
-        Expanded(child: WellnessTrendCard()),
-      ],
-    );
   }
 }

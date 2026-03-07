@@ -56,12 +56,18 @@ class _FamilyCircleSectionState extends State<FamilyCircleSection> {
     final attentionCount = provider.familyMembers.where((m) => m.status == HealthStatus.needsAttention).length;
 
     return Container(
-      padding: EdgeInsets.all(16.w),
+      padding: EdgeInsets.fromLTRB(18.w, 18.h, 18.w, 18.h),
       decoration: BoxDecoration(
         color: AppColors.white,
-        borderRadius: BorderRadius.circular(16.r),
-        border: Border.all(color: AppColors.cardBorderGray.withOpacity(0.5), width: 0.6),
-        boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.10), blurRadius: 3, offset: const Offset(0, 1), spreadRadius: 0)],
+        borderRadius: BorderRadius.circular(24.r),
+        border: Border.all(color: AppColors.cardBorderGray.withValues(alpha: 0.65), width: 1),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.06),
+            blurRadius: 20,
+            offset: const Offset(0, 8),
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -70,8 +76,12 @@ class _FamilyCircleSectionState extends State<FamilyCircleSection> {
             Text(AppStrings.familyCircle.tr(), style: AppTextStyles.sectionTitle),
             if (provider.familyMembers.isNotEmpty)
               InkWell(
+                borderRadius: BorderRadius.circular(999.r),
                 onTap: () => context.push('/relatives'),
-                child: Text(AppStrings.viewAll.tr(), style: AppTextStyles.viewAllLink),
+                child: Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 2.h),
+                  child: Text(AppStrings.viewAll.tr(), style: AppTextStyles.viewAllLink),
+                ),
               ),
           ]),
           SizedBox(height: 12.h),
@@ -80,13 +90,13 @@ class _FamilyCircleSectionState extends State<FamilyCircleSection> {
               children: [
                 LegendItem(color: AppColors.stableGreen, label: '$stableCount Stable'),
                 SizedBox(width: 16.w),
-                LegendItem(color: AppColors.needsAttentionOrange, label: '$attentionCount Attention'),
+                LegendItem(color: AppColors.needsAttentionOrange, label: '$attentionCount Needs Attention'),
               ],
             ),
-            SizedBox(height: 12.h),
+            SizedBox(height: 16.h),
             SizedBox(
               width: double.infinity,
-              height: 100.h,
+              height: 106.h,
               child: SingleChildScrollView(
                 controller: _scrollController,
                 scrollDirection: Axis.horizontal,
@@ -105,18 +115,18 @@ class _FamilyCircleSectionState extends State<FamilyCircleSection> {
             ),
           ] else
             Padding(
-              padding: EdgeInsets.symmetric(vertical: 12.h),
+              padding: EdgeInsets.symmetric(vertical: 14.h),
               child: InkWell(
                 onTap: () => context.push('/relatives'),
-                borderRadius: BorderRadius.circular(12.r),
+                borderRadius: BorderRadius.circular(18.r),
                 child: Container(
-                  padding: EdgeInsets.symmetric(vertical: 16.h, horizontal: 16.w),
+                  padding: EdgeInsets.symmetric(vertical: 18.h, horizontal: 16.w),
                   decoration: BoxDecoration(
-                    color: AppColors.lightGreenBackground,
-                    borderRadius: BorderRadius.circular(12.r),
+                    color: const Color(0xFFF1FBF5),
+                    borderRadius: BorderRadius.circular(18.r),
                     border: Border.all(
-                      color: AppColors.primary.withOpacity(0.3),
-                      width: 1.5,
+                      color: AppColors.primary.withValues(alpha: 0.22),
+                      width: 1.2,
                     ),
                   ),
                   child: Row(
@@ -126,7 +136,7 @@ class _FamilyCircleSectionState extends State<FamilyCircleSection> {
                         width: 32.w,
                         height: 32.w,
                         decoration: BoxDecoration(
-                          color: AppColors.primary.withOpacity(0.15),
+                          color: AppColors.primary.withValues(alpha: 0.15),
                           shape: BoxShape.circle,
                         ),
                         child: Icon(

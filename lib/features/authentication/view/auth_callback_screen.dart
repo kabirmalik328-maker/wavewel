@@ -1,10 +1,9 @@
-import 'dart:async';
+﻿import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/config/app_routes.dart';
 import '../../../core/services/supabase_service.dart';
@@ -19,214 +18,254 @@ class AuthCallbackScreen extends StatefulWidget {
 }
 
 class _AuthCallbackScreenState extends State<AuthCallbackScreen> {
-  bool _started = false;
+  bool _isProcessing = false;
   bool _navigated = false;
+  String _status = 'Processing authentication...';
+  Timer? _timeoutTimer;
+  Timer? _delayedNavigationTimer;
 
   @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (_started) return;
-    _started = true;
-    _handle();
-  }
-
-  void _goHome() {
-    if (_navigated || !mounted) return;
-    _navigated = true;
-    AuthProvider.oauthInProgress = false; // Ensure flag is reset
-    LastAuthRouteHelper.clearLastAuthRoute();
-    if (kDebugMode) debugPrint('🔗 → HOME');
-    // Small delay to allow auth state to propagate before navigation
-    Future.delayed(const Duration(milliseconds: 200), () {
-      if (mounted) {
-        context.go(AppRoutes.home);
+  void initState() {
+    super.initState();
+    // Add small delay to let router settle before handling callback
+    Future.delayed(const Duration(milliseconds: 300), () {
+      if (mounted && !_navigated) {
+        _handleCallback();
+      }
+    });
+    
+    // Add timeout to prevent infinite loading
+    _timeoutTimer = Timer(const Duration(seconds: 20), () {
+      if (mounted && !_navigated) {
+        if (kDebugMode) debugPrint('AUTH_TRACE: Callback timeout - forcing navigation');
+        _navigated = true;
+        AuthProvider.oauthInProgress = false;
+        
+        // Check if user is authenticated before deciding where to go
+        final isAuth = SupabaseService.currentUser != null;
+        if (isAuth) {
+          context.go(AppRoutes.home);
+        } else {
+          context.go(AppRoutes.signin);
+        }
       }
     });
   }
 
-  void _goSignin() {
-    if (_navigated || !mounted) return;
-    _navigated = true;
-    if (kDebugMode) debugPrint('🔗 → SIGNIN');
-    context.go(AppRoutes.signin);
+  @override
+  void dispose() {
+    _timeoutTimer?.cancel();
+    _delayedNavigationTimer?.cancel();
+    super.dispose();
   }
 
-  Future<void> _handle() async {
+  void _setStatus(String value) {
+    if (!mounted) return;
+    setState(() => _status = value);
+    if (kDebugMode) debugPrint('AUTH_TRACE: $_status');
+  }
+
+  void _navigateAfterDelay(String route, {Duration delay = const Duration(milliseconds: 500)}) {
+    if (_navigated) return;
+    
+    _delayedNavigationTimer?.cancel();
+    _delayedNavigationTimer = Timer(delay, () {
+      if (mounted && !_navigated) {
+        _navigated = true;
+        if (kDebugMode) debugPrint('AUTH_TRACE: Navigating to $route');
+        context.go(route);
+      }
+    });
+  }
+
+  Future<void> _handleCallback() async {
+    // Prevent multiple processing attempts
+    if (_isProcessing || _navigated) return;
+    _isProcessing = true;
+
     try {
+      _setStatus('Processing authentication...');
+      
+      // Get the current URI from GoRouter
       final uri = GoRouterState.of(context).uri;
-      if (kDebugMode) debugPrint('🔗 AuthCallback URI: $uri');
+      if (kDebugMode) {
+        debugPrint('AUTH_TRACE: Callback URI: $uri');
+        debugPrint('AUTH_TRACE: Query params: ${uri.queryParameters}');
+        debugPrint('AUTH_TRACE: Fragment: ${uri.fragment}');
+      }
 
       final authProvider = context.read<AuthProvider>();
       
-      // Ensure pending credentials are loaded
+      // Load any pending credentials
       await authProvider.ensurePendingCredentialsLoaded();
 
-      // Password recovery takes priority
-      if (authProvider.isPasswordRecovery) {
-        if (_navigated || !mounted) return;
-        _navigated = true;
-        AuthProvider.oauthInProgress = false; // Reset flag
-        authProvider.clearPasswordRecoveryFlag();
-        context.push(AppRoutes.updatePassword);
+      // Check if this is an OAuth callback (has code or token)
+      final hasCode = uri.queryParameters.containsKey('code');
+      final hasToken = uri.queryParameters.containsKey('access_token') || 
+                       uri.fragment.contains('access_token');
+      final errorCode = uri.queryParameters['error'];
+      final errorDescription = uri.queryParameters['error_description'];
+      
+      // Check if this is email verification
+      final type = uri.queryParameters['type'] ?? 
+                   (uri.fragment.isNotEmpty && uri.fragment.contains('type=') 
+                     ? Uri.parse('?${uri.fragment}').queryParameters['type']
+                     : null);
+      final isEmailVerification = type == 'signup' || 
+                                  (hasCode && authProvider.pendingEmail != null);
+
+      if (kDebugMode) {
+        debugPrint('AUTH_TRACE: hasCode=$hasCode');
+        debugPrint('AUTH_TRACE: hasToken=$hasToken');
+        debugPrint('AUTH_TRACE: type=$type');
+        debugPrint('AUTH_TRACE: isEmailVerification=$isEmailVerification');
+        debugPrint('AUTH_TRACE: error=$errorCode');
+        debugPrint('AUTH_TRACE: oauthInProgress=${AuthProvider.oauthInProgress}');
+      }
+
+      // Handle OAuth errors
+      if (errorCode != null) {
+        if (kDebugMode) {
+          debugPrint('AUTH_TRACE: OAuth error: $errorCode - $errorDescription');
+        }
+        AuthProvider.oauthInProgress = false;
+        authProvider.clearOAuthIntent();
+        _navigateAfterDelay(AppRoutes.signin);
         return;
       }
 
-      final hasCode = uri.queryParameters.containsKey('code');
-      final hasToken =
-          uri.queryParameters.containsKey('access_token') ||
-          uri.fragment.contains('access_token');
-
-      // Detect email verification: PKCE has no type param; treat any callback
-      // with pending email credentials as email verification (not OAuth).
-      final hasPendingEmail = authProvider.pendingEmail != null;
-      final isEmailVerificationCallback =
-          uri.queryParameters['type'] == 'signup' ||
-          uri.fragment.contains('type=signup') ||
-          (hasCode && hasPendingEmail); // PKCE email callback has code + pending creds
-
-      if (kDebugMode) {
-        debugPrint('🔗 AuthCallback URI: $uri');
-        debugPrint(
-          '🔗 hasCode=$hasCode hasToken=$hasToken '
-          'isEmailVerification=$isEmailVerificationCallback '
-          'pendingEmail=$hasPendingEmail',
-        );
-      }
-
-      // Reset OAuth flag for email verification to prevent Google auth trigger
-      if (isEmailVerificationCallback) {
+      // If this is a password recovery flow
+      if (authProvider.isPasswordRecovery || type == 'recovery') {
+        _setStatus('Redirecting to password update...');
+        authProvider.clearPasswordRecoveryFlag();
         AuthProvider.oauthInProgress = false;
-        if (kDebugMode) debugPrint('🔗 Email verification detected → reset oauthInProgress');
+        _navigateAfterDelay(AppRoutes.updatePassword);
+        return;
       }
 
+      // Process the session from URL if we have a code or token
       if (hasCode || hasToken) {
-        // ── Code / token present: exchange for session ──
-        // Subscribe to auth state BEFORE calling getSessionFromUrl so we
-        // don't miss the signedIn event that fires during code exchange.
-        final completer = Completer<User?>();
-        late StreamSubscription sub;
-        sub = SupabaseService.auth.onAuthStateChange.listen((data) {
-          final u = data.session?.user;
-          final event = data.event;
-          if (kDebugMode) {
-            debugPrint('🔗 Auth event in callback: $event, user: ${u?.email}');
-          }
-          if (!completer.isCompleted && u != null) {
-            completer.complete(u);
-            sub.cancel();
-          }
-        });
-
-        // Try PKCE / implicit token exchange
+        _setStatus('Finalizing sign in...');
+        
         try {
-          if (kDebugMode) debugPrint('🔗 Starting getSessionFromUrl...');
-          await SupabaseService.client.auth.getSessionFromUrl(uri);
-          if (kDebugMode) debugPrint('🔗 getSessionFromUrl completed');
-        } catch (e) {
-          if (kDebugMode) debugPrint('🔗 getSessionFromUrl error: $e');
-          // Fallback: email is now confirmed, try signing in with stored creds
-          if (isEmailVerificationCallback) {
-            if (kDebugMode) debugPrint('🔗 Trying signInPending fallback...');
-            try {
-              await authProvider.signInPending();
-            } catch (fallbackError) {
-              if (kDebugMode) debugPrint('🔗 signInPending failed: $fallbackError');
+          // Let Supabase handle the callback
+          final response = await SupabaseService.client.auth.getSessionFromUrl(uri);
+          
+          if (kDebugMode) {
+            debugPrint('AUTH_TRACE: getSessionFromUrl response - session: ${response.session != null}, user: ${response.session?.user.email}');
+          }
+          
+          // Session established successfully
+          if (response.session != null) {
+            // For email verification, clear pending credentials
+            if (isEmailVerification) {
+              await authProvider.clearPendingCredentials();
             }
           }
-        }
-
-        // Wait for auth state (up to 10 seconds) rather than a fixed delay
-        User? user;
-        try {
-          if (kDebugMode) debugPrint('🔗 Waiting for auth state change...');
-          user = await completer.future.timeout(const Duration(seconds: 10));
-          if (kDebugMode) debugPrint('🔗 User received: ${user?.email}');
-        } catch (timeoutError) {
-          if (kDebugMode) debugPrint('🔗 Timeout waiting for auth state');
-          sub.cancel();
-          user = SupabaseService.auth.currentUser;
-          if (kDebugMode) debugPrint('🔗 Current user fallback: ${user?.email}');
-        }
-
-        if (!mounted) return;
-
-        // Password recovery from code exchange
-        if (authProvider.isPasswordRecovery) {
-          _navigated = true;
-          AuthProvider.oauthInProgress = false; // Reset flag
-          authProvider.clearPasswordRecoveryFlag();
-          context.push(AppRoutes.updatePassword);
-          return;
-        }
-
-        if (user != null) {
-          AuthProvider.oauthInProgress = false; // Reset flag
-          if (kDebugMode) debugPrint('🔗 User authenticated → navigating to home');
+        } catch (e) {
+          if (kDebugMode) debugPrint('AUTH_TRACE: getSessionFromUrl error: $e');
           
-          // Clear pending credentials after successful email verification
-          if (isEmailVerificationCallback) {
-            await authProvider.clearPendingCredentials();
+          // If this is email verification and getSessionFromUrl failed,
+          // try signing in with pending credentials
+          if (isEmailVerification && authProvider.pendingEmail != null) {
+            _setStatus('Signing in...');
+            final signedIn = await authProvider.signInPending();
+            if (kDebugMode) debugPrint('AUTH_TRACE: signInPending result: $signedIn');
           }
-          
-          _goHome();
-        } else if (isEmailVerificationCallback) {
-          // Email was verified — pending signIn should work now
-          if (kDebugMode) debugPrint('🔗 Email verification but no user, trying signInPending...');
-          try {
-            final success = await authProvider.signInPending();
-            if (kDebugMode) debugPrint('🔗 signInPending result: $success');
-          } catch (e) {
-            if (kDebugMode) debugPrint('🔗 signInPending error: $e');
-          }
-          
-          // Check one more time after signInPending
-          final finalUser = SupabaseService.auth.currentUser;
-          if (finalUser != null) {
-            AuthProvider.oauthInProgress = false; // Reset flag
-            await authProvider.clearPendingCredentials(); // Clear after successful login
-            if (kDebugMode) debugPrint('🔗 User authenticated after signInPending → home');
-            _goHome();
-          } else {
-            AuthProvider.oauthInProgress = false; // Reset flag before signin redirect
-            if (kDebugMode) debugPrint('🔗 Email verification complete but signin failed → to signin');
-            _goSignin();
-          }
-        } else {
-          AuthProvider.oauthInProgress = false; // Reset flag
-          if (kDebugMode) debugPrint('🔗 No user and not email verification → to signin');
-          _goSignin();
-        }
-      } else {
-        // ── No code / token — OAuth browser flow (Google/Apple) ──
-        // oauthInProgress is true; wait for signedIn event.
-        if (kDebugMode) debugPrint('🔗 No code — waiting for OAuth signedIn…');
-        final signedIn = await authProvider.waitForSignedInUser(
-          timeout: const Duration(seconds: 25),
-        );
-        if (!mounted) return;
-        
-        AuthProvider.oauthInProgress = false; // Reset flag
-        if (signedIn) {
-          if (kDebugMode) debugPrint('🔗 OAuth successful → home');
-          _goHome();
-        } else {
-          if (kDebugMode) debugPrint('🔗 OAuth failed → signin');
-          _goSignin();
         }
       }
-    } catch (e) {
-      if (kDebugMode) debugPrint('🔗 AuthCallback error: $e');
-      AuthProvider.oauthInProgress = false; // Reset flag on error
-      _goSignin();
+
+      // Wait for authentication to complete
+      _setStatus('Verifying authentication...');
+      
+      // Give the auth state change listener time to update
+      await Future.delayed(const Duration(milliseconds: 800));
+      
+      // Check if user is authenticated
+      var user = SupabaseService.currentUser;
+      
+      // If not authenticated yet, wait a bit longer
+      if (user == null) {
+        final success = await authProvider.waitForSignedInUser(
+          timeout: const Duration(seconds: 8),
+        );
+        user = SupabaseService.currentUser;
+        
+        if (kDebugMode) {
+          debugPrint('AUTH_TRACE: waitForSignedInUser result: $success, user: ${user?.email}');
+        }
+      }
+
+      if (!mounted || _navigated) return;
+
+      // Clear OAuth flags
+      AuthProvider.oauthInProgress = false;
+      authProvider.clearOAuthIntent();
+
+      if (user != null) {
+        _setStatus('Success! Redirecting...');
+        
+        // Clear last auth route
+        await LastAuthRouteHelper.clearLastAuthRoute();
+        
+        // Navigate to home with delay to show success message
+        _navigateAfterDelay(AppRoutes.home, delay: const Duration(milliseconds: 800));
+      } else {
+        _setStatus('Authentication incomplete');
+        if (kDebugMode) debugPrint('AUTH_TRACE: No user found after processing');
+        _navigateAfterDelay(AppRoutes.signin, delay: const Duration(milliseconds: 500));
+      }
+    } catch (e, st) {
+      if (kDebugMode) {
+        debugPrint('AUTH_TRACE: Error in callback: $e');
+        debugPrint('AUTH_TRACE: Stack trace: $st');
+      }
+      
+      AuthProvider.oauthInProgress = false;
+      
+      if (!mounted || _navigated) return;
+      
+      _navigateAfterDelay(AppRoutes.signin, delay: const Duration(milliseconds: 500));
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    return const SafeArea(
+    return PopScope(
+      canPop: false, // Prevent back button during processing
       child: Scaffold(
         backgroundColor: Colors.white,
-        body: Center(child: CircularProgressIndicator(color: Colors.green)),
+        body: SafeArea(
+          child: Center(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                // Simple, reliable loading indicator
+                const SizedBox(
+                  width: 48,
+                  height: 48,
+                  child: CircularProgressIndicator(
+                    valueColor: AlwaysStoppedAnimation<Color>(Colors.green),
+                    strokeWidth: 3,
+                  ),
+                ),
+                const SizedBox(height: 24),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 32),
+                  child: Text(
+                    _status,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      color: Colors.black87,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }

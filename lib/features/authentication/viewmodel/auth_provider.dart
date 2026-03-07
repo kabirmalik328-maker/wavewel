@@ -57,6 +57,14 @@ class AuthProvider extends ChangeNotifier {
     _loadPendingCredentials();
     _loadLastRoute();
     _syncSessionOnStart();
+    // Auto-refresh session on app start to restore expired sessions
+    Future.microtask(() async {
+      try {
+        await refreshCurrentSession();
+      } catch (e) {
+        if (kDebugMode) debugPrint('Initial session refresh failed: $e');
+      }
+    });
   }
 
   void _listenToAuthChanges() {
@@ -77,6 +85,7 @@ class AuthProvider extends ChangeNotifier {
       if (event == AuthChangeEvent.passwordRecovery) {
         _isPasswordRecovery = true;
         _user = session?.user;
+        oauthInProgress = false; // Clear OAuth flag for password recovery
         notifyListeners();
         return;
       }
@@ -85,13 +94,20 @@ class AuthProvider extends ChangeNotifier {
 
       if (session != null && _user != null) {
         // Only upsert profile when email is confirmed or OAuth provider (avoids RLS 42501)
-        final isEmailUnconfirmed = _user!.emailConfirmedAt == null &&
+        final isEmailUnconfirmed =
+            _user!.emailConfirmedAt == null &&
             (_user!.appMetadata['provider'] ?? '') == 'email';
         if (!isEmailUnconfirmed) await _safeUpsertProfile(_user!);
+        
         if (event == AuthChangeEvent.signedIn ||
             event == AuthChangeEvent.tokenRefreshed) {
           await _saveSessionTokens(session);
-          oauthInProgress = false; // OAuth complete
+          
+          // Clear OAuth flag when successfully signed in
+          if (event == AuthChangeEvent.signedIn) {
+            oauthInProgress = false;
+            if (kDebugMode) debugPrint('🔐 signedIn event → oauthInProgress = false');
+          }
         }
       }
 
@@ -107,22 +123,20 @@ class AuthProvider extends ChangeNotifier {
   }
 
   AuthProviderType _detectProvider(User user) {
+    // Supabase always returns English strings ('google', 'apple', 'email')
+    // Do NOT use translations here - it will break provider detection
     final identities = user.identities;
     if (identities != null && identities.isNotEmpty) {
       final p = identities.first.provider.toLowerCase();
-      if (p == AppStrings.google.tr()) return AuthProviderType.google;
+      if (p == 'google') return AuthProviderType.google;
       if (p == 'apple') return AuthProviderType.apple;
-      if (p == AppStrings.email.tr()) return AuthProviderType.email;
+      if (p == 'email') return AuthProviderType.email;
     }
     final providers = user.appMetadata['providers'] as List<dynamic>?;
     if (providers != null) {
-      if (providers.contains(AppStrings.google.tr())) {
-        return AuthProviderType.google;
-      }
+      if (providers.contains('google')) return AuthProviderType.google;
       if (providers.contains('apple')) return AuthProviderType.apple;
-      if (providers.contains(AppStrings.email.tr())) {
-        return AuthProviderType.email;
-      }
+      if (providers.contains('email')) return AuthProviderType.email;
     }
     return AuthProviderType.unknown;
   }
@@ -288,15 +302,15 @@ class AuthProvider extends ChangeNotifier {
   Future<bool> _restoreWithRefreshToken(String refreshToken) async {
     if (kDebugMode) debugPrint('Restoring with refreshToken…');
     try {
-      await SupabaseService.auth.setSession(refreshToken);
+      // Proper setSession usage: provide refreshToken
+      final response = await SupabaseService.auth.refreshSession(refreshToken);
       await Future.delayed(const Duration(milliseconds: 500));
 
-      final user = SupabaseService.currentUser;
+      final user = response.user;
       if (user != null) {
         if (kDebugMode) debugPrint('✅ Restored session for ${user.email}');
         _user = user;
-        final newSession = SupabaseService.auth.currentSession;
-        if (newSession != null) await _saveSessionTokens(newSession);
+        if (response.session != null) await _saveSessionTokens(response.session!);
         notifyListeners();
         return true;
       }
@@ -307,29 +321,29 @@ class AuthProvider extends ChangeNotifier {
   }
 
   Future<bool> _restoreWithJwt(String accessToken, String? storedAt) async {
-    if (kDebugMode) debugPrint('OAuth → trying setSession with JWT…');
+    if (kDebugMode) debugPrint('OAuth → trying recoverSession with JWT…');
 
     final at = (storedAt != null && storedAt.length > 100)
         ? storedAt
         : accessToken;
 
     try {
-      await SupabaseService.auth.setSession(at);
+      // Use recoverSession for OAuth tokens (handles JWT properly)
+      final response = await SupabaseService.auth.recoverSession(at);
       await Future.delayed(const Duration(milliseconds: 500));
 
-      final user = SupabaseService.currentUser;
+      final user = response.user;
       if (user != null) {
         if (kDebugMode) {
           debugPrint('✅ Restored OAuth session for ${user.email}');
         }
         _user = user;
-        final newSession = SupabaseService.auth.currentSession;
-        if (newSession != null) await _saveSessionTokens(newSession);
+        if (response.session != null) await _saveSessionTokens(response.session!);
         notifyListeners();
         return true;
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('JWT setSession failed (likely expired): $e');
+      if (kDebugMode) debugPrint('JWT recoverSession failed (likely expired): $e');
     }
 
     if (kDebugMode) {
@@ -342,12 +356,36 @@ class AuthProvider extends ChangeNotifier {
     Duration timeout = const Duration(seconds: 15),
   }) async {
     final start = DateTime.now();
+    var consecutiveChecks = 0;
+    
     while (DateTime.now().difference(start) < timeout) {
       final user = SupabaseService.currentUser;
       final session = SupabaseService.auth.currentSession;
-      if (user != null && session != null) return true;
+      
+      if (user != null && session != null) {
+        // Verify stability: check if user persists for 2 consecutive checks
+        consecutiveChecks++;
+        if (consecutiveChecks >= 2) {
+          if (kDebugMode) debugPrint('✅ User authenticated and stable');
+          return true;
+        }
+        await Future.delayed(const Duration(milliseconds: 200));
+        continue;
+      }
+      
+      // Reset counter if user is null
+      consecutiveChecks = 0;
+      
+      // Break early if OAuth was cancelled/failed AND no user
+      if (!oauthInProgress && user == null) {
+        if (kDebugMode) debugPrint('⚠️ OAuth not in progress and no user - aborting wait');
+        return false;
+      }
+      
       await Future.delayed(const Duration(milliseconds: 300));
     }
+    
+    if (kDebugMode) debugPrint('⏱️ waitForSignedInUser timeout');
     return false;
   }
 
@@ -565,6 +603,7 @@ class AuthProvider extends ChangeNotifier {
       await SupabaseService.auth.signOut();
       _user = null;
       _oauthIntent = null;
+      oauthInProgress = false;
       await _clearLastRoute();
       _setLoading(false);
     } catch (_) {
@@ -575,7 +614,15 @@ class AuthProvider extends ChangeNotifier {
 
   Future<bool> signInPending() async {
     await _loadPendingCredentials();
-    if (_pendingEmail == null || _pendingPassword == null) return false;
+    if (_pendingEmail == null || _pendingPassword == null) {
+      if (kDebugMode) debugPrint('⚠️ No pending credentials found');
+      return false;
+    }
+    
+    if (kDebugMode) {
+      debugPrint('🔐 Attempting signin with pending credentials: $_pendingEmail');
+    }
+    
     return await signInWithEmail(
       email: _pendingEmail!,
       password: _pendingPassword!,
@@ -587,6 +634,11 @@ class AuthProvider extends ChangeNotifier {
       _errorMessage = null;
       _oauthIntent = intent;
       oauthInProgress = true;
+      if (kDebugMode) {
+        debugPrint(
+          '🔐 Google OAuth start: launchMode=externalApplication redirect=${SupabaseService.authRedirectUrl}',
+        );
+      }
       final ok = await SupabaseService.client.auth.signInWithOAuth(
         OAuthProvider.google,
         redirectTo: SupabaseService.authRedirectUrl,
@@ -596,11 +648,15 @@ class AuthProvider extends ChangeNotifier {
           'access_type': 'offline',
         },
       );
-      if (!ok) oauthInProgress = false;
+      if (!ok) {
+        oauthInProgress = false;
+        if (kDebugMode) debugPrint('⚠️ Google OAuth failed to launch');
+      }
       return ok;
     } catch (e) {
       oauthInProgress = false;
       _errorMessage = e.toString();
+      if (kDebugMode) debugPrint('❌ Google OAuth error: $e');
       return false;
     }
   }
@@ -610,16 +666,25 @@ class AuthProvider extends ChangeNotifier {
       _errorMessage = null;
       _oauthIntent = intent;
       oauthInProgress = true;
+      if (kDebugMode) {
+        debugPrint(
+          '🔐 Apple OAuth start: launchMode=externalApplication redirect=${SupabaseService.authRedirectUrl}',
+        );
+      }
       final ok = await SupabaseService.client.auth.signInWithOAuth(
         OAuthProvider.apple,
         redirectTo: SupabaseService.authRedirectUrl,
         authScreenLaunchMode: LaunchMode.externalApplication,
       );
-      if (!ok) oauthInProgress = false;
+      if (!ok) {
+        oauthInProgress = false;
+        if (kDebugMode) debugPrint('⚠️ Apple OAuth failed to launch');
+      }
       return ok;
     } catch (e) {
       oauthInProgress = false;
       _errorMessage = e.toString();
+      if (kDebugMode) debugPrint('❌ Apple OAuth error: $e');
       return false;
     }
   }
@@ -697,11 +762,17 @@ class AuthProvider extends ChangeNotifier {
       key: _pendingPasswordKey,
       value: _pendingPassword,
     );
+    if (kDebugMode) {
+      debugPrint('✅ Persisted pending credentials for: $_pendingEmail');
+    }
   }
 
   Future<void> _loadPendingCredentials() async {
     _pendingEmail = await _secureStorage.read(key: _pendingEmailKey);
     _pendingPassword = await _secureStorage.read(key: _pendingPasswordKey);
+    if (kDebugMode && _pendingEmail != null) {
+      debugPrint('✅ Loaded pending credentials for: $_pendingEmail');
+    }
   }
 
   Future<void> clearPendingCredentials() async {

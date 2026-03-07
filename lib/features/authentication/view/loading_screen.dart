@@ -11,6 +11,7 @@ import '../../../core/utils/app_strings.dart';
 import '../../../core/config/app_routes.dart';
 import '../../settings/view/account_settings_screen.dart';
 import '../../../core/components/animated_fade_slide.dart';
+import '../viewmodel/auth_provider.dart';
 import '../viewmodel/loading_screen_providers.dart';
 import 'widgets/logo_with_glow_widget.dart';
 
@@ -21,14 +22,25 @@ class LoadingScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return ChangeNotifierProvider(
       create: (_) => LoadingScreenProvider()..start(),
-      child: Consumer<LoadingScreenProvider>(
-        builder: (context, provider, child) {
-          if (provider.shouldNavigate) {
+      child: Consumer2<LoadingScreenProvider, AuthProvider>(
+        builder: (context, provider, authProvider, child) {
+          final user = SupabaseService.auth.currentUser;
+          final isOAuthFlow = AuthProvider.oauthInProgress;
+
+          // OAuth/email verification should not be interrupted by timer redirects.
+          if (isOAuthFlow || user != null) {
             WidgetsBinding.instance.addPostFrameCallback((_) {
               if (!context.mounted) {
                 return;
               }
-              _navigateFromLoading(context);
+              _navigateFromLoading(context, authProvider);
+            });
+          } else if (provider.shouldNavigate) {
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (!context.mounted) {
+                return;
+              }
+              _navigateFromLoading(context, authProvider);
             });
           }
 
@@ -84,16 +96,37 @@ class LoadingScreen extends StatelessWidget {
     );
   }
 
- Future<void> _navigateFromLoading(BuildContext context) async {
+ Future<void> _navigateFromLoading(
+  BuildContext context,
+  AuthProvider authProvider,
+ ) async {
   final prefs = await SharedPreferences.getInstance();
+    if (!context.mounted) return;
+
+  final user = SupabaseService.auth.currentUser;
+  final isOAuthFlow = AuthProvider.oauthInProgress;
+
+  // Keep waiting while OAuth is still in progress and no session has arrived yet.
+  if (isOAuthFlow && user == null) {
+    return;
+  }
+
+  // Once a user exists, always land on home from loading.
+  if (user != null) {
+    AuthProvider.oauthInProgress = false;
+    authProvider.clearOAuthIntent();
+    if (context.mounted) {
+      context.go(AppRoutes.home);
+    }
+    return;
+  }
   
   final returnAfter = prefs.getString('return_after_loading');
   if (returnAfter != null && returnAfter == AppStrings.accountSettings.tr()) {
     await prefs.remove('return_after_loading');
+    if (!context.mounted) return;
     
-    if (context.mounted) {
-      Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const AccountSettingsScreen()));
-    }
+    Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const AccountSettingsScreen()));
     return;
   }
 
@@ -101,24 +134,29 @@ class LoadingScreen extends StatelessWidget {
 
   
   if (isFirstTime) {
+    if (!context.mounted) return;
     context.go(AppRoutes.onboarding);
     return;
   }
 
   
-  final user = SupabaseService.auth.currentUser;
-  if (user == null) {
+  if (SupabaseService.auth.currentUser == null) {
+    if (!context.mounted) return;
     context.go(AppRoutes.signin);
     return;
   }
 
-  final provider = user.appMetadata['provider']?.toString();
+  final currentUser = SupabaseService.auth.currentUser!;
+
+  final provider = currentUser.appMetadata['provider']?.toString();
   final isEmailProvider = (provider == null || provider == AppStrings.email.tr());
-  final verified = user.emailConfirmedAt != null;
+  final verified = currentUser.emailConfirmedAt != null;
 
   if (isEmailProvider && !verified) {
+    if (!context.mounted) return;
     context.go(AppRoutes.emailVerification);
   } else {
+    if (!context.mounted) return;
     context.go(AppRoutes.home);
   }
 }

@@ -14,7 +14,7 @@ import 'package:afiawellness/core/services/local_notification_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class NotificationProvider with ChangeNotifier {
-  List<NotificationItem> _notifications = [];
+  final List<NotificationItem> _notifications = [];
   HealthSharingRequest? _selectedSharingRequest;
   final StreamController<void> _acceptController = StreamController.broadcast();
   bool _playSound = true;

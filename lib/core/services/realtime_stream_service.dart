@@ -7,6 +7,7 @@
 /// - Support for INSERT, UPDATE, DELETE events
 /// - Type-safe stream handling
 /// - Clean architecture approach
+library;
 
 import 'dart:async';
 import 'package:flutter/foundation.dart';

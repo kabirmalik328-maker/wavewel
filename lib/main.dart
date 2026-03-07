@@ -31,55 +31,80 @@ import 'features/sensors/viewmodel/webhook_provider.dart';
 import 'core/services/local_notification_service.dart';
 
 void main() async {
-  WidgetsFlutterBinding.ensureInitialized();
-  await EasyLocalization.ensureInitialized();
-  try {
-    await SupabaseService.init().timeout(const Duration(seconds: 8));
-  } catch (e) {
-    debugPrint('Supabase init timeout/error: $e');
-    SupabaseService.init();
-  }
-
-  try {
-    await LocalNotificationService.init();
-  } catch (e) {
-    debugPrint('LocalNotificationService init failed: $e');
-  }
-
-  // ── Sahha account token app start pe refresh karo ──
-  unawaited(
-    SahhaService.refreshAccountToken().catchError((e) {
-      if (kDebugMode) debugPrint('Initial token refresh failed: $e');
-      return false;
-    }),
-  );
-
-  SupabaseService.auth.onAuthStateChange.listen((authState) {
-    if (authState.session != null) {
-      SessionRefreshService.start();
-    } else {
-      SessionRefreshService.stop();
+  // Global error handling to prevent crashes
+  runZonedGuarded(() async {
+    WidgetsFlutterBinding.ensureInitialized();
+    
+    // Handle Flutter framework errors
+    FlutterError.onError = (FlutterErrorDetails details) {
+      FlutterError.presentError(details);
+      if (kDebugMode) {
+        debugPrint('Flutter Error: ${details.exception}');
+        debugPrint('Stack trace: ${details.stack}');
+      }
+    };
+    
+    await EasyLocalization.ensureInitialized();
+    try {
+      await SupabaseService.init().timeout(const Duration(seconds: 8));
+    } catch (e) {
+      debugPrint('Supabase init timeout/error: $e');
+      SupabaseService.init();
     }
 
-    // ── Har signin pe Sahha profile ensure karo — sirf confirmed email ya OAuth ──
-    if (authState.event == AuthChangeEvent.signedIn &&
-        authState.session != null) {
-      final signingUser = authState.session?.user;
-      // Skip if email is unconfirmed (prevents RLS 42501 during signup flow)
-      if (signingUser?.emailConfirmedAt != null) {
-        _ensureSahhaProfileOnSignIn();
+    try {
+      await LocalNotificationService.init();
+    } catch (e) {
+      debugPrint('LocalNotificationService init failed: $e');
+    }
+
+    // Avoid SDK/token activity before login. Refresh only for authenticated users.
+    if (SupabaseService.auth.currentUser != null) {
+      unawaited(
+        SahhaService.refreshAccountToken().catchError((e) {
+          if (kDebugMode) debugPrint('Initial token refresh failed: $e');
+          return false;
+        }),
+      );
+    } else {
+      if (kDebugMode) {
+        debugPrint('Skipping initial Sahha token refresh (no authenticated user)');
       }
     }
-  });
 
-  runApp(
-    EasyLocalization(
-      supportedLocales: const [Locale('en'), Locale('ar')],
-      path: 'assets/translations',
-      fallbackLocale: const Locale('en'),
-      child: const MyApp(),
-    ),
-  );
+    SupabaseService.auth.onAuthStateChange.listen((authState) {
+      if (authState.session != null) {
+        SessionRefreshService.start();
+      } else {
+        SessionRefreshService.stop();
+      }
+
+      // ── Har signin pe Sahha profile ensure karo — sirf confirmed email ya OAuth ──
+      if (authState.event == AuthChangeEvent.signedIn &&
+          authState.session != null) {
+        final signingUser = authState.session?.user;
+        // Skip if email is unconfirmed (prevents RLS 42501 during signup flow)
+        if (signingUser?.emailConfirmedAt != null) {
+          _ensureSahhaProfileOnSignIn();
+        }
+      }
+    });
+
+    runApp(
+      EasyLocalization(
+        supportedLocales: const [Locale('en'), Locale('ar')],
+        path: 'assets/translations',
+        fallbackLocale: const Locale('en'),
+        child: const MyApp(),
+      ),
+    );
+  }, (error, stack) {
+    // Catch async errors that aren't caught by FlutterError.onError
+    if (kDebugMode) {
+      debugPrint('Uncaught error: $error');
+      debugPrint('Stack trace: $stack');
+    }
+  });
 }
 
 /// Har signin pe call hoti hai — signup aur signin dono mein.
@@ -284,21 +309,8 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    try {
-      SahhaFlutter.configure(
-            environment: SahhaEnvironment.sandbox,
-            notificationSettings: {
-              'icon': 'ic_notification',
-              'title': 'Afia Wellness',
-              'shortDescription': 'Syncing health data',
-            },
-          )
-          .then((success) => debugPrint('Sahha configured: $success'))
-          .catchError(
-            (error, st) => debugPrint('Sahha configure error: $error'),
-          );
-    } catch (e) {
-      if (kDebugMode) debugPrint('Sahha configure failed: $e');
+    if (kDebugMode) {
+      debugPrint('Sahha startup configure skipped; will configure after authenticated sign-in');
     }
   }
 

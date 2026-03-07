@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:afiawellness/core/config/backend_config.dart';
+import 'package:afiawellness/core/config/app_config.dart';
 import 'package:afiawellness/core/services/sahha_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter/foundation.dart';
@@ -224,12 +225,28 @@ class SupabaseService {
   }
 
   static Future<void> init() async {
+    // ═══════════════════════════════════════════════════════════════════════════
+    // 🔐 Initialize Supabase with proper auth configuration
+    // ═══════════════════════════════════════════════════════════════════════════
+    // Supports:
+    // - Email/Password authentication with email verification
+    // - Google OAuth with PKCE flow
+    // - Apple OAuth
+    // - Deep link callback handling (afiawellness://login-callback)
+    // ═══════════════════════════════════════════════════════════════════════════
+    
+    if (kDebugMode) {
+      debugPrint('🔧 Initializing Supabase...');
+      debugPrint('   URL: ${AppConfig.supabaseUrl}');
+      debugPrint('   Auth redirect: $authRedirectUrl');
+    }
+    
     await Supabase.initialize(
-      url: 'https://riecxbsnasrfsatbuvfb.supabase.co',
-      anonKey: 'sb_publishable_tlyOD4UODMIkYXEa36r_jQ_C4421E7i',
+      url: AppConfig.supabaseUrl,
+      anonKey: AppConfig.supabaseAnonKey,
       authOptions: FlutterAuthClientOptions(
-        authFlowType: AuthFlowType.pkce,
-        autoRefreshToken: true,
+        authFlowType: AuthFlowType.pkce, // Required for OAuth and secure email verification
+        autoRefreshToken: true, // Auto-refresh tokens before expiry
         detectSessionInUri: true, // Enable deep link detection for email verification
       ),
       debug: kDebugMode,
@@ -240,10 +257,12 @@ class SupabaseService {
     auth.onAuthStateChange.listen((data) {
       if (kDebugMode) {
         debugPrint(
-          'Auth event: ${data.event}, user=${data.session?.user.email}',
+          '🔐 Auth event: ${data.event}, user=${data.session?.user.email}',
         );
       }
     });
+    
+    if (kDebugMode) debugPrint('✅ Supabase initialized successfully');
   }
 
   /// Lightweight reachability check for the Supabase host.
@@ -251,7 +270,7 @@ class SupabaseService {
   static Future<bool> isHostReachable({
     Duration timeout = const Duration(seconds: 5),
   }) async {
-    const host = 'riecxbsnasrfsatbuvfb.supabase.co';
+    final host = Uri.parse(AppConfig.supabaseUrl).host;
     try {
       final results = await InternetAddress.lookup(host).timeout(timeout);
       if (results.isNotEmpty) return true;

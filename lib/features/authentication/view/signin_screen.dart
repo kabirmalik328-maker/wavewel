@@ -134,37 +134,19 @@ class _SignInScreenState extends State<SignInScreen> {
   }
   Future<void> _launchOAuth({required bool isGoogle}) async {
     final auth = context.read<AuthProvider>();
-    final bio = context.read<BiometricProvider>();
 
     final ok = isGoogle
         ? await auth.signInWithGoogle(intent: OAuthIntent.signin)
         : await auth.signInWithApple(intent: OAuthIntent.signin);
 
-    if (!ok || !mounted) return;
-    if (mounted) context.go(AppRoutes.loginCallback);
-    final signedIn = await auth.waitForSignedInUser();
-    if (!mounted) return;
-
-    if (signedIn) {
-      final session = SupabaseService.auth.currentSession;
-      final user = SupabaseService.currentUser;
-      if (user?.email != null && session != null) {
-        await bio.saveCredentials(
-          email: user!.email!,
-          accessToken: session.accessToken,
-          refreshToken:
-              session.refreshToken, // 12 chars for Google — stored anyway
-        );
+    if (!ok || !mounted) {
+      if (!ok && auth.errorMessage != null) {
+        _showSnack(auth.errorMessage!, Colors.red);
       }
-
-      if (kDebugMode) debugPrint('✅ OAuth complete → home');
-      if (mounted) {
-        await LastAuthRouteHelper.clearLastAuthRoute();
-        context.go(AppRoutes.home);
-      }
-    } else {
-      _showSnack('Sign in timed out. Please try again.', Colors.red);
+      return;
     }
+
+    context.go(AppRoutes.loading);
   }
   @override
   Widget build(BuildContext context) {
