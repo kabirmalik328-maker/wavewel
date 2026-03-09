@@ -8,12 +8,14 @@ class GradientButton extends StatelessWidget {
   final String text;
   final IconData? icon;
   final VoidCallback? onPressed;
+  final bool isLoading;
 
   const GradientButton({
     super.key,
     required this.text,
     this.onPressed,
     this.icon,
+    this.isLoading = false,
     String? svgAsset,
   });
 
@@ -35,7 +37,7 @@ class GradientButton extends StatelessWidget {
           ],
         ),
         child: ElevatedButton(
-          onPressed: onPressed,
+          onPressed: isLoading ? null : onPressed,
           style: ElevatedButton.styleFrom(
             backgroundColor: Colors.transparent,
             shadowColor: Colors.transparent,
@@ -46,6 +48,17 @@ class GradientButton extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
+              if (isLoading) ...[
+                SizedBox(
+                  width: 18.w,
+                  height: 18.w,
+                  child: const CircularProgressIndicator(
+                    strokeWidth: 2,
+                    valueColor: AlwaysStoppedAnimation<Color>(AppColors.white),
+                  ),
+                ),
+                SizedBox(width: 10.w),
+              ],
               if (icon != null) ...[
                 Icon(icon, color: AppColors.white, size: 20.sp),
                 SizedBox(width: 10.w),

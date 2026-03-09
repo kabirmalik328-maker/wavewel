@@ -54,6 +54,7 @@ dependencies:
   flutter_local_notifications: ^17.0.0
   crypto: ^3.0.3
   another_flushbar: ^1.12.30
+  intl_phone_field: ^3.2.0
   # Firebase packages removed (unneeded)
   
  

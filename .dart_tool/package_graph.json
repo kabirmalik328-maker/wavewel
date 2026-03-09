@@ -20,6 +20,7 @@
         "flutter_svg",
         "go_router",
         "http",
+        "intl_phone_field",
         "local_auth",
         "provider",
         "sahha_flutter",
@@ -70,6 +71,13 @@
         "stream_channel",
         "test_api",
         "vector_math"
+      ]
+    },
+    {
+      "name": "intl_phone_field",
+      "version": "3.2.0",
+      "dependencies": [
+        "flutter"
       ]
     },
     {

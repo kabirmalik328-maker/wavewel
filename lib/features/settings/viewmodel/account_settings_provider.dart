@@ -6,6 +6,12 @@ import 'package:flutter/foundation.dart';
 import 'package:afiawellness/core/utils/app_strings.dart';
 
 class AccountSettingsProvider with ChangeNotifier {
+  static const String _kCachedName = 'settings_cached_full_name';
+  static const String _kCachedEmail = 'settings_cached_email';
+  static const String _kCachedPhone = 'settings_cached_phone';
+  static const String _kCachedAge = 'settings_cached_age';
+  static const String _kCachedWeight = 'settings_cached_weight';
+  static const String _kCachedLang = 'settings_cached_language';
   String _userName = '';
   String _userEmail = '';
   String _userPhone = '';
@@ -30,6 +36,103 @@ class AccountSettingsProvider with ChangeNotifier {
   bool get notificationSound => _notificationSound;
   String get selectedLanguage => _selectedLanguage;
 
+  String _languageCodeFromLabel(String value) {
+    final lower = value.trim().toLowerCase();
+    if (lower == 'ur' || lower == 'urdu') return 'ur';
+    if (lower == 'ar' || lower == 'arabic') return 'ar';
+    return 'en';
+  }
+
+  String _languageLabelFromCode(String? code) {
+    final normalized = (code ?? '').trim().toLowerCase();
+    if (normalized == 'ur') return 'Urdu';
+    if (normalized == 'ar') return 'Arabic';
+    return AppStrings.english.tr();
+  }
+
+  String? _pickString(Map<String, dynamic> row, List<String> keys) {
+    for (final key in keys) {
+      final value = row[key];
+      if (value != null) return value.toString();
+    }
+    return null;
+  }
+
+  Future<void> _cacheProfileLocally() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_kCachedName, _userName);
+    await prefs.setString(_kCachedEmail, _userEmail);
+    await prefs.setString(_kCachedPhone, _userPhone);
+    await prefs.setString(_kCachedLang, _selectedLanguage);
+    if (_age != null && _age!.isNotEmpty) {
+      await prefs.setString(_kCachedAge, _age!);
+    }
+    if (_weight != null && _weight!.isNotEmpty) {
+      await prefs.setString(_kCachedWeight, _weight!);
+    }
+  }
+
+  Future<void> _hydrateFromLocalCache() async {
+    final prefs = await SharedPreferences.getInstance();
+    _userName = prefs.getString(_kCachedName) ?? _userName;
+    _userEmail = prefs.getString(_kCachedEmail) ?? _userEmail;
+    _userPhone = prefs.getString(_kCachedPhone) ?? _userPhone;
+    _age = prefs.getString(_kCachedAge) ?? _age;
+    _weight = prefs.getString(_kCachedWeight) ?? _weight;
+    _selectedLanguage = prefs.getString(_kCachedLang) ?? _selectedLanguage;
+  }
+
+  Future<Map<String, dynamic>> _upsertWithAdaptiveColumns(Map<String, dynamic> row) async {
+    final payload = Map<String, dynamic>.from(row);
+    for (var i = 0; i < 5; i++) {
+      try {
+        return await SupabaseService.client
+            .from('profiles')
+            .upsert(payload, onConflict: 'id')
+            .select()
+            .single();
+      } catch (e) {
+        final msg = e.toString();
+        final missingColumnMatch = RegExp(r"Could not find the '([a-zA-Z0-9_]+)' column").firstMatch(msg) ??
+            RegExp(r'column "([a-zA-Z0-9_]+)" of relation "profiles"').firstMatch(msg);
+        final missingColumn = missingColumnMatch?.group(1);
+        if (missingColumn != null && payload.containsKey(missingColumn)) {
+          payload.remove(missingColumn);
+          continue;
+        }
+        rethrow;
+      }
+    }
+    throw Exception('Failed to upsert profiles with adaptive schema');
+  }
+
+  Future<Map<String, dynamic>?> _saveProfileAndFetch({required Map<String, dynamic> row}) async {
+    // Try schema with phone_number first (new schema), then fallback to phone (legacy schema).
+    final withPhoneNumber = Map<String, dynamic>.from(row);
+    if (withPhoneNumber.containsKey('phone')) {
+      withPhoneNumber['phone_number'] = withPhoneNumber.remove('phone');
+    }
+
+    try {
+      final saved = await _upsertWithAdaptiveColumns(withPhoneNumber);
+      return saved;
+    } catch (_) {
+      final legacy = Map<String, dynamic>.from(row);
+      final saved = await _upsertWithAdaptiveColumns(legacy);
+      return saved;
+    }
+  }
+
+  void _applyProfileToState(Map<String, dynamic> profile) {
+    _userName = _pickString(profile, const ['full_name']) ?? _userName;
+    _userEmail = _pickString(profile, const ['email']) ?? _userEmail;
+    _userPhone = _pickString(profile, const ['phone_number', 'phone']) ?? _userPhone;
+    _age = _pickString(profile, const ['age']) ?? _age;
+    _weight = _pickString(profile, const ['weight']) ?? _weight;
+    _twoFactorEnabled = (profile['biometric_enabled'] == true);
+    _selectedLanguage = _languageLabelFromCode(_pickString(profile, const ['language_preference']));
+  }
+
   
   Future<void> loadProfile() async {
     if (_loaded) return;
@@ -38,18 +141,17 @@ class AccountSettingsProvider with ChangeNotifier {
     try {
       final profile = await SupabaseService.getProfile();
       if (profile != null) {
-        _userName = profile['full_name']?.toString() ?? '';
-        _userEmail = profile['email']?.toString() ?? SupabaseService.currentUser?.email ?? '';
-        _userPhone = profile['phone']?.toString() ?? '';
-        _age = profile['age']?.toString();
-        _weight = profile['weight']?.toString();
-        _twoFactorEnabled = (profile['biometric_enabled'] == true);
+        _applyProfileToState(profile);
+        _userEmail = _userEmail.isEmpty ? (SupabaseService.currentUser?.email ?? '') : _userEmail;
+        await _cacheProfileLocally();
       } else {
         _userEmail = SupabaseService.currentUser?.email ?? '';
+        await _hydrateFromLocalCache();
       }
       _loaded = true;
     } catch (e) {
       if (kDebugMode) debugPrint('Failed to load profile: $e');
+      await _hydrateFromLocalCache();
     } finally {
       _loading = false;
       notifyListeners();
@@ -63,11 +165,18 @@ class AccountSettingsProvider with ChangeNotifier {
     _loading = true;
     notifyListeners();
     try {
-      await SupabaseService.upsertProfile(id: user.id, fullName: name, phone: phone, email: user.email);
-      _userName = name;
-      _userPhone = phone;
+      final row = <String, dynamic>{
+        'id': user.id,
+        'full_name': name,
+        'email': user.email,
+        'phone': phone,
+        'language_preference': _languageCodeFromLabel(_selectedLanguage),
+      };
+      final saved = await _saveProfileAndFetch(row: row);
+      if (saved == null) return false;
+      _applyProfileToState(saved);
       _loaded = true;
-      notifyListeners();
+      await _cacheProfileLocally();
       return true;
     } catch (e) {
       if (kDebugMode) debugPrint('Failed to save personal info: $e');
@@ -107,20 +216,21 @@ class AccountSettingsProvider with ChangeNotifier {
     _loading = true;
     notifyListeners();
     try {
-      
-      await SupabaseService.upsertProfile(
-        id: user.id,
-        email: user.email,
-        fullName: _userName,
-        phone: _userPhone,
-        avatarUrl: null,
-        age: age,
-        weight: weight,
-      );
-      if (age != null) _age = age;
+      final row = <String, dynamic>{
+        'id': user.id,
+        'email': user.email,
+        'full_name': _userName,
+        'phone': _userPhone,
+        'language_preference': _languageCodeFromLabel(_selectedLanguage),
+      };
+      if (age != null) row['age'] = age;
+      if (weight != null) row['weight'] = weight;
+
+      final saved = await _saveProfileAndFetch(row: row);
+      if (saved == null) return false;
+      _applyProfileToState(saved);
       _loaded = true;
-      if (weight != null) _weight = weight;
-      notifyListeners();
+      await _cacheProfileLocally();
       return true;
     } catch (e) {
       if (kDebugMode) debugPrint('Failed to save preferences: $e');
@@ -203,15 +313,46 @@ class AccountSettingsProvider with ChangeNotifier {
       notifyListeners();
 
       final user = SupabaseService.currentUser;
-      if (user != null) {
-        try {
-          await SupabaseService.client.from('profiles').delete().eq('id', user.id);
-        } catch (e) {
-          if (kDebugMode) debugPrint('Failed to delete profile row: $e');
-        }
+      if (user == null) {
+        _loading = false;
+        notifyListeners();
+        return false;
       }
 
+      // Delete user data from all tables
+      try {
+        // Delete from profiles table
+        await SupabaseService.client.from('profiles').delete().eq('id', user.id);
+        
+        // Delete from notifications table if exists
+        try {
+          await SupabaseService.client.from('notifications').delete().eq('user_id', user.id);
+        } catch (e) {
+          if (kDebugMode) debugPrint('No notifications to delete or table does not exist: $e');
+        }
+        
+        // Delete from user_agreements table if exists
+        try {
+          await SupabaseService.client.from('user_agreements').delete().eq('user_id', user.id);
+        } catch (e) {
+          if (kDebugMode) debugPrint('No user agreements to delete or table does not exist: $e');
+        }
+        
+        // Delete from any other user-related tables
+        try {
+          await SupabaseService.client.from('sahha_profiles').delete().eq('user_id', user.id);
+        } catch (e) {
+          if (kDebugMode) debugPrint('No sahha profiles to delete or table does not exist: $e');
+        }
+        
+        if (kDebugMode) debugPrint('Successfully deleted all user data for user: ${user.id}');
+      } catch (e) {
+        if (kDebugMode) debugPrint('Failed to delete some user data: $e');
+      }
+
+      // Sign out the user
       await SupabaseService.signOut();
+      
       _loading = false;
       notifyListeners();
       return true;
@@ -256,9 +397,25 @@ class AccountSettingsProvider with ChangeNotifier {
     SharedPreferences.getInstance().then((prefs) => prefs.setBool('notification_sound', v));
   }
 
-  void updateLanguage(String language) {
+  Future<void> updateLanguage(String language) async {
     _selectedLanguage = language;
     notifyListeners();
+
+    final user = SupabaseService.currentUser;
+    if (user == null) return;
+
+    try {
+      await _saveProfileAndFetch(row: {
+        'id': user.id,
+        'email': user.email,
+        'full_name': _userName,
+        'phone': _userPhone,
+        'language_preference': _languageCodeFromLabel(language),
+      });
+      await _cacheProfileLocally();
+    } catch (e) {
+      if (kDebugMode) debugPrint('Failed to persist language_preference: $e');
+    }
   }
 }
 

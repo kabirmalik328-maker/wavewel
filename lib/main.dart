@@ -7,7 +7,6 @@ import 'package:afiawellness/core/services/sahha_sensors_service.dart';
 // Firebase removed: imports deleted
 import 'package:afiawellness/core/services/session_refresh_service.dart';
 import 'package:flutter/foundation.dart';
-import 'package:sahha_flutter/sahha_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';

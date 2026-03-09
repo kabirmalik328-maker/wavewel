@@ -152,17 +152,15 @@ class _AuthCallbackScreenState extends State<AuthCallbackScreen> {
           final response = await SupabaseService.client.auth.getSessionFromUrl(uri);
           
           if (kDebugMode) {
-            debugPrint('AUTH_TRACE: getSessionFromUrl response - session: ${response.session != null}, user: ${response.session?.user.email}');
+            debugPrint('AUTH_TRACE: getSessionFromUrl response - session: ${response.session != null}, user: ${response.session.user.email}');
           }
           
           // Session established successfully
-          if (response.session != null) {
-            // For email verification, clear pending credentials
-            if (isEmailVerification) {
-              await authProvider.clearPendingCredentials();
-            }
+          // For email verification, clear pending credentials
+          if (isEmailVerification) {
+            await authProvider.clearPendingCredentials();
           }
-        } catch (e) {
+                } catch (e) {
           if (kDebugMode) debugPrint('AUTH_TRACE: getSessionFromUrl error: $e');
           
           // If this is email verification and getSessionFromUrl failed,

@@ -11,7 +11,6 @@ library;
 
 import 'dart:async';
 import 'package:flutter/foundation.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:afiawellness/core/services/supabase_service.dart';
 
 /// Service for managing Supabase Realtime streams

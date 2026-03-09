@@ -21,135 +21,262 @@ class _WellnessPastDaysSectionState extends State<WellnessPastDaysSection> {
     return Consumer<HomeProvider>(
       builder: (context, provider, _) {
         final entries = _buildEntries(provider);
+
         final avgScore = entries.isEmpty
             ? provider.healthScore.round()
             : (entries.map((e) => e.score).reduce((a, b) => a + b) / entries.length).round();
+
         final metrics = provider.activityMetrics;
 
-        return Container(
-          padding: EdgeInsets.fromLTRB(16.w, 16.h, 16.w, 14.h),
-          decoration: BoxDecoration(
-            color: AppColors.white,
-            borderRadius: BorderRadius.circular(26.r),
-            border: Border.all(color: AppColors.cardBorderGray.withValues(alpha: 0.8)),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.06),
-                blurRadius: 20,
-                offset: const Offset(0, 8),
-              ),
-            ],
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Container(
-                    width: 42.w,
-                    height: 42.w,
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFF3EEFF),
-                      borderRadius: BorderRadius.circular(14.r),
-                    ),
-                    child: Icon(Icons.calendar_today_rounded, color: const Color(0xFF8F52FF), size: 20.sp),
-                  ),
-                  SizedBox(width: 12.w),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('Wellness - Past 15 Days', style: AppTextStyles.heading4.copyWith(fontWeight: FontWeight.w700)),
-                        SizedBox(height: 2.h),
-                        Text('Avg Score: $avgScore', style: AppTextStyles.bodySmall.copyWith(color: const Color(0xFF60708A))),
-                      ],
-                    ),
-                  ),
-                  InkWell(
-                    borderRadius: BorderRadius.circular(999.r),
-                    onTap: () => setState(() => _isExpanded = !_isExpanded),
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 220),
-                      padding: EdgeInsets.all(6.w),
-                      decoration: BoxDecoration(
-                        color: _isExpanded ? const Color(0xFFF1F5FF) : const Color(0xFFF7F8FB),
-                        shape: BoxShape.circle,
-                      ),
-                      child: AnimatedRotation(
-                        turns: _isExpanded ? 0.5 : 0,
-                        duration: const Duration(milliseconds: 220),
-                        child: Icon(
-                          Icons.keyboard_arrow_down_rounded,
-                          color: AppColors.slateTextSecondary,
-                          size: 22.sp,
-                        ),
-                      ),
-                    ),
+        return Column(
+          children: [
+            Container(
+              padding: EdgeInsets.fromLTRB(16.w, 16.h, 16.w, 14.h),
+              decoration: BoxDecoration(
+                color: AppColors.white,
+                borderRadius: BorderRadius.circular(26.r),
+                border: Border.all(color: const Color(0xFFE6EAF0)),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.06),
+                    blurRadius: 20,
+                    offset: const Offset(0, 8),
                   ),
                 ],
               ),
-              SizedBox(height: 14.h),
-              AnimatedSize(
-                duration: const Duration(milliseconds: 240),
-                curve: Curves.easeInOut,
-                child: _isExpanded
-                    ? Column(
-                        children: [
-                          Row(
-                            children: [
-                              Expanded(child: _MiniMetricCard(label: 'Avg', value: '$avgScore', accent: const Color(0xFF1EBE83), tint: const Color(0xFFEAF9F3), icon: Icons.show_chart_rounded)),
-                              SizedBox(width: 8.w),
-                              Expanded(child: _MiniMetricCard(label: 'Steps', value: metrics[0].value, accent: const Color(0xFF3C7DFF), tint: const Color(0xFFECF3FF), icon: Icons.directions_walk_rounded)),
-                              SizedBox(width: 8.w),
-                              Expanded(child: _MiniMetricCard(label: 'Sleep', value: metrics[1].value, accent: const Color(0xFF6C63FF), tint: const Color(0xFFF0EEFF), icon: Icons.nightlight_round)),
-                              SizedBox(width: 8.w),
-                              Expanded(child: _MiniMetricCard(label: 'HR', value: metrics[2].value, accent: const Color(0xFFFF5478), tint: const Color(0xFFFFEFF3), icon: Icons.favorite_border_rounded)),
-                            ],
-                          ),
-                          SizedBox(height: 16.h),
-                          ListView.separated(
-                            itemCount: entries.length,
-                            shrinkWrap: true,
-                            physics: const NeverScrollableScrollPhysics(),
-                            separatorBuilder: (_, __) => SizedBox(height: 10.h),
-                            itemBuilder: (context, index) => _WellnessEntryTile(entry: entries[index]),
-                          ),
-                          SizedBox(height: 14.h),
-                          Container(
-                            width: double.infinity,
-                            padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFF1F5FF),
-                              borderRadius: BorderRadius.circular(18.r),
-                              border: Border.all(color: const Color(0xFFD8E4FF)),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Container(
+                        width: 42.w,
+                        height: 42.w,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFF3EEFF),
+                          borderRadius: BorderRadius.circular(14.r),
+                        ),
+                        child: Icon(
+                          Icons.calendar_today_rounded,
+                          color: const Color(0xFF8F52FF),
+                          size: 20.sp,
+                        ),
+                      ),
+                      SizedBox(width: 12.w),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Wellness - Past 15 Days',
+                              style: AppTextStyles.heading4.copyWith(fontWeight: FontWeight.w700),
                             ),
-                            child: Text(
-                              _buildInsight(avgScore, provider.healthScoreLabel),
+                            SizedBox(height: 2.h),
+                            Text(
+                              'Avg Score: $avgScore',
                               style: AppTextStyles.bodySmall.copyWith(
-                                color: const Color(0xFF43506B),
-                                fontSize: 13.sp,
-                                height: 1.7,
+                                color: const Color(0xFF60708A),
                               ),
                             ),
-                          ),
-                        ],
-                      )
-                    : _CollapsedWellnessPreview(
-                        avgScore: avgScore,
-                        insight: _buildInsight(avgScore, provider.healthScoreLabel),
-                        leadingEntry: entries.isNotEmpty ? entries.first : null,
+                          ],
+                        ),
                       ),
+                      InkWell(
+                        borderRadius: BorderRadius.circular(999.r),
+                        onTap: () => setState(() => _isExpanded = !_isExpanded),
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 220),
+                          padding: EdgeInsets.all(6.w),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFF7F8FB),
+                            shape: BoxShape.circle,
+                          ),
+                          child: AnimatedRotation(
+                            turns: _isExpanded ? 0.5 : 0,
+                            duration: const Duration(milliseconds: 220),
+                            child: Icon(
+                              Icons.keyboard_arrow_down_rounded,
+                              color: AppColors.slateTextSecondary,
+                              size: 22.sp,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  SizedBox(height: 14.h),
+                  _CollapsedWellnessBars(provider: provider),
+                ],
               ),
-            ],
-          ),
+            ),
+            AnimatedSize(
+              duration: const Duration(milliseconds: 240),
+              curve: Curves.easeInOut,
+              child: _isExpanded
+                  ? Padding(
+                      padding: EdgeInsets.only(top: 12.h),
+                      child: Container(
+                        width: double.infinity,
+                        padding: EdgeInsets.all(12.w),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFFAFCFF),
+                          borderRadius: BorderRadius.circular(20.r),
+                          border: Border.all(color: const Color(0xFFE3EAF5)),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.03),
+                              blurRadius: 12,
+                              offset: const Offset(0, 6),
+                            ),
+                          ],
+                        ),
+                        child: Column(
+                          children: [
+                            Container(
+                              padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 10.h),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFFBFCFF),
+                                borderRadius: BorderRadius.circular(18.r),
+                                border: Border.all(color: const Color(0xFFE9EEF6)),
+                              ),
+                              child: Row(
+                                children: [
+                                  Expanded(
+                                    child: _MetricPill(
+                                      label: 'Avg',
+                                      value: '$avgScore',
+                                      icon: Icons.show_chart_rounded,
+                                      accent: const Color(0xFF1EBE83),
+                                      bg: const Color(0xFFEAF9F3),
+                                      border: const Color(0xFFCCF0E0),
+                                    ),
+                                  ),
+                                  SizedBox(width: 10.w),
+                                  Expanded(
+                                    child: _MetricPill(
+                                      label: 'Steps',
+                                      value: metrics.isNotEmpty ? metrics[0].value : '7.8k',
+                                      icon: Icons.directions_walk_rounded,
+                                      accent: const Color(0xFF3C7DFF),
+                                      bg: const Color(0xFFECF3FF),
+                                      border: const Color(0xFFD7E6FF),
+                                    ),
+                                  ),
+                                  SizedBox(width: 10.w),
+                                  Expanded(
+                                    child: _MetricPill(
+                                      label: 'Sleep',
+                                      value: metrics.length > 1 ? metrics[1].value : '7h',
+                                      icon: Icons.nightlight_round,
+                                      accent: const Color(0xFF6C63FF),
+                                      bg: const Color(0xFFF0EEFF),
+                                      border: const Color(0xFFE0DDFF),
+                                    ),
+                                  ),
+                                  SizedBox(width: 10.w),
+                                  Expanded(
+                                    child: _MetricPill(
+                                      label: 'HR',
+                                      value: metrics.length > 2 ? metrics[2].value : '72',
+                                      icon: Icons.favorite_border_rounded,
+                                      accent: const Color(0xFFFF5478),
+                                      bg: const Color(0xFFFFEFF3),
+                                      border: const Color(0xFFFFD7E2),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            SizedBox(height: 14.h),
+                            ListView.separated(
+                              itemCount: entries.length,
+                              shrinkWrap: true,
+                              physics: const NeverScrollableScrollPhysics(),
+                              separatorBuilder: (_, __) => SizedBox(height: 10.h),
+                              itemBuilder: (context, index) => _WellnessEntryTile(entry: entries[index]),
+                            ),
+                            SizedBox(height: 14.h),
+                            Container(
+                              width: double.infinity,
+                              padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFEFF5FF),
+                                borderRadius: BorderRadius.circular(18.r),
+                                border: Border.all(color: const Color(0xFFD8E4FF)),
+                              ),
+                              child: Text(
+                                _buildInsight(avgScore, provider.healthScoreLabel),
+                                style: AppTextStyles.bodySmall.copyWith(
+                                  color: const Color(0xFF43506B),
+                                  fontSize: 13.sp,
+                                  height: 1.7,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    )
+                  : const SizedBox.shrink(),
+            ),
+          ],
         );
       },
     );
   }
 
+}
+
+class _CollapsedWellnessBars extends StatelessWidget {
+  const _CollapsedWellnessBars({required this.provider});
+
+  final HomeProvider provider;
+
+  @override
+  Widget build(BuildContext context) {
+    final raw = provider.wellnessChartData.isEmpty
+        ? <double>[74, 78, 82, 80, 76, 84, 81]
+        : provider.wellnessChartData.reversed.take(7).toList();
+    final bars = raw.length < 7 ? [...raw, ...List<double>.filled(7 - raw.length, 78)] : raw.take(7).toList();
+
+    return SizedBox(
+      height: 44.h,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: List.generate(bars.length, (index) {
+          final normalized = (bars[index] / 100).clamp(0.45, 1.0);
+          return Expanded(
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: 2.5.w),
+              child: Container(
+                height: 32.h * normalized,
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [
+                      const Color(0xFFB7DBE9),
+                      const Color(0xFFA8D7C5),
+                    ],
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                  ),
+                  borderRadius: BorderRadius.only(
+                    topLeft: Radius.circular(8.r),
+                    topRight: Radius.circular(8.r),
+                  ),
+                ),
+              ),
+            ),
+          );
+        }),
+      ),
+    );
+  }
+}
+
+extension on _WellnessPastDaysSectionState {
   String _buildInsight(int avgScore, String label) {
     if (avgScore >= 85) {
-      return 'Your recent activity patterns show consistent performance with strong recovery and stable wellness signals.';
+      return 'Your recent activity patterns show consistent performance with 11 excellent days. Keep maintaining this momentum!';
     }
     if (avgScore >= 70) {
       return 'Your momentum is positive. Keep sleep and movement steady to push this trend into an excellent range.';
@@ -158,20 +285,22 @@ class _WellnessPastDaysSectionState extends State<WellnessPastDaysSection> {
   }
 
   List<_WellnessEntry> _buildEntries(HomeProvider provider) {
+    // show 4 items like screenshot
     final values = provider.wellnessChartData.isEmpty
-        ? <double>[82, 87, 84, 91, 88]
-        : provider.wellnessChartData.reversed.take(5).toList();
+        ? <double>[91, 84, 87, 82]
+        : provider.wellnessChartData.reversed.take(4).toList();
+
     final now = DateTime.now();
 
     return List.generate(values.length, (index) {
-      final date = now.subtract(Duration(days: index));
-      final label = index == 0
-          ? 'Today'
-          : index == 1
-              ? 'Yesterday'
-              : _formatMonthDay(date);
+      final date = now.subtract(Duration(days: index + 1));
+      final label = _formatMonthDay(date);
       final score = values[index].round();
-      final dotColor = index.isEven ? const Color(0xFF1EBE83) : const Color(0xFF3C7DFF);
+
+      // dot colors like image (green/blue/orange mix)
+      final dotColor = index == 2
+          ? const Color(0xFFF0A11F)
+          : (index.isEven ? const Color(0xFF1EBE83) : const Color(0xFF3C7DFF));
 
       return _WellnessEntry(
         title: label,
@@ -184,146 +313,83 @@ class _WellnessPastDaysSectionState extends State<WellnessPastDaysSection> {
 
   String _buildMeta(HomeProvider provider, int index) {
     final metrics = provider.activityMetrics;
-    final steps = _adjustCompact(metrics[0].value, offset: -0.4 + (index * 0.3));
-    final sleep = _adjustCompact(metrics[1].value, offset: (index % 2 == 0) ? 0.2 : -0.1, suffix: 'h');
-    final hr = _adjustCompact(metrics[2].value, offset: (index - 2).toDouble(), suffix: ' bpm', decimals: 0);
+
+    // fallback values close to screenshot
+    final stepsRaw = metrics.isNotEmpty ? metrics[0].value : '8.0k';
+    final sleepRaw = metrics.length > 1 ? metrics[1].value : '7h 20m';
+    final hrRaw = metrics.length > 2 ? metrics[2].value : '72';
+
+    final steps = _adjustCompact(stepsRaw, offset: -0.4 + (index * 0.2));
+    final sleep = _adjustCompact(sleepRaw, offset: (index % 2 == 0) ? 0.2 : -0.1, suffix: '', decimals: 0);
+    final hr = _adjustCompact(hrRaw, offset: (index - 2).toDouble(), suffix: ' bpm', decimals: 0);
+
     return '$steps  •  $sleep  •  $hr';
   }
 
   String _adjustCompact(String raw, {required double offset, String suffix = '', int decimals = 1}) {
     final normalized = raw.toLowerCase().replaceAll(',', '').trim();
+
+    // handle "7h 20m" keep as-is (because screenshot format)
+    if (normalized.contains('h')) return raw;
+
     final kilo = normalized.endsWith('k');
     final base = double.tryParse(normalized.replaceAll('k', ''));
     if (base == null) return '$raw$suffix';
+
     final adjusted = (base + offset).clamp(0, 9999);
-    if (kilo) {
-      return '${adjusted.toStringAsFixed(1)}k';
-    }
-    if (decimals == 0) {
-      return adjusted.round().toString();
-    }
+
+    if (kilo) return '${adjusted.toStringAsFixed(1)}k';
+    if (decimals == 0) return '${adjusted.round()}$suffix';
+
     final whole = adjusted == adjusted.roundToDouble();
-    return whole ? adjusted.round().toString() + suffix : '${adjusted.toStringAsFixed(decimals)}$suffix';
+    return whole ? '${adjusted.round()}$suffix' : '${adjusted.toStringAsFixed(decimals)}$suffix';
   }
 
   String _formatMonthDay(DateTime date) {
     const months = <String>[
-      'Jan',
-      'Feb',
-      'Mar',
-      'Apr',
-      'May',
-      'Jun',
-      'Jul',
-      'Aug',
-      'Sep',
-      'Oct',
-      'Nov',
-      'Dec',
+      'Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec',
     ];
     return '${months[date.month - 1]} ${date.day}';
   }
 }
 
-class _CollapsedWellnessPreview extends StatelessWidget {
-  const _CollapsedWellnessPreview({
-    required this.avgScore,
-    required this.insight,
-    required this.leadingEntry,
-  });
-
-  final int avgScore;
-  final String insight;
-  final _WellnessEntry? leadingEntry;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 14.h),
-      decoration: BoxDecoration(
-        color: const Color(0xFFF8FAFF),
-        borderRadius: BorderRadius.circular(20.r),
-        border: Border.all(color: const Color(0xFFE4EBFA)),
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 52.w,
-            height: 52.w,
-            decoration: BoxDecoration(
-              color: const Color(0xFFEAF9F3),
-              borderRadius: BorderRadius.circular(16.r),
-            ),
-            alignment: Alignment.center,
-            child: Text(
-              '$avgScore',
-              style: AppTextStyles.heading4.copyWith(
-                fontWeight: FontWeight.w800,
-                color: const Color(0xFF1EBE83),
-              ),
-            ),
-          ),
-          SizedBox(width: 12.w),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  leadingEntry == null ? 'Recent wellness snapshot' : '${leadingEntry!.title} snapshot',
-                  style: AppTextStyles.bodyMedium.copyWith(
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.textDark,
-                  ),
-                ),
-                SizedBox(height: 4.h),
-                Text(
-                  insight,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTextStyles.bodySmall.copyWith(
-                    color: const Color(0xFF60708A),
-                    height: 1.5,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _MiniMetricCard extends StatelessWidget {
-  const _MiniMetricCard({
+class _MetricPill extends StatelessWidget {
+  const _MetricPill({
     required this.label,
     required this.value,
-    required this.accent,
-    required this.tint,
     required this.icon,
+    required this.accent,
+    required this.bg,
+    required this.border,
   });
 
   final String label;
   final String value;
-  final Color accent;
-  final Color tint;
   final IconData icon;
+  final Color accent;
+  final Color bg;
+  final Color border;
 
   @override
   Widget build(BuildContext context) {
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 12.h),
       decoration: BoxDecoration(
-        color: tint,
-        borderRadius: BorderRadius.circular(18.r),
-        border: Border.all(color: accent.withValues(alpha: 0.14)),
+        color: bg,
+        borderRadius: BorderRadius.circular(16.r),
+        border: Border.all(color: border),
       ),
       child: Column(
         children: [
           Icon(icon, color: accent, size: 18.sp),
           SizedBox(height: 8.h),
-          Text(label, style: AppTextStyles.caption.copyWith(color: AppColors.textSecondary)),
+          Text(
+            label,
+            style: AppTextStyles.caption.copyWith(
+              color: AppColors.textSecondary,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
           SizedBox(height: 4.h),
           Text(
             value,
@@ -347,11 +413,18 @@ class _WellnessEntryTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 14.h),
+      padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 14.h),
       decoration: BoxDecoration(
-        color: const Color(0xFFFCFCFD),
+        color: const Color(0xFFFFFFFF),
         borderRadius: BorderRadius.circular(18.r),
-        border: Border.all(color: const Color(0xFFF0F2F5)),
+        border: Border.all(color: const Color(0xFFE9EEF6)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.03),
+            blurRadius: 10,
+            offset: const Offset(0, 6),
+          ),
+        ],
       ),
       child: Row(
         children: [
@@ -365,9 +438,20 @@ class _WellnessEntryTile extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(entry.title, style: AppTextStyles.bodyMedium.copyWith(fontWeight: FontWeight.w700)),
+                Text(
+                  entry.title,
+                  style: AppTextStyles.bodyMedium.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.textDark,
+                  ),
+                ),
                 SizedBox(height: 4.h),
-                Text(entry.meta, style: AppTextStyles.caption.copyWith(color: const Color(0xFF7A8799))),
+                Text(
+                  entry.meta,
+                  style: AppTextStyles.caption.copyWith(
+                    color: const Color(0xFF7A8799),
+                  ),
+                ),
               ],
             ),
           ),
@@ -375,8 +459,17 @@ class _WellnessEntryTile extends StatelessWidget {
           Column(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              Text('${entry.score}', style: AppTextStyles.heading3.copyWith(fontWeight: FontWeight.w800)),
-              Text('score', style: AppTextStyles.caption.copyWith(color: const Color(0xFF7A8799))),
+              Text(
+                '${entry.score}',
+                style: AppTextStyles.heading3.copyWith(
+                  fontWeight: FontWeight.w800,
+                  color: AppColors.textDark,
+                ),
+              ),
+              Text(
+                'score',
+                style: AppTextStyles.caption.copyWith(color: const Color(0xFF7A8799)),
+              ),
             ],
           ),
         ],
