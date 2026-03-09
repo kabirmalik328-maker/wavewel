@@ -5,8 +5,8 @@ import '../../../../core/utils/app_colors.dart';
 import '../../../../core/utils/app_text_styles.dart';
 import 'package:afiawellness/core/utils/app_strings.dart';
 
-class DeleteConfirmDialog extends StatelessWidget {
-  final VoidCallback onDelete;
+class DeleteConfirmDialog extends StatefulWidget {
+  final Future<void> Function() onDelete;
   final VoidCallback onCancel;
 
   const DeleteConfirmDialog({
@@ -16,8 +16,27 @@ class DeleteConfirmDialog extends StatelessWidget {
   });
 
   @override
+  State<DeleteConfirmDialog> createState() => _DeleteConfirmDialogState();
+}
+
+class _DeleteConfirmDialogState extends State<DeleteConfirmDialog> {
+  bool _isLoading = false;
+
+  Future<void> _handleDelete() async {
+    setState(() => _isLoading = true);
+    try {
+      await widget.onDelete();
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
+    if (mounted) Navigator.of(context).pop();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return Dialog(
+    return PopScope(
+      canPop: !_isLoading,
+      child: Dialog(
       backgroundColor: Colors.transparent,
       elevation: 0,
       child: Center(
@@ -76,7 +95,7 @@ class DeleteConfirmDialog extends StatelessWidget {
                 children: [
                   Expanded(
                     child: ElevatedButton(
-                      onPressed: onCancel,
+                      onPressed: _isLoading ? null : widget.onCancel,
                       style: ElevatedButton.styleFrom(
                         backgroundColor: Colors.white,
                         foregroundColor: AppColors.textPrimary,
@@ -99,23 +118,33 @@ class DeleteConfirmDialog extends StatelessWidget {
                   SizedBox(width: 16.w),
                   Expanded(
                     child: ElevatedButton(
-                      onPressed: onDelete,
+                      onPressed: _isLoading ? null : _handleDelete,
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.error,
                         foregroundColor: Colors.white,
+                        disabledBackgroundColor: AppColors.error.withOpacity(0.7),
                         elevation: 0,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12.r),
                         ),
                         padding: EdgeInsets.symmetric(vertical: 14.h),
                       ),
-                      child: Text(
-                        'Delete',
-                        style: AppTextStyles.bodyMedium.copyWith(
-                          fontWeight: FontWeight.w700,
-                          color: Colors.white,
-                        ),
-                      ),
+                      child: _isLoading
+                          ? SizedBox(
+                              height: 20.h,
+                              width: 20.h,
+                              child: const CircularProgressIndicator(
+                                color: Colors.white,
+                                strokeWidth: 2,
+                              ),
+                            )
+                          : Text(
+                              'Delete',
+                              style: AppTextStyles.bodyMedium.copyWith(
+                                fontWeight: FontWeight.w700,
+                                color: Colors.white,
+                              ),
+                            ),
                     ),
                   ),
                 ],
@@ -123,6 +152,7 @@ class DeleteConfirmDialog extends StatelessWidget {
             ],
           ),
         ),
+      ),
       ),
     );
   }

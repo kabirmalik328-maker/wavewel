@@ -720,7 +720,7 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
                         children: [
                           PasswordFieldTile(
                             controller: _oldPassController,
-                            label: AppStrings.password.tr(),
+                            label: 'Old Password',
                             hintText: AppStrings.enterYourPassword.tr(),
                             validator: (value) {
                               if (value == null || value.trim().isEmpty) {
@@ -909,7 +909,7 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
                         barrierDismissible: true,
                         builder: (ctx) => DeleteConfirmDialog(
                           onDelete: () async {
-                            Navigator.of(ctx).pop();
+                            // Dialog pops itself after this callback returns.
                             final ok = await settingsProvider.deleteAccount();
                             if (ok) {
                               try {

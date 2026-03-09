@@ -1,6 +1,7 @@
 import 'package:afiawellness/core/services/supabase_service.dart';
 import 'package:afiawellness/core/config/app_config.dart';
 import 'package:easy_localization/easy_localization.dart';
+import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:flutter/foundation.dart';
@@ -305,16 +306,10 @@ class AccountSettingsProvider with ChangeNotifier {
     notifyListeners();
 
     try {
-      // Create a temporary client to verify old password without affecting current session
-      final tempClient = SupabaseClient(
-        AppConfig.supabaseUrl,
-        AppConfig.supabaseAnonKey,
-      );
-
       AuthResponse? authResponse;
       for (final email in emailCandidates) {
         try {
-          authResponse = await tempClient.auth.signInWithPassword(
+          authResponse = await SupabaseService.auth.signInWithPassword(
             email: email,
             password: oldPass,
           );
@@ -323,9 +318,6 @@ class AccountSettingsProvider with ChangeNotifier {
           // Try next email candidate.
         }
       }
-
-      // Close temporary client session immediately
-      await tempClient.auth.signOut();
 
       if (authResponse == null || authResponse.user == null) {
         if (kDebugMode) debugPrint('Old password verification failed');
@@ -357,14 +349,63 @@ class AccountSettingsProvider with ChangeNotifier {
         return false;
       }
 
-      final response = await SupabaseService.client.functions.invoke(
-        'delete-account',
-        body: {'user_id': user.id},
+      // Ensure a fresh valid JWT — use the returned session token directly
+      // (currentSession may still hold the old token until the stream listener fires).
+      String? accessToken;
+      try {
+        final refreshed = await SupabaseService.auth.refreshSession();
+        accessToken = refreshed.session?.accessToken;
+      } catch (e) {
+        if (kDebugMode) debugPrint('deleteAccount refreshSession failed: $e');
+      }
+      // If refresh failed, fall back to whatever is cached.
+      accessToken ??= SupabaseService.auth.currentSession?.accessToken;
+
+      if (accessToken == null || accessToken.isEmpty) {
+        if (kDebugMode) debugPrint('deleteAccount failed: no active session token');
+        return false;
+      }
+
+      // Try SDK invoke first — pass token explicitly so the SDK doesn't use a stale cached session.
+      try {
+        final response = await SupabaseService.client.functions.invoke(
+          'delete-account',
+          body: {'user_id': user.id},
+          headers: {
+            'Authorization': 'Bearer $accessToken',
+            'apikey': AppConfig.supabaseAnonKey,
+          },
+        );
+
+        if (response.status >= 200 && response.status < 300) {
+          try {
+            await SupabaseService.signOut();
+          } catch (_) {}
+          return true;
+        }
+
+        if (kDebugMode) {
+          debugPrint('deleteAccount invoke failed: ${response.status} ${response.data}');
+        }
+      } catch (invokeErr) {
+        if (kDebugMode) debugPrint('deleteAccount invoke exception: $invokeErr');
+      }
+
+      // Fallback: direct function HTTP call with bearer token only.
+      final fnUrl = Uri.parse('${AppConfig.supabaseUrl}/functions/v1/delete-account');
+      final httpResp = await http.post(
+        fnUrl,
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $accessToken',
+          'apikey': AppConfig.supabaseAnonKey,
+        },
+        body: '{"user_id":"${user.id}"}',
       );
 
-      if (response.status < 200 || response.status >= 300) {
+      if (httpResp.statusCode < 200 || httpResp.statusCode >= 300) {
         if (kDebugMode) {
-          debugPrint('deleteAccount edge function failed: ${response.status} ${response.data}');
+          debugPrint('deleteAccount HTTP fallback failed: ${httpResp.statusCode} ${httpResp.body}');
         }
         return false;
       }

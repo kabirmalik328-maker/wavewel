@@ -9,5 +9,6 @@ verify_jwt = false
 verify_jwt = false
 
 [functions.delete-account]
-# Must be called by an authenticated user from the app.
-verify_jwt = true
+# Function performs its own auth verification using Authorization bearer token.
+# Disable gateway JWT verification to avoid false 401 on some mobile session races.
+verify_jwt = false
