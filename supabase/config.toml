@@ -7,3 +7,7 @@ verify_jwt = false
 [functions.bigquery-worker]
 # Worker can be called without auth for cron jobs, but you can also restrict it
 verify_jwt = false
+
+[functions.delete-account]
+# Must be called by an authenticated user from the app.
+verify_jwt = true

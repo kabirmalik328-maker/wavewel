@@ -253,6 +253,18 @@ class AppRouter {
         );
       }
 
+      if (isAuthenticated && user != null) {
+        final provider = (user.appMetadata['provider']?.toString() ?? '').toLowerCase();
+        final isEmailProvider = provider.isEmpty || provider == 'email';
+        final isVerified = user.emailConfirmedAt != null;
+
+        if (isEmailProvider && !isVerified &&
+            currentPath != AppRoutes.emailVerification &&
+            currentPath != AppRoutes.checkYourEmail) {
+          return AppRoutes.emailVerification;
+        }
+      }
+
       if (isAuthenticated && isAuthScreen) {
         return AppRoutes.home;
       }

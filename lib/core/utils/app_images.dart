@@ -2,7 +2,7 @@
 class AppImages {
   
   static const google="assets/images/google.png";
-  static const target="assets/images/target.png";
+  static const target="assets/images/target.svg';";
 
   static const gbFlag = 'assets/images/gbflag.png';
   static const saFlag = 'assets/images/saflag.png';

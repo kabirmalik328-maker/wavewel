@@ -315,7 +315,23 @@ CREATE TABLE IF NOT EXISTS sahha_score (
           await SupabaseService.ensureSahhaProfile();
         }
 
-        // Open app settings so user can grant permissions
+        // First attempt native permission prompt.
+        final enableStatus = await SahhaSensorsService.enableSensors(
+          SahhaSensorsService.trackedSensors,
+        );
+
+        if (enableStatus == SahhaSensorStatus.enabled ||
+            enableStatus == SahhaSensorStatus.pending) {
+          if (!context.mounted) return;
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Permission request opened. Please allow access to continue.'),
+            ),
+          );
+          return;
+        }
+
+        // Fallback to settings if direct permission prompt is unavailable.
         await SahhaSensorsService.openAppSettings();
 
         if (!context.mounted) return;

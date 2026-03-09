@@ -11,6 +11,7 @@ class PasswordFieldTile extends StatefulWidget {
   final TextEditingController controller;
   final TextInputType? keyboardType;
   final String? Function(String?)? validator;
+  final String? hintText;
   
   const PasswordFieldTile({
     super.key, 
@@ -18,6 +19,7 @@ class PasswordFieldTile extends StatefulWidget {
     required this.controller, 
     this.keyboardType,
     this.validator,
+    this.hintText,
   });
 
   @override
@@ -29,7 +31,11 @@ class _PasswordFieldTileState extends State<PasswordFieldTile> {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
+    return FormField<String>(
+      initialValue: widget.controller.text,
+      validator: widget.validator,
+      autovalidateMode: AutovalidateMode.onUserInteraction,
+      builder: (field) => Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
@@ -58,12 +64,16 @@ class _PasswordFieldTileState extends State<PasswordFieldTile> {
               ),
               SizedBox(width: 10.w),
               Expanded(
-                child: TextFormField(
+                child: TextField(
                   controller: widget.controller,
                   keyboardType: widget.keyboardType,
                   obscureText: _obscure,
-                  validator: widget.validator,
-                  decoration: const InputDecoration(border: InputBorder.none),
+                  onChanged: field.didChange,
+                  decoration: InputDecoration(
+                    border: InputBorder.none,
+                    hintText: widget.hintText,
+                    hintStyle: AppTextStyles.inputHint,
+                  ),
                 ),
               ),
               IconButton(
@@ -73,7 +83,20 @@ class _PasswordFieldTileState extends State<PasswordFieldTile> {
             ],
           ),
         ),
+        if (field.hasError)
+          Padding(
+            padding: EdgeInsets.only(top: 6.h, left: 2.w),
+            child: Text(
+              field.errorText ?? '',
+              style: TextStyle(
+                color: Theme.of(context).colorScheme.error,
+                fontSize: 12.sp,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ),
       ],
+      ),
     );
   }
 }

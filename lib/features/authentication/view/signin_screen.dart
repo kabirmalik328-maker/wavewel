@@ -425,7 +425,17 @@ class _SignInScreenState extends State<SignInScreen> {
                                 );
                               }
                               await LastAuthRouteHelper.clearLastAuthRoute();
-                              context.go(AppRoutes.home);
+                              final currentUser = SupabaseService.auth.currentUser;
+                              final provider =
+                                  (currentUser?.appMetadata['provider']?.toString() ?? '').toLowerCase();
+                              final isEmailProvider = provider.isEmpty || provider == 'email';
+                              final isVerified = currentUser?.emailConfirmedAt != null;
+
+                              if (isEmailProvider && !isVerified) {
+                                context.go(AppRoutes.emailVerification);
+                              } else {
+                                context.go(AppRoutes.home);
+                              }
                             }
                           },
                         ),

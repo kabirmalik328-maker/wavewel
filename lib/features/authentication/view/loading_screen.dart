@@ -9,6 +9,7 @@ import '../../../core/utils/app_colors.dart';
 import '../../../core/utils/app_text_styles.dart';
 import '../../../core/utils/app_strings.dart';
 import '../../../core/config/app_routes.dart';
+import '../../../core/services/local_notification_service.dart';
 import '../../settings/view/account_settings_screen.dart';
 import '../../../core/components/animated_fade_slide.dart';
 import '../viewmodel/auth_provider.dart';
@@ -101,6 +102,7 @@ class LoadingScreen extends StatelessWidget {
   AuthProvider authProvider,
  ) async {
   final prefs = await SharedPreferences.getInstance();
+    await _maybeRequestNotificationPermission(prefs);
     if (!context.mounted) return;
 
   final user = SupabaseService.auth.currentUser;
@@ -108,16 +110,6 @@ class LoadingScreen extends StatelessWidget {
 
   // Keep waiting while OAuth is still in progress and no session has arrived yet.
   if (isOAuthFlow && user == null) {
-    return;
-  }
-
-  // Once a user exists, always land on home from loading.
-  if (user != null) {
-    AuthProvider.oauthInProgress = false;
-    authProvider.clearOAuthIntent();
-    if (context.mounted) {
-      context.go(AppRoutes.home);
-    }
     return;
   }
   
@@ -148,8 +140,8 @@ class LoadingScreen extends StatelessWidget {
 
   final currentUser = SupabaseService.auth.currentUser!;
 
-  final provider = currentUser.appMetadata['provider']?.toString();
-  final isEmailProvider = (provider == null || provider == AppStrings.email.tr());
+  final provider = (currentUser.appMetadata['provider']?.toString() ?? '').toLowerCase();
+  final isEmailProvider = provider.isEmpty || provider == 'email';
   final verified = currentUser.emailConfirmedAt != null;
 
   if (isEmailProvider && !verified) {
@@ -158,6 +150,19 @@ class LoadingScreen extends StatelessWidget {
   } else {
     if (!context.mounted) return;
     context.go(AppRoutes.home);
+  }
+}
+
+Future<void> _maybeRequestNotificationPermission(SharedPreferences prefs) async {
+  const promptKey = 'notification_permission_prompted';
+  if (prefs.getBool(promptKey) == true) return;
+
+  try {
+    await LocalNotificationService.requestNotificationPermission();
+  } catch (_) {
+    // Best-effort prompt only.
+  } finally {
+    await prefs.setBool(promptKey, true);
   }
 }
 

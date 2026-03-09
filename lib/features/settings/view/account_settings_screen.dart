@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl_phone_field/countries.dart' as intl_country_data;
 import 'package:intl_phone_field/country_picker_dialog.dart';
 import 'package:intl_phone_field/intl_phone_field.dart';
 import 'package:provider/provider.dart';
@@ -83,6 +84,30 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
     return '$dial$local';
   }
 
+  MapEntry<String, String>? _splitPhoneUsingCountryDialCodes(String fullPhone) {
+    final normalized = fullPhone.replaceAll(RegExp(r'\s+'), '');
+    if (!normalized.startsWith('+')) return null;
+
+    final digits = normalized.substring(1).replaceAll(RegExp(r'[^0-9]'), '');
+    if (digits.isEmpty) return null;
+
+    String? bestDial;
+    for (final country in intl_country_data.countries) {
+      final dial = country.dialCode;
+      if (dial.isEmpty) continue;
+      if (!digits.startsWith(dial)) continue;
+      if (bestDial == null || dial.length > bestDial.length) {
+        bestDial = dial;
+      }
+    }
+
+    if (bestDial == null) return null;
+    final local = digits.substring(bestDial.length);
+    if (local.length < 6 || local.length > 15) return null;
+
+    return MapEntry('+$bestDial', local);
+  }
+
   void _setControllerValue(TextEditingController controller, String value) {
     if (controller.text == value) return;
     controller.value = TextEditingValue(
@@ -94,6 +119,7 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
   void _enforceAgeMax(String value) {
     final parsed = int.tryParse(value);
     if (parsed == null) return;
+    
     if (parsed > _maxAge) {
       _setControllerValue(_ageController, _maxAge.toString());
     }
@@ -110,6 +136,8 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
   @override
   void initState() {
     super.initState();
+    _ageController.addListener(() => _enforceAgeMax(_ageController.text));
+    _weightController.addListener(() => _enforceWeightMax(_weightController.text));
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final provider = context.read<AccountSettingsProvider>();
       if (!provider.loaded && !provider.loading) provider.loadProfile();
@@ -138,7 +166,11 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
     List<TextInputFormatter>? inputFormatters,
     String? Function(String?)? validator,
   }) {
-    return Column(
+    return FormField<String>(
+      initialValue: controller.text,
+      validator: validator,
+      autovalidateMode: AutovalidateMode.onUserInteraction,
+      builder: (field) => Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
@@ -170,21 +202,39 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
               ),
               SizedBox(width: 10.w),
               Expanded(
-                child: TextFormField(
+                child: TextField(
                   controller: controller,
                   keyboardType: keyboardType,
                   inputFormatters: inputFormatters,
-                  validator: validator,
+                  onChanged: field.didChange,
                   decoration: InputDecoration(
                     border: InputBorder.none,
                     hintText: placeholder ?? '',
+                    hintStyle: TextStyle(
+                      color: AppColors.textHint,
+                      fontSize: 14.sp,
+                      fontWeight: FontWeight.w400,
+                    ),
                   ),
                 ),
               ),
             ],
           ),
         ),
+        if (field.hasError)
+          Padding(
+            padding: EdgeInsets.only(top: 6.h, left: 2.w),
+            child: Text(
+              field.errorText ?? '',
+              style: TextStyle(
+                color: Theme.of(context).colorScheme.error,
+                fontSize: 12.sp,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ),
       ],
+      ),
     );
   }
 
@@ -242,7 +292,18 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
     required String label,
     required TextEditingController controller,
   }) {
-    return Column(
+    return FormField<String>(
+      initialValue: controller.text,
+      autovalidateMode: AutovalidateMode.onUserInteraction,
+      validator: (value) {
+        final number = (value ?? '').trim();
+        if (number.isEmpty) return 'Please enter your phone number';
+        if (!RegExp(r'^[0-9]{6,15}$').hasMatch(number)) {
+          return 'Enter a valid phone number';
+        }
+        return null;
+      },
+      builder: (field) => Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
@@ -330,7 +391,7 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
                 contentPadding: EdgeInsets.symmetric(vertical: 14.h),
                 hintText: 'Phone number',
                 hintStyle: TextStyle(
-                  color: AppColors.textSecondary,
+                  color: AppColors.textHint,
                   fontSize: 14.sp,
                   height: 1.2,
                 ),
@@ -343,26 +404,42 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
               },
               onChanged: (phone) {
                 _dialCode = _normalizeDialCode(phone.countryCode);
+                field.didChange(_normalizeLocalPhone(phone.number));
               },
-              validator: (phone) {
-                final number = (phone?.number ?? '').trim();
-                if (number.isEmpty) return 'Please enter your phone number';
-                if (!RegExp(r'^[0-9]{6,15}$').hasMatch(number)) {
-                  return 'Enter a valid phone number';
-                }
-                return null;
-              },
+              validator: (_) => null,
             ),
           ),
         ),
+        if (field.hasError)
+          Padding(
+            padding: EdgeInsets.only(top: 6.h, left: 2.w),
+            child: Text(
+              field.errorText ?? '',
+              style: TextStyle(
+                color: Theme.of(context).colorScheme.error,
+                fontSize: 12.sp,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ),
       ],
+      ),
     );
   }
 
   void _initControllersIfNeeded(AccountSettingsProvider provider) {
-    if (!_controllersInitialized) {
-      _controllersInitialized = true;
-    }
+    if (_controllersInitialized) return;
+
+    final hasAnyProfileValue =
+        provider.userName.isNotEmpty ||
+        provider.userEmail.isNotEmpty ||
+        provider.userPhone.isNotEmpty ||
+        (provider.age?.isNotEmpty ?? false) ||
+        (provider.weight?.isNotEmpty ?? false);
+
+    if (!provider.loaded && !hasAnyProfileValue) return;
+
+    _controllersInitialized = true;
 
     if (_nameController.text != provider.userName) {
       _nameController.text = provider.userName;
@@ -370,10 +447,10 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
 
     final savedPhone = provider.userPhone.trim();
     if (savedPhone.isNotEmpty) {
-      final match = RegExp(r'^\+(\d{1,4})(\d{6,15})$').firstMatch(savedPhone);
-      if (match != null) {
-        final parsedDial = '+${match.group(1)!}';
-        final parsedLocal = match.group(2)!;
+      final parsed = _splitPhoneUsingCountryDialCodes(savedPhone);
+      if (parsed != null) {
+        final parsedDial = parsed.key;
+        final parsedLocal = parsed.value;
         if (_dialCode != parsedDial) {
           _dialCode = parsedDial;
         }
@@ -529,7 +606,18 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
                             svgAsset: AppImages.caln,
                             keyboardType: TextInputType.number,
                             placeholder: '$_minAge - $_maxAge',
-                            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                            inputFormatters: [
+                              FilteringTextInputFormatter.digitsOnly,
+                              TextInputFormatter.withFunction((oldValue, newValue) {
+                                final text = newValue.text;
+                                if (text.isEmpty) return newValue;
+                                if (text.length > 3) return oldValue;
+                                final parsed = int.tryParse(text);
+                                if (parsed == null) return oldValue;
+                                if (parsed > _maxAge) return oldValue;
+                                return newValue;
+                              }),
+                            ],
                             validator: (value) {
                               final v = (value ?? '').trim();
                               if (v.isEmpty) return null; // optional
@@ -549,7 +637,17 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
                             keyboardType: const TextInputType.numberWithOptions(decimal: true),
                             placeholder: '${_minWeightKg.toStringAsFixed(0)} - ${_maxWeightKg.toStringAsFixed(0)} kg',
                             inputFormatters: [
-                              FilteringTextInputFormatter.allow(RegExp(r'^\d+\.?\d{0,1}')),
+                              TextInputFormatter.withFunction((oldValue, newValue) {
+                                final text = newValue.text;
+                                if (text.isEmpty) return newValue;
+                                if (!RegExp(r'^\d{0,3}(\.\d{0,1})?$').hasMatch(text)) {
+                                  return oldValue;
+                                }
+                                final parsed = double.tryParse(text);
+                                if (parsed == null) return oldValue;
+                                if (parsed > _maxWeightKg) return oldValue;
+                                return newValue;
+                              }),
                             ],
                             validator: (value) {
                               final v = (value ?? '').trim();
@@ -623,6 +721,7 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
                           PasswordFieldTile(
                             controller: _oldPassController,
                             label: AppStrings.password.tr(),
+                            hintText: AppStrings.enterYourPassword.tr(),
                             validator: (value) {
                               if (value == null || value.trim().isEmpty) {
                                 return 'Please enter your current password';
@@ -634,6 +733,7 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
                           PasswordFieldTile(
                             controller: _newPassController,
                             label: AppStrings.newPassword.tr(),
+                            hintText: AppStrings.enterPassword.tr(),
                             validator: (value) {
                               if (value == null || value.trim().isEmpty) {
                                 return 'Please enter a new password';
@@ -648,6 +748,7 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
                           PasswordFieldTile(
                             controller: _confirmPassController,
                             label: AppStrings.confirmPassword.tr(),
+                            hintText: AppStrings.enterPassword.tr(),
                             validator: (value) {
                               if (value == null || value.trim().isEmpty) {
                                 return 'Please confirm your new password';
@@ -711,7 +812,7 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
                                     } else if (!res && context.mounted) {
                                       NotificationService.show(
                                         context,
-                                        'Incorrect current password or password change failed',
+                                        'Current password is incorrect. Please try again.',
                                       );
                                     }
                                   },

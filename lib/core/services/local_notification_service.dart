@@ -50,14 +50,44 @@ class LocalNotificationService {
       if (kDebugMode) debugPrint('Failed to create Android notification channel: $e');
     }
 
-    
+  }
+
+  static Future<bool> requestNotificationPermission() async {
+    bool granted = true;
+
+    try {
+      final androidImpl = _plugin
+          .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
+      final androidResult = await androidImpl?.requestNotificationsPermission();
+      if (androidResult != null) {
+        granted = granted && androidResult;
+      }
+    } catch (e) {
+      granted = false;
+      if (kDebugMode) {
+        debugPrint('Android notification permission request failed: $e');
+      }
+    }
+
     try {
       final iosImpl = _plugin
           .resolvePlatformSpecificImplementation<IOSFlutterLocalNotificationsPlugin>();
-      await iosImpl?.requestPermissions(alert: true, badge: true, sound: true);
+      final iosResult = await iosImpl?.requestPermissions(
+        alert: true,
+        badge: true,
+        sound: true,
+      );
+      if (iosResult != null) {
+        granted = granted && iosResult;
+      }
     } catch (e) {
-      if (kDebugMode) debugPrint('iOS notification permission request failed: $e');
+      granted = false;
+      if (kDebugMode) {
+        debugPrint('iOS notification permission request failed: $e');
+      }
     }
+
+    return granted;
   }
 
   static Future<void> showNotification({

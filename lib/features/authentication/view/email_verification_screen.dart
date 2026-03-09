@@ -134,7 +134,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
                               return Text(
                                 verificationProvider.isResending
                                     ? AppStrings.sending.tr()
-                                    : '${AppStrings.didntReceiveEmail.tr()}{AppStrings.resendEmail.tr()}',
+                                    : '${AppStrings.didntReceiveEmail.tr()} ${AppStrings.resendEmail.tr()}',
                                 style: AppTextStyles.link,
                                 textAlign: TextAlign.center,
                               );

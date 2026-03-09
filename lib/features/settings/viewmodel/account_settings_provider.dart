@@ -1,4 +1,5 @@
 import 'package:afiawellness/core/services/supabase_service.dart';
+import 'package:afiawellness/core/config/app_config.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -174,6 +175,25 @@ class AccountSettingsProvider with ChangeNotifier {
       };
       final saved = await _saveProfileAndFetch(row: row);
       if (saved == null) return false;
+
+      // Keep auth metadata aligned with profile values so server-side sync/trigger
+      // does not revert name/phone on next session restore.
+      try {
+        await SupabaseService.auth.updateUser(
+          UserAttributes(
+            data: {
+              'full_name': name,
+              'phone': phone,
+            },
+          ),
+        );
+      } catch (e) {
+        if (kDebugMode) debugPrint('Failed to sync auth metadata for profile: $e');
+      }
+
+      // Prefer freshly requested values to avoid stale payload snapshots.
+      _userName = name;
+      _userPhone = phone;
       _applyProfileToState(saved);
       _loaded = true;
       await _cacheProfileLocally();
@@ -259,50 +279,70 @@ class AccountSettingsProvider with ChangeNotifier {
   }
 
   
-  
+  /// FIXED: Changed password verification approach
   Future<bool> changePassword({required String oldPassword, required String newPassword}) async {
-    var email = _userEmail.trim();
-    if (email.isEmpty) {
-      email = SupabaseService.currentUser?.email?.trim() ?? '';
-    }
-    if (email.isEmpty) return false;
+    final oldPass = oldPassword.trim();
+    final newPass = newPassword.trim();
+    if (oldPass.isEmpty || newPass.isEmpty) return false;
+
+    final currentUser = SupabaseService.currentUser;
+    if (currentUser == null) return false;
+
+    String normalizeEmail(String value) => value.trim().toLowerCase();
+
+    final emailCandidates = <String>{
+      if ((currentUser.email ?? '').trim().isNotEmpty)
+        normalizeEmail(currentUser.email!),
+      if (_userEmail.trim().isNotEmpty)
+        normalizeEmail(_userEmail),
+      if ((SupabaseService.auth.currentSession?.user.email ?? '').trim().isNotEmpty)
+        normalizeEmail(SupabaseService.auth.currentSession!.user.email!),
+    }.toList();
+
+    if (emailCandidates.isEmpty) return false;
 
     _loading = true;
     notifyListeners();
+
     try {
-      try {
-        await SupabaseService.auth.signInWithPassword(email: email, password: oldPassword);
-      } catch (signInErr) {
-        if (kDebugMode) debugPrint('Failed to re-authenticate user for password change: $signInErr');
+      // Create a temporary client to verify old password without affecting current session
+      final tempClient = SupabaseClient(
+        AppConfig.supabaseUrl,
+        AppConfig.supabaseAnonKey,
+      );
+
+      AuthResponse? authResponse;
+      for (final email in emailCandidates) {
         try {
-          await SupabaseService.auth.updateUser(UserAttributes(password: newPassword.trim()));
-          _loading = false;
-          notifyListeners();
-          return true;
-        } catch (updateErr) {
-          if (kDebugMode) debugPrint('Direct updateUser attempt failed: $updateErr');
-          try {
-            await SupabaseService.auth.resetPasswordForEmail(email, redirectTo: SupabaseService.authRedirectUrl);
-            if (kDebugMode) debugPrint('Password reset email sent to $email');
-          } catch (resetErr) {
-            if (kDebugMode) debugPrint('Failed to send password reset email: $resetErr');
-          }
-
-          _loading = false;
-          notifyListeners();
-          return false;
-      }
+          authResponse = await tempClient.auth.signInWithPassword(
+            email: email,
+            password: oldPass,
+          );
+          if (authResponse.user != null) break;
+        } catch (_) {
+          // Try next email candidate.
+        }
       }
 
-      await SupabaseService.auth.updateUser(UserAttributes(password: newPassword.trim()));
-      _loading = false;
-      notifyListeners();
+      // Close temporary client session immediately
+      await tempClient.auth.signOut();
+
+      if (authResponse == null || authResponse.user == null) {
+        if (kDebugMode) debugPrint('Old password verification failed');
+        return false;
+      }
+
+      // Old password verified, now update with new password using main session
+      await SupabaseService.auth.updateUser(UserAttributes(password: newPass));
+      
+      if (kDebugMode) debugPrint('Password changed successfully');
       return true;
     } catch (e) {
       if (kDebugMode) debugPrint('Failed to change password: $e');
+      return false;
+    } finally {
       _loading = false;
       notifyListeners();
-      return false;
     }
   }
 
@@ -314,55 +354,36 @@ class AccountSettingsProvider with ChangeNotifier {
 
       final user = SupabaseService.currentUser;
       if (user == null) {
-        _loading = false;
-        notifyListeners();
         return false;
       }
 
-      // Delete user data from all tables
-      try {
-        // Delete from profiles table
-        await SupabaseService.client.from('profiles').delete().eq('id', user.id);
-        
-        // Delete from notifications table if exists
-        try {
-          await SupabaseService.client.from('notifications').delete().eq('user_id', user.id);
-        } catch (e) {
-          if (kDebugMode) debugPrint('No notifications to delete or table does not exist: $e');
+      final response = await SupabaseService.client.functions.invoke(
+        'delete-account',
+        body: {'user_id': user.id},
+      );
+
+      if (response.status < 200 || response.status >= 300) {
+        if (kDebugMode) {
+          debugPrint('deleteAccount edge function failed: ${response.status} ${response.data}');
         }
-        
-        // Delete from user_agreements table if exists
-        try {
-          await SupabaseService.client.from('user_agreements').delete().eq('user_id', user.id);
-        } catch (e) {
-          if (kDebugMode) debugPrint('No user agreements to delete or table does not exist: $e');
-        }
-        
-        // Delete from any other user-related tables
-        try {
-          await SupabaseService.client.from('sahha_profiles').delete().eq('user_id', user.id);
-        } catch (e) {
-          if (kDebugMode) debugPrint('No sahha profiles to delete or table does not exist: $e');
-        }
-        
-        if (kDebugMode) debugPrint('Successfully deleted all user data for user: ${user.id}');
-      } catch (e) {
-        if (kDebugMode) debugPrint('Failed to delete some user data: $e');
+        return false;
       }
 
-      // Sign out the user
-      await SupabaseService.signOut();
-      
-      _loading = false;
-      notifyListeners();
+      // Try local signout cleanup; account is already removed server-side.
+      try {
+        await SupabaseService.signOut();
+      } catch (_) {}
+
       return true;
     } catch (e) {
       if (kDebugMode) debugPrint('Failed to delete account: $e');
+      return false;
+    } finally {
       _loading = false;
       notifyListeners();
-      return false;
     }
   }
+  
   void updateName(String name) {
     _userName = name;
     notifyListeners();
@@ -418,4 +439,3 @@ class AccountSettingsProvider with ChangeNotifier {
     }
   }
 }
-
