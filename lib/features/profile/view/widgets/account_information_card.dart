@@ -42,7 +42,7 @@ class AccountInformationCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            "ACCOUNT INFORMATION",
+            AppStrings.accountInformation.tr(),
             style: AppTextStyles.bodySmall.copyWith(
               color: AppColors.textSecondary,
               fontWeight: FontWeight.w700,
@@ -52,7 +52,6 @@ class AccountInformationCard extends StatelessWidget {
 
           SizedBox(height: 14.h),
 
-          
           Container(
             padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
             decoration: BoxDecoration(
@@ -70,7 +69,7 @@ class AccountInformationCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        "AFIA ID",
+                        AppStrings.afiaId.tr(),
                         style: AppTextStyles.bodySmall.copyWith(
                           color: AppColors.textSecondary,
                           fontWeight: FontWeight.w600,
@@ -88,17 +87,13 @@ class AccountInformationCard extends StatelessWidget {
                   ),
                 ),
 
-                
                 Container(
                   width: 52.w,
                   height: 52.w,
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(14.r),
                     gradient: LinearGradient(
-                      colors: [
-                        AppColors.primaryGreen,
-                        AppColors.primaryBlue,
-                      ],
+                      colors: [AppColors.primaryGreen, AppColors.primaryBlue],
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                     ),
@@ -129,12 +124,17 @@ class AccountInformationCard extends StatelessWidget {
           SizedBox(height: 14.h),
 
           SizedBox(height: 12.h),
-          _InfoTile(label: 'Profile ID', value: (sahhaId != null && sahhaId!.isNotEmpty) ? sahhaId! : 'Not set'),
+          _InfoTile(
+            label: AppStrings.profileId.tr(),
+            value: (sahhaId != null && sahhaId!.isNotEmpty)
+                ? sahhaId!
+                : AppStrings.notSet.tr(),
+          ),
           SizedBox(height: 12.h),
 
           _InfoTile(label: AppStrings.name.tr(), value: name),
           SizedBox(height: 12.h),
-          _InfoTile(label: "Member Since", value: memberSince),
+          _InfoTile(label: AppStrings.memberSince.tr(), value: memberSince),
         ],
       ),
     );
@@ -145,10 +145,7 @@ class _InfoTile extends StatelessWidget {
   final String label;
   final String value;
 
-  const _InfoTile({
-    required this.label,
-    required this.value,
-  });
+  const _InfoTile({required this.label, required this.value});
 
   @override
   Widget build(BuildContext context) {

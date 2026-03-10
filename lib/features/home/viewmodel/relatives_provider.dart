@@ -115,7 +115,7 @@ class RelativesProvider extends ChangeNotifier {
                 .eq('is_read', false)
                 .eq('type', 'healthSharingRequest')
                 .order('created_at', ascending: false);
-            final notifList = List<Map<String, dynamic>>.from(notifs ?? []);
+            final notifList = List<Map<String, dynamic>>.from(notifs);
             for (final n in notifList) {
               try {
                 final nid = n['id']?.toString() ?? '';

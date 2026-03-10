@@ -1,15 +1,25 @@
 package com.afiawellness.app
 
+import android.Manifest
+import android.bluetooth.BluetoothManager
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
+import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
 import android.util.Log
 import android.view.WindowManager
 import io.flutter.embedding.android.FlutterFragmentActivity
+import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.plugin.common.MethodChannel
+import androidx.core.content.ContextCompat
 
 class MainActivity : FlutterFragmentActivity() {
+    companion object {
+        private const val BLUETOOTH_METHOD_CHANNEL = "afiawellness/bluetooth"
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -61,5 +71,47 @@ class MainActivity : FlutterFragmentActivity() {
         val msg = t.message ?: ""
         return msg.contains("getZoneOffset") &&
             msg.contains("AggregateRecordsGroupedByDurationResponse")
+    }
+
+    override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
+        super.configureFlutterEngine(flutterEngine)
+
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, BLUETOOTH_METHOD_CHANNEL)
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "getBondedDevices" -> result.success(getBondedDevices())
+                    else -> result.notImplemented()
+                }
+            }
+    }
+
+    private fun getBondedDevices(): List<Map<String, Any?>> {
+        return try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                val granted = ContextCompat.checkSelfPermission(
+                    this,
+                    Manifest.permission.BLUETOOTH_CONNECT,
+                ) == PackageManager.PERMISSION_GRANTED
+                if (!granted) {
+                    return emptyList()
+                }
+            }
+
+            val bluetoothManager = getSystemService(Context.BLUETOOTH_SERVICE) as BluetoothManager
+            val adapter = bluetoothManager.adapter ?: return emptyList()
+            val bonded = adapter.bondedDevices ?: return emptyList()
+
+            bonded.map { device ->
+                mapOf(
+                    "id" to device.address,
+                    "name" to (device.name ?: "Unknown Device"),
+                    "bondState" to device.bondState,
+                    "type" to device.type,
+                )
+            }
+        } catch (e: Throwable) {
+            Log.w("AffiaWellness", "Failed to fetch bonded devices", e)
+            emptyList()
+        }
     }
 }

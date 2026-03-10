@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:sahha_flutter/sahha_flutter.dart';
+import 'package:afiawellness/core/services/sahha_service.dart';
 import 'package:afiawellness/features/sensors/model/sahha_stat_model.dart';
 
 class SahhaStatsService {
@@ -31,6 +32,16 @@ class SahhaStatsService {
     DateTime start,
     DateTime end,
   ) async {
+    final isAuthenticated = await SahhaService.isAuthenticated();
+    if (!isAuthenticated) {
+      if (kDebugMode) {
+        debugPrint(
+          '⚠️ Skipping SahhaFlutter.getStats for ${sensor.name}: SDK not authenticated',
+        );
+      }
+      return [];
+    }
+
     final normalized = _normalizeRange(start, end);
 
     dynamic res;
@@ -39,27 +50,13 @@ class SahhaStatsService {
         sensor: sensor,
         startDateTime: normalized.start,
         endDateTime: normalized.end,
-      ).timeout(const Duration(seconds: 12));
+      ).timeout(const Duration(seconds: 10));
     } on TimeoutException {
-      if (kDebugMode) debugPrint('⚠️ SahhaFlutter.getStats timed out for ${sensor.name} (Health Connect may be incompatible on this device)');
+      if (kDebugMode) debugPrint('⚠️ SahhaFlutter.getStats timed out for ${sensor.name}');
       return [];
-    } catch (_) {
-      // Some SDK/platform combinations are sensitive to boundary times.
-      final retryStart = normalized.end.subtract(const Duration(hours: 24));
-      final retry = _normalizeRange(retryStart, normalized.end);
-      try {
-        res = await SahhaFlutter.getStats(
-          sensor: sensor,
-          startDateTime: retry.start,
-          endDateTime: retry.end,
-        ).timeout(const Duration(seconds: 12));
-      } on TimeoutException {
-        if (kDebugMode) debugPrint('⚠️ SahhaFlutter.getStats retry timed out for ${sensor.name}');
-        return [];
-      } catch (e2) {
-        if (kDebugMode) debugPrint('⚠️ SahhaFlutter.getStats retry failed for ${sensor.name}: $e2');
-        return [];
-      }
+    } catch (e) {
+      if (kDebugMode) debugPrint('⚠️ SahhaFlutter.getStats unavailable for ${sensor.name}: $e');
+      return [];
     }
 
     if (res == null) return [];
@@ -94,6 +91,14 @@ class SahhaStatsService {
   /// Returns a map of sensor type to stats list
   /// Note: SDK requires end time > start time (even by 1ms)
   static Future<Map<String, List<SahhaStat>>> getTodaysStats() async {
+    final isAuthenticated = await SahhaService.isAuthenticated();
+    if (!isAuthenticated) {
+      if (kDebugMode) {
+        debugPrint('⚠️ Skipping local stats fetch: Sahha SDK not authenticated');
+      }
+      return {};
+    }
+
     final now = DateTime.now();
     final startOfDay = DateTime(now.year, now.month, now.day);
     final nowEnd = now.add(const Duration(seconds: 1));

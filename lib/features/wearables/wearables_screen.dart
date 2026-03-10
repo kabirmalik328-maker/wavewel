@@ -1,7 +1,12 @@
 import 'package:afiawellness/features/menu/view/menu_drawer_screen.dart';
+import 'package:afiawellness/core/services/supabase_service.dart';
+import 'package:afiawellness/features/profile/view/widgets/delete_confirm_dialog.dart';
 import 'package:afiawellness/features/wearables/widgets/animated_wearable_list.dart';
+import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:afiawellness/core/utils/app_colors.dart';
+import 'package:afiawellness/core/utils/app_strings.dart';
 import 'widgets/link_wearable_button.dart';
 
 import 'widgets/wearables_app_bar.dart';
@@ -9,19 +14,139 @@ import '../home/view/widgets/home_bottom_nav_bar.dart';
 import '../home/viewmodel/home_provider.dart';
 import 'package:provider/provider.dart';
 
-
 class WearablesScreen extends StatelessWidget {
   const WearablesScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    
     return const _WearablesScreenContent();
   }
 }
 
 class _WearablesScreenContent extends StatelessWidget {
   const _WearablesScreenContent();
+
+  @override
+  Widget build(BuildContext context) {
+    return const _WearablesScreenBody();
+  }
+}
+
+class _WearablesScreenBody extends StatefulWidget {
+  const _WearablesScreenBody();
+
+  @override
+  State<_WearablesScreenBody> createState() => _WearablesScreenBodyState();
+}
+
+class _WearablesScreenBodyState extends State<_WearablesScreenBody> {
+  final List<Map<String, dynamic>> _devices = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _loadSavedDevices();
+  }
+
+  Future<void> _loadSavedDevices() async {
+    final user = SupabaseService.currentUser;
+    if (user == null) return;
+
+    try {
+      final rows = await SupabaseService.client
+          .from('asu_watch_devices')
+          .select(
+            'id, bluetooth_device_id, device_name, device_type, vendor, battery_percent, rssi, last_sync, meta',
+          )
+          .eq('user_id', user.id)
+          .order('last_sync', ascending: false)
+          .limit(20);
+
+      if (!mounted) return;
+
+      setState(() {
+        _devices
+          ..clear()
+          ..addAll(
+            List<Map<String, dynamic>>.from(rows).map((row) {
+              final meta = row['meta'] is Map
+                ? Map<String, dynamic>.from(row['meta'] as Map)
+                  : <String, dynamic>{};
+              final battery = row['battery_percent'] is int
+                ? row['battery_percent'] as int
+                : int.tryParse('${row['battery_percent']}') ??
+                  (meta['battery'] is int
+                    ? meta['battery'] as int
+                    : int.tryParse('${meta['battery']}') ?? 100);
+              return <String, dynamic>{
+                'dbId': row['id']?.toString(),
+              'deviceId': row['bluetooth_device_id']?.toString(),
+                'deviceName':
+                row['device_name']?.toString() ?? meta['device_name']?.toString() ?? 'ASU Watch',
+              'deviceType':
+                row['device_type']?.toString() ?? meta['device_type']?.toString() ?? 'ASU Watch',
+                'connected': true,
+                'battery': battery,
+                'lastSync': AppStrings.justNow.tr(),
+              };
+            }),
+          );
+      });
+
+      if (kDebugMode) {
+        debugPrint('WEARABLE_SIM: loaded ${_devices.length} saved devices');
+      }
+    } catch (e) {
+      if (kDebugMode) {
+        debugPrint('WEARABLE_SIM: failed to load saved devices -> $e');
+      }
+    }
+  }
+
+  void _onDeviceConnected(Map<String, dynamic> device) {
+    setState(() {
+      final incomingId = device['deviceId']?.toString();
+      if (incomingId != null && incomingId.isNotEmpty) {
+        _devices.removeWhere((d) => d['deviceId']?.toString() == incomingId);
+      }
+      _devices.insert(0, device);
+    });
+  }
+
+  void _deleteDevice(int index) async {
+    if (index < 0 || index >= _devices.length) return;
+    final shouldDelete = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => DeleteConfirmDialog(
+        title: AppStrings.deleteDevice.tr(),
+        message: AppStrings.deleteDeviceConfirm.tr(),
+        onDelete: () async {
+          // Keep loader visible briefly so users can perceive deletion progress.
+          await Future<void>.delayed(const Duration(milliseconds: 900));
+        },
+        onCancel: () => Navigator.of(ctx).pop(false),
+      ),
+    );
+    if (shouldDelete != true) return;
+
+    final dbId = _devices[index]['dbId']?.toString();
+    if (dbId != null && dbId.isNotEmpty) {
+      try {
+        await SupabaseService.client
+        .from('asu_watch_devices')
+            .delete()
+            .eq('id', dbId);
+      } catch (e) {
+        if (kDebugMode) {
+          debugPrint('WEARABLE_SIM: failed to delete DB row -> $e');
+        }
+      }
+    }
+
+    setState(() {
+      _devices.removeAt(index);
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -35,12 +160,14 @@ class _WearablesScreenContent extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const SizedBox(height: 16),
-            const Center(child: LinkWearableButton()),
+            Center(
+              child: LinkWearableButton(onDeviceConnected: _onDeviceConnected),
+            ),
             const SizedBox(height: 24),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20.0),
               child: Text(
-                'Your Devices',
+                AppStrings.yourDevices.tr(),
                 style: const TextStyle(
                   fontWeight: FontWeight.w700,
                   fontSize: 18,
@@ -49,7 +176,12 @@ class _WearablesScreenContent extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 12),
-            const Expanded(child: AnimatedWearableList()),
+            Expanded(
+              child: AnimatedWearableList(
+                devices: _devices,
+                onDelete: _deleteDevice,
+              ),
+            ),
           ],
         ),
         bottomNavigationBar: HomeBottomNavBar(provider: provider),

@@ -45,6 +45,10 @@
 	<true/>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>Afia Wellness uses Bluetooth to discover and connect nearby wearable devices.</string>
+	<key>NSBluetoothPeripheralUsageDescription</key>
+	<string>Afia Wellness uses Bluetooth to discover and connect nearby wearable devices.</string>
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>

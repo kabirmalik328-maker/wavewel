@@ -149,8 +149,6 @@ class AfiaPlanCard extends StatelessWidget {
         return AppImages.heartt;
       case AfiaPlanType.premium:
         return AppImages.fourstar;
-      default:
-        return '';
     }
   }
 

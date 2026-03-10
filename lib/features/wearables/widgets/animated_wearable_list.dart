@@ -3,87 +3,59 @@ import 'package:flutter/material.dart';
 import 'wearable_card.dart';
 import 'package:afiawellness/core/utils/app_strings.dart';
 
-class AnimatedWearableList extends StatefulWidget {
-  const AnimatedWearableList({super.key});
+class AnimatedWearableList extends StatelessWidget {
+  final List<Map<String, dynamic>> devices;
+  final ValueChanged<int> onDelete;
 
-  @override
-  State<AnimatedWearableList> createState() => _AnimatedWearableListState();
-}
-
-class _AnimatedWearableListState extends State<AnimatedWearableList> with TickerProviderStateMixin {
-  final List<Map<String, dynamic>> devices = [
-    {
-      'deviceName': 'Apple Watch Series 8',
-      'deviceType': 'Series 8',
-      AppStrings.connected.tr(): true,
-      'battery': 85,
-      'lastSync': '2 mins ago',
-    },
-    {
-      'deviceName': 'iPhone 14 Pro',
-      'deviceType': 'iPhone 14 Pro',
-      AppStrings.connected.tr(): true,
-      'battery': 92,
-      'lastSync': '5 mins ago',
-    },
-  ];
-  final GlobalKey<AnimatedListState> _listKey = GlobalKey<AnimatedListState>();
-  bool _animationsStarted = false;
-
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _startStaggeredAnimation());
-  }
-
-  void _startStaggeredAnimation() async {
-    if (_animationsStarted) return;
-    _animationsStarted = true;
-    for (int i = 0; i < devices.length; i++) {
-      await Future.delayed(const Duration(milliseconds: 350));
-      _listKey.currentState?.insertItem(i);
-    }
-  }
+  const AnimatedWearableList({
+    super.key,
+    required this.devices,
+    required this.onDelete,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedList(
-      key: _listKey,
-      initialItemCount: 0,
-      itemBuilder: (context, index, animation) {
+    if (devices.isEmpty) {
+      return Center(
+        child: Text(
+          AppStrings.noDevicesLinkedYet.tr(),
+          style: const TextStyle(color: Color(0xFF6B7280), fontSize: 14),
+        ),
+      );
+    }
+
+    return ListView.builder(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      itemCount: devices.length,
+      itemBuilder: (context, index) {
         final device = devices[index];
-        return SlideTransition(
-          position: Tween<Offset>(
-            begin: const Offset(1, 1),
-            end: Offset.zero,
-          ).animate(CurvedAnimation(
-            parent: animation,
-            curve: Curves.easeOutCubic,
-          )),
+        final rawLastSync = (device['lastSync'] ?? AppStrings.justNow)
+            .toString();
+        final lastSyncText = rawLastSync == AppStrings.justNow
+            ? AppStrings.justNow.tr()
+            : rawLastSync;
+        return TweenAnimationBuilder<double>(
+          tween: Tween(begin: 0, end: 1),
+          duration: Duration(milliseconds: 260 + (index * 90)),
+          curve: Curves.easeOutCubic,
+          builder: (context, value, child) => Opacity(
+            opacity: value,
+            child: Transform.translate(
+              offset: Offset(0, (1 - value) * 14),
+              child: child,
+            ),
+          ),
           child: WearableCard(
-            deviceName: device['deviceName'],
-            deviceType: device['deviceType'],
-            connected: device[AppStrings.connected.tr()],
-            battery: device['battery'],
-            lastSync: device['lastSync'],
-            onDelete: () {
-              final removed = devices.removeAt(index);
-              _listKey.currentState?.removeItem(
-                index,
-                (context, anim) => SizeTransition(
-                  sizeFactor: anim,
-                  child: WearableCard(
-                    deviceName: removed['deviceName'],
-                    deviceType: removed['deviceType'],
-                    connected: removed[AppStrings.connected.tr()],
-                    battery: removed['battery'],
-                    lastSync: removed['lastSync'],
-                  ),
-                ),
-                duration: const Duration(milliseconds: 350),
-              );
-              setState(() {});
-            },
+            deviceName: (device['deviceName'] ?? '').toString(),
+            deviceType: (device['deviceType'] ?? '').toString(),
+            connected: device['connected'] == true,
+            battery: (device['battery'] ?? 0) as int,
+            lastSync: lastSyncText,
+            deviceIcon: device['icon'] as IconData? ?? Icons.watch,
+            iconBackground:
+                device['iconBg'] as Color? ?? const Color(0xFFE6F5EC),
+            iconColor: device['iconColor'] as Color? ?? const Color(0xFF1FAE66),
+            onDelete: () => onDelete(index),
           ),
         );
       },

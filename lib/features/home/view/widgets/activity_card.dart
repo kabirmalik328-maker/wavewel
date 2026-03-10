@@ -19,14 +19,9 @@ class ActivityCard extends StatelessWidget {
     Color iconColor;
     Color iconBg;
 
-    final stepsLabel = AppStrings.steps.tr();
-    final sleepLabel = AppStrings.sleep.tr();
-    final heartRateLabel = AppStrings.heartRate.tr();
-    final caloriesLabel = AppStrings.calories.tr();
-    final normalized = (metric.iconType ?? '').toLowerCase();
+    final normalized = metric.iconType.toLowerCase();
     final stepsKey = 'steps';
     final sleepKey = 'sleep';
-    final heartKey = 'heart';
     final caloriesKey = 'calories';
 
     if (normalized.contains(stepsKey) || normalized == AppStrings.steps.tr().toLowerCase()) {
@@ -53,7 +48,7 @@ class ActivityCard extends StatelessWidget {
 
     final parts = _splitMainAndTarget(metric.value);
 
-    final unit = (metric.unit ?? '').trim();
+    final unit = metric.unit.trim();
     final bool isTargetUnit = unit.startsWith('/');
 
     

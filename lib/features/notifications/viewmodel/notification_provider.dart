@@ -14,17 +14,26 @@ import 'package:afiawellness/core/services/local_notification_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class NotificationProvider with ChangeNotifier {
+  bool _isDisposed = false;
+
+  @override
+  void notifyListeners() {
+    if (_isDisposed) return;
+    super.notifyListeners();
+  }
+
   final List<NotificationItem> _notifications = [];
   HealthSharingRequest? _selectedSharingRequest;
   final StreamController<void> _acceptController = StreamController.broadcast();
   bool _playSound = true;
   RealtimeChannel? _notifChannel;
-    Timer? _pollTimer;
+  Timer? _pollTimer;
   StreamSubscription? _authStateSub;
 
   Stream<void> get acceptStream => _acceptController.stream;
 
   Future<void> setPlaySound(bool v) async {
+    if (_isDisposed) return;
     _playSound = v;
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -39,15 +48,19 @@ class NotificationProvider with ChangeNotifier {
   HealthSharingRequest? get selectedSharingRequest => _selectedSharingRequest;
 
   NotificationProvider() {
-    _init();
+    unawaited(_init());
     // _loadMockNotifications(); // Commented out - show only real notifications
     try {
-      _authStateSub = SupabaseService.auth.onAuthStateChange.listen((data) async {
+      _authStateSub = SupabaseService.auth.onAuthStateChange.listen((
+        data,
+      ) async {
+        if (_isDisposed) return;
         try {
           final sid = data.session?.user.id ?? SupabaseService.currentUser?.id;
           if (sid != null) {
             await _ensureNotificationSubscription(sid.toString());
           } else {
+            if (_isDisposed) return;
             try {
               if (_notifChannel != null) {
                 SupabaseService.client.removeChannel(_notifChannel!);
@@ -67,14 +80,17 @@ class NotificationProvider with ChangeNotifier {
   }
 
   Future<void> _init() async {
+    if (_isDisposed) return;
     try {
       final prefs = await SharedPreferences.getInstance();
+      if (_isDisposed) return;
       _playSound = prefs.getBool('notification_sound') ?? true;
     } catch (e) {
       if (kDebugMode) debugPrint('Failed to load notification preferences: $e');
     }
     try {
       await _loadRemoteNotifications();
+      if (_isDisposed) return;
       try {
         final me = await SupabaseService.getProfile();
         final userId = me?['id'] ?? SupabaseService.currentUser?.id;
@@ -84,6 +100,7 @@ class NotificationProvider with ChangeNotifier {
         _pollTimer?.cancel();
         _pollTimer = Timer.periodic(const Duration(seconds: 10), (_) async {
           try {
+            if (_isDisposed) return;
             await _loadRemoteNotifications();
           } catch (_) {}
         });
@@ -94,8 +111,10 @@ class NotificationProvider with ChangeNotifier {
   }
 
   Future<void> _loadRemoteNotifications() async {
+    if (_isDisposed) return;
     try {
       final me = await SupabaseService.getProfile();
+      if (_isDisposed) return;
       final userId = me?['id'] ?? SupabaseService.currentUser?.id;
       if (userId == null) return;
       try {
@@ -105,6 +124,7 @@ class NotificationProvider with ChangeNotifier {
             .eq('user_id', userId)
             .eq('is_read', false)
             .order('created_at', ascending: false);
+        if (_isDisposed) return;
         final list = List<Map<String, dynamic>>.from(res);
         for (final row in list) {
           final nid =
@@ -113,7 +133,7 @@ class NotificationProvider with ChangeNotifier {
           final data = row['data'] is Map
               ? Map<String, dynamic>.from(row['data'])
               : <String, dynamic>{};
-          
+
           // Parse notification type from database
           final typeString = row['type']?.toString() ?? 'healthSharingRequest';
           NotificationType notifType;
@@ -136,7 +156,7 @@ class NotificationProvider with ChangeNotifier {
             default:
               notifType = NotificationType.healthSharingRequest;
           }
-          
+
           final item = NotificationItem(
             id: nid,
             type: notifType,
@@ -150,6 +170,7 @@ class NotificationProvider with ChangeNotifier {
 
           final exists = _notifications.any((n) => n.id == nid);
           if (!exists) {
+            if (_isDisposed) return;
             addNotification(item);
             try {
               final prefs = await SharedPreferences.getInstance();
@@ -161,12 +182,16 @@ class NotificationProvider with ChangeNotifier {
                 if (dec is List) pending = dec;
               }
               final tempId = 'temp_$nid';
-              final already = pending.any((p) => (p is Map && (p['id'] == tempId || p['id'] == nid)));
+              final already = pending.any(
+                (p) => (p is Map && (p['id'] == tempId || p['id'] == nid)),
+              );
               if (!already) {
                 final temp = {
                   'id': tempId,
                   'member_name': item.data?['requesterName']?.toString() ?? '',
-                  'relationship': item.data?[AppStrings.relationship.tr()]?.toString() ?? 'Other',
+                  'relationship':
+                      item.data?[AppStrings.relationship.tr()]?.toString() ??
+                      'Other',
                   'avatar_url': item.data?['requesterAvatar']?.toString(),
                   'is_active': false,
                   'health_status': 'warning',
@@ -179,9 +204,12 @@ class NotificationProvider with ChangeNotifier {
           }
           try {
             if (item.type == NotificationType.healthSharingRequest) {
-              final requesterName = item.data?['requesterName']?.toString() ?? '';
+              final requesterName =
+                  item.data?['requesterName']?.toString() ?? '';
               final requesterAvatar = item.data?['requesterAvatar']?.toString();
-              final relationship = item.data?[AppStrings.relationship.tr()]?.toString() ?? 'Other';
+              final relationship =
+                  item.data?[AppStrings.relationship.tr()]?.toString() ??
+                  'Other';
               final prefs = await SharedPreferences.getInstance();
               final key = 'pending_relatives_$userId';
               final raw = prefs.getString(key);
@@ -191,7 +219,9 @@ class NotificationProvider with ChangeNotifier {
                 if (dec is List) pending = dec;
               }
               final tempId = 'temp_$nid';
-              final already = pending.any((p) => (p is Map && (p['id'] == tempId || p['id'] == nid)));
+              final already = pending.any(
+                (p) => (p is Map && (p['id'] == tempId || p['id'] == nid)),
+              );
               if (!already) {
                 final temp = {
                   'id': tempId,
@@ -252,10 +282,9 @@ class NotificationProvider with ChangeNotifier {
                     rProfile['profile_image']?.toString();
                 if (requesterAvatar != null && requesterAvatar.isNotEmpty) {
                   try {
-                    final resolved =
-                        await SupabaseService.getPublicUrlForPath(
-                          requesterAvatar,
-                        );
+                    final resolved = await SupabaseService.getPublicUrlForPath(
+                      requesterAvatar,
+                    );
                     if (resolved != null && resolved.isNotEmpty) {
                       requesterAvatar = resolved;
                     }
@@ -292,50 +321,60 @@ class NotificationProvider with ChangeNotifier {
           );
 
           _notifications.insert(0, item);
-            try {
-              final prefs = await SharedPreferences.getInstance();
-              final key = 'pending_relatives_$userId';
-              final raw = prefs.getString(key);
-              List pending = [];
-              if (raw != null && raw.isNotEmpty) {
-                final dec = jsonDecode(raw);
-                if (dec is List) pending = dec;
-              }
-              final tempId = 'temp_$agId';
-              final already = pending.any((p) => (p is Map && (p['id'] == tempId || p['id'] == agId)));
-              if (!already) {
-                final temp = {
-                  'id': tempId,
-                  'member_name': requesterName,
-                  'relationship': agRelationship,
-                  'avatar_url': requesterAvatar,
-                  'is_active': false,
-                  'health_status': 'warning',
-                  'created_at': DateTime.now().toIso8601String(),
-                };
-                pending.insert(0, temp);
-                await prefs.setString(key, jsonEncode(pending));
-              }
-            } catch (_) {}
+          try {
+            final prefs = await SharedPreferences.getInstance();
+            final key = 'pending_relatives_$userId';
+            final raw = prefs.getString(key);
+            List pending = [];
+            if (raw != null && raw.isNotEmpty) {
+              final dec = jsonDecode(raw);
+              if (dec is List) pending = dec;
+            }
+            final tempId = 'temp_$agId';
+            final already = pending.any(
+              (p) => (p is Map && (p['id'] == tempId || p['id'] == agId)),
+            );
+            if (!already) {
+              final temp = {
+                'id': tempId,
+                'member_name': requesterName,
+                'relationship': agRelationship,
+                'avatar_url': requesterAvatar,
+                'is_active': false,
+                'health_status': 'warning',
+                'created_at': DateTime.now().toIso8601String(),
+              };
+              pending.insert(0, temp);
+              await prefs.setString(key, jsonEncode(pending));
+            }
+          } catch (_) {}
         }
-            } catch (e) {
+      } catch (e) {
         if (kDebugMode) {
           debugPrint('Failed to load pending user_agreements: $e');
         }
       }
 
-      notifyListeners();
+      if (!_isDisposed) {
+        notifyListeners();
+      }
     } catch (e) {
+      if (_isDisposed) return;
+      final message = e.toString();
+      if (message.contains('used after being disposed')) return;
       if (kDebugMode) debugPrint('Error loading remote notifications: $e');
     }
   }
+
   Future<void> refreshNotifications() async {
+    if (_isDisposed) return;
     await _loadRemoteNotifications();
   }
 
   RealtimeChannel? _agreementsChannel;
 
   Future<void> _ensureNotificationSubscription(String userId) async {
+    if (_isDisposed) return;
     if (_notifChannel != null) return;
     try {
       final uid = userId.toString();
@@ -354,7 +393,9 @@ class NotificationProvider with ChangeNotifier {
         ),
         callback: (payload) async {
           try {
-            if (kDebugMode) debugPrint('Notif channel payload:{payload.toString()}');
+            if (_isDisposed) return;
+            if (kDebugMode)
+              debugPrint('Notif channel payload:{payload.toString()}');
             await _loadRemoteNotifications();
           } catch (e) {
             if (kDebugMode) {
@@ -378,7 +419,9 @@ class NotificationProvider with ChangeNotifier {
         ),
         callback: (payload) async {
           try {
-            if (kDebugMode) debugPrint('Agreements channel payload:{payload.toString()}');
+            if (_isDisposed) return;
+            if (kDebugMode)
+              debugPrint('Agreements channel payload:{payload.toString()}');
             await _loadRemoteNotifications();
           } catch (e) {
             if (kDebugMode) {
@@ -399,6 +442,7 @@ class NotificationProvider with ChangeNotifier {
 
   @override
   void dispose() {
+    _isDisposed = true;
     try {
       if (_notifChannel != null) {
         try {
@@ -424,11 +468,14 @@ class NotificationProvider with ChangeNotifier {
       }
     } catch (_) {}
     _pollTimer?.cancel(); // Cancel the polling timer if it exists
-    _acceptController.close();
+    try {
+      _acceptController.close();
+    } catch (_) {}
     super.dispose();
   }
 
   void addNotification(NotificationItem item) {
+    if (_isDisposed) return;
     _notifications.insert(0, item);
 
     try {
@@ -560,7 +607,10 @@ class NotificationProvider with ChangeNotifier {
       // When sender receives acceptance notification, trigger family members refresh
       try {
         _acceptController.add(null);
-        if (kDebugMode) debugPrint('✅ Sharing accepted notification tapped → triggering refresh');
+        if (kDebugMode)
+          debugPrint(
+            '✅ Sharing accepted notification tapped → triggering refresh',
+          );
       } catch (e) {
         if (kDebugMode) debugPrint('Failed to trigger accept event: $e');
       }
@@ -692,7 +742,9 @@ class NotificationProvider with ChangeNotifier {
                   'is_active': true,
                 }).select();
             if (kDebugMode) {
-              debugPrint('✅ Inserted family_members row for recipient: $insertRes');
+              debugPrint(
+                '✅ Inserted family_members row for recipient: $insertRes',
+              );
             }
           }
         } catch (e) {
@@ -705,7 +757,12 @@ class NotificationProvider with ChangeNotifier {
           String? meAvatar;
           try {
             if (me != null) {
-              memberNameForRequester = (me['full_name'] ?? me['name'] ?? me['display_name'] ?? memberNameForRequester).toString();
+              memberNameForRequester =
+                  (me['full_name'] ??
+                          me['name'] ??
+                          me['display_name'] ??
+                          memberNameForRequester)
+                      .toString();
               final keys = [
                 'avatar_url',
                 'avatarUrl',
@@ -751,15 +808,22 @@ class NotificationProvider with ChangeNotifier {
                 'is_active': true,
               }).select();
               if (kDebugMode) {
-                debugPrint('✅ Inserted family_members row for requester (sender): $requesterId');
+                debugPrint(
+                  '✅ Inserted family_members row for requester (sender): $requesterId',
+                );
               }
             }
           } catch (e) {
-            if (kDebugMode) debugPrint('Failed to insert/update requester family_members: $e');
+            if (kDebugMode)
+              debugPrint(
+                'Failed to insert/update requester family_members: $e',
+              );
           }
           try {
             // Notify requester that their request was accepted
-            final meName = (me?['full_name'] ?? me?['name'] ?? me?['display_name'] ?? '').toString();
+            final meName =
+                (me?['full_name'] ?? me?['name'] ?? me?['display_name'] ?? '')
+                    .toString();
             await SupabaseService.client.from('notifications').insert({
               'user_id': requesterId,
               'title': AppStrings.healthSharingAccepted.tr(),
@@ -773,7 +837,7 @@ class NotificationProvider with ChangeNotifier {
               },
             });
           } catch (_) {}
-                } catch (_) {}
+        } catch (_) {}
       } catch (outer) {
         if (kDebugMode) debugPrint('acceptSharingRequest outer error:outer');
       }
@@ -819,7 +883,7 @@ class NotificationProvider with ChangeNotifier {
         id: 'accepted_${notif.id}',
         title: 'Request accepted',
         body: '${notif.data?['requesterName'] ?? 'Request'} accepted',
-        payload: {'requestId': requestId.toString() ?? notif.id},
+        payload: {'requestId': requestId},
       );
     } catch (e) {
       if (kDebugMode) debugPrint('Local notification (accept) failed: $e');
@@ -865,7 +929,9 @@ class NotificationProvider with ChangeNotifier {
         final requesterName = notif.data?['requesterName']?.toString();
 
         final me = await SupabaseService.getProfile();
-        final myName = (me?['full_name'] ?? me?['name'] ?? me?['display_name'] ?? '').toString();
+        final myName =
+            (me?['full_name'] ?? me?['name'] ?? me?['display_name'] ?? '')
+                .toString();
 
         if (requesterId != null && requesterId.isNotEmpty) {
           try {
@@ -877,9 +943,7 @@ class NotificationProvider with ChangeNotifier {
           } catch (_) {}
 
           try {
-            await SupabaseService.client
-                .from('notifications')
-                .insert({
+            await SupabaseService.client.from('notifications').insert({
               'user_id': requesterId,
               'title': AppStrings.healthSharingRequest.tr(),
               'body': '$myName declined your request',
@@ -924,4 +988,3 @@ class NotificationProvider with ChangeNotifier {
     }
   }
 }
-

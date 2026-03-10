@@ -124,7 +124,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             builder: (ctx, snap) {
                               final profile = snap.data ?? {};
                               final afiaId = profile['afia_id']?.toString() ?? '';
-                              final sahhaId = profile['sahha_profile_id']?.toString();
                               final name = (settingsProvider.loaded && settingsProvider.userName.trim().isNotEmpty)
                                   ? settingsProvider.userName
                                   : (profile['full_name']?.toString() ?? userName);

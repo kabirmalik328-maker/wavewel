@@ -1,7 +1,6 @@
-import 'dart:async';
+﻿import 'dart:async';
 import 'dart:ui';
 import 'package:afiawellness/core/services/supabase_service.dart';
-import 'package:afiawellness/core/services/sahha_service.dart';
 import 'package:afiawellness/core/utils/app_images.dart';
 import 'package:afiawellness/features/home/model/family_member.dart';
 import 'package:afiawellness/features/home/view/widgets/home_bottom_nav_bar.dart';
@@ -40,18 +39,12 @@ class _RelativesScreenState extends State<RelativesScreen> {
 
   List<Map<String, dynamic>> _members = [];
   bool _loading = true;
-  String? _afiaId;
-  String? _sahhaId;
-  String? _sahhaCounts;
-  bool _syncing = false;
-  Timer? _refreshDebounce;
   StreamSubscription<dynamic>? _notifAcceptSub;
 
   @override
   void initState() {
     super.initState();
     _loadMembers();
-    _loadProfileIds();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       // Attach only to accept events so sender UI updates when a
       // recipient accepts a sharing request, without enabling full
@@ -65,42 +58,6 @@ class _RelativesScreenState extends State<RelativesScreen> {
         });
       } catch (_) {}
     });
-  }
-
-  Future<void> _loadProfileIds() async {
-    try {
-      final profile = await SupabaseService.getProfile();
-      final afia = profile?['afia_id']?.toString() ?? profile?['local_afia_id']?.toString();
-      final sahha = profile?['sahha_profile_id']?.toString();
-      if (mounted) {
-        setState(() {
-        _afiaId = afia;
-        _sahhaId = sahha;
-      });
-      }
-    } catch (e) {
-      if (kDebugMode) debugPrint('Failed to load profile ids: $e');
-    }
-  }
-
-  Future<void> _syncSahha() async {
-    setState(() => _syncing = true);
-    try {
-      // ensure Afia and Sahha profile exist and fetch recent data
-      await SupabaseService.ensureAfiaId();
-      await SupabaseService.ensureSahhaProfile();
-      await _loadProfileIds();
-      try {
-        final counts = await SahhaService.getSahhaCounts();
-        if (mounted) setState(() => _sahhaCounts = counts);
-      } catch (e) {
-        if (kDebugMode) debugPrint('Failed to get Sahha counts: $e');
-      }
-    } catch (e) {
-      if (kDebugMode) debugPrint('Sahha sync failed: $e');
-    } finally {
-      if (mounted) setState(() => _syncing = false);
-    }
   }
 
   @override
@@ -514,86 +471,6 @@ class _RelativesScreenState extends State<RelativesScreen> {
             ],
           ),
         ),
-      ),
-    );
-  }
-
-  Widget _buildProfileInfo() {
-    return Container(
-      width: double.infinity,
-      padding: EdgeInsets.all(12.w),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(14.r),
-        border: Border.all(color: const Color(0xFFF0F1F4)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'Your IDs',
-            style: TextStyle(
-              fontSize: 13.sp,
-              fontWeight: FontWeight.w900,
-              color: const Color(0xFF4B4F5C),
-            ),
-          ),
-          SizedBox(height: 8.h),
-          Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Afia ID',
-                      style: TextStyle(fontSize: 12.sp, color: const Color(0xFF8B91A1)),
-                    ),
-                    SizedBox(height: 4.h),
-                    Text(
-                      _afiaId ?? '-',
-                      style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w800),
-                    ),
-                  ],
-                ),
-              ),
-              SizedBox(width: 12.w),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Sahha ID',
-                      style: TextStyle(fontSize: 12.sp, color: const Color(0xFF8B91A1)),
-                    ),
-                    SizedBox(height: 4.h),
-                    Text(
-                      _sahhaId ?? '-',
-                      style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w800),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          SizedBox(height: 12.h),
-          Row(
-            children: [
-              ElevatedButton(
-                onPressed: _syncing ? null : _syncSahha,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primary,
-                  padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 10.h),
-                ),
-                child: _syncing
-                    ? SizedBox(width: 16.w, height: 16.w, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                    : Text('Sync Sahha', style: TextStyle(fontWeight: FontWeight.w900)),
-              ),
-              SizedBox(width: 12.w),
-              if (_sahhaCounts != null) Expanded(child: Text(_sahhaCounts!)),
-            ],
-          ),
-        ],
       ),
     );
   }
@@ -1248,11 +1125,6 @@ class _RelativesScreenState extends State<RelativesScreen> {
                                     if (kDebugMode) debugPrint('Failed to resolve requester avatar: $e');
                                   }
 
-                                  final provider =
-                                      Provider.of<NotificationProvider>(
-                                        context,
-                                        listen: false,
-                                      );
                                   final notifId = DateTime.now().millisecondsSinceEpoch.toString();
                                   try {
                                     await SupabaseService.client.from('notifications').insert({

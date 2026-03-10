@@ -143,8 +143,8 @@ static const Color onboardingOuterBlueEnd   = Color(0xCCEEF2FF);
   static const Color wearableBtnGradientStart = Color(0xFF20C182);
   static const Color wearableBtnGradientEnd = Color(0xFF2A79FF);
   static const LinearGradient wearableButtonGradient = LinearGradient(
-    begin: Alignment.topLeft,
-    end: Alignment.bottomRight,
+    begin: Alignment.centerLeft,
+    end: Alignment.centerRight,
     colors: [wearableBtnGradientStart, wearableBtnGradientEnd],
   );
   static const Color wearableDialogBg = Color(0xFFF6FBFF);

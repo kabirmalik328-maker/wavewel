@@ -1,4 +1,4 @@
-import 'dart:async';
+﻿import 'dart:async';
 import 'dart:convert';
 
 import 'package:easy_localization/easy_localization.dart';
@@ -758,91 +758,6 @@ class SahhaService {
     }
   }
 
-  /// Fetch a single Sahha endpoint and save raw response + optionally perform structured inserts.
-  static Future<void> _fetchAndSave({
-    required String profileId,
-    required String path,
-    Map<String, dynamic>? queryParameters,
-    required String endpointName,
-  }) async {
-    final qs = _buildQueryString(queryParameters);
-    final uriString = '$_base/$path${qs.isNotEmpty ? qs : ''}';
-    final uri = Uri.parse(uriString);
-    if (kDebugMode) debugPrint('Sahha fetch: $uri');
-
-    try {
-      final res = await http
-          .get(uri, headers: {'Authorization': authorizationHeader})
-          .timeout(const Duration(seconds: 30));
-      if (kDebugMode) debugPrint('Sahha GET $uri -> ${res.statusCode}');
-
-      dynamic body;
-      try {
-        body = json.decode(res.body);
-      } catch (_) {
-        body = {'raw': res.body};
-      }
-
-      // Save raw response
-      try {
-        await SupabaseService.client.from('sahha_responses').insert({
-          'user_id': profileId,
-          'endpoint': endpointName,
-          'params': queryParameters,
-          'response': body,
-          'fetched_at': DateTime.now().toUtc().toIso8601String(),
-        });
-      } catch (e) {
-        if (kDebugMode) debugPrint('Failed to persist sahha_responses: $e');
-      }
-
-      // Best-effort structured inserts
-      try {
-        if (endpointName == 'score') {
-          await _insertScore(
-            profileId,
-            body,
-            queryParameters?['startDateTime']?.toString() ?? '',
-            queryParameters?['endDateTime']?.toString() ?? '',
-          );
-        } else if (endpointName == 'biomarker') {
-          await _insertBiomarkers(profileId, body);
-        } else if (endpointName == 'archetypes') {
-          await _insertArchetypes(profileId, body);
-        } else if (endpointName == 'demographic') {
-          await _insertDemographic(profileId, body);
-        } else if (endpointName == 'deviceInformation') {
-          await _insertDeviceInformation(profileId, body);
-        } else if (endpointName == 'insight_trend') {
-          await _insertInsightTrend(
-            profileId,
-            body,
-            queryParameters?['startDateTime']?.toString() ?? '',
-            queryParameters?['endDateTime']?.toString() ?? '',
-            queryParameters?['category']?.toString(),
-            queryParameters?['name']?.toString(),
-          );
-        } else if (endpointName == 'insight_comparison') {
-          await _insertInsightComparison(
-            profileId,
-            body,
-            queryParameters?['startDateTime']?.toString() ?? '',
-            queryParameters?['endDateTime']?.toString() ?? '',
-            queryParameters?['category']?.toString(),
-            queryParameters?['name']?.toString(),
-          );
-        }
-      } catch (e) {
-        if (kDebugMode) {
-          debugPrint('Structured insert error for $endpointName: $e');
-        }
-      }
-    } catch (e) {
-      if (kDebugMode) debugPrint('Sahha fetch error for $path: $e');
-      rethrow;
-    }
-  }
-
   /// Calls a set of endpoints and logs the fetch. Returns counts of inserted items.
   static Future<Map<String, int>> fetchAndSaveAll({
     String? profileId,
@@ -1143,18 +1058,6 @@ class SahhaService {
     }
   }
 
-  static Future<void> _insertDemographic(String userId, dynamic body) async {
-    try {
-      await SupabaseService.client.from('sahha_demographic').insert({
-        'user_id': userId,
-        'data': body,
-        'response': body,
-      });
-    } catch (e) {
-      if (kDebugMode) debugPrint('Error inserting demographic: $e');
-    }
-  }
-
   static Future<int> _insertInsightTrend(
     String userId,
     dynamic body,
@@ -1204,43 +1107,6 @@ class SahhaService {
     } catch (e) {
       if (kDebugMode) debugPrint('Error inserting insight_comparison: $e');
       return 0;
-    }
-  }
-
-  static Future<void> _insertDeviceInformation(
-    String userId,
-    dynamic body,
-  ) async {
-    try {
-      final devices = <dynamic>[];
-      if (body is Map && body['devices'] is List) {
-        devices.addAll(body['devices']);
-      } else if (body is List)
-        devices.addAll(body);
-      else if (body is Map)
-        devices.add(body);
-
-      final rows = <Map<String, dynamic>>[];
-      for (final d in devices) {
-        if (d is! Map) continue;
-        rows.add({
-          'user_id': userId,
-          'device_id': d['id'] ?? d['device_id'],
-          'vendor': d['vendor'] ?? d['manufacturer'],
-          'model': d['model'],
-          'os': d['os'] ?? d['platform'],
-          'last_seen': d['last_seen'] ?? d['lastSeen'],
-          'info': d,
-          'response': d,
-        });
-      }
-      if (rows.isNotEmpty) {
-        await SupabaseService.client
-            .from('sahha_device_information')
-            .insert(rows);
-      }
-    } catch (e) {
-      if (kDebugMode) debugPrint('Error inserting device information: $e');
     }
   }
 

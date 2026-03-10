@@ -31,79 +31,84 @@ import 'core/services/local_notification_service.dart';
 
 void main() async {
   // Global error handling to prevent crashes
-  runZonedGuarded(() async {
-    WidgetsFlutterBinding.ensureInitialized();
-    
-    // Handle Flutter framework errors
-    FlutterError.onError = (FlutterErrorDetails details) {
-      FlutterError.presentError(details);
-      if (kDebugMode) {
-        debugPrint('Flutter Error: ${details.exception}');
-        debugPrint('Stack trace: ${details.stack}');
+  runZonedGuarded(
+    () async {
+      WidgetsFlutterBinding.ensureInitialized();
+
+      // Handle Flutter framework errors
+      FlutterError.onError = (FlutterErrorDetails details) {
+        FlutterError.presentError(details);
+        if (kDebugMode) {
+          debugPrint('Flutter Error: ${details.exception}');
+          debugPrint('Stack trace: ${details.stack}');
+        }
+      };
+
+      await EasyLocalization.ensureInitialized();
+      try {
+        await SupabaseService.init().timeout(const Duration(seconds: 8));
+      } catch (e) {
+        debugPrint('Supabase init timeout/error: $e');
+        SupabaseService.init();
       }
-    };
-    
-    await EasyLocalization.ensureInitialized();
-    try {
-      await SupabaseService.init().timeout(const Duration(seconds: 8));
-    } catch (e) {
-      debugPrint('Supabase init timeout/error: $e');
-      SupabaseService.init();
-    }
 
-    try {
-      await LocalNotificationService.init();
-    } catch (e) {
-      debugPrint('LocalNotificationService init failed: $e');
-    }
-
-    // Avoid SDK/token activity before login. Refresh only for authenticated users.
-    if (SupabaseService.auth.currentUser != null) {
-      unawaited(
-        SahhaService.refreshAccountToken().catchError((e) {
-          if (kDebugMode) debugPrint('Initial token refresh failed: $e');
-          return false;
-        }),
-      );
-    } else {
-      if (kDebugMode) {
-        debugPrint('Skipping initial Sahha token refresh (no authenticated user)');
+      try {
+        await LocalNotificationService.init();
+      } catch (e) {
+        debugPrint('LocalNotificationService init failed: $e');
       }
-    }
 
-    SupabaseService.auth.onAuthStateChange.listen((authState) {
-      if (authState.session != null) {
-        SessionRefreshService.start();
+      // Avoid SDK/token activity before login. Refresh only for authenticated users.
+      if (SupabaseService.auth.currentUser != null) {
+        unawaited(
+          SahhaService.refreshAccountToken().catchError((e) {
+            if (kDebugMode) debugPrint('Initial token refresh failed: $e');
+            return false;
+          }),
+        );
       } else {
-        SessionRefreshService.stop();
-      }
-
-      // ── Har signin pe Sahha profile ensure karo — sirf confirmed email ya OAuth ──
-      if (authState.event == AuthChangeEvent.signedIn &&
-          authState.session != null) {
-        final signingUser = authState.session?.user;
-        // Skip if email is unconfirmed (prevents RLS 42501 during signup flow)
-        if (signingUser?.emailConfirmedAt != null) {
-          _ensureSahhaProfileOnSignIn();
+        if (kDebugMode) {
+          debugPrint(
+            'Skipping initial Sahha token refresh (no authenticated user)',
+          );
         }
       }
-    });
 
-    runApp(
-      EasyLocalization(
-        supportedLocales: const [Locale('en'), Locale('ar')],
-        path: 'assets/translations',
-        fallbackLocale: const Locale('en'),
-        child: const MyApp(),
-      ),
-    );
-  }, (error, stack) {
-    // Catch async errors that aren't caught by FlutterError.onError
-    if (kDebugMode) {
-      debugPrint('Uncaught error: $error');
-      debugPrint('Stack trace: $stack');
-    }
-  });
+      SupabaseService.auth.onAuthStateChange.listen((authState) {
+        if (authState.session != null) {
+          SessionRefreshService.start();
+        } else {
+          SessionRefreshService.stop();
+        }
+
+        // ── Har signin pe Sahha profile ensure karo — sirf confirmed email ya OAuth ──
+        if (authState.event == AuthChangeEvent.signedIn &&
+            authState.session != null) {
+          final signingUser = authState.session?.user;
+          // Skip if email is unconfirmed (prevents RLS 42501 during signup flow)
+          if (signingUser?.emailConfirmedAt != null) {
+            _ensureSahhaProfileOnSignIn();
+          }
+        }
+      });
+
+      runApp(
+        EasyLocalization(
+          supportedLocales: const [Locale('en'), Locale('ar')],
+          path: 'assets/translations',
+          fallbackLocale: const Locale('en'),
+          child: const MyApp(),
+        ),
+      );
+    },
+    (error, stack) {
+      // Catch async errors that aren't caught by FlutterError.onError
+      if (kDebugMode) {
+        debugPrint('Uncaught error: $error');
+        debugPrint('Stack trace: $stack');
+      }
+    },
+  );
 }
 
 /// Har signin pe call hoti hai — signup aur signin dono mein.
@@ -150,9 +155,9 @@ void _ensureSahhaProfileOnSignIn() {
               profileToken: pt,
               refreshToken: rt ?? '',
             );
-            
+
             if (kDebugMode) debugPrint('✅ SDK re-authenticated successfully');
-            
+
             // Do not request permissions on app launch.
             // Only inspect status here; the home screen button should own the permission prompt.
             try {
@@ -160,15 +165,22 @@ void _ensureSahhaProfileOnSignIn() {
                 SahhaSensorsService.trackedSensors,
               );
               if (kDebugMode) {
-                debugPrint('📊 Existing profile sensor status: ${SahhaSensorsService.statusesForLog(perSensor)}');
+                debugPrint(
+                  '📊 Existing profile sensor status: ${SahhaSensorsService.statusesForLog(perSensor)}',
+                );
               }
 
               if (SahhaSensorsService.hasAnyEnabled(perSensor)) {
-                if (kDebugMode) debugPrint('🔄 Triggering analyze (sensor already enabled)...');
+                if (kDebugMode)
+                  debugPrint(
+                    '🔄 Triggering analyze (sensor already enabled)...',
+                  );
                 await SahhaService.triggerAnalyze();
                 if (kDebugMode) debugPrint('✅ Analyze triggered successfully');
               } else if (kDebugMode) {
-                debugPrint('ℹ️ Sensors not enabled yet; waiting for home screen permission action.');
+                debugPrint(
+                  'ℹ️ Sensors not enabled yet; waiting for home screen permission action.',
+                );
               }
             } catch (e, st) {
               if (kDebugMode) {
@@ -231,7 +243,9 @@ void _ensureSahhaProfileOnSignIn() {
             SahhaSensorsService.trackedSensors,
           );
           if (kDebugMode) {
-            debugPrint('📊 New profile sensor status: ${SahhaSensorsService.statusesForLog(perSensor)}');
+            debugPrint(
+              '📊 New profile sensor status: ${SahhaSensorsService.statusesForLog(perSensor)}',
+            );
           }
         } catch (e, st) {
           if (kDebugMode) {
@@ -303,13 +317,16 @@ class MyApp extends StatefulWidget {
 class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
   bool _sensorCheckInProgress = false;
   BuildContext? _providerContext;
+  bool _providersBootstrapped = false;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     if (kDebugMode) {
-      debugPrint('Sahha startup configure skipped; will configure after authenticated sign-in');
+      debugPrint(
+        'Sahha startup configure skipped; will configure after authenticated sign-in',
+      );
     }
   }
 
@@ -349,7 +366,9 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
               debugPrint('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
               debugPrint('📱 PERMISSION DEBUG: App Resumed');
               debugPrint('🔍 Sensor Status (combined): $status');
-              debugPrint('🔍 Sensor Status (per sensor): ${SahhaSensorsService.statusesForLog(perSensor)}');
+              debugPrint(
+                '🔍 Sensor Status (per sensor): ${SahhaSensorsService.statusesForLog(perSensor)}',
+              );
               debugPrint('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
             }
 
@@ -361,7 +380,9 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
                   if (analyzed) {
                     debugPrint('✅ Analyze triggered');
                   } else {
-                    debugPrint('⚠️ Analyze not triggered (profile may still need more sensor data)');
+                    debugPrint(
+                      '⚠️ Analyze not triggered (profile may still need more sensor data)',
+                    );
                   }
                 }
               } catch (e) {
@@ -376,7 +397,10 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
                     '${dt.month.toString().padLeft(2, '0')}-'
                     '${dt.day.toString().padLeft(2, '0')}';
 
-                if (kDebugMode) debugPrint('🔄 Fetching Sahha data: ${fmt(start)} → ${fmt(end)}');
+                if (kDebugMode)
+                  debugPrint(
+                    '🔄 Fetching Sahha data: ${fmt(start)} → ${fmt(end)}',
+                  );
                 final counts = await SahhaService.fetchAndSaveAll(
                   startDate: fmt(start),
                   endDate: fmt(end),
@@ -394,7 +418,9 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
               }
             } else {
               if (kDebugMode) {
-                debugPrint('⏸️ Sensors NOT enabled yet - combined status: $status');
+                debugPrint(
+                  '⏸️ Sensors NOT enabled yet - combined status: $status',
+                );
               }
             }
           } catch (e) {
@@ -404,14 +430,21 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
           // Refresh webhook events and home data
           if (_providerContext != null && _providerContext!.mounted) {
             try {
-              final webhookProv = Provider.of<WebhookProvider>(_providerContext!, listen: false);
+              final webhookProv = Provider.of<WebhookProvider>(
+                _providerContext!,
+                listen: false,
+              );
               if (kDebugMode) debugPrint('🔄 Fetching webhook events...');
               await webhookProv.fetchWebhookEvents(user.id);
               if (kDebugMode) {
                 debugPrint('📨 Webhook events loaded:');
                 debugPrint('   Scores: ${webhookProv.scoreEvents.length}');
-                debugPrint('   Biomarkers: ${webhookProv.biomarkerEvents.length}');
-                debugPrint('   Archetypes: ${webhookProv.archetypeEvents.length}');
+                debugPrint(
+                  '   Biomarkers: ${webhookProv.biomarkerEvents.length}',
+                );
+                debugPrint(
+                  '   Archetypes: ${webhookProv.archetypeEvents.length}',
+                );
                 debugPrint('   DataLogs: ${webhookProv.dataLogEvents.length}');
               }
             } catch (e) {
@@ -419,7 +452,10 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
             }
 
             try {
-              final homeProv = Provider.of<HomeProvider>(_providerContext!, listen: false);
+              final homeProv = Provider.of<HomeProvider>(
+                _providerContext!,
+                listen: false,
+              );
               if (kDebugMode) debugPrint('🔄 Refreshing home screen data...');
               await homeProv.refreshData();
               if (kDebugMode) {
@@ -467,32 +503,36 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
             builder: (ctx) {
               // Save builder context for lifecycle observer to access providers
               _providerContext = ctx;
-              
-              WidgetsBinding.instance.addPostFrameCallback((_) {
-                try {
-                  final homeProv = Provider.of<HomeProvider>(
-                    ctx,
-                    listen: false,
-                  );
-                  final notifProv = Provider.of<NotificationProvider>(
-                    ctx,
-                    listen: false,
-                  );
-                  homeProv.attachNotificationProvider(notifProv);
 
-                  () async {
-                    try {
-                      await homeProv.initialize();
-                    } catch (e) {
-                      if (kDebugMode) {
-                        debugPrint('HomeProvider.initialize failed: $e');
+              if (!_providersBootstrapped) {
+                _providersBootstrapped = true;
+                WidgetsBinding.instance.addPostFrameCallback((_) {
+                  if (!mounted || !ctx.mounted) return;
+                  try {
+                    final homeProv = Provider.of<HomeProvider>(
+                      ctx,
+                      listen: false,
+                    );
+                    final notifProv = Provider.of<NotificationProvider>(
+                      ctx,
+                      listen: false,
+                    );
+                    homeProv.attachNotificationProvider(notifProv);
+
+                    () async {
+                      try {
+                        await homeProv.initialize();
+                      } catch (e) {
+                        if (kDebugMode) {
+                          debugPrint('HomeProvider.initialize failed: $e');
+                        }
                       }
-                    }
-                  }();
+                    }();
 
-                  // Firebase Messaging removed — FCM setup skipped
-                } catch (_) {}
-              });
+                    // Firebase Messaging removed — FCM setup skipped
+                  } catch (_) {}
+                });
+              }
               return MaterialApp.router(
                 key: const ValueKey('AppRouter'),
                 routerConfig: AppRouter.router,

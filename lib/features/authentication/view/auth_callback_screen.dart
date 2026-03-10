@@ -152,7 +152,7 @@ class _AuthCallbackScreenState extends State<AuthCallbackScreen> {
           final response = await SupabaseService.client.auth.getSessionFromUrl(uri);
           
           if (kDebugMode) {
-            debugPrint('AUTH_TRACE: getSessionFromUrl response - session: ${response.session != null}, user: ${response.session.user.email}');
+            debugPrint('AUTH_TRACE: getSessionFromUrl response - session: true, user: ${response.session.user.email}');
           }
           
           // Session established successfully

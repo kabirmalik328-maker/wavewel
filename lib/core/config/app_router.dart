@@ -253,7 +253,7 @@ class AppRouter {
         );
       }
 
-      if (isAuthenticated && user != null) {
+      if (isAuthenticated) {
         final provider = (user.appMetadata['provider']?.toString() ?? '').toLowerCase();
         final isEmailProvider = provider.isEmpty || provider == 'email';
         final isVerified = user.emailConfirmedAt != null;

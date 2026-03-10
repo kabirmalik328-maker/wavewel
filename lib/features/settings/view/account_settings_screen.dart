@@ -60,12 +60,15 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
   final TextEditingController _confirmPassController = TextEditingController();
 
   bool _controllersInitialized = false;
+  bool _isSavingPersonalInfo = false;
+  bool _isSavingPreferences = false;
+  bool _isChangingPassword = false;
 
   // limits (aap apni requirement k mutabiq change kar sakte hain)
   static const int _minAge = 1;
   static const int _maxAge = 125;
 
-  static const double _minWeightKg = 20;  // realistic minimum
+  static const double _minWeightKg = 20; // realistic minimum
   static const double _maxWeightKg = 300; // realistic maximum
 
   String _normalizeDialCode(String code) {
@@ -119,7 +122,7 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
   void _enforceAgeMax(String value) {
     final parsed = int.tryParse(value);
     if (parsed == null) return;
-    
+
     if (parsed > _maxAge) {
       _setControllerValue(_ageController, _maxAge.toString());
     }
@@ -137,7 +140,9 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
   void initState() {
     super.initState();
     _ageController.addListener(() => _enforceAgeMax(_ageController.text));
-    _weightController.addListener(() => _enforceWeightMax(_weightController.text));
+    _weightController.addListener(
+      () => _enforceWeightMax(_weightController.text),
+    );
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final provider = context.read<AccountSettingsProvider>();
       if (!provider.loaded && !provider.loading) provider.loadProfile();
@@ -171,69 +176,69 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
       validator: validator,
       autovalidateMode: AutovalidateMode.onUserInteraction,
       builder: (field) => Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: TextStyle(
-            fontWeight: FontWeight.w700,
-            color: AppColors.textPrimary,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            style: TextStyle(
+              fontWeight: FontWeight.w700,
+              color: AppColors.textPrimary,
+            ),
           ),
-        ),
-        SizedBox(height: 10.h),
-        Container(
-          height: 52.h,
-          padding: EdgeInsets.symmetric(horizontal: 12.w),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(14.r),
-            border: Border.all(color: const Color(0xFFE2E8F0)),
-          ),
-          child: Row(
-            children: [
-              SvgPicture.asset(
-                svgAsset,
-                width: 20.w,
-                height: 20.h,
-                colorFilter: ColorFilter.mode(
-                  AppColors.textSecondary,
-                  BlendMode.srcIn,
+          SizedBox(height: 10.h),
+          Container(
+            height: 52.h,
+            padding: EdgeInsets.symmetric(horizontal: 12.w),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(14.r),
+              border: Border.all(color: const Color(0xFFE2E8F0)),
+            ),
+            child: Row(
+              children: [
+                SvgPicture.asset(
+                  svgAsset,
+                  width: 20.w,
+                  height: 20.h,
+                  colorFilter: ColorFilter.mode(
+                    AppColors.textSecondary,
+                    BlendMode.srcIn,
+                  ),
                 ),
-              ),
-              SizedBox(width: 10.w),
-              Expanded(
-                child: TextField(
-                  controller: controller,
-                  keyboardType: keyboardType,
-                  inputFormatters: inputFormatters,
-                  onChanged: field.didChange,
-                  decoration: InputDecoration(
-                    border: InputBorder.none,
-                    hintText: placeholder ?? '',
-                    hintStyle: TextStyle(
-                      color: AppColors.textHint,
-                      fontSize: 14.sp,
-                      fontWeight: FontWeight.w400,
+                SizedBox(width: 10.w),
+                Expanded(
+                  child: TextField(
+                    controller: controller,
+                    keyboardType: keyboardType,
+                    inputFormatters: inputFormatters,
+                    onChanged: field.didChange,
+                    decoration: InputDecoration(
+                      border: InputBorder.none,
+                      hintText: placeholder ?? '',
+                      hintStyle: TextStyle(
+                        color: AppColors.textHint,
+                        fontSize: 14.sp,
+                        fontWeight: FontWeight.w400,
+                      ),
                     ),
                   ),
                 ),
-              ),
-            ],
-          ),
-        ),
-        if (field.hasError)
-          Padding(
-            padding: EdgeInsets.only(top: 6.h, left: 2.w),
-            child: Text(
-              field.errorText ?? '',
-              style: TextStyle(
-                color: Theme.of(context).colorScheme.error,
-                fontSize: 12.sp,
-                fontWeight: FontWeight.w500,
-              ),
+              ],
             ),
           ),
-      ],
+          if (field.hasError)
+            Padding(
+              padding: EdgeInsets.only(top: 6.h, left: 2.w),
+              child: Text(
+                field.errorText ?? '',
+                style: TextStyle(
+                  color: Theme.of(context).colorScheme.error,
+                  fontSize: 12.sp,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ),
+        ],
       ),
     );
   }
@@ -297,132 +302,142 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
       autovalidateMode: AutovalidateMode.onUserInteraction,
       validator: (value) {
         final number = (value ?? '').trim();
-        if (number.isEmpty) return 'Please enter your phone number';
+        if (number.isEmpty) return AppStrings.pleaseEnterYourPhoneNumber.tr();
         if (!RegExp(r'^[0-9]{6,15}$').hasMatch(number)) {
-          return 'Enter a valid phone number';
+          return AppStrings.enterValidPhoneNumber.tr();
         }
         return null;
       },
       builder: (field) => Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: TextStyle(
-            fontWeight: FontWeight.w700,
-            color: AppColors.textPrimary,
-          ),
-        ),
-        SizedBox(height: 10.h),
-        Container(
-          height: 52.h,
-          padding: EdgeInsets.symmetric(horizontal: 12.w),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(14.r),
-            border: Border.all(color: const Color(0xFFE2E8F0)),
-          ),
-          alignment: Alignment.center,
-          child: Theme(
-            data: Theme.of(context).copyWith(
-              dialogTheme: DialogThemeData(
-                backgroundColor: AppColors.white,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(18.r),
-                ),
-              ),
-              textTheme: Theme.of(context).textTheme.copyWith(
-                bodyLarge: TextStyle(
-                  color: AppColors.textPrimary,
-                  fontSize: 14.sp,
-                  fontWeight: FontWeight.w600,
-                ),
-                bodyMedium: TextStyle(
-                  color: AppColors.textSecondary,
-                  fontSize: 13.sp,
-                ),
-              ),
-              dividerTheme: DividerThemeData(
-                color: const Color(0xFFE7EDF5),
-                thickness: 0.8,
-                space: 0,
-              ),
-              listTileTheme: ListTileThemeData(
-                contentPadding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 2.h),
-                dense: true,
-                textColor: AppColors.textPrimary,
-                iconColor: AppColors.textSecondary,
-              ),
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            style: TextStyle(
+              fontWeight: FontWeight.w700,
+              color: AppColors.textPrimary,
             ),
-            child: IntlPhoneField(
-              controller: controller,
-              initialCountryCode: _isoCode,
-              disableLengthCheck: true,
-              autovalidateMode: AutovalidateMode.onUserInteraction,
-              pickerDialogStyle: PickerDialogStyle(
-                searchFieldInputDecoration: InputDecoration(
-                  hintText: 'Search country',
-                  filled: true,
-                  fillColor: const Color(0xFFF6F8FC),
-                  contentPadding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 12.h),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12.r),
-                    borderSide: BorderSide(color: const Color(0xFFE2E8F0)),
-                  ),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12.r),
-                    borderSide: BorderSide(color: const Color(0xFFE2E8F0)),
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12.r),
-                    borderSide: BorderSide(color: AppColors.buttonGradientEnd.withValues(alpha: 0.5)),
+          ),
+          SizedBox(height: 10.h),
+          Container(
+            height: 52.h,
+            padding: EdgeInsets.symmetric(horizontal: 12.w),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(14.r),
+              border: Border.all(color: const Color(0xFFE2E8F0)),
+            ),
+            alignment: Alignment.center,
+            child: Theme(
+              data: Theme.of(context).copyWith(
+                dialogTheme: DialogThemeData(
+                  backgroundColor: AppColors.white,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(18.r),
                   ),
                 ),
+                textTheme: Theme.of(context).textTheme.copyWith(
+                  bodyLarge: TextStyle(
+                    color: AppColors.textPrimary,
+                    fontSize: 14.sp,
+                    fontWeight: FontWeight.w600,
+                  ),
+                  bodyMedium: TextStyle(
+                    color: AppColors.textSecondary,
+                    fontSize: 13.sp,
+                  ),
+                ),
+                dividerTheme: DividerThemeData(
+                  color: const Color(0xFFE7EDF5),
+                  thickness: 0.8,
+                  space: 0,
+                ),
+                listTileTheme: ListTileThemeData(
+                  contentPadding: EdgeInsets.symmetric(
+                    horizontal: 14.w,
+                    vertical: 2.h,
+                  ),
+                  dense: true,
+                  textColor: AppColors.textPrimary,
+                  iconColor: AppColors.textSecondary,
+                ),
               ),
-              dropdownIconPosition: IconPosition.trailing,
-              style: TextStyle(
-                color: AppColors.textPrimary,
-                fontSize: 14.sp,
-                height: 1.2,
-              ),
-              decoration: InputDecoration(
-                border: InputBorder.none,
-                isDense: true,
-                contentPadding: EdgeInsets.symmetric(vertical: 14.h),
-                hintText: 'Phone number',
-                hintStyle: TextStyle(
-                  color: AppColors.textHint,
+              child: IntlPhoneField(
+                controller: controller,
+                initialCountryCode: _isoCode,
+                disableLengthCheck: true,
+                autovalidateMode: AutovalidateMode.onUserInteraction,
+                pickerDialogStyle: PickerDialogStyle(
+                  searchFieldInputDecoration: InputDecoration(
+                    hintText: AppStrings.searchCountry.tr(),
+                    filled: true,
+                    fillColor: const Color(0xFFF6F8FC),
+                    contentPadding: EdgeInsets.symmetric(
+                      horizontal: 12.w,
+                      vertical: 12.h,
+                    ),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12.r),
+                      borderSide: BorderSide(color: const Color(0xFFE2E8F0)),
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12.r),
+                      borderSide: BorderSide(color: const Color(0xFFE2E8F0)),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12.r),
+                      borderSide: BorderSide(
+                        color: AppColors.buttonGradientEnd.withValues(
+                          alpha: 0.5,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                dropdownIconPosition: IconPosition.trailing,
+                style: TextStyle(
+                  color: AppColors.textPrimary,
                   fontSize: 14.sp,
                   height: 1.2,
                 ),
-              ),
-              onCountryChanged: (country) {
-                setState(() {
-                  _dialCode = _normalizeDialCode(country.dialCode);
-                  _isoCode = country.code;
-                });
-              },
-              onChanged: (phone) {
-                _dialCode = _normalizeDialCode(phone.countryCode);
-                field.didChange(_normalizeLocalPhone(phone.number));
-              },
-              validator: (_) => null,
-            ),
-          ),
-        ),
-        if (field.hasError)
-          Padding(
-            padding: EdgeInsets.only(top: 6.h, left: 2.w),
-            child: Text(
-              field.errorText ?? '',
-              style: TextStyle(
-                color: Theme.of(context).colorScheme.error,
-                fontSize: 12.sp,
-                fontWeight: FontWeight.w500,
+                decoration: InputDecoration(
+                  border: InputBorder.none,
+                  isDense: true,
+                  contentPadding: EdgeInsets.symmetric(vertical: 14.h),
+                  hintText: AppStrings.phoneNumber.tr(),
+                  hintStyle: TextStyle(
+                    color: AppColors.textHint,
+                    fontSize: 14.sp,
+                    height: 1.2,
+                  ),
+                ),
+                onCountryChanged: (country) {
+                  setState(() {
+                    _dialCode = _normalizeDialCode(country.dialCode);
+                    _isoCode = country.code;
+                  });
+                },
+                onChanged: (phone) {
+                  _dialCode = _normalizeDialCode(phone.countryCode);
+                  field.didChange(_normalizeLocalPhone(phone.number));
+                },
+                validator: (_) => null,
               ),
             ),
           ),
-      ],
+          if (field.hasError)
+            Padding(
+              padding: EdgeInsets.only(top: 6.h, left: 2.w),
+              child: Text(
+                field.errorText ?? '',
+                style: TextStyle(
+                  color: Theme.of(context).colorScheme.error,
+                  fontSize: 12.sp,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ),
+        ],
       ),
     );
   }
@@ -505,10 +520,10 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
                             svgAsset: AppImages.pers,
                             validator: (value) {
                               if (value == null || value.trim().isEmpty) {
-                                return 'Please enter your name';
+                                return AppStrings.pleaseEnterYourName.tr();
                               }
                               if (value.trim().length < 2) {
-                                return 'Name must be at least 2 characters';
+                                return AppStrings.nameMinTwoCharacters.tr();
                               }
                               return null;
                             },
@@ -530,58 +545,83 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
                           SizedBox(height: 16.h),
 
                           GradientButton(
-                            text: settingsProvider.loading ? 'Saving...' : AppStrings.save.tr(),
-                            isLoading: settingsProvider.loading,
+                            text: _isSavingPersonalInfo
+                                ? AppStrings.saving.tr()
+                                : AppStrings.save.tr(),
+                            isLoading: _isSavingPersonalInfo,
                             svgAsset: AppImages.saved,
-                            onPressed: settingsProvider.loading
+                            onPressed: _isSavingPersonalInfo
                                 ? null
                                 : () async {
-                                    if (!_personalInfoFormKey.currentState!.validate()) return;
-
-                                    final newName = _nameController.text.trim();
-
-                                    // store complete phone including dial code
-                                    final newPhone = _buildFullPhoneNumber();
-
-                                    final effectiveName =
-                                        newName.isEmpty ? settingsProvider.userName : newName;
-
-                                    // if user didn't change phone, keep provider value
-                                    final effectivePhone =
-                                        newPhone.isEmpty ? settingsProvider.userPhone : newPhone;
-
-                                    if (effectiveName == settingsProvider.userName &&
-                                        effectivePhone == settingsProvider.userPhone) {
-                                      if (context.mounted) {
-                                        NotificationService.show(
-                                          context,
-                                          AppStrings.noChangesToSave.tr(),
-                                        );
-                                      }
+                                    if (!_personalInfoFormKey.currentState!
+                                        .validate()) {
                                       return;
                                     }
 
-                                    if (effectiveName.isEmpty && effectivePhone.isEmpty) {
-                                      if (context.mounted) {
+                                    setState(() {
+                                      _isSavingPersonalInfo = true;
+                                    });
+
+                                    try {
+                                      final newName = _nameController.text
+                                          .trim();
+
+                                      // store complete phone including dial code
+                                      final newPhone = _buildFullPhoneNumber();
+
+                                      final effectiveName = newName.isEmpty
+                                          ? settingsProvider.userName
+                                          : newName;
+
+                                      // if user didn't change phone, keep provider value
+                                      final effectivePhone = newPhone.isEmpty
+                                          ? settingsProvider.userPhone
+                                          : newPhone;
+
+                                      if (effectiveName ==
+                                              settingsProvider.userName &&
+                                          effectivePhone ==
+                                              settingsProvider.userPhone) {
+                                        if (context.mounted) {
+                                          NotificationService.show(
+                                            context,
+                                            AppStrings.noChangesToSave.tr(),
+                                          );
+                                        }
+                                        return;
+                                      }
+
+                                      if (effectiveName.isEmpty &&
+                                          effectivePhone.isEmpty) {
+                                        if (context.mounted) {
+                                          NotificationService.show(
+                                            context,
+                                            AppStrings.provideNameOrPhone.tr(),
+                                          );
+                                        }
+                                        return;
+                                      }
+
+                                      final ok = await settingsProvider
+                                          .savePersonalInfo(
+                                            name: effectiveName,
+                                            phone: effectivePhone,
+                                          );
+
+                                      if (ok && context.mounted) {
                                         NotificationService.show(
                                           context,
-                                          AppStrings.provideNameOrPhone.tr(),
+                                          AppStrings.profileUpdated.tr(),
+                                          backgroundColor:
+                                              AppColors.primaryGreen,
                                         );
                                       }
-                                      return;
-                                    }
-
-                                    final ok = await settingsProvider.savePersonalInfo(
-                                      name: effectiveName,
-                                      phone: effectivePhone,
-                                    );
-
-                                    if (ok && context.mounted) {
-                                      NotificationService.show(
-                                        context,
-                                        AppStrings.profileUpdated.tr(),
-                                        backgroundColor: AppColors.primaryGreen,
-                                      );
+                                    } finally {
+                                      if (mounted) {
+                                        setState(() {
+                                          _isSavingPersonalInfo = false;
+                                        });
+                                      }
                                     }
                                   },
                           ),
@@ -593,7 +633,7 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
                   SizedBox(height: 18.h),
 
                   // PROFILE PREFERENCES
-                  SectionTitle(title: 'PROFILE PREFERENCES'),
+                  SectionTitle(title: AppStrings.profilePreferences.tr()),
                   SizedBox(height: 12.h),
                   Form(
                     key: _preferencesFormKey,
@@ -608,7 +648,10 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
                             placeholder: '$_minAge - $_maxAge',
                             inputFormatters: [
                               FilteringTextInputFormatter.digitsOnly,
-                              TextInputFormatter.withFunction((oldValue, newValue) {
+                              TextInputFormatter.withFunction((
+                                oldValue,
+                                newValue,
+                              ) {
                                 final text = newValue.text;
                                 if (text.isEmpty) return newValue;
                                 if (text.length > 3) return oldValue;
@@ -622,9 +665,16 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
                               final v = (value ?? '').trim();
                               if (v.isEmpty) return null; // optional
                               final age = int.tryParse(v);
-                              if (age == null) return 'Please enter a valid age';
+                              if (age == null) {
+                                return AppStrings.pleaseEnterValidAge.tr();
+                              }
                               if (age < _minAge || age > _maxAge) {
-                                return 'Age must be between $_minAge and $_maxAge';
+                                return AppStrings.ageMustBeBetween.tr(
+                                  namedArgs: {
+                                    'min': '$_minAge',
+                                    'max': '$_maxAge',
+                                  },
+                                );
                               }
                               return null;
                             },
@@ -634,13 +684,21 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
                             label: AppStrings.weight.tr(),
                             controller: _weightController,
                             svgAsset: AppImages.weightt,
-                            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                            placeholder: '${_minWeightKg.toStringAsFixed(0)} - ${_maxWeightKg.toStringAsFixed(0)} kg',
+                            keyboardType: const TextInputType.numberWithOptions(
+                              decimal: true,
+                            ),
+                            placeholder:
+                                '${_minWeightKg.toStringAsFixed(0)} - ${_maxWeightKg.toStringAsFixed(0)} kg',
                             inputFormatters: [
-                              TextInputFormatter.withFunction((oldValue, newValue) {
+                              TextInputFormatter.withFunction((
+                                oldValue,
+                                newValue,
+                              ) {
                                 final text = newValue.text;
                                 if (text.isEmpty) return newValue;
-                                if (!RegExp(r'^\d{0,3}(\.\d{0,1})?$').hasMatch(text)) {
+                                if (!RegExp(
+                                  r'^\d{0,3}(\.\d{0,1})?$',
+                                ).hasMatch(text)) {
                                   return oldValue;
                                 }
                                 final parsed = double.tryParse(text);
@@ -653,53 +711,85 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
                               final v = (value ?? '').trim();
                               if (v.isEmpty) return null; // optional
                               final w = double.tryParse(v);
-                              if (w == null) return 'Please enter a valid weight';
+                              if (w == null) {
+                                return AppStrings.pleaseEnterValidWeight.tr();
+                              }
                               if (w < _minWeightKg || w > _maxWeightKg) {
-                                return 'Weight must be between ${_minWeightKg.toStringAsFixed(0)} and ${_maxWeightKg.toStringAsFixed(0)} kg';
+                                return AppStrings.weightMustBeBetween.tr(
+                                  namedArgs: {
+                                    'min': _minWeightKg.toStringAsFixed(0),
+                                    'max': _maxWeightKg.toStringAsFixed(0),
+                                  },
+                                );
                               }
                               return null;
                             },
                           ),
                           SizedBox(height: 16.h),
                           GradientButton(
-                            text: settingsProvider.loading ? 'Saving...' : AppStrings.save.tr(),
-                            isLoading: settingsProvider.loading,
+                            text: _isSavingPreferences
+                                ? AppStrings.saving.tr()
+                                : AppStrings.save.tr(),
+                            isLoading: _isSavingPreferences,
                             svgAsset: AppImages.saved,
-                            onPressed: settingsProvider.loading
+                            onPressed: _isSavingPreferences
                                 ? null
                                 : () async {
-                                    if (!_preferencesFormKey.currentState!.validate()) return;
-
-                                    final newAge = _ageController.text.trim();
-                                    final newWeight = _weightController.text.trim();
-
-                                    final effectiveAge = newAge.isEmpty ? settingsProvider.age : newAge;
-                                    final effectiveWeight =
-                                        newWeight.isEmpty ? settingsProvider.weight : newWeight;
-
-                                    if (effectiveAge == settingsProvider.age &&
-                                        effectiveWeight == settingsProvider.weight) {
-                                      if (context.mounted) {
-                                        NotificationService.show(
-                                          context,
-                                          AppStrings.noChangesToSave.tr(),
-                                        );
-                                      }
+                                    if (!_preferencesFormKey.currentState!
+                                        .validate()) {
                                       return;
                                     }
 
-                                    final ok = await settingsProvider.savePreferences(
-                                      age: effectiveAge,
-                                      weight: effectiveWeight,
-                                    );
+                                    setState(() {
+                                      _isSavingPreferences = true;
+                                    });
 
-                                    if (ok && context.mounted) {
-                                      NotificationService.show(
-                                        context,
-                                        AppStrings.preferencesSaved.tr(),
-                                        backgroundColor: AppColors.primaryGreen,
-                                      );
-                                      await settingsProvider.loadProfile();
+                                    try {
+                                      final newAge = _ageController.text.trim();
+                                      final newWeight = _weightController.text
+                                          .trim();
+
+                                      final effectiveAge = newAge.isEmpty
+                                          ? settingsProvider.age
+                                          : newAge;
+                                      final effectiveWeight = newWeight.isEmpty
+                                          ? settingsProvider.weight
+                                          : newWeight;
+
+                                      if (effectiveAge ==
+                                              settingsProvider.age &&
+                                          effectiveWeight ==
+                                              settingsProvider.weight) {
+                                        if (context.mounted) {
+                                          NotificationService.show(
+                                            context,
+                                            AppStrings.noChangesToSave.tr(),
+                                          );
+                                        }
+                                        return;
+                                      }
+
+                                      final ok = await settingsProvider
+                                          .savePreferences(
+                                            age: effectiveAge,
+                                            weight: effectiveWeight,
+                                          );
+
+                                      if (ok && context.mounted) {
+                                        NotificationService.show(
+                                          context,
+                                          AppStrings.preferencesSaved.tr(),
+                                          backgroundColor:
+                                              AppColors.primaryGreen,
+                                        );
+                                        await settingsProvider.loadProfile();
+                                      }
+                                    } finally {
+                                      if (mounted) {
+                                        setState(() {
+                                          _isSavingPreferences = false;
+                                        });
+                                      }
                                     }
                                   },
                           ),
@@ -711,7 +801,7 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
                   SizedBox(height: 18.h),
 
                   // CHANGE PASSWORD
-                  SectionTitle(title: 'CHANGE PASSWORD'),
+                  SectionTitle(title: AppStrings.changePassword.tr()),
                   SizedBox(height: 12.h),
                   Form(
                     key: _passwordFormKey,
@@ -720,11 +810,12 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
                         children: [
                           PasswordFieldTile(
                             controller: _oldPassController,
-                            label: 'Old Password',
+                            label: AppStrings.oldPassword.tr(),
                             hintText: AppStrings.enterYourPassword.tr(),
                             validator: (value) {
                               if (value == null || value.trim().isEmpty) {
-                                return 'Please enter your current password';
+                                return AppStrings.pleaseEnterCurrentPassword
+                                    .tr();
                               }
                               return null;
                             },
@@ -736,10 +827,10 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
                             hintText: AppStrings.enterPassword.tr(),
                             validator: (value) {
                               if (value == null || value.trim().isEmpty) {
-                                return 'Please enter a new password';
+                                return AppStrings.pleaseEnterNewPassword.tr();
                               }
                               if (value.length < 6) {
-                                return 'Password must be at least 6 characters';
+                                return AppStrings.passwordMinSixCharacters.tr();
                               }
                               return null;
                             },
@@ -751,69 +842,94 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
                             hintText: AppStrings.enterPassword.tr(),
                             validator: (value) {
                               if (value == null || value.trim().isEmpty) {
-                                return 'Please confirm your new password';
+                                return AppStrings.pleaseConfirmNewPassword.tr();
                               }
                               if (value != _newPassController.text) {
-                                return 'Passwords do not match';
+                                return AppStrings.passwordsDoNotMatch.tr();
                               }
                               return null;
                             },
                           ),
                           SizedBox(height: 16.h),
                           GradientButton(
-                            text: settingsProvider.loading
-                                ? 'Changing...'
+                            text: _isChangingPassword
+                                ? AppStrings.changing.tr()
                                 : AppStrings.changePassword.tr(),
-                            isLoading: settingsProvider.loading,
+                            isLoading: _isChangingPassword,
                             svgAsset: AppImages.saved,
-                            onPressed: settingsProvider.loading
+                            onPressed: _isChangingPassword
                                 ? null
                                 : () async {
-                                    if (!_passwordFormKey.currentState!.validate()) return;
-
-                                    final oldPass = _oldPassController.text.trim();
-                                    final newPass = _newPassController.text.trim();
-                                    final confirm = _confirmPassController.text.trim();
-
-                                    if (newPass.isEmpty || oldPass.isEmpty) {
-                                      if (context.mounted) {
-                                        NotificationService.show(
-                                          context,
-                                          AppStrings.enterCurrentAndNewPassword.tr(),
-                                        );
-                                      }
+                                    if (!_passwordFormKey.currentState!
+                                        .validate()) {
                                       return;
                                     }
 
-                                    if (newPass != confirm) {
-                                      if (context.mounted) {
+                                    setState(() {
+                                      _isChangingPassword = true;
+                                    });
+
+                                    try {
+                                      final oldPass = _oldPassController.text
+                                          .trim();
+                                      final newPass = _newPassController.text
+                                          .trim();
+                                      final confirm = _confirmPassController
+                                          .text
+                                          .trim();
+
+                                      if (newPass.isEmpty || oldPass.isEmpty) {
+                                        if (context.mounted) {
+                                          NotificationService.show(
+                                            context,
+                                            AppStrings
+                                                .enterCurrentAndNewPassword
+                                                .tr(),
+                                          );
+                                        }
+                                        return;
+                                      }
+
+                                      if (newPass != confirm) {
+                                        if (context.mounted) {
+                                          NotificationService.show(
+                                            context,
+                                            AppStrings.passwordsDoNotMatch.tr(),
+                                          );
+                                        }
+                                        return;
+                                      }
+
+                                      final res = await settingsProvider
+                                          .changePassword(
+                                            oldPassword: oldPass,
+                                            newPassword: newPass,
+                                          );
+
+                                      if (res && context.mounted) {
                                         NotificationService.show(
                                           context,
-                                          AppStrings.passwordsDoNotMatch.tr(),
+                                          AppStrings.passwordUpdated.tr(),
+                                          backgroundColor:
+                                              AppColors.primaryGreen,
+                                        );
+                                        _oldPassController.clear();
+                                        _newPassController.clear();
+                                        _confirmPassController.clear();
+                                      } else if (!res && context.mounted) {
+                                        NotificationService.show(
+                                          context,
+                                          AppStrings
+                                              .currentPasswordIncorrectTryAgain
+                                              .tr(),
                                         );
                                       }
-                                      return;
-                                    }
-
-                                    final res = await settingsProvider.changePassword(
-                                      oldPassword: oldPass,
-                                      newPassword: newPass,
-                                    );
-
-                                    if (res && context.mounted) {
-                                      NotificationService.show(
-                                        context,
-                                        AppStrings.passwordUpdated.tr(),
-                                        backgroundColor: AppColors.primaryGreen,
-                                      );
-                                      _oldPassController.clear();
-                                      _newPassController.clear();
-                                      _confirmPassController.clear();
-                                    } else if (!res && context.mounted) {
-                                      NotificationService.show(
-                                        context,
-                                        'Current password is incorrect. Please try again.',
-                                      );
+                                    } finally {
+                                      if (mounted) {
+                                        setState(() {
+                                          _isChangingPassword = false;
+                                        });
+                                      }
                                     }
                                   },
                           ),
@@ -825,7 +941,7 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
                   SizedBox(height: 18.h),
 
                   // SECURITY & PREFERENCES
-                  SectionTitle(title: 'SECURITY & PREFERENCES'),
+                  SectionTitle(title: AppStrings.securityAndPreferences.tr()),
                   SizedBox(height: 12.h),
                   SettingsCard(
                     padding: EdgeInsets.zero,
@@ -835,15 +951,19 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
                           svgAsset: AppImages.bell,
                           iconBg: const Color(0xFFFFF2D9),
                           imageColor: AppColors.statusOrangeBrown,
-                          title: 'Notification Sound',
-                          subtitle: 'Play sound for incoming notifications',
+                          title: AppStrings.notificationSound.tr(),
+                          subtitle: AppStrings.playSoundIncomingNotifications
+                              .tr(),
                           value: settingsProvider.notificationSound,
                           onChanged: (v) async {
                             settingsProvider.setNotificationSound(v);
 
                             try {
                               final notifProv =
-                                  Provider.of<NotificationProvider>(context, listen: false);
+                                  Provider.of<NotificationProvider>(
+                                    context,
+                                    listen: false,
+                                  );
                               await notifProv.setPlaySound(v);
                             } catch (_) {}
 
@@ -854,8 +974,9 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
                               try {
                                 await LocalNotificationService.showNotification(
                                   id: 'notif_sound_enabled',
-                                  title: 'Notifications enabled',
-                                  body: 'You will hear sounds for new notifications',
+                                  title: AppStrings.notificationsEnabled.tr(),
+                                  body: AppStrings.hearSoundsForNotifications
+                                      .tr(),
                                   playSound: true,
                                 );
                               } catch (_) {}
@@ -880,14 +1001,17 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
                               await settingsProvider.updateLanguage(selected);
                               final code = selected.toLowerCase();
                               if (code == 'ur' || code == 'urdu') {
-                                await EasyLocalization.of(context)
-                                    ?.setLocale(const Locale('ur'));
+                                await EasyLocalization.of(
+                                  context,
+                                )?.setLocale(const Locale('ur'));
                               } else if (code == 'ar' || code == 'arabic') {
-                                await EasyLocalization.of(context)
-                                    ?.setLocale(const Locale('ar'));
+                                await EasyLocalization.of(
+                                  context,
+                                )?.setLocale(const Locale('ar'));
                               } else {
-                                await EasyLocalization.of(context)
-                                    ?.setLocale(const Locale('en'));
+                                await EasyLocalization.of(
+                                  context,
+                                )?.setLocale(const Locale('en'));
                               }
                             }
                           },
@@ -927,7 +1051,9 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
                               if (context.mounted) {
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   SnackBar(
-                                    content: Text(AppStrings.unexpectedError.tr()),
+                                    content: Text(
+                                      AppStrings.unexpectedError.tr(),
+                                    ),
                                   ),
                                 );
                               }

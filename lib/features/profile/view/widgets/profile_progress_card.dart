@@ -1,21 +1,27 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:easy_localization/easy_localization.dart';
 import '../../../../core/utils/app_colors.dart';
+import '../../../../core/utils/app_strings.dart';
 import '../../../../core/utils/app_text_styles.dart';
 
 class ProfileProgressCard extends StatelessWidget {
-  final double progress; 
+  final double progress;
   final String subtitle;
 
   const ProfileProgressCard({
     super.key,
     required this.progress,
-    this.subtitle = "Complete your health information for better experience",
+    this.subtitle = '',
   });
 
   @override
   Widget build(BuildContext context) {
     final p = progress.clamp(0.0, 1.0);
+
+    final effectiveSubtitle = subtitle.trim().isNotEmpty
+        ? subtitle
+        : AppStrings.completeHealthInfo.tr();
 
     return Container(
       margin: EdgeInsets.symmetric(horizontal: 16.w),
@@ -34,12 +40,11 @@ class ProfileProgressCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                "PROFILE PROGRESS",
+                AppStrings.profileProgress.tr(),
                 style: AppTextStyles.bodySmall.copyWith(
                   color: AppColors.textSecondary,
                   fontWeight: FontWeight.w700,
@@ -58,7 +63,6 @@ class ProfileProgressCard extends StatelessWidget {
 
           SizedBox(height: 12.h),
 
-          
           ClipRRect(
             borderRadius: BorderRadius.circular(999),
             child: Container(
@@ -68,14 +72,11 @@ class ProfileProgressCard extends StatelessWidget {
               child: Align(
                 alignment: Alignment.centerLeft,
                 child: FractionallySizedBox(
-                  widthFactor: p, 
+                  widthFactor: p,
                   child: Container(
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
-                        colors: [
-                          AppColors.primaryGreen,
-                          AppColors.primaryBlue,
-                        ],
+                        colors: [AppColors.primaryGreen, AppColors.primaryBlue],
                       ),
                     ),
                   ),
@@ -87,7 +88,7 @@ class ProfileProgressCard extends StatelessWidget {
           SizedBox(height: 10.h),
 
           Text(
-            subtitle,
+            effectiveSubtitle,
             style: AppTextStyles.bodySmall.copyWith(
               color: AppColors.textSecondary,
             ),
