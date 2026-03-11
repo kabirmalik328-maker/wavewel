@@ -179,7 +179,7 @@ class _InfoTile extends StatelessWidget {
               ),
             ),
           ),
-          // SizedBox(width: 12.w),
+          
           Spacer(),
           Expanded(
             flex: 2,

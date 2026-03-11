@@ -1,4 +1,4 @@
-﻿import 'dart:async';
+import 'dart:async';
 import 'dart:ui';
 import 'package:afiawellness/core/services/supabase_service.dart';
 import 'package:afiawellness/core/utils/app_images.dart';
@@ -46,10 +46,8 @@ class _RelativesScreenState extends State<RelativesScreen> {
     super.initState();
     _loadMembers();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      // Attach only to accept events so sender UI updates when a
-      // recipient accepts a sharing request, without enabling full
-      // automatic refreshes that cause jank.
-      try {
+
+try {
         final notifProv = Provider.of<NotificationProvider>(context, listen: false);
         _notifAcceptSub = notifProv.acceptStream.listen((_) {
           try {
@@ -84,7 +82,7 @@ class _RelativesScreenState extends State<RelativesScreen> {
   }
 
   void _onNotificationsChanged() {
-    // Auto-refresh disabled: do nothing when notifications change.
+    
     return;
   }
 
@@ -102,9 +100,8 @@ class _RelativesScreenState extends State<RelativesScreen> {
           .from('family_members')
           .select()
           .eq('user_id', user.id)
-          
-          
-          .eq('is_active', true)
+
+.eq('is_active', true)
           .order('created_at', ascending: false);
 
       if (!mounted) return;
@@ -159,9 +156,7 @@ class _RelativesScreenState extends State<RelativesScreen> {
     }
   }
 
-  
-
-  String _getInitials(String name) {
+String _getInitials(String name) {
     final trimmed = name.trim();
     if (trimmed.isEmpty) return '?';
     final parts = trimmed.split(RegExp(r'\s+'));
@@ -200,9 +195,7 @@ class _RelativesScreenState extends State<RelativesScreen> {
     return s;
   }
 
-  
-
-  @override
+@override
   Widget build(BuildContext context) {
     final stableMembers = _members
         .where((m) => _getHealthStatus(m) == AppStrings.stable.tr())
@@ -234,7 +227,7 @@ class _RelativesScreenState extends State<RelativesScreen> {
               ? const Center(child: CircularProgressIndicator())
               : RefreshIndicator(
                 color: AppColors.primary,
-                // pull-to-refresh disabled: replace with no-op to prevent auto reload
+                
                 onRefresh: () async {},
                 child: SingleChildScrollView(
                     physics: const AlwaysScrollableScrollPhysics(),
@@ -244,10 +237,8 @@ class _RelativesScreenState extends State<RelativesScreen> {
                       children: [
                         _linkNewRelativeButton(),
                         SizedBox(height: 12.h),
-                        // _buildProfileInfo(), // Your IDs card commented out as requested
-                        // SizedBox(height: 18.h),
 
-                        if (attentionMembers.isNotEmpty) ...[
+if (attentionMembers.isNotEmpty) ...[
                           _sectionHeader(
                             leading: Icon(
                               Icons.error_outline,
@@ -625,9 +616,7 @@ class _RelativesScreenState extends State<RelativesScreen> {
     );
   }
 
-  
-
-  Future<void> _showAddRelativeDialogImageLike(BuildContext context) async {
+Future<void> _showAddRelativeDialogImageLike(BuildContext context) async {
     final formKey = GlobalKey<FormState>();
     final idController = TextEditingController();
     String? selectedRelationship;
@@ -922,8 +911,7 @@ class _RelativesScreenState extends State<RelativesScreen> {
                                     SupabaseService.client.auth.currentUser;
                                 if (user == null) return;
 
-                                
-                                final tempId =
+final tempId =
                                     'temp_${DateTime.now().millisecondsSinceEpoch}';
                                 final tempRow = <String, dynamic>{
                                   'id': tempId,
@@ -1111,8 +1099,7 @@ class _RelativesScreenState extends State<RelativesScreen> {
                                     });
                                   }
 
-                                  
-                                  final myProfile = await SupabaseService.getProfile();
+final myProfile = await SupabaseService.getProfile();
                                   final requesterName = myProfile?['full_name'] ?? myProfile?['afia_id'] ?? user.email ?? 'Someone';
                                   final requesterAfia = myProfile?['afia_id'] ?? '';
                                   
@@ -1250,8 +1237,7 @@ class _RelativesScreenState extends State<RelativesScreen> {
     );
   }
 
-  
-  Widget _gradientButton({
+Widget _gradientButton({
     required bool enabled,
     required String text,
     required VoidCallback onPressed,
@@ -1331,9 +1317,7 @@ class _RelativesScreenState extends State<RelativesScreen> {
     );
   }
 
-  
-
-  Future<void> _showDisconnectDialogImageLike(
+Future<void> _showDisconnectDialogImageLike(
     BuildContext context,
     String name,
     String id,
@@ -1446,13 +1430,11 @@ class _RelativesScreenState extends State<RelativesScreen> {
                                     .eq('id', id)
                                     .eq('user_id', user!.id);
 
-                                // Also attempt to remove reciprocal entry from the other user's family_members
-                                try {
+try {
                                   final me = await SupabaseService.getProfile();
                                   final myName = (me?['full_name'] ?? me?['name'] ?? me?['display_name'] ?? '').toString();
 
-                                  // Try to inspect the deleted row for hints about the other user's id
-                                  try {
+try {
                                     final row = await SupabaseService.client
                                         .from('family_members')
                                         .select()
@@ -1478,8 +1460,7 @@ class _RelativesScreenState extends State<RelativesScreen> {
                                     }
                                   } catch (_) {}
 
-                                  // Fallback: try to find a profile matching the member name and delete any reciprocal rows
-                                  try {
+try {
                                     final possible = await SupabaseService.client
                                         .from('profiles')
                                         .select('id,full_name,afia_id,local_afia_id')

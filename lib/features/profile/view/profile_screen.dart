@@ -246,7 +246,7 @@ class ProfileScreen extends StatelessWidget {
                                       profile?['afia_id']?.toString() ?? '#-';
                                   final sahhaId = profile?['sahha_profile_id']
                                       ?.toString();
-                                  // Use settingsProvider name when available, just like ProfileHeader
+                                  
                                   final name =
                                       (settingsProvider.loaded &&
                                           settingsProvider.userName

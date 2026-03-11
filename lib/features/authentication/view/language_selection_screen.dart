@@ -78,26 +78,7 @@ class _LanguageSelectionScreenState extends State<LanguageSelectionScreen> {
                         },
                       ),
 
-                      
-
-                      
-                      
-                      
-                      
-                      
-                      
-                      
-                      
-                      
-                      
-                      
-                      
-                      
-                      
-                      
-                      
-                      
-                      SizedBox(height: 16.h),
+SizedBox(height: 16.h),
 
                       Consumer<LanguageProvider>(
                         builder: (context, languageProvider, child) {
@@ -117,8 +98,7 @@ class _LanguageSelectionScreenState extends State<LanguageSelectionScreen> {
                       ),
                       SizedBox(height: 28.h),
 
-                      
-                      Consumer<LanguageProvider>(
+Consumer<LanguageProvider>(
                         builder: (context, languageProvider, child) {
                           return AppFadeSlide(
                             delay: const Duration(milliseconds: 120),
@@ -238,13 +218,8 @@ class _LanguageOption extends StatelessWidget {
                       ),
                     ]
                   : [
-                      
-                      
-                      
-                      
-                      
-                      
-                    ],
+
+],
             ),
             child: Row(
               children: [

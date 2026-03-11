@@ -1,6 +1,5 @@
 import 'package:flutter/foundation.dart';
 
-/// Provider for Language Selection Screen
 class LanguageSelectionProvider with ChangeNotifier {
   String _selectedLanguage = 'en';
 

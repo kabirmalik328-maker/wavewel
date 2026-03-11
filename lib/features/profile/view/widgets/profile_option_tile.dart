@@ -11,8 +11,7 @@ class ProfileOptionTile extends StatelessWidget {
   final String subtitle;
   final VoidCallback onTap;
 
-  
-  final Color? borderColor;
+final Color? borderColor;
   final double borderWidth;
   final Color? chevronColor;
   final Color? titleColor;

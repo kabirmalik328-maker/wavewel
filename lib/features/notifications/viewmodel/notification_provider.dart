@@ -49,7 +49,7 @@ class NotificationProvider with ChangeNotifier {
 
   NotificationProvider() {
     unawaited(_init());
-    // _loadMockNotifications(); // Commented out - show only real notifications
+    
     try {
       _authStateSub = SupabaseService.auth.onAuthStateChange.listen((
         data,
@@ -134,8 +134,7 @@ class NotificationProvider with ChangeNotifier {
               ? Map<String, dynamic>.from(row['data'])
               : <String, dynamic>{};
 
-          // Parse notification type from database
-          final typeString = row['type']?.toString() ?? 'healthSharingRequest';
+final typeString = row['type']?.toString() ?? 'healthSharingRequest';
           NotificationType notifType;
           switch (typeString) {
             case 'healthSharingAccepted':
@@ -467,7 +466,7 @@ class NotificationProvider with ChangeNotifier {
         _authStateSub = null;
       }
     } catch (_) {}
-    _pollTimer?.cancel(); // Cancel the polling timer if it exists
+    _pollTimer?.cancel(); 
     try {
       _acceptController.close();
     } catch (_) {}
@@ -506,71 +505,7 @@ class NotificationProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  // Commented out - Mock notifications disabled, showing only real notifications
-  // void _loadMockNotifications() {
-  //   if (_notifications.isNotEmpty) return;
-
-  //   _notifications = [
-  //     NotificationItem(
-  //       id: '1',
-  //       type: NotificationType.healthSharingRequest,
-  //       title: AppStrings.healthSharingRequest,
-  //       subtitle: 'Sarah{AppStrings.wantsToMonitorHealth}',
-  //       timestamp: AppStrings.justNow,
-  //       icon: AppIcons.healthSharing,
-  //       iconBackgroundColor: AppColors.onboardingPink.withOpacity(0.1),
-  //       data: {
-  //         'requestId': 'req_001',
-  //         'requesterName': 'Sarah',
-  //         'requesterAfiaId': '8829-105',
-  //         AppStrings.relationship.tr(): 'Mother',
-  //       },
-  //     ),
-  //     NotificationItem(
-  //       id: '2',
-  //       type: NotificationType.goalAchieved,
-  //       title: AppStrings.dailyGoalAchieved,
-  //       subtitle: AppStrings.greatJobSteps,
-  //       timestamp: AppStrings.hoursAgo,
-  //       icon: AppIcons.goalAchieved,
-  //       iconBackgroundColor: AppColors.stableGreen.withOpacity(0.1),
-  //       isRead: true,
-  //     ),
-  //     NotificationItem(
-  //       id: '3',
-  //       type: NotificationType.healthAlert,
-  //       title: AppStrings.healthAlert,
-  //       subtitle: AppStrings.brotherNeedsAttention,
-  //       timestamp: AppStrings.daysAgo,
-  //       icon: AppIcons.healthAlert,
-  //       iconBackgroundColor: AppColors.attentionOrange.withOpacity(0.1),
-  //       isRead: true,
-  //     ),
-  //     NotificationItem(
-  //       id: '4',
-  //       type: NotificationType.weeklyReport,
-  //       title: AppStrings.weeklyReportReady,
-  //       subtitle: AppStrings.wellnessSummaryAvailable,
-  //       timestamp: '2h ago',
-  //       icon: AppIcons.weeklyReport,
-  //       iconBackgroundColor: AppColors.primaryBlue.withOpacity(0.1),
-  //       isRead: true,
-  //     ),
-  //     NotificationItem(
-  //       id: '5',
-  //       type: NotificationType.deviceConnected,
-  //       title: AppStrings.deviceConnected,
-  //       subtitle: AppStrings.appleWatchSynced,
-  //       timestamp: '1d ago',
-  //       icon: AppIcons.deviceIcon,
-  //       iconBackgroundColor: AppColors.primaryGreen.withOpacity(0.1),
-  //       isRead: true,
-  //     ),
-  //   ];
-  //   notifyListeners();
-  // }
-
-  void onNotificationTap(NotificationItem notification) {
+void onNotificationTap(NotificationItem notification) {
     if (notification.type == NotificationType.healthSharingRequest) {
       _selectedSharingRequest = HealthSharingRequest(
         id: notification.data?['requestId'] ?? '',
@@ -604,7 +539,7 @@ class NotificationProvider with ChangeNotifier {
       }
       notifyListeners();
     } else if (notification.type == NotificationType.healthSharingAccepted) {
-      // When sender receives acceptance notification, trigger family members refresh
+      
       try {
         _acceptController.add(null);
         if (kDebugMode)
@@ -820,7 +755,7 @@ class NotificationProvider with ChangeNotifier {
               );
           }
           try {
-            // Notify requester that their request was accepted
+            
             final meName =
                 (me?['full_name'] ?? me?['name'] ?? me?['display_name'] ?? '')
                     .toString();
@@ -923,8 +858,7 @@ class NotificationProvider with ChangeNotifier {
             .eq('id', nid);
       } catch (_) {}
 
-      // Try to update reciprocal family_members rows and inform requester
-      try {
+try {
         final requesterId = notif.data?['requesterId']?.toString();
         final requesterName = notif.data?['requesterName']?.toString();
 

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-/// Provider for Wearable Device List animations
 class WearableDeviceListProvider with ChangeNotifier {
   final Map<int, AnimationController> _controllers = {};
   final Map<int, Animation<Offset>> _slideAnimations = {};

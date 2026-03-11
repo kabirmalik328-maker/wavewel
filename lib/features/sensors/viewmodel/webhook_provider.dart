@@ -5,7 +5,6 @@ import 'package:afiawellness/core/models/webhook_events.dart';
 import 'package:afiawellness/core/services/sahha_webhook_service.dart';
 import 'package:afiawellness/core/services/supabase_service.dart';
 
-/// Provider for managing Sahha webhook events
 class WebhookProvider with ChangeNotifier {
   List<ScoreCreatedIntegrationEvent> _scoreEvents = [];
   List<BiomarkerCreatedIntegrationEvent> _biomarkerEvents = [];
@@ -24,8 +23,7 @@ class WebhookProvider with ChangeNotifier {
   bool get loading => _loading;
   String? get error => _error;
 
-  /// Fetch all webhook events for a user
-  Future<void> fetchWebhookEvents(String externalId) async {
+Future<void> fetchWebhookEvents(String externalId) async {
     _loading = true;
     _error = null;
     notifyListeners();
@@ -41,8 +39,7 @@ class WebhookProvider with ChangeNotifier {
       _archetypeEvents = archetypes;
       _dataLogEvents = dataLogs;
 
-      // Start realtime subscription for incoming webhook rows for this externalId
-      startRealtimeSubscription(externalId);
+startRealtimeSubscription(externalId);
       
       if (kDebugMode) {
         debugPrint('Fetched ${scores.length} score events');
@@ -59,15 +56,14 @@ class WebhookProvider with ChangeNotifier {
     }
   }
 
-  /// Fetch only score events
-  Future<void> fetchScoreEvents(String externalId) async {
+Future<void> fetchScoreEvents(String externalId) async {
     _loading = true;
     _error = null;
     notifyListeners();
 
     try {
       _scoreEvents = await SahhaWebhookService.fetchScoreEvents(externalId);
-      // ensure subscription active
+      
       startRealtimeSubscription(externalId);
     } catch (e) {
       _error = e.toString();
@@ -77,8 +73,7 @@ class WebhookProvider with ChangeNotifier {
     }
   }
 
-  /// Fetch only biomarker events
-  Future<void> fetchBiomarkerEvents(String externalId) async {
+Future<void> fetchBiomarkerEvents(String externalId) async {
     _loading = true;
     _error = null;
     notifyListeners();
@@ -94,8 +89,7 @@ class WebhookProvider with ChangeNotifier {
     }
   }
 
-  /// Fetch only archetype events
-  Future<void> fetchArchetypeEvents(String externalId) async {
+Future<void> fetchArchetypeEvents(String externalId) async {
     _loading = true;
     _error = null;
     notifyListeners();
@@ -111,8 +105,7 @@ class WebhookProvider with ChangeNotifier {
     }
   }
 
-  /// Start a Supabase realtime subscription to `sahha_webhooks` for this externalId.
-  void startRealtimeSubscription(String externalId) {
+void startRealtimeSubscription(String externalId) {
     try {
       _realtimeSub?.cancel();
     } catch (_) {}
@@ -125,7 +118,7 @@ class WebhookProvider with ChangeNotifier {
           .listen(
         (payload) async {
           try {
-            // Payload may be a List or Map depending on realtime message
+            
             Map<String, dynamic>? row;
             if (payload.isNotEmpty) {
               row = Map<String, dynamic>.from(payload.first as Map);
@@ -163,8 +156,7 @@ class WebhookProvider with ChangeNotifier {
 
             if (we == null) return;
 
-            // Append to the correct list and notify listeners
-            if (we.eventType == 'ScoreCreatedIntegrationEvent' && we.payload is ScoreCreatedIntegrationEvent) {
+if (we.eventType == 'ScoreCreatedIntegrationEvent' && we.payload is ScoreCreatedIntegrationEvent) {
               _scoreEvents.insert(0, we.payload as ScoreCreatedIntegrationEvent);
             } else if (we.eventType == 'BiomarkerCreatedIntegrationEvent' && we.payload is BiomarkerCreatedIntegrationEvent) {
               _biomarkerEvents.insert(0, we.payload as BiomarkerCreatedIntegrationEvent);
@@ -176,8 +168,7 @@ class WebhookProvider with ChangeNotifier {
 
             notifyListeners();
 
-            // Optionally mark the DB row as processed so it won't be re-queried
-            try {
+try {
               final id = row['id']?.toString();
               if (id != null && id.isNotEmpty) {
                 await SahhaWebhookService.markEventAsProcessed(id);
@@ -190,16 +181,15 @@ class WebhookProvider with ChangeNotifier {
           }
         },
         onError: (error) {
-          // Silently handle realtime errors to avoid red error messages
+          
           if (kDebugMode) debugPrint('Realtime subscription error (non-critical): $error');
-          // Don't set _error or notify listeners for realtime errors
-          // The app will still work with polling/manual refresh
-        },
-        cancelOnError: false, // Keep subscription alive even if errors occur
+
+},
+        cancelOnError: false, 
       );
     } catch (e) {
       if (kDebugMode) debugPrint('Failed to start realtime webhook subscription: $e');
-      // Don't set _error state - realtime is optional, app works without it
+      
     }
   }
 
@@ -210,8 +200,7 @@ class WebhookProvider with ChangeNotifier {
     } catch (_) {}
   }
 
-  /// Clear all events
-  void clearEvents() {
+void clearEvents() {
     _scoreEvents = [];
     _biomarkerEvents = [];
     _archetypeEvents = [];

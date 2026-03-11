@@ -56,7 +56,7 @@ class AuthProvider extends ChangeNotifier {
     _loadPendingCredentials();
     _loadLastRoute();
     _syncSessionOnStart();
-    // Auto-refresh session on app start to restore expired sessions
+    
     Future.microtask(() async {
       try {
         await refreshCurrentSession();
@@ -84,7 +84,7 @@ class AuthProvider extends ChangeNotifier {
       if (event == AuthChangeEvent.passwordRecovery) {
         _isPasswordRecovery = true;
         _user = session?.user;
-        oauthInProgress = false; // Clear OAuth flag for password recovery
+        oauthInProgress = false; 
         notifyListeners();
         return;
       }
@@ -92,7 +92,7 @@ class AuthProvider extends ChangeNotifier {
       _user = session?.user;
 
       if (session != null && _user != null) {
-        // Only upsert profile when email is confirmed or OAuth provider (avoids RLS 42501)
+        
         final isEmailUnconfirmed =
             _user!.emailConfirmedAt == null &&
             (_user!.appMetadata['provider'] ?? '') == 'email';
@@ -101,9 +101,8 @@ class AuthProvider extends ChangeNotifier {
         if (event == AuthChangeEvent.signedIn ||
             event == AuthChangeEvent.tokenRefreshed) {
           await _saveSessionTokens(session);
-          
-          // Clear OAuth flag when successfully signed in
-          if (event == AuthChangeEvent.signedIn) {
+
+if (event == AuthChangeEvent.signedIn) {
             oauthInProgress = false;
             if (kDebugMode) debugPrint('🔐 signedIn event → oauthInProgress = false');
           }
@@ -122,9 +121,8 @@ class AuthProvider extends ChangeNotifier {
   }
 
   AuthProviderType _detectProvider(User user) {
-    // Supabase always returns English strings ('google', 'apple', 'email')
-    // Do NOT use translations here - it will break provider detection
-    final identities = user.identities;
+
+final identities = user.identities;
     if (identities != null && identities.isNotEmpty) {
       final p = identities.first.provider.toLowerCase();
       if (p == 'google') return AuthProviderType.google;
@@ -301,7 +299,7 @@ class AuthProvider extends ChangeNotifier {
   Future<bool> _restoreWithRefreshToken(String refreshToken) async {
     if (kDebugMode) debugPrint('Restoring with refreshToken…');
     try {
-      // Proper setSession usage: provide refreshToken
+      
       final response = await SupabaseService.auth.refreshSession(refreshToken);
       await Future.delayed(const Duration(milliseconds: 500));
 
@@ -327,7 +325,7 @@ class AuthProvider extends ChangeNotifier {
         : accessToken;
 
     try {
-      // Use recoverSession for OAuth tokens (handles JWT properly)
+      
       final response = await SupabaseService.auth.recoverSession(at);
       await Future.delayed(const Duration(milliseconds: 500));
 
@@ -362,7 +360,7 @@ class AuthProvider extends ChangeNotifier {
       final session = SupabaseService.auth.currentSession;
       
       if (user != null && session != null) {
-        // Verify stability: check if user persists for 2 consecutive checks
+        
         consecutiveChecks++;
         if (consecutiveChecks >= 2) {
           if (kDebugMode) debugPrint('✅ User authenticated and stable');
@@ -371,12 +369,10 @@ class AuthProvider extends ChangeNotifier {
         await Future.delayed(const Duration(milliseconds: 200));
         continue;
       }
-      
-      // Reset counter if user is null
-      consecutiveChecks = 0;
-      
-      // Break early if OAuth was cancelled/failed AND no user
-      if (!oauthInProgress && user == null) {
+
+consecutiveChecks = 0;
+
+if (!oauthInProgress && user == null) {
         if (kDebugMode) debugPrint('⚠️ OAuth not in progress and no user - aborting wait');
         return false;
       }
@@ -505,7 +501,7 @@ class AuthProvider extends ChangeNotifier {
     try {
       _setLoading(true);
       _errorMessage = null;
-      oauthInProgress = false; // Reset OAuth flag for email signup
+      oauthInProgress = false; 
       if (kDebugMode) debugPrint('🔐 Email signup → oauthInProgress = false');
       final response = await SupabaseService.auth.signUp(
         email: email.trim(),
@@ -524,7 +520,7 @@ class AuthProvider extends ChangeNotifier {
             id: response.user!.id,
             fullName: fullName,
             email: email.trim(),
-            // Removed termsAgreed fields - not in database schema
+            
           );
         } catch (_) {}
 
@@ -557,7 +553,7 @@ class AuthProvider extends ChangeNotifier {
     try {
       _setLoading(true);
       _errorMessage = null;
-      oauthInProgress = false; // Reset OAuth flag for email signin
+      oauthInProgress = false; 
       if (kDebugMode) debugPrint('🔐 Email signin → oauthInProgress = false');
       final response = await SupabaseService.auth.signInWithPassword(
         email: email.trim(),

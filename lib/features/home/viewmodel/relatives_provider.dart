@@ -99,9 +99,7 @@ class RelativesProvider extends ChangeNotifier {
         if (kDebugMode) debugPrint('Failed to merge pending relatives: $e');
       }
 
-
-
-      try {
+try {
         final prefs = await SharedPreferences.getInstance();
         final key = 'pending_relatives_${user.id}';
         final raw = prefs.getString(key);
@@ -163,8 +161,7 @@ class RelativesProvider extends ChangeNotifier {
         await _persistPendingForCurrentUser();
       } catch (_) {}
 
-
-      try {
+try {
         await _ensureSubscription(user.id);
       } catch (_) {}
         } catch (e, st) {

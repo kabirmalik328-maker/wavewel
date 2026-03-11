@@ -74,7 +74,6 @@ class WhyItem extends StatelessWidget {
       );
     }
 
-    
-    return Icon(icon, color: color, size: 22.sp);
+return Icon(icon, color: color, size: 22.sp);
   }
 }

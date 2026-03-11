@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'app_colors.dart';
 
-
 class AppShadows {
   
   static List<BoxShadow> get layeredShadow => [
@@ -19,8 +18,7 @@ class AppShadows {
     ),
   ];
 
-  
-  static List<BoxShadow> get signInShadow => [
+static List<BoxShadow> get signInShadow => [
     BoxShadow(
       color: AppColors.signInShadow.withOpacity(0.1),
       offset: const Offset(0, 4),
@@ -35,8 +33,7 @@ class AppShadows {
     ),
   ];
 
-  
-  static List<BoxShadow> get biometricShadow => [
+static List<BoxShadow> get biometricShadow => [
     BoxShadow(
       color: AppColors.biometricShadow.withOpacity(0.1),
       offset: const Offset(0, 4),
@@ -51,8 +48,7 @@ class AppShadows {
     ),
   ];
 
-  
-  static List<BoxShadow> get cardShadow => [
+static List<BoxShadow> get cardShadow => [
     BoxShadow(
       color: AppColors.cardShadow,
       offset: const Offset(0, 2),

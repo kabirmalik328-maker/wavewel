@@ -14,8 +14,7 @@ class SahhaStatsService {
     var s = start;
     var e = end;
 
-    // Normalize to UTC to avoid timezone edge-cases in native SDK checks.
-    s = s.toUtc();
+s = s.toUtc();
     e = e.toUtc();
 
     if (!e.isAfter(s)) {
@@ -25,14 +24,12 @@ class SahhaStatsService {
     return (start: s, end: e);
   }
 
-  /// Fetch stats for a sensor between [start] and [end].
-  /// If start==end (both DateTime.now()), the SDK will return today's stat.
-  static Future<List<SahhaStat>> getStats(
+static Future<List<SahhaStat>> getStats(
     SahhaSensor sensor,
     DateTime start,
     DateTime end,
   ) async {
-    final isAuthenticated = await SahhaService.isAuthenticated();
+    final isAuthenticated = await SahhaDataService.isAuthenticated();
     if (!isAuthenticated) {
       if (kDebugMode) {
         debugPrint(
@@ -87,11 +84,8 @@ class SahhaStatsService {
     return out;
   }
 
-  /// Fetch today's stats for common health sensors (steps, sleep, heart rate)
-  /// Returns a map of sensor type to stats list
-  /// Note: SDK requires end time > start time (even by 1ms)
-  static Future<Map<String, List<SahhaStat>>> getTodaysStats() async {
-    final isAuthenticated = await SahhaService.isAuthenticated();
+static Future<Map<String, List<SahhaStat>>> getTodaysStats() async {
+    final isAuthenticated = await SahhaDataService.isAuthenticated();
     if (!isAuthenticated) {
       if (kDebugMode) {
         debugPrint('⚠️ Skipping local stats fetch: Sahha SDK not authenticated');
@@ -105,8 +99,7 @@ class SahhaStatsService {
 
     final Map<String, List<SahhaStat>> results = {};
 
-    // Fetch stats for each sensor
-    final sensors = [
+final sensors = [
       SahhaSensor.steps,
       SahhaSensor.sleep,
       SahhaSensor.heart_rate,
@@ -115,7 +108,7 @@ class SahhaStatsService {
 
     for (final sensor in sensors) {
       try {
-        // Use start of day to current time for today's cumulative stats
+        
         final stats = await getStats(sensor, startOfDay, nowEnd);
         if (stats.isNotEmpty) {
           results[sensor.name] = stats;
@@ -134,13 +127,10 @@ class SahhaStatsService {
     return results;
   }
 
-  /// Get aggregated value for a specific sensor from today's stats
-  static double getAggregatedValue(List<SahhaStat> stats) {
+static double getAggregatedValue(List<SahhaStat> stats) {
     if (stats.isEmpty) return 0.0;
-    
-    // For most sensors, we want the sum (e.g., total steps)
-    // For heart rate, we might want average instead
-    double total = 0.0;
+
+double total = 0.0;
     for (final stat in stats) {
       total += stat.value;
     }

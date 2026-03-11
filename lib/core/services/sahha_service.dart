@@ -11,23 +11,16 @@ import 'sahha_sensors_service.dart';
 import 'package:afiawellness/core/utils/app_strings.dart';
 import 'package:afiawellness/core/config/backend_config.dart';
 
-/// Consolidated Sahha service.
-///
-/// Combines a lightweight `sahha_flutter` SDK wrapper (configure/authenticate)
-/// with HTTP-based helpers that fetch and persist Sahha data into Supabase.
-class SahhaService {
-  // Optional app/client credentials — set these for project-specific registration.
-  // WARNING: Embedding secrets in client builds is insecure; use only for local testing.
-  static const String sahhaAppId = 'ht77zf9YsNa1hWG1fi5Y9fsl4ccPGW2B';
+class SahhaDataService {
+
+static const String sahhaAppId = 'ht77zf9YsNa1hWG1fi5Y9fsl4ccPGW2B';
   static const String sahhaAppSecret =
       'iQe8gZH7xriAyfW8AdXZTSSuH1Sn4kmFs416xMCscuyFBYWX8OOrEj1zlBHQBHg3';
   static const String sahhaClientId = 'v4gRvrLHyFfjFvWdlLHVpKAPAekwJnv4';
   static const String sahhaClientSecret =
       'HpX0JpFEF9PmSbIqG1QxzQCq0NfKxgEJjS86cf6AC51RhjIMJpEIWfwfeNrMqY3P';
 
-  // -------- SDK wrapper (sahha_flutter) --------
-  /// Configure the Sahha SDK. Returns true on success.
-  static Future<bool> configure({
+static Future<bool> configure({
     SahhaEnvironment environment = SahhaEnvironment.sandbox,
   }) async {
     try {
@@ -50,9 +43,7 @@ class SahhaService {
     }
   }
 
-  /// Authenticate a user profile using appId/appSecret and a unique externalId.
-  /// Returns true on success.
-  static Future<bool> authenticate({
+static Future<bool> authenticate({
     required String appId,
     required String appSecret,
     required String externalId,
@@ -74,8 +65,7 @@ class SahhaService {
     }
   }
 
-  /// Authenticate using server-generated profile token + refresh token.
-  static Future<bool> authenticateToken({
+static Future<bool> authenticateToken({
     required String profileToken,
     required String refreshToken,
   }) async {
@@ -95,8 +85,7 @@ class SahhaService {
     }
   }
 
-  /// Deauthenticate the currently authenticated profile.
-  static Future<bool> deauthenticate() async {
+static Future<bool> deauthenticate() async {
     try {
       final res = await SahhaFlutter.deauthenticate();
       if (kDebugMode) debugPrint('Sahha.deauthenticate: $res');
@@ -110,8 +99,7 @@ class SahhaService {
     }
   }
 
-  /// Check whether a profile is currently authenticated.
-  static Future<bool> isAuthenticated() async {
+static Future<bool> isAuthenticated() async {
     try {
       final res = await SahhaFlutter.isAuthenticated();
       if (kDebugMode) debugPrint('Sahha.isAuthenticated: $res');
@@ -125,8 +113,7 @@ class SahhaService {
     }
   }
 
-  /// Return the current profile token if available.
-  static Future<String?> getProfileToken() async {
+static Future<String?> getProfileToken() async {
     try {
       final token = await SahhaFlutter.getProfileToken();
       if (kDebugMode) debugPrint('Sahha.getProfileToken: $token');
@@ -140,63 +127,55 @@ class SahhaService {
     }
   }
 
-  /// Trigger Sahha SDK to analyze collected sensor data and send to Sahha backend.
-  /// This activates the profile and makes data appear in Sahha dashboard.
-  /// Returns true if analysis was triggered successfully.
-  static Future<bool> triggerAnalyze() async {
+static Future<bool> triggerAnalyze() async {
     if (kDebugMode) {
-      debugPrint('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
-      debugPrint('🔄 Triggering Sahha SDK Analyze');
-      debugPrint('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+      debugPrint('????????????????????????????????');
+      debugPrint('?? Triggering Sahha SDK Analyze');
+      debugPrint('????????????????????????????????');
     }
 
     try {
-      // Try SDK analyze method first (available in some sahha_flutter versions)
+      
       try {
-        // Note: analyze() may not be available in all SDK versions
-        // Using dynamic call to avoid compilation errors
-        final result = await (SahhaFlutter as dynamic).analyze();
+
+final result = await (SahhaFlutter as dynamic).analyze();
         if (kDebugMode) {
-          debugPrint('✅ SahhaFlutter.analyze() completed: $result');
-          debugPrint('📡 Data sent to Sahha backend');
-          debugPrint('⏱️  Profile should activate within 10-60 seconds');
+          debugPrint('? SahhaFlutter.analyze() completed: $result');
+          debugPrint('?? Data sent to Sahha backend');
+          debugPrint('??  Profile should activate within 10-60 seconds');
         }
         return true;
       } on NoSuchMethodError {
         if (kDebugMode) {
-          debugPrint('⚠️ SahhaFlutter.analyze() not available in this SDK version');
-          debugPrint('🔄 Trying HTTP analyze endpoint as fallback...');
+          debugPrint('?? SahhaFlutter.analyze() not available in this SDK version');
+          debugPrint('?? Trying HTTP analyze endpoint as fallback...');
         }
-        
-        // Fallback: Try HTTP POST to analyze endpoint
-        return await _triggerAnalyzeViaHttp();
+
+return await _triggerAnalyzeViaHttp();
       } catch (analyzeError) {
         if (kDebugMode) {
-          debugPrint('⚠️ SahhaFlutter.analyze() failed: $analyzeError');
-          debugPrint('🔄 Trying HTTP analyze endpoint as fallback...');
+          debugPrint('?? SahhaFlutter.analyze() failed: $analyzeError');
+          debugPrint('?? Trying HTTP analyze endpoint as fallback...');
         }
-        
-        // Fallback: Try HTTP POST to analyze endpoint
-        return await _triggerAnalyzeViaHttp();
+
+return await _triggerAnalyzeViaHttp();
       }
     } catch (e, st) {
       if (kDebugMode) {
-        debugPrint('❌ Sahha analyze error: $e');
+        debugPrint('? Sahha analyze error: $e');
         debugPrintStack(stackTrace: st);
       }
       return false;
     }
   }
 
-  /// Fallback method to trigger analyze via HTTP endpoint when SDK method unavailable
-  static Future<bool> _triggerAnalyzeViaHttp() async {
+static Future<bool> _triggerAnalyzeViaHttp() async {
     try {
       final profileId = _getProfileId();
+
+final uri = Uri.parse('https://sandbox-api.sahha.ai/api/v1/profile/analyze');
       
-      // Sahha analyze endpoint: POST /api/v1/profile/analyze (not /analyze/{id})
-      final uri = Uri.parse('https://sandbox-api.sahha.ai/api/v1/profile/analyze');
-      
-      if (kDebugMode) debugPrint('📤 POST $uri (profile: $profileId)');
+      if (kDebugMode) debugPrint('?? POST $uri (profile: $profileId)');
       
       final res = await http.post(
         uri,
@@ -210,19 +189,19 @@ class SahhaService {
       ).timeout(const Duration(seconds: 30));
 
       if (kDebugMode) {
-        debugPrint('📥 Analyze HTTP response: ${res.statusCode}');
+        debugPrint('?? Analyze HTTP response: ${res.statusCode}');
         if (res.body.isNotEmpty) debugPrint('   Body: ${res.body}');
       }
 
       if (res.statusCode == 200 || res.statusCode == 201 || res.statusCode == 202) {
-        if (kDebugMode) debugPrint('✅ Analyze triggered via HTTP successfully');
+        if (kDebugMode) debugPrint('? Analyze triggered via HTTP successfully');
         return true;
       } else if (res.statusCode == 401) {
-        // Token expired - try refreshing
-        if (kDebugMode) debugPrint('⚠️ 401 Unauthorized - attempting token refresh...');
+        
+        if (kDebugMode) debugPrint('?? 401 Unauthorized - attempting token refresh...');
         final refreshed = await refreshAccountToken();
         if (refreshed) {
-          // Retry with new token
+          
           final retryRes = await http.post(
             uri,
             headers: {
@@ -235,36 +214,34 @@ class SahhaService {
           ).timeout(const Duration(seconds: 30));
           
           if (retryRes.statusCode == 200 || retryRes.statusCode == 201 || retryRes.statusCode == 202) {
-            if (kDebugMode) debugPrint('✅ Analyze succeeded after token refresh');
+            if (kDebugMode) debugPrint('? Analyze succeeded after token refresh');
             return true;
           } else {
-            if (kDebugMode) debugPrint('❌ Retry failed: ${retryRes.statusCode}');
+            if (kDebugMode) debugPrint('? Retry failed: ${retryRes.statusCode}');
             return false;
           }
         } else {
-          if (kDebugMode) debugPrint('❌ Token refresh failed');
+          if (kDebugMode) debugPrint('? Token refresh failed');
           return false;
         }
       } else if (res.statusCode == 400 || res.statusCode == 404) {
-        // Profile might not have enough data yet
+        
         if (kDebugMode) {
-          debugPrint('⚠️ Analyze returned ${res.statusCode}: Profile needs sensor data');
+          debugPrint('?? Analyze returned ${res.statusCode}: Profile needs sensor data');
           debugPrint('   Tip: Profile will auto-activate once sensor data is collected');
         }
         return false;
       } else {
-        if (kDebugMode) debugPrint('⚠️ Analyze HTTP returned ${res.statusCode}: ${res.body}');
+        if (kDebugMode) debugPrint('?? Analyze HTTP returned ${res.statusCode}: ${res.body}');
         return false;
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('❌ HTTP analyze failed: $e');
+      if (kDebugMode) debugPrint('? HTTP analyze failed: $e');
       return false;
     }
   }
 
-  /// Complete profile activation flow: authenticate, enable sensors, analyze, and fetch data
-  /// This is a comprehensive method to activate a new profile and get initial data
-  static Future<Map<String, dynamic>> activateProfileAndSync() async {
+static Future<Map<String, dynamic>> activateProfileAndSync() async {
     final Map<String, dynamic> result = {
       'authenticated': false,
       'sensorsEnabled': false,
@@ -275,23 +252,21 @@ class SahhaService {
 
     try {
       if (kDebugMode) {
-        debugPrint('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
-        debugPrint('🚀 Starting Profile Activation Flow');
-        debugPrint('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+        debugPrint('????????????????????????????????');
+        debugPrint('?? Starting Profile Activation Flow');
+        debugPrint('????????????????????????????????');
       }
 
-      // Step 1: Check authentication
-      final isAuth = await isAuthenticated();
+final isAuth = await isAuthenticated();
       if (!isAuth) {
-        if (kDebugMode) debugPrint('❌ Profile not authenticated');
+        if (kDebugMode) debugPrint('? Profile not authenticated');
         result['error'] = 'Profile not authenticated';
         return result;
       }
       result['authenticated'] = true;
-      if (kDebugMode) debugPrint('✅ Step 1/4: Authenticated');
+      if (kDebugMode) debugPrint('? Step 1/4: Authenticated');
 
-      // Step 2: Enable sensors
-      try {
+try {
         final sensorStatus = await SahhaSensorsService.enableSensors([
           SahhaSensor.sleep,
           SahhaSensor.steps,
@@ -299,24 +274,22 @@ class SahhaService {
           SahhaSensor.exercise,
         ]);
         result['sensorsEnabled'] = true;
-        if (kDebugMode) debugPrint('✅ Step 2/4: Sensors enabled - $sensorStatus');
+        if (kDebugMode) debugPrint('? Step 2/4: Sensors enabled - $sensorStatus');
       } catch (e) {
-        if (kDebugMode) debugPrint('⚠️ Step 2/4: Sensor enable warning - $e (continuing...)');
+        if (kDebugMode) debugPrint('?? Step 2/4: Sensor enable warning - $e (continuing...)');
         result['sensorsEnabled'] = false;
       }
 
-      // Step 2.5: Post demographic data (required for profile activation)
-      if (kDebugMode) debugPrint('📊 Posting demographic data...');
+if (kDebugMode) debugPrint('?? Posting demographic data...');
       try {
-        // Import demographic service dynamically
+        
         final demographic = {
           'age': 25,
           'gender': 'male',
           'country': 'US',
         };
-        
-        // Use HTTP to post demographic if SDK not available
-        final profileId = _getProfileId();
+
+final profileId = _getProfileId();
         final uri = Uri.parse('https://sandbox-api.sahha.ai/api/v1/profile/demographic/$profileId');
         final res = await http.post(
           uri,
@@ -328,28 +301,26 @@ class SahhaService {
         ).timeout(const Duration(seconds: 15));
         
         if (res.statusCode == 200 || res.statusCode == 201) {
-          if (kDebugMode) debugPrint('✅ Demographic data posted');
+          if (kDebugMode) debugPrint('? Demographic data posted');
         } else {
-          if (kDebugMode) debugPrint('⚠️ Demographic post: ${res.statusCode}');
+          if (kDebugMode) debugPrint('?? Demographic post: ${res.statusCode}');
         }
       } catch (e) {
-        if (kDebugMode) debugPrint('⚠️ Demographic post failed: $e');
+        if (kDebugMode) debugPrint('?? Demographic post failed: $e');
       }
 
-      // Step 3: Trigger analyze to activate profile
-      final analyzed = await triggerAnalyze();
+final analyzed = await triggerAnalyze();
       result['analyzed'] = analyzed;
       if (kDebugMode) {
         if (analyzed) {
-          debugPrint('✅ Step 3/4: Analysis triggered');
+          debugPrint('? Step 3/4: Analysis triggered');
         } else {
-          debugPrint('⚠️ Step 3/4: Analysis may have failed (check logs above)');
+          debugPrint('?? Step 3/4: Analysis may have failed (check logs above)');
         }
       }
 
-      // Step 4: Wait a moment then fetch initial data
-      if (analyzed) {
-        if (kDebugMode) debugPrint('⏳ Waiting 3 seconds for data processing...');
+if (analyzed) {
+        if (kDebugMode) debugPrint('? Waiting 3 seconds for data processing...');
         await Future.delayed(const Duration(seconds: 3));
 
         try {
@@ -368,40 +339,40 @@ class SahhaService {
           result['dataFetched'] = true;
           result['dataCounts'] = counts;
           if (kDebugMode) {
-            debugPrint('✅ Step 4/4: Data fetched - $counts');
+            debugPrint('? Step 4/4: Data fetched - $counts');
           }
         } catch (e) {
-          if (kDebugMode) debugPrint('⚠️ Step 4/4: Data fetch warning - $e');
+          if (kDebugMode) debugPrint('?? Step 4/4: Data fetch warning - $e');
           result['dataFetched'] = false;
         }
       }
 
       if (kDebugMode) {
-        debugPrint('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
-        debugPrint('✅ Profile Activation Flow Complete!');
+        debugPrint('????????????????????????????????');
+        debugPrint('? Profile Activation Flow Complete!');
         debugPrint('');
-        debugPrint('📌 IMPORTANT: Profile Activation Timeline');
-        debugPrint('   • Demographic data posted ✓');
-        debugPrint('   • Sensors configured ✓');
-        debugPrint('   • Analysis triggered ✓');
+        debugPrint('?? IMPORTANT: Profile Activation Timeline');
+        debugPrint('   • Demographic data posted ?');
+        debugPrint('   • Sensors configured ?');
+        debugPrint('   • Analysis triggered ?');
         debugPrint('');
-        debugPrint('⏳ Profile Status Update:');
+        debugPrint('? Profile Status Update:');
         debugPrint('   • Sahha needs to collect sensor data (24-48 hours)');
         debugPrint('   • Profile will auto-activate once data is processed');
         debugPrint('   • Check Sahha Dashboard periodically');
         debugPrint('');
-        debugPrint('🔔 To Speed Up Activation:');
+        debugPrint('?? To Speed Up Activation:');
         debugPrint('   1. Grant all sensor permissions');
         debugPrint('   2. Keep app running in background');
         debugPrint('   3. Walk, sleep, exercise (generate real data)');
         debugPrint('   4. Call analyze() again after 24 hours');
-        debugPrint('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+        debugPrint('????????????????????????????????');
       }
 
       return result;
     } catch (e, st) {
       if (kDebugMode) {
-        debugPrint('❌ Activation flow error: $e');
+        debugPrint('? Activation flow error: $e');
         debugPrintStack(stackTrace: st);
       }
       result['error'] = e.toString();
@@ -409,25 +380,22 @@ class SahhaService {
     }
   }
 
-  /// Manual activation retry - call this after user has used the app for 24+ hours
-  /// This attempts to activate the profile by posting demographic data and triggering analysis
-  static Future<bool> retryActivation() async {
+static Future<bool> retryActivation() async {
     if (kDebugMode) {
-      debugPrint('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
-      debugPrint('🔄 Manual Activation Retry');
-      debugPrint('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+      debugPrint('????????????????????????????????');
+      debugPrint('?? Manual Activation Retry');
+      debugPrint('????????????????????????????????');
     }
 
     try {
-      // 1. Check if authenticated
+      
       final isAuth = await isAuthenticated();
       if (!isAuth) {
-        if (kDebugMode) debugPrint('❌ Not authenticated - please sign in first');
+        if (kDebugMode) debugPrint('? Not authenticated - please sign in first');
         return false;
       }
 
-      // 2. Post demographic data again
-      try {
+try {
         final profileId = _getProfileId();
         final uri = Uri.parse('https://sandbox-api.sahha.ai/api/v1/profile/demographic/$profileId');
         final res = await http.post(
@@ -443,40 +411,36 @@ class SahhaService {
           }),
         ).timeout(const Duration(seconds: 15));
         
-        if (kDebugMode) debugPrint('📊 Demographic: ${res.statusCode}');
+        if (kDebugMode) debugPrint('?? Demographic: ${res.statusCode}');
       } catch (e) {
-        if (kDebugMode) debugPrint('⚠️ Demographic failed: $e');
+        if (kDebugMode) debugPrint('?? Demographic failed: $e');
       }
 
-      // 3. Trigger analysis
-      final analyzed = await triggerAnalyze();
+final analyzed = await triggerAnalyze();
       
       if (analyzed) {
         if (kDebugMode) {
-          debugPrint('✅ Activation retry complete');
-          debugPrint('⏳ Check Sahha Dashboard in 5-10 minutes');
-          debugPrint('💡 If still inactive, ensure:');
+          debugPrint('? Activation retry complete');
+          debugPrint('? Check Sahha Dashboard in 5-10 minutes');
+          debugPrint('?? If still inactive, ensure:');
           debugPrint('   - All sensor permissions granted');
           debugPrint('   - App has been running 24+ hours');
           debugPrint('   - Phone has collected sensor data (steps, sleep, etc.)');
         }
         return true;
       } else {
-        if (kDebugMode) debugPrint('❌ Analysis trigger failed');
+        if (kDebugMode) debugPrint('? Analysis trigger failed');
         return false;
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('❌ Retry activation error: $e');
+      if (kDebugMode) debugPrint('? Retry activation error: $e');
       return false;
     }
   }
 
-  // -------- HTTP helpers + persistence into Supabase --------
-  static const String _base = 'https://sandbox-api.sahha.ai/api/v1/profile';
+static const String _base = 'https://sandbox-api.sahha.ai/api/v1/profile';
 
-  // NOTE: keep this token here for sandbox use only (sandbox account token).
-  // Use the centralized token in `backend_config.dart` to make updates easy.
-  static String authorizationHeader = (sahhaAccountToken.isNotEmpty
+static String authorizationHeader = (sahhaAccountToken.isNotEmpty
       ? 'account $sahhaAccountToken'
       : 'account ');
 
@@ -486,25 +450,24 @@ class SahhaService {
       StreamController<void>.broadcast();
   static Stream<void> get onDataSaved => _onDataSavedController.stream;
 
-  /// Get profile ID: uses override, then sahhaProfileId, then current user's ID
-  static String _getProfileId([String? override]) {
+static String _getProfileId([String? override]) {
     if (override != null) return override;
     if (sahhaProfileId != null) return sahhaProfileId!;
-    // Fallback to current user's Supabase ID
+    
     try {
       return _getAuthUserId();
     } catch (e) {
       throw Exception('Cannot determine profile ID: no override, sahhaProfileId not set, and user not authenticated');
     }
   }
-  // ── Token auto-refresh ──────────────────────────────────────────────────
+  
   static bool _isRefreshing = false;
 
   static Future<bool> refreshAccountToken() async {
     if (_isRefreshing) return false;
     _isRefreshing = true;
     try {
-      if (kDebugMode) debugPrint('🔄 Refreshing Sahha account token...');
+      if (kDebugMode) debugPrint('?? Refreshing Sahha account token...');
       final res = await http
           .post(
             Uri.parse(
@@ -523,17 +486,17 @@ class SahhaService {
         final newToken = body['accountToken']?.toString();
         if (newToken != null && newToken.isNotEmpty) {
           authorizationHeader = 'account $newToken';
-          if (kDebugMode) debugPrint('✅ Account token refreshed');
+          if (kDebugMode) debugPrint('? Account token refreshed');
           return true;
         }
       }
       if (kDebugMode) {
-        debugPrint('❌ Token refresh failed: status=${res.statusCode} body=${res.body}');
+        debugPrint('? Token refresh failed: status=${res.statusCode} body=${res.body}');
       }
       return false;
     } on TimeoutException {
       if (kDebugMode) {
-        debugPrint('⚠️ Token refresh timeout (10s) - continuing with existing token');
+        debugPrint('?? Token refresh timeout (10s) - continuing with existing token');
       }
       return false;
     } catch (e) {
@@ -544,10 +507,7 @@ class SahhaService {
     }
   }
 
-  // ────────────────────────────────────────────────────────────────────────
-  /// Create a Sahha profile (server-side account token) for a given externalId.
-  /// Returns a map with keys `profileToken` and `refreshToken` on success.
-  static Future<Map<String, dynamic>> registerProfile({
+static Future<Map<String, dynamic>> registerProfile({
     required String externalId,
   }) async {
     final uri = Uri.parse(
@@ -575,7 +535,7 @@ class SahhaService {
             'Sahha register returned 401 — attempting SDK authenticate fallback using appId/appSecret',
           );
         }
-        // Try SDK authenticate fallback (appId/appSecret) if available (useful for project-specific flows)
+        
         try {
           final ok = await authenticate(
             appId: sahhaAppId,
@@ -592,7 +552,7 @@ class SahhaService {
         }
 
         final hint =
-            'Sahha register failed: 401 Unauthorized. Either run the server-side registration endpoint at $sahhaBackendBase/sahha/register or configure a valid Sahha sandbox account token in SahhaService.authorizationHeader (only for testing). Do NOT embed production account tokens in client builds.';
+            'Sahha register failed: 401 Unauthorized. Either run the server-side registration endpoint at $sahhaBackendBase/sahha/register or configure a valid Sahha sandbox account token in SahhaDataService.authorizationHeader (only for testing). Do NOT embed production account tokens in client builds.';
         if (kDebugMode) debugPrint(hint);
         throw Exception(hint);
       }
@@ -609,8 +569,7 @@ class SahhaService {
         throw Exception('Sahha register returned no profileToken');
       }
 
-      // keep local reference to external id
-      sahhaProfileId = externalId;
+sahhaProfileId = externalId;
 
       return {'profileToken': profileToken, 'refreshToken': refreshToken};
     } catch (e) {
@@ -645,8 +604,7 @@ class SahhaService {
     return parts.isNotEmpty ? '?${parts.join('&')}' : '';
   }
 
-  /// Perform GET request, save raw response to `sahha_responses`, and return parsed JSON or {'raw': body}.
-  static Future<dynamic> _getJson(
+static Future<dynamic> _getJson(
     String userId,
     String path,
     Map<String, dynamic>? query,
@@ -654,7 +612,7 @@ class SahhaService {
     final qs = _buildQueryString(query);
     final uri = Uri.parse('$_base/$path$qs');
 
-    if (kDebugMode) debugPrint('Sahha GET → $uri');
+    if (kDebugMode) debugPrint('Sahha GET ? $uri');
 
     http.Response res;
     try {
@@ -676,15 +634,14 @@ class SahhaService {
     }
 
     if (kDebugMode) {
-      debugPrint('Sahha ${res.statusCode} ← $path');
+      debugPrint('Sahha ${res.statusCode} ? $path');
       final preview = res.body.length > 500
           ? res.body.substring(0, 500)
           : res.body;
       debugPrint('Body preview: $preview');
     }
 
-    // Save raw response (best-effort)
-    try {
+try {
       dynamic parsedForStorage;
       try {
         parsedForStorage = json.decode(res.body);
@@ -700,7 +657,7 @@ class SahhaService {
       });
       if (kDebugMode) {
         debugPrint(
-          '  raw response saved to sahha_responses ✓ (len=${res.body.length})',
+          '  raw response saved to sahha_responses ? (len=${res.body.length})',
         );
       }
     } catch (e) {
@@ -718,9 +675,9 @@ class SahhaService {
       final decoded = json.decode(res.body);
       if (kDebugMode) {
         if (decoded is List) {
-          debugPrint('  → ${decoded.length} items');
+          debugPrint('  ? ${decoded.length} items');
         } else if (decoded is Map)
-          debugPrint('  → keys: ${decoded.keys.toList()}');
+          debugPrint('  ? keys: ${decoded.keys.toList()}');
       }
       return decoded;
     } catch (_) {
@@ -728,8 +685,7 @@ class SahhaService {
     }
   }
 
-  /// Check minimal Sahha tables exist.
-  static Future<List<String>> checkSahhaTablesExist() async {
+static Future<List<String>> checkSahhaTablesExist() async {
     const requiredTables = <String>[
       'sahha_responses',
       'sahha_score',
@@ -758,8 +714,7 @@ class SahhaService {
     }
   }
 
-  /// Calls a set of endpoints and logs the fetch. Returns counts of inserted items.
-  static Future<Map<String, int>> fetchAndSaveAll({
+static Future<Map<String, int>> fetchAndSaveAll({
     String? profileId,
     required String startDate,
     required String endDate,
@@ -777,19 +732,18 @@ class SahhaService {
     int archetypeCount = 0;
 
     if (kDebugMode) {
-      debugPrint('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+      debugPrint('????????????????????????????????');
       debugPrint('fetchAndSaveAll START');
       debugPrint('  sahhaId : $sahhaId');
       debugPrint('  userId  : $userId');
-      debugPrint('  range   : $startDate → $endDate');
-      debugPrint('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+      debugPrint('  range   : $startDate ? $endDate');
+      debugPrint('????????????????????????????????');
     }
 
     try {
       await _ensureSahhaTablesExist();
 
-      // Score
-      try {
+try {
         final params = {
           'startDateTime': startDate,
           'endDateTime': endDate,
@@ -803,13 +757,12 @@ class SahhaService {
         };
         final body = await _getJson(userId, 'score/$sahhaId', params);
         scoreCount = await _insertScore(userId, body, startDate, endDate);
-        if (kDebugMode) debugPrint('✓ Score done');
+        if (kDebugMode) debugPrint('? Score done');
       } catch (e) {
-        if (kDebugMode) debugPrint('✗ Score: $e');
+        if (kDebugMode) debugPrint('? Score: $e');
       }
 
-      // Biomarkers
-      try {
+try {
         final params = {
           'startDateTime': startDate,
           'endDateTime': endDate,
@@ -817,13 +770,12 @@ class SahhaService {
         };
         final body = await _getJson(userId, 'biomarker/$sahhaId', params);
         biomarkerCount = await _insertBiomarkers(userId, body);
-        if (kDebugMode) debugPrint('✓ Biomarkers done');
+        if (kDebugMode) debugPrint('? Biomarkers done');
       } catch (e) {
-        if (kDebugMode) debugPrint('✗ Biomarkers: $e');
+        if (kDebugMode) debugPrint('? Biomarkers: $e');
       }
 
-      // Insight trend
-      try {
+try {
         final params = {
           'startDateTime': startDate,
           'endDateTime': endDate,
@@ -839,13 +791,12 @@ class SahhaService {
           'score',
           'activity',
         );
-        if (kDebugMode) debugPrint('✓ Insight trend done');
+        if (kDebugMode) debugPrint('? Insight trend done');
       } catch (e) {
-        if (kDebugMode) debugPrint('✗ Trend: $e');
+        if (kDebugMode) debugPrint('? Trend: $e');
       }
 
-      // Insight comparison
-      try {
+try {
         final params = {
           'startDateTime': startDate,
           'endDateTime': endDate,
@@ -865,13 +816,12 @@ class SahhaService {
           'score',
           'activity',
         );
-        if (kDebugMode) debugPrint('✓ Insight comparison done');
+        if (kDebugMode) debugPrint('? Insight comparison done');
       } catch (e) {
-        if (kDebugMode) debugPrint('✗ Comparison: $e');
+        if (kDebugMode) debugPrint('? Comparison: $e');
       }
 
-      // Archetypes
-      try {
+try {
         final params = {
           'startDateTime': startDate,
           'endDateTime': endDate,
@@ -880,13 +830,13 @@ class SahhaService {
         };
         final body = await _getJson(userId, 'archetypes/$sahhaId', params);
         archetypeCount = await _insertArchetypes(userId, body);
-        if (kDebugMode) debugPrint('✓ Archetypes done');
+        if (kDebugMode) debugPrint('? Archetypes done');
       } catch (e) {
-        if (kDebugMode) debugPrint('✗ Archetypes: $e');
+        if (kDebugMode) debugPrint('? Archetypes: $e');
       }
 
       _onDataSavedController.add(null);
-      if (kDebugMode) debugPrint('fetchAndSaveAll COMPLETE ✓');
+      if (kDebugMode) debugPrint('fetchAndSaveAll COMPLETE ?');
     } catch (e) {
       status = AppStrings.failed.tr();
       details = e.toString();
@@ -914,8 +864,7 @@ class SahhaService {
     };
   }
 
-  // ---------------- Structured inserts ----------------
-  static Future<int> _insertScore(
+static Future<int> _insertScore(
     String userId,
     dynamic body,
     String startDate,
@@ -1110,8 +1059,7 @@ class SahhaService {
     }
   }
 
-  // ---------------- Debug helpers ----------------
-  static Future<void> testApiConnection() async {
+static Future<void> testApiConnection() async {
     try {
       final uri = Uri.parse(
         '$_base/score/${_getProfileId()}?startDateTime=2026-02-14&endDateTime=2026-02-20&types=activity&types=sleep&types=wellbeing',
@@ -1182,34 +1130,4 @@ class SahhaService {
     }
   }
 
-  // ────────────────────────────────────────────────────────────────────────
-  /// SAHHA DATA COLLECTION SYSTEM - HOW IT ACTUALLY WORKS
-  /// 
-  /// Three Ways to Get Data:
-  /// 
-  /// 1. SDK ANALYZE (Trigger Data Processing) ✓ ESSENTIAL FOR ACTIVATION
-  ///    - Call triggerAnalyze() or SahhaFlutter.analyze()
-  ///    - Processes collected sensor data and sends to Sahha backend
-  ///    - Activates profile (changes from "Inactive" to "Active")
-  ///    - Makes data appear in Sahha dashboard
-  ///    - Should be called after enabling sensors for new profiles
-  /// 
-  /// 2. DIRECT FETCH (Immediate, Synchronous)
-  ///    - Call fetchAndSaveAll() which uses SDK methods: getScores(), 
-  ///      getBiomarkers(), etc.
-  ///    - Data arrives immediately from Sahha API
-  ///    - Works only if profile has been analyzed first
-  /// 
-  /// 3. PASSIVE WEBHOOKS (Background, Asynchronous)
-  ///    - Configure webhook URL in Sahha Dashboard
-  ///    - Sahha backend automatically sends webhooks when new data is ready
-  ///    - Your endpoint receives and queues the data
-  ///    - Triggered by analyze() calls
-  /// 
-  /// RECOMMENDED FLOW FOR NEW PROFILES:
-  /// 1. Create profile (registerProfile)
-  /// 2. Enable sensors (enableSensors)
-  /// 3. Trigger analysis (triggerAnalyze) ← ESSENTIAL to activate profile
-  /// 4. Wait for webhooks or fetch data directly
-  // ────────────────────────────────────────────────────────────────────────
 }

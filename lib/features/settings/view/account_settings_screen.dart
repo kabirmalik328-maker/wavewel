@@ -46,8 +46,7 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
 
   final TextEditingController _nameController = TextEditingController();
 
-  // For IntlPhoneField, controller contains local number, we keep dial+iso separately
-  final TextEditingController _phoneController = TextEditingController();
+final TextEditingController _phoneController = TextEditingController();
   String _dialCode = '+92';
   String _isoCode = 'PK';
 
@@ -64,12 +63,11 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
   bool _isSavingPreferences = false;
   bool _isChangingPassword = false;
 
-  // limits (aap apni requirement k mutabiq change kar sakte hain)
-  static const int _minAge = 1;
+static const int _minAge = 1;
   static const int _maxAge = 125;
 
-  static const double _minWeightKg = 20; // realistic minimum
-  static const double _maxWeightKg = 300; // realistic maximum
+  static const double _minWeightKg = 20; 
+  static const double _maxWeightKg = 300; 
 
   String _normalizeDialCode(String code) {
     final digitsOnly = code.replaceAll(RegExp(r'[^0-9]'), '');
@@ -292,8 +290,7 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
     );
   }
 
-  /// Phone input with country picker + code (user can enter any country number)
-  Widget _buildInternationalPhoneField({
+Widget _buildInternationalPhoneField({
     required String label,
     required TextEditingController controller,
   }) {
@@ -506,7 +503,7 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // PERSONAL INFO
+                  
                   SectionTitle(title: AppStrings.personalInformation.tr()),
                   SizedBox(height: 12.h),
                   Form(
@@ -530,8 +527,7 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
                           ),
                           SizedBox(height: 14.h),
 
-                          // Phone (country picker)
-                          _buildInternationalPhoneField(
+_buildInternationalPhoneField(
                             label: AppStrings.phone.tr(),
                             controller: _phoneController,
                           ),
@@ -566,15 +562,13 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
                                       final newName = _nameController.text
                                           .trim();
 
-                                      // store complete phone including dial code
-                                      final newPhone = _buildFullPhoneNumber();
+final newPhone = _buildFullPhoneNumber();
 
                                       final effectiveName = newName.isEmpty
                                           ? settingsProvider.userName
                                           : newName;
 
-                                      // if user didn't change phone, keep provider value
-                                      final effectivePhone = newPhone.isEmpty
+final effectivePhone = newPhone.isEmpty
                                           ? settingsProvider.userPhone
                                           : newPhone;
 
@@ -632,8 +626,7 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
 
                   SizedBox(height: 18.h),
 
-                  // PROFILE PREFERENCES
-                  SectionTitle(title: AppStrings.profilePreferences.tr()),
+SectionTitle(title: AppStrings.profilePreferences.tr()),
                   SizedBox(height: 12.h),
                   Form(
                     key: _preferencesFormKey,
@@ -663,7 +656,7 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
                             ],
                             validator: (value) {
                               final v = (value ?? '').trim();
-                              if (v.isEmpty) return null; // optional
+                              if (v.isEmpty) return null; 
                               final age = int.tryParse(v);
                               if (age == null) {
                                 return AppStrings.pleaseEnterValidAge.tr();
@@ -709,7 +702,7 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
                             ],
                             validator: (value) {
                               final v = (value ?? '').trim();
-                              if (v.isEmpty) return null; // optional
+                              if (v.isEmpty) return null; 
                               final w = double.tryParse(v);
                               if (w == null) {
                                 return AppStrings.pleaseEnterValidWeight.tr();
@@ -800,8 +793,7 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
 
                   SizedBox(height: 18.h),
 
-                  // CHANGE PASSWORD
-                  SectionTitle(title: AppStrings.changePassword.tr()),
+SectionTitle(title: AppStrings.changePassword.tr()),
                   SizedBox(height: 12.h),
                   Form(
                     key: _passwordFormKey,
@@ -940,8 +932,7 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
 
                   SizedBox(height: 18.h),
 
-                  // SECURITY & PREFERENCES
-                  SectionTitle(title: AppStrings.securityAndPreferences.tr()),
+SectionTitle(title: AppStrings.securityAndPreferences.tr()),
                   SizedBox(height: 12.h),
                   SettingsCard(
                     padding: EdgeInsets.zero,
@@ -1022,8 +1013,7 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
 
                   SizedBox(height: 18.h),
 
-                  // DANGER ZONE
-                  SectionTitle(title: AppStrings.dangerZone.tr()),
+SectionTitle(title: AppStrings.dangerZone.tr()),
                   SizedBox(height: 12.h),
                   DangerZoneTile(
                     title: AppStrings.deleteAccount.tr(),
@@ -1033,7 +1023,7 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
                         barrierDismissible: true,
                         builder: (ctx) => DeleteConfirmDialog(
                           onDelete: () async {
-                            // Dialog pops itself after this callback returns.
+                            
                             final ok = await settingsProvider.deleteAccount();
                             if (ok) {
                               try {

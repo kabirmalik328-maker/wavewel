@@ -28,8 +28,7 @@ class LoadingScreen extends StatelessWidget {
           final user = SupabaseService.auth.currentUser;
           final isOAuthFlow = AuthProvider.oauthInProgress;
 
-          // OAuth/email verification should not be interrupted by timer redirects.
-          if (isOAuthFlow || user != null) {
+if (isOAuthFlow || user != null) {
             WidgetsBinding.instance.addPostFrameCallback((_) {
               if (!context.mounted) {
                 return;
@@ -57,8 +56,7 @@ class LoadingScreen extends StatelessWidget {
                         children: [
                           const LogoWithGlowWidget(),
 
-                          
-                          Text(
+Text(
                             AppStrings.afia.tr(),
                             style: AppTextStyles.loadingTitle,
                           ),
@@ -108,8 +106,7 @@ class LoadingScreen extends StatelessWidget {
   final user = SupabaseService.auth.currentUser;
   final isOAuthFlow = AuthProvider.oauthInProgress;
 
-  // Keep waiting while OAuth is still in progress and no session has arrived yet.
-  if (isOAuthFlow && user == null) {
+if (isOAuthFlow && user == null) {
     return;
   }
   
@@ -124,15 +121,13 @@ class LoadingScreen extends StatelessWidget {
 
   final isFirstTime = prefs.getBool('first_time_user') ?? true;
 
-  
-  if (isFirstTime) {
+if (isFirstTime) {
     if (!context.mounted) return;
     context.go(AppRoutes.onboarding);
     return;
   }
 
-  
-  if (SupabaseService.auth.currentUser == null) {
+if (SupabaseService.auth.currentUser == null) {
     if (!context.mounted) return;
     context.go(AppRoutes.signin);
     return;
@@ -160,12 +155,11 @@ Future<void> _maybeRequestNotificationPermission(SharedPreferences prefs) async 
   try {
     await LocalNotificationService.requestNotificationPermission();
   } catch (_) {
-    // Best-effort prompt only.
+    
   } finally {
     await prefs.setBool(promptKey, true);
   }
 }
-
 
 }
 

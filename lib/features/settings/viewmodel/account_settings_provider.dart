@@ -109,7 +109,7 @@ class AccountSettingsProvider with ChangeNotifier {
   }
 
   Future<Map<String, dynamic>?> _saveProfileAndFetch({required Map<String, dynamic> row}) async {
-    // Try schema with phone_number first (new schema), then fallback to phone (legacy schema).
+    
     final withPhoneNumber = Map<String, dynamic>.from(row);
     if (withPhoneNumber.containsKey('phone')) {
       withPhoneNumber['phone_number'] = withPhoneNumber.remove('phone');
@@ -135,8 +135,7 @@ class AccountSettingsProvider with ChangeNotifier {
     _selectedLanguage = _languageLabelFromCode(_pickString(profile, const ['language_preference']));
   }
 
-  
-  Future<void> loadProfile() async {
+Future<void> loadProfile() async {
     if (_loaded) return;
     _loading = true;
     notifyListeners();
@@ -160,8 +159,7 @@ class AccountSettingsProvider with ChangeNotifier {
     }
   }
 
-  
-  Future<bool> savePersonalInfo({required String name, required String phone}) async {
+Future<bool> savePersonalInfo({required String name, required String phone}) async {
     final user = SupabaseService.currentUser;
     if (user == null) return false;
     _loading = true;
@@ -177,9 +175,7 @@ class AccountSettingsProvider with ChangeNotifier {
       final saved = await _saveProfileAndFetch(row: row);
       if (saved == null) return false;
 
-      // Keep auth metadata aligned with profile values so server-side sync/trigger
-      // does not revert name/phone on next session restore.
-      try {
+try {
         await SupabaseService.auth.updateUser(
           UserAttributes(
             data: {
@@ -192,8 +188,7 @@ class AccountSettingsProvider with ChangeNotifier {
         if (kDebugMode) debugPrint('Failed to sync auth metadata for profile: $e');
       }
 
-      // Prefer freshly requested values to avoid stale payload snapshots.
-      _userName = name;
+_userName = name;
       _userPhone = phone;
       _applyProfileToState(saved);
       _loaded = true;
@@ -207,9 +202,8 @@ class AccountSettingsProvider with ChangeNotifier {
       notifyListeners();
     }
   }
-  
-  
-  Future<bool> saveEmail(String email) async {
+
+Future<bool> saveEmail(String email) async {
     final user = SupabaseService.currentUser;
     if (user == null) return false;
     _loading = true;
@@ -230,8 +224,7 @@ class AccountSettingsProvider with ChangeNotifier {
     }
   }
 
-  
-  Future<bool> savePreferences({String? age, String? weight}) async {
+Future<bool> savePreferences({String? age, String? weight}) async {
     final user = SupabaseService.currentUser;
     if (user == null) return false;
     _loading = true;
@@ -262,8 +255,7 @@ class AccountSettingsProvider with ChangeNotifier {
     }
   }
 
-  
-  Future<bool> updatePassword(String newPassword) async {
+Future<bool> updatePassword(String newPassword) async {
     try {
       _loading = true;
       notifyListeners();
@@ -279,9 +271,7 @@ class AccountSettingsProvider with ChangeNotifier {
     }
   }
 
-  
-  /// FIXED: Changed password verification approach
-  Future<bool> changePassword({required String oldPassword, required String newPassword}) async {
+Future<bool> changePassword({required String oldPassword, required String newPassword}) async {
     final oldPass = oldPassword.trim();
     final newPass = newPassword.trim();
     if (oldPass.isEmpty || newPass.isEmpty) return false;
@@ -315,7 +305,7 @@ class AccountSettingsProvider with ChangeNotifier {
           );
           if (authResponse.user != null) break;
         } catch (_) {
-          // Try next email candidate.
+          
         }
       }
 
@@ -324,8 +314,7 @@ class AccountSettingsProvider with ChangeNotifier {
         return false;
       }
 
-      // Old password verified, now update with new password using main session
-      await SupabaseService.auth.updateUser(UserAttributes(password: newPass));
+await SupabaseService.auth.updateUser(UserAttributes(password: newPass));
       
       if (kDebugMode) debugPrint('Password changed successfully');
       return true;
@@ -338,8 +327,7 @@ class AccountSettingsProvider with ChangeNotifier {
     }
   }
 
-  
-  Future<bool> deleteAccount() async {
+Future<bool> deleteAccount() async {
     try {
       _loading = true;
       notifyListeners();
@@ -349,16 +337,14 @@ class AccountSettingsProvider with ChangeNotifier {
         return false;
       }
 
-      // Ensure a fresh valid JWT — use the returned session token directly
-      // (currentSession may still hold the old token until the stream listener fires).
-      String? accessToken;
+String? accessToken;
       try {
         final refreshed = await SupabaseService.auth.refreshSession();
         accessToken = refreshed.session?.accessToken;
       } catch (e) {
         if (kDebugMode) debugPrint('deleteAccount refreshSession failed: $e');
       }
-      // If refresh failed, fall back to whatever is cached.
+      
       accessToken ??= SupabaseService.auth.currentSession?.accessToken;
 
       if (accessToken == null || accessToken.isEmpty) {
@@ -366,8 +352,7 @@ class AccountSettingsProvider with ChangeNotifier {
         return false;
       }
 
-      // Try SDK invoke first — pass token explicitly so the SDK doesn't use a stale cached session.
-      try {
+try {
         final response = await SupabaseService.client.functions.invoke(
           'delete-account',
           body: {'user_id': user.id},
@@ -391,8 +376,7 @@ class AccountSettingsProvider with ChangeNotifier {
         if (kDebugMode) debugPrint('deleteAccount invoke exception: $invokeErr');
       }
 
-      // Fallback: direct function HTTP call with bearer token only.
-      final fnUrl = Uri.parse('${AppConfig.supabaseUrl}/functions/v1/delete-account');
+final fnUrl = Uri.parse('${AppConfig.supabaseUrl}/functions/v1/delete-account');
       final httpResp = await http.post(
         fnUrl,
         headers: {
@@ -410,8 +394,7 @@ class AccountSettingsProvider with ChangeNotifier {
         return false;
       }
 
-      // Try local signout cleanup; account is already removed server-side.
-      try {
+try {
         await SupabaseService.signOut();
       } catch (_) {}
 

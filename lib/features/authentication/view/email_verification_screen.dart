@@ -36,7 +36,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
   @override
   void initState() {
     super.initState();
-    // Listen for auth state changes — fires when deep link establishes session
+    
     _authSub = SupabaseService.auth.onAuthStateChange.listen((data) {
       final user = data.session?.user;
       if (user != null && user.emailConfirmedAt != null && mounted) {
@@ -59,7 +59,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
         final start = now.subtract(const Duration(days: 7));
         String fmt(DateTime d) =>
             '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
-        await SahhaService.fetchAndSaveAll(
+        await SahhaDataService.fetchAndSaveAll(
           startDate: fmt(start),
           endDate: fmt(now),
         );
@@ -235,12 +235,9 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
     }
   }
 
-  
-  
-  
-  Future<void> _checkVerification({bool forceSnackIfNotVerified = false}) async {
+Future<void> _checkVerification({bool forceSnackIfNotVerified = false}) async {
     try {
-      // Check current user directly — do NOT call refreshSession() (throws when no session exists)
+      
       var current = SupabaseService.auth.currentUser;
 
       if (current == null || current.emailConfirmedAt == null) {

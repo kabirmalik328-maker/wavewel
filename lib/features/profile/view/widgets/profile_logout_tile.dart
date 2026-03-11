@@ -23,10 +23,8 @@ class ProfileLogoutTile extends StatelessWidget {
       title: title,
       subtitle: subtitle,
       onTap: onTap,
-      
 
-      
-      borderColor: AppColors.error.withOpacity(0.25),
+borderColor: AppColors.error.withOpacity(0.25),
       borderWidth: 1.5,
       titleColor: AppColors.error,
       chevronColor: AppColors.error.withOpacity(0.7),

@@ -7,7 +7,6 @@ import 'package:afiawellness/core/utils/app_text_styles.dart';
 import 'package:afiawellness/features/sensors/viewmodel/webhook_provider.dart';
 import 'package:afiawellness/core/services/supabase_service.dart';
 
-/// Screen to view Sahha webhook events
 class WebhooksScreen extends StatefulWidget {
   const WebhooksScreen({super.key});
 

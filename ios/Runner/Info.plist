@@ -60,5 +60,9 @@
 			</array>
 		</dict>
 	</array>
+	<key>NSHealthShareUsageDescription</key>
+	<string>Afia Wellness needs to securely read your health data to track steps, active energy, heart rate, and sleep directly from your paired Apple Watch or devices connected to Apple Health.</string>
+	<key>NSHealthUpdateUsageDescription</key>
+	<string>Afia Wellness optionally needs permission to save health metric records into Apple Health if required.</string>
 </dict>
 </plist>

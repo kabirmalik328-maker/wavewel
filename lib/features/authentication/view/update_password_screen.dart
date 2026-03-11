@@ -61,19 +61,16 @@ class _UpdatePasswordScreenState extends State<UpdatePasswordScreen> {
         AppStrings.passwordUpdated.tr(),
         bgColor: AppColors.primaryGreen,
       );
-      
-      
-      await Future.delayed(const Duration(seconds: 1));
-      
-      if (!context.mounted) return;
-      
-      
-      await SupabaseService.signOut();
+
+await Future.delayed(const Duration(seconds: 1));
       
       if (!context.mounted) return;
+
+await SupabaseService.signOut();
       
-      
-      context.go(AppRoutes.signin);
+      if (!context.mounted) return;
+
+context.go(AppRoutes.signin);
     } else {
       _showSnackBar(
         authProvider.errorMessage ?? AppStrings.failed.tr(),

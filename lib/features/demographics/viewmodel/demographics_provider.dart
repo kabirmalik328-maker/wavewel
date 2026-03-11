@@ -2,7 +2,6 @@ import 'package:flutter/foundation.dart';
 import 'package:afiawellness/features/demographics/model/demographic_model.dart';
 import 'package:afiawellness/features/demographics/services/sahha_demographic_service.dart';
 
-/// Provider for Demographics Screen
 class DemographicsProvider with ChangeNotifier {
   String _age = '';
   String _gender = '';
@@ -131,7 +130,7 @@ class DemographicsProvider with ChangeNotifier {
       return success == true;
     } catch (e) {
       if (kDebugMode) debugPrint('❌ Error saving demographic: $e');
-      rethrow; // Re-throw so UI can catch and display the error
+      rethrow; 
     } finally {
       _saving = false;
       notifyListeners();
@@ -165,7 +164,7 @@ class DemographicsProvider with ChangeNotifier {
       return true;
     } catch (e) {
       if (kDebugMode) debugPrint('❌ Error loading demographic: $e');
-      rethrow; // Re-throw so UI can catch the error
+      rethrow; 
     }
   }
 

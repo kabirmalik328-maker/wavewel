@@ -285,7 +285,7 @@ extension on _WellnessPastDaysSectionState {
   }
 
   List<_WellnessEntry> _buildEntries(HomeProvider provider) {
-    // show 4 items like screenshot
+    
     final values = provider.wellnessChartData.isEmpty
         ? <double>[91, 84, 87, 82]
         : provider.wellnessChartData.reversed.take(4).toList();
@@ -297,8 +297,7 @@ extension on _WellnessPastDaysSectionState {
       final label = _formatMonthDay(date);
       final score = values[index].round();
 
-      // dot colors like image (green/blue/orange mix)
-      final dotColor = index == 2
+final dotColor = index == 2
           ? const Color(0xFFF0A11F)
           : (index.isEven ? const Color(0xFF1EBE83) : const Color(0xFF3C7DFF));
 
@@ -314,8 +313,7 @@ extension on _WellnessPastDaysSectionState {
   String _buildMeta(HomeProvider provider, int index) {
     final metrics = provider.activityMetrics;
 
-    // fallback values close to screenshot
-    final stepsRaw = metrics.isNotEmpty ? metrics[0].value : '8.0k';
+final stepsRaw = metrics.isNotEmpty ? metrics[0].value : '8.0k';
     final sleepRaw = metrics.length > 1 ? metrics[1].value : '7h 20m';
     final hrRaw = metrics.length > 2 ? metrics[2].value : '72';
 
@@ -329,8 +327,7 @@ extension on _WellnessPastDaysSectionState {
   String _adjustCompact(String raw, {required double offset, String suffix = '', int decimals = 1}) {
     final normalized = raw.toLowerCase().replaceAll(',', '').trim();
 
-    // handle "7h 20m" keep as-is (because screenshot format)
-    if (normalized.contains('h')) return raw;
+if (normalized.contains('h')) return raw;
 
     final kilo = normalized.endsWith('k');
     final base = double.tryParse(normalized.replaceAll('k', ''));

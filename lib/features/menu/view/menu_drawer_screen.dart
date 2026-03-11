@@ -230,8 +230,7 @@ class MenuDrawer extends StatelessWidget {
     );
   }
 
-  
-  Future<void> _enableBiometricFromDrawer(BuildContext context) async {
+Future<void> _enableBiometricFromDrawer(BuildContext context) async {
     final bioProvider  = context.read<BiometricProvider>();
     final authProvider = context.read<AuthProvider>();
 
@@ -268,8 +267,7 @@ class MenuDrawer extends StatelessWidget {
         dialogOpen = true;
       }
 
-      
-      final localAuth = LocalAuthentication();
+final localAuth = LocalAuthentication();
       final canCheck  = await localAuth.canCheckBiometrics;
       final supported = await localAuth.isDeviceSupported();
 
@@ -281,8 +279,7 @@ class MenuDrawer extends StatelessWidget {
         return;
       }
 
-      
-      final ok = await localAuth.authenticate(
+final ok = await localAuth.authenticate(
         localizedReason: 'Authenticate to enable biometric login',
         options: const AuthenticationOptions(
           stickyAuth:    true,
@@ -306,8 +303,7 @@ class MenuDrawer extends StatelessWidget {
         return;
       }
 
-      
-      if (kDebugMode) debugPrint('Biometric auth OK – getting token from session…');
+if (kDebugMode) debugPrint('Biometric auth OK – getting token from session…');
 
       final token = await authProvider.getBiometricToken();
 
@@ -324,8 +320,7 @@ class MenuDrawer extends StatelessWidget {
 
       if (kDebugMode) debugPrint('✅ Got token, length: ${token.length}');
 
-      
-      final currentSession = SupabaseService.auth.currentSession;
+final currentSession = SupabaseService.auth.currentSession;
       final userEmail =
           authProvider.user?.email ?? currentSession?.user.email ?? '';
 
@@ -335,8 +330,7 @@ class MenuDrawer extends StatelessWidget {
         refreshToken: currentSession?.refreshToken ?? token,
       );
 
-      
-      await bioProvider.setEnabled(true);
+await bioProvider.setEnabled(true);
 
       if (kDebugMode) {
         await bioProvider.debugPrintStored();
@@ -346,8 +340,7 @@ class MenuDrawer extends StatelessWidget {
 
       if (!context.mounted) return;
 
-      
-      BiometricDialog.show(
+BiometricDialog.show(
         context,
         state: BiometricState.success,
         onUsePassword: () => Navigator.of(context).pop(),

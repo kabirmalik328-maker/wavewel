@@ -55,7 +55,7 @@ class DrawerUserSection extends StatelessWidget {
             offset: const Offset(0, 2),
           ),
           BoxShadow(
-            color: Color(0x40000000), // #000000 at 25% opacity
+            color: Color(0x40000000), 
             offset: const Offset(0, 12),
             blurRadius: 30,
             spreadRadius: -6,
@@ -109,7 +109,7 @@ class DrawerUserSection extends StatelessWidget {
                       style: AppTextStyles.drawerUserEmail,
                       overflow: TextOverflow.ellipsis,
                     ),
-                    // Profile ID display commented out as requested
+                    
                     if (afiaId != null) ...[
                       Row(
                         children: [
@@ -158,89 +158,8 @@ class DrawerUserSection extends StatelessWidget {
                         ],
                       ),
                     ],
-                    // if (sahhaId != null) ...[
-                    //   Row(
-                    //     children: [
-                    //       Expanded(
-                    //         child: Text(
-                    //           sahhaId!,
-                    //           style: AppTextStyles.bodySmall.copyWith(
-                    //             color: AppColors.textSecondary,
-                    //             fontSize: 12.sp,
-                    //           ),
-                    //           overflow: TextOverflow.ellipsis,
-                    //         ),
-                    //       ),
-                    //       IconButton(
-                    //         padding: EdgeInsets.zero,
-                    //         constraints: BoxConstraints.tight(
-                    //           Size(30.w, 30.h),
-                    //         ),
-                    //         onPressed: () async {
-                    //           await Clipboard.setData(ClipboardData(text: sahhaId!));
-                    //           if (context.mounted) {
-                    //             ScaffoldMessenger.of(context).showSnackBar(
-                    //               SnackBar(content: Text(AppStrings.healthIdCopied.tr())),
-                    //             );
-                    //           }
-                    //         },
-                    //         icon: Icon(
-                    //           Icons.copy,
-                    //           size: 16.sp,
-                    //           color: AppColors.textSecondary,
-                    //         ),
-                    //       ),
-                    //     ],
-                    //   ),
-                    // ] else if (afiaLabel != null) ...[
-                    //   Row(
-                    //     children: [
-                    //       Expanded(
-                    //         child: Text(
-                    //           afiaLabel!,
-                    //           style: AppTextStyles.bodySmall.copyWith(
-                    //             color: AppColors.textSecondary,
-                    //             fontSize: 12.sp,
-                    //           ),
-                    //           overflow: TextOverflow.ellipsis,
-                    //         ),
-                    //       ),
-                    //       if (onShare != null || onCopy != null)
-                    //         Row(
-                    //           mainAxisSize: MainAxisSize.min,
-                    //           children: [
-                    //             if (onCopy != null)
-                    //               IconButton(
-                    //                 padding: EdgeInsets.zero,
-                    //                 constraints: BoxConstraints.tight(
-                    //                   Size(30.w, 30.h),
-                    //                 ),
-                    //                 onPressed: onCopy,
-                    //                 icon: Icon(
-                    //                   Icons.copy,
-                    //                   size: 16.sp,
-                    //                   color: AppColors.textSecondary,
-                    //                 ),
-                    //               ),
-                    //             if (onShare != null)
-                    //               IconButton(
-                    //                 padding: EdgeInsets.zero,
-                    //                 constraints: BoxConstraints.tight(
-                    //                   Size(30.w, 30.h),
-                    //                 ),
-                    //                 onPressed: onShare,
-                    //                 icon: Icon(
-                    //                   Icons.share,
-                    //                   size: 18.sp,
-                    //                   color: AppColors.primaryBlue,
-                    //                 ),
-                    //               ),
-                    //           ],
-                    //         ),
-                    //     ],
-                    //   ),
-                    // ],
-                  ],
+
+],
                 ),
               ),
             ],

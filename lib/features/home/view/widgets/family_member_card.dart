@@ -55,8 +55,7 @@ class _FamilyMemberCardState extends State<FamilyMemberCard> {
         );
       }
 
-      
-      if (_resolvedAvatar != null) {
+if (_resolvedAvatar != null) {
         return FutureBuilder<String?>(
           future: _resolvedAvatar,
           builder: (context, snap) {
@@ -80,8 +79,7 @@ class _FamilyMemberCardState extends State<FamilyMemberCard> {
         );
       }
 
-      
-      return _initialWidget(member);
+return _initialWidget(member);
     }
 
     return Column(

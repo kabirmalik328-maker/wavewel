@@ -7,8 +7,8 @@ import '../../../../core/utils/app_text_styles.dart';
 import '../../../../core/utils/app_strings.dart';
 import '../../viewmodel/home_provider.dart';
 import 'activity_card.dart';
-import '../../../../core/services/sahha_service.dart';
-import '../../../../core/services/supabase_service.dart';
+import 'package:afiawellness/core/services/sahha_service.dart';
+import 'package:afiawellness/core/services/supabase_service.dart';
 
 class TodaysActivitySection extends StatefulWidget {
   const TodaysActivitySection({super.key});
@@ -40,8 +40,7 @@ class _TodaysActivitySectionState extends State<TodaysActivitySection> {
         return;
       }
 
-      // Check if profile exists and is authenticated
-      final profile = await SupabaseService.client
+final profile = await SupabaseService.client
           .from('profiles')
           .select('sahha_profile_id, sahha_profile_token')
           .eq('id', user.id)
@@ -50,7 +49,7 @@ class _TodaysActivitySectionState extends State<TodaysActivitySection> {
       final profileId = profile?['sahha_profile_id']?.toString();
       final profileToken = profile?['sahha_profile_token']?.toString();
 
-      final isAuth = await SahhaService.isAuthenticated();
+      final isAuth = await SahhaDataService.isAuthenticated();
 
       if (mounted) {
         setState(() {
@@ -121,7 +120,7 @@ class _TodaysActivitySectionState extends State<TodaysActivitySection> {
             Consumer<HomeProvider>(builder: (context, provider, _) {
               return Column(
                 children: [
-                  // Activity metrics grid
+                  
                   GridView.count(
                     crossAxisCount: 2,
                     shrinkWrap: true,

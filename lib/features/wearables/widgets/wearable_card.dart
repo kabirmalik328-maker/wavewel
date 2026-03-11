@@ -72,7 +72,7 @@ class WearableCard extends StatelessWidget {
                     ),
                     child: Center(
                       child: SvgPicture.asset(
-                        // use phone SVG when icon indicates smartphone, otherwise default watch
+                        
                         deviceIcon == Icons.smartphone ? AppImages.phone : AppImages.watch,
                         width: 28,
                         height: 28,

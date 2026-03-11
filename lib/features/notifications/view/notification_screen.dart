@@ -175,8 +175,7 @@ class _NotificationScreenState extends State<NotificationScreen> with TickerProv
                     );
                   }
 
-                  
-                  return ListView.separated(
+return ListView.separated(
                     padding: EdgeInsets.only(top: 8.h, bottom: 24.h),
                     itemCount: notificationProvider.notifications.length + 1,
                     separatorBuilder: (_, __) => SizedBox(height: 6.h),
@@ -193,8 +192,7 @@ class _NotificationScreenState extends State<NotificationScreen> with TickerProv
                         );
                       }
 
-                      
-                      return Padding(
+return Padding(
                         padding: EdgeInsets.fromLTRB(16.w, 30.h, 16.w, 24.h),
                         child: Container(
                           decoration: BoxDecoration(
@@ -247,9 +245,6 @@ class _NotificationScreenState extends State<NotificationScreen> with TickerProv
     );
   }
 }
-
-
-
 
 Widget _buildNotificationItem(
   BuildContext context,

@@ -31,14 +31,12 @@ class SignUpScreen extends StatefulWidget {
 }
 
 class _SignUpScreenState extends State<SignUpScreen> {
-  
 
-  @override
+@override
   void initState() {
     super.initState();
-    
-    
-    Future.microtask(() async {
+
+Future.microtask(() async {
       await LastAuthRouteHelper.setLastAuthRoute(AppRoutes.signup);
     });
   }
@@ -56,10 +54,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
     super.dispose();
   }
 
-  
-  
-  
-  Future<void> _showAgreementDialog() async {
+Future<void> _showAgreementDialog() async {
     await showDialog<void>(
       context: context,
       barrierDismissible: false,
@@ -297,8 +292,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
   Widget build(BuildContext context) {
     final authProvider = context.watch<AuthProvider>();
 
-    
-    if (authProvider.isPasswordRecovery) {
+if (authProvider.isPasswordRecovery) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) {
           authProvider.clearPasswordRecoveryFlag();
@@ -450,12 +444,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     ),
                     SizedBox(height: 24.h),
 
-                    
-                    
-                    
-                    
-                    
-                    Consumer<AuthProvider>(
+Consumer<AuthProvider>(
                       builder: (context, authProvider, _) => Container(
                         width: double.infinity,
                         padding: EdgeInsets.symmetric(
@@ -575,8 +564,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                           ),
                         ],
 
-                        
-                        onPressed: () async {
+onPressed: () async {
                           if (!_formKey.currentState!.validate()) return;
 
                           if (!authProvider.acceptedTerms) {
@@ -605,8 +593,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                             return;
                           }
 
-                          
-                          if (authProvider.isAuthenticated) {
+if (authProvider.isAuthenticated) {
                             await LastAuthRouteHelper.clearLastAuthRoute();
                             context.push(AppRoutes.home);
                           } else {
@@ -756,9 +743,6 @@ class _SignUpScreenState extends State<SignUpScreen> {
     );
   }
 }
-
-
-
 
 class _H1 extends StatelessWidget {
   final String text;

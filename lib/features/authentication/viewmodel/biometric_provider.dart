@@ -13,8 +13,7 @@ class BiometricProvider extends ChangeNotifier {
 
   final FlutterSecureStorage _storage = const FlutterSecureStorage();
 
-  
-  bool _enabled             = false;
+bool _enabled             = false;
   bool _isLoading           = false;
   bool _hasStoredCredentials = false;
 
@@ -26,8 +25,7 @@ class BiometricProvider extends ChangeNotifier {
     _load();
   }
 
-  
-  Future<void> _load() async {
+Future<void> _load() async {
     final v = await _storage.read(key: _keyEnabled);
     _enabled              = v == 'true';
     _hasStoredCredentials = await hasSavedCredentials();
@@ -39,14 +37,12 @@ class BiometricProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  
-  void setLoading(bool v) {
+void setLoading(bool v) {
     _isLoading = v;
     notifyListeners();
   }
 
-  
-  String _randomString(int length) {
+String _randomString(int length) {
     const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
     final r = Random.secure();
     return List.generate(length, (_) => chars[r.nextInt(chars.length)]).join();
@@ -66,16 +62,14 @@ class BiometricProvider extends ChangeNotifier {
     return v.trim();
   }
 
-  
-  bool isValidToken(String? token) {
+bool isValidToken(String? token) {
     if (token == null || token.trim().isEmpty) return false;
     return token.trim().length >= 20;
   }
 
   bool _isJwt(String token) => token.split('.').length == 3;
 
-  
-  Future<void> setEnabled(bool value) async {
+Future<void> setEnabled(bool value) async {
     _enabled = value;
     notifyListeners();
 
@@ -106,8 +100,7 @@ class BiometricProvider extends ChangeNotifier {
     }
   }
 
-  
-  Future<void> saveCredentials({
+Future<void> saveCredentials({
     required String email,
     String? accessToken,
     String? refreshToken,
@@ -125,11 +118,7 @@ class BiometricProvider extends ChangeNotifier {
     final rt = refreshToken?.trim();
     final at = accessToken?.trim();
 
-    
-    
-    
-    
-    String? tokenToSave;
+String? tokenToSave;
     if (rt != null && rt.length >= 20 && !_isJwt(rt)) {
       tokenToSave = rt;
       if (kDebugMode) debugPrint('Using real refreshToken');
@@ -231,8 +220,7 @@ class BiometricProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  
-  Future<void> debugPrintStored() async {
+Future<void> debugPrintStored() async {
     final e  = await _storage.read(key: _keySavedEmail);
     final at = await _storage.read(key: _keySavedAccess);
     final rt = await _storage.read(key: _keySavedRefresh);

@@ -1,13 +1,8 @@
 import 'package:flutter/foundation.dart';
 
 class AppConfig {
-  // ═══════════════════════════════════════════════════════════════════════════
-  // 🔐 SUPABASE CONFIGURATION
-  // ═══════════════════════════════════════════════════════════════════════════
-  // Replace these with your actual Supabase project credentials
-  // Find them at: https://supabase.com/dashboard/project/YOUR_PROJECT/settings/api
-  
-  static const String supabaseUrl = String.fromEnvironment(
+
+static const String supabaseUrl = String.fromEnvironment(
     'SUPABASE_URL',
     defaultValue: 'https://riecxbsnasrfsatbuvfb.supabase.co',
   );
@@ -17,16 +12,7 @@ class AppConfig {
     defaultValue: 'sb_publishable_tlyOD4UODMIkYXEa36r_jQ_C4421E7i',
   );
 
-  // ═══════════════════════════════════════════════════════════════════════════
-  // 🔗 REDIRECT CONFIGURATION
-  // ═══════════════════════════════════════════════════════════════════════════
-  // These must match your Supabase Auth Settings > URL Configuration
-  // Site URL: afiawellness://
-  // Redirect URLs:
-  //   - afiawellness://login-callback
-  //   - https://riecxbsnasrfsatbuvfb.supabase.co/auth/v1/callback
-  
-  static const String authCallbackUrlScheme = 'afiawellness';
+static const String authCallbackUrlScheme = 'afiawellness';
   
   static bool get isConfigured {
     return supabaseUrl.isNotEmpty && 

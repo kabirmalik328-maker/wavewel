@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../viewmodel/fade_slide_provider.dart';
 
-
 class AppFadeSlide extends StatelessWidget {
   final Widget child;
   final Duration duration;

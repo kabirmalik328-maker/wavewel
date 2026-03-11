@@ -19,22 +19,14 @@ class LocalNotificationService {
       
       onDidReceiveNotificationResponse: (response) {},
     );
-    
-    
-    try {
-      
-      
-      
-      
-      
-      
-    } catch (e) {
+
+try {
+
+} catch (e) {
       if (kDebugMode) debugPrint('Android notification permission request failed: $e');
     }
 
-    // Ensure Android notification channel exists with sound enabled so
-    // notifications produce an audible alert.
-    try {
+try {
       final androidImpl = _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
       if (androidImpl != null) {
         const channel = AndroidNotificationChannel(

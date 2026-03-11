@@ -48,9 +48,8 @@ class _AuthRefresh extends ChangeNotifier {
 
   void _attachListenerOrPoll() {
     try {
-      // Only notify when the authenticated user id changes to avoid
-      // spurious refreshes (token refreshes or other minor events).
-      _sub = Supabase.instance.client.auth.onAuthStateChange.listen((event) {
+
+_sub = Supabase.instance.client.auth.onAuthStateChange.listen((event) {
         try {
           final uid = SupabaseService.currentUser?.id;
           if (uid != _lastUserId) {
@@ -91,7 +90,7 @@ class AppRouter {
       GoRoute(
         path: '/',
         redirect: (context, state) async {
-          // If OAuth is in progress, show loading screen instead of signin
+          
           if (AuthProvider.oauthInProgress) {
             return AppRoutes.loginCallback;
           }
@@ -220,12 +219,9 @@ class AppRouter {
       final user = SupabaseService.auth.currentUser;
       final isAuthenticated = user != null;
 
-      // IMPORTANT: Don't interfere with callback screen navigation
-      // Let the callback screen handle its own navigation logic
-      if (currentPath == AppRoutes.loginCallback) {
-        // Only redirect if auth state changes while on callback screen
-        // This allows the callback screen to complete its processing
-        return null;
+if (currentPath == AppRoutes.loginCallback) {
+
+return null;
       }
 
       final seenLang = await LanguageScreenHelper.hasSeenLanguageScreen();
@@ -270,7 +266,7 @@ class AppRouter {
       }
 
       if (!isAuthenticated && !isPublicRoute) {
-        // If OAuth is in progress, show loading screen instead of signin
+        
         if (AuthProvider.oauthInProgress) {
           return AppRoutes.loginCallback;
         }

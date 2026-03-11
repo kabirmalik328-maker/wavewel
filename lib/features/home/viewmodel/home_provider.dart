@@ -3,11 +3,11 @@ import 'dart:convert';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import '../../../core/services/supabase_service.dart';
-import '../../../core/services/sahha_service.dart';
-import '../../../core/services/sahha_stats_service.dart';
-import '../model/family_member.dart';
-import '../model/activity_metric.dart';
+import 'package:afiawellness/core/services/supabase_service.dart';
+import 'package:afiawellness/core/services/sahha_service.dart';
+import 'package:afiawellness/core/services/sahha_stats_service.dart';
+import 'package:afiawellness/features/home/model/family_member.dart';
+import 'package:afiawellness/features/home/model/activity_metric.dart';
 import 'package:afiawellness/core/utils/app_strings.dart';
 
 class HomeProvider extends ChangeNotifier {
@@ -39,8 +39,7 @@ class HomeProvider extends ChangeNotifier {
     await debugPrintDatabaseContents();
     await loadSahhaData();
 
-    // If no data in database, try loading local stats
-    final hasData = _activityMetrics.any((m) => m.value != '--');
+final hasData = _activityMetrics.any((m) => m.value != '--');
     if (!hasData) {
       if (kDebugMode) debugPrint('No database data, attempting local stats...');
       await loadLocalStats();
@@ -53,17 +52,16 @@ class HomeProvider extends ChangeNotifier {
 
   Future<void> initialize() async {
     if (_isDisposed) return;
-    // Cancel any previous subscription before creating a new one so repeated
-    // calls to initialize() (e.g. from widget rebuilds) don't stack up.
-    try {
+
+try {
       await _sahhaSavedSub?.cancel();
     } catch (_) {}
-    _sahhaSavedSub = SahhaService.onDataSaved.listen((_) async {
+    _sahhaSavedSub = SahhaDataService.onDataSaved.listen((_) async {
       if (_isDisposed) return;
       await loadSahhaData();
     });
 
-    if (_initialized) return; // don't re-run _init on subsequent calls
+    if (_initialized) return; 
     _initialized = true;
     await _init();
   }
@@ -153,7 +151,7 @@ class HomeProvider extends ChangeNotifier {
   Future<void> checkSahhaTables() async {
     if (_isDisposed) return;
     try {
-      final missing = await SahhaService.checkSahhaTablesExist();
+      final missing = await SahhaDataService.checkSahhaTablesExist();
       if (_isDisposed) return;
       _setMissingSahhaTables(missing);
     } catch (e) {
@@ -563,9 +561,7 @@ class HomeProvider extends ChangeNotifier {
     }
   }
 
-  /// Load local sensor stats from device (real-time data)
-  /// This is called when Sahha API data is empty but sensors are enabled
-  Future<void> loadLocalStats() async {
+Future<void> loadLocalStats() async {
     if (_isDisposed) return;
     try {
       if (kDebugMode) debugPrint('📱 Fetching local sensor stats...');
@@ -578,8 +574,7 @@ class HomeProvider extends ChangeNotifier {
         return;
       }
 
-      // Update steps
-      if (statsMap.containsKey('steps')) {
+if (statsMap.containsKey('steps')) {
         final stepStats = statsMap['steps']!;
         final totalSteps = SahhaStatsService.getAggregatedValue(stepStats);
         if (totalSteps > 0) {
@@ -599,8 +594,7 @@ class HomeProvider extends ChangeNotifier {
         }
       }
 
-      // Update sleep
-      if (statsMap.containsKey('sleep')) {
+if (statsMap.containsKey('sleep')) {
         final sleepStats = statsMap['sleep']!;
         final totalMinutes = SahhaStatsService.getAggregatedValue(sleepStats);
         if (totalMinutes > 0) {
@@ -619,8 +613,7 @@ class HomeProvider extends ChangeNotifier {
         }
       }
 
-      // Update heart rate (average instead of sum)
-      if (statsMap.containsKey('heart_rate')) {
+if (statsMap.containsKey('heart_rate')) {
         final hrStats = statsMap['heart_rate']!;
         if (hrStats.isNotEmpty) {
           final avgHr =
@@ -641,8 +634,7 @@ class HomeProvider extends ChangeNotifier {
         }
       }
 
-      // Update exercise/calories
-      if (statsMap.containsKey('exercise')) {
+if (statsMap.containsKey('exercise')) {
         final exStats = statsMap['exercise']!;
         final totalCal = SahhaStatsService.getAggregatedValue(exStats);
         if (totalCal > 0) {
@@ -680,8 +672,7 @@ class HomeProvider extends ChangeNotifier {
     if (_isDisposed) return;
     await loadSahhaData();
 
-    // If still no data after database load, try local stats
-    final hasData = _activityMetrics.any((m) => m.value != '--');
+final hasData = _activityMetrics.any((m) => m.value != '--');
     if (!hasData) {
       if (kDebugMode)
         debugPrint('No data after refresh, trying local stats...');
@@ -713,8 +704,7 @@ class HomeProvider extends ChangeNotifier {
 
     _notificationProvider = provider;
 
-    // Listen to acceptStream to refresh family members when a request is accepted
-    if (provider != null) {
+if (provider != null) {
       try {
         _acceptRequestSub = provider.acceptStream.listen((_) async {
           if (_isDisposed) return;
@@ -728,12 +718,11 @@ class HomeProvider extends ChangeNotifier {
         if (kDebugMode) debugPrint('Failed to subscribe to acceptStream: $e');
       }
     }
-    // Intentionally not adding listener to notification provider
-    // to avoid automatic refreshes caused by notification state changes.
-  }
+
+}
 
   void _onNotificationChanged() {
-    // Auto-refresh disabled: do not trigger data reloads on notification changes.
+    
     return;
   }
 }

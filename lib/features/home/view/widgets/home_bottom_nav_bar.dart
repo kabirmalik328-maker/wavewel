@@ -53,8 +53,7 @@ class HomeBottomNavBar extends StatelessWidget {
                     ),
                   ),
 
-                  
-                  Expanded(
+Expanded(
                     child: GestureDetector(
                       onTap: () {
                         if (onIndexChanged != null) {
@@ -83,8 +82,7 @@ class HomeBottomNavBar extends StatelessWidget {
                     ),
                   ),
 
-                  
-                  Expanded(
+Expanded(
                     child: _NavItem(
                       selected: selectedIndex == 2,
                       label: AppStrings.exercise.tr(),
@@ -104,8 +102,7 @@ class HomeBottomNavBar extends StatelessWidget {
               ),
             ),
 
-            
-            Positioned(
+Positioned(
               bottom: 44.h,
                 child: GestureDetector(
                 behavior: HitTestBehavior.opaque,

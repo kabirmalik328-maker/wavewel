@@ -2,7 +2,6 @@ import 'package:flutter/foundation.dart';
 import 'package:sahha_flutter/sahha_flutter.dart';
 import 'package:afiawellness/core/services/sahha_sensors_service.dart';
 
-/// Provider for Sensors Screen
 class SensorsProvider with ChangeNotifier {
   final Map<SahhaSensor, bool> _selected = {};
   bool _loading = false;
@@ -61,7 +60,7 @@ class SensorsProvider with ChangeNotifier {
       final success = await SahhaSensorsService.enableSensors(selectedSensors);
       
       if (success == true) {
-        // Get updated status
+        
         final status = await SahhaSensorsService.getSensorStatus([selectedSensors.first]);
         _lastStatus = status;
         if (kDebugMode) debugPrint('Sensors enabled successfully');

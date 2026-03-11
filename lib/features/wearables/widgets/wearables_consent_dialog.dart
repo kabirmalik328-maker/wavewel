@@ -439,33 +439,36 @@ class _AddWearableDeviceDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Dialog(
-      insetPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 20),
-      backgroundColor: const Color(0xFFF2F3F5),
+      insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
+      backgroundColor: Colors.white,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+        padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Expanded(
+                Padding(
+                  padding: const EdgeInsets.only(left: 4),
                   child: Text(
                     AppStrings.addDevice.tr(),
                     style: const TextStyle(
-                      fontSize: 36 / 2,
+                      fontSize: 18,
                       fontWeight: FontWeight.w800,
-                      color: Color(0xFF2C2F33),
+                      color: Color(0xFF1F2937),
                     ),
                   ),
                 ),
-                IconButton(
-                  onPressed: () => Navigator.pop(context),
-                  icon: const Icon(Icons.close, color: Color(0xFF6B7280)),
+                GestureDetector(
+                  onTap: () => Navigator.pop(context),
+                  child: const Icon(Icons.close, color: Color(0xFF6B7280), size: 22),
                 ),
               ],
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 20),
             ..._options.map(
               (option) => _DeviceOptionTile(
                 option: option,
@@ -492,17 +495,17 @@ class _DeviceOptionTile extends StatelessWidget {
       borderRadius: BorderRadius.circular(16),
       child: Container(
         margin: const EdgeInsets.only(bottom: 12),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
         decoration: BoxDecoration(
-          color: const Color(0xFFEFF1F3),
+          color: Colors.white,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: const Color(0xFFD2D9E2), width: 1.2),
+          border: Border.all(color: const Color(0xFFE5E7EB), width: 1.2),
         ),
         child: Row(
           children: [
             Container(
-              width: 46,
-              height: 46,
+              width: 48,
+              height: 48,
               decoration: BoxDecoration(
                 color: option.iconBg,
                 borderRadius: BorderRadius.circular(14),
@@ -518,10 +521,10 @@ class _DeviceOptionTile extends StatelessWidget {
                           BlendMode.srcIn,
                         ),
                       )
-                    : Icon(option.icon, color: option.iconColor, size: 26),
+                    : Icon(option.icon, color: option.iconColor, size: 24),
               ),
             ),
-            const SizedBox(width: 14),
+            const SizedBox(width: 16),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -529,23 +532,23 @@ class _DeviceOptionTile extends StatelessWidget {
                   Text(
                     option.titleKey.tr(),
                     style: const TextStyle(
-                      fontSize: 31 / 2,
+                      fontSize: 15,
                       fontWeight: FontWeight.w700,
-                      color: Color(0xFF2E3238),
+                      color: Color(0xFF1F2937),
                     ),
                   ),
-                  const SizedBox(height: 2),
+                  const SizedBox(height: 4),
                   Text(
                     option.subtitleKey.tr(),
                     style: const TextStyle(
-                      color: Color(0xFF7C8593),
-                      fontSize: 14,
+                      color: Color(0xFF6B7280),
+                      fontSize: 13,
                     ),
                   ),
                 ],
               ),
             ),
-            const Icon(Icons.chevron_right, color: Color(0xFF97A1AE), size: 26),
+            const Icon(Icons.chevron_right, color: Color(0xFF9CA3AF), size: 22),
           ],
         ),
       ),
@@ -642,13 +645,11 @@ class _SearchingDialogState extends State<_SearchingDialog> {
         try {
           await FlutterBluePlus.turnOn();
         } catch (_) {
-          // Some platforms do not support programmatic Bluetooth enabling.
+          
         }
       }
 
-      // Include currently connected devices so phones that have an active
-      // Bluetooth connection show up in the UI even if they are not advertising.
-      try {
+try {
         final connectedDevices = FlutterBluePlus.connectedDevices;
         for (final d in connectedDevices) {
           try {
@@ -668,9 +669,7 @@ class _SearchingDialogState extends State<_SearchingDialog> {
         }
       } catch (_) {}
 
-      // Include bonded (paired) Android devices. Some watches do not broadcast
-      // BLE advertisements continuously, but they are still paired.
-      try {
+try {
         final dynamic raw = await _bluetoothChannel.invokeMethod(
           'getBondedDevices',
         );
@@ -932,7 +931,7 @@ class _SearchingDialogState extends State<_SearchingDialog> {
                         ),
                       ),
                     ),
-                  // const SizedBox(height: 8),
+                  
                   TextButton(
                     onPressed: _isScanning ? null : _startScan,
                     child: Text(

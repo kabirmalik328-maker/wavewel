@@ -2,11 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:afiawellness/core/services/sahha_user_profile_service.dart';
 import 'package:afiawellness/core/services/supabase_service.dart';
 
-/// Sahha User Profile Management Demo Screen
-/// 
-/// Is screen mein sare Sahha authentication methods ka demo hai.
-/// Ye screen development/testing ke liye hai - production mein ye methods
-/// apne actual login/signup flow mein integrate karein.
 class SahhaProfileDemoScreen extends StatefulWidget {
   const SahhaProfileDemoScreen({super.key});
 
@@ -21,8 +16,7 @@ class _SahhaProfileDemoScreenState extends State<SahhaProfileDemoScreen> {
   String? _profileToken;
   String? _currentExternalId;
 
-  // External ID input controller
-  final TextEditingController _externalIdController = TextEditingController(
+final TextEditingController _externalIdController = TextEditingController(
     text: 'demo-user-123e4567-e89b-12d3-a456-426614174000',
   );
 
@@ -38,11 +32,7 @@ class _SahhaProfileDemoScreenState extends State<SahhaProfileDemoScreen> {
     super.dispose();
   }
 
-  // ============================================================================
-  // INITIAL STATUS CHECK
-  // ============================================================================
-
-  Future<void> _checkInitialStatus() async {
+Future<void> _checkInitialStatus() async {
     setState(() {
       _isLoading = true;
       _statusMessage = 'Checking authentication status...';
@@ -68,11 +58,7 @@ class _SahhaProfileDemoScreenState extends State<SahhaProfileDemoScreen> {
     }
   }
 
-  // ============================================================================
-  // METHOD 1: AUTHENTICATE WITH SDK
-  // ============================================================================
-
-  Future<void> _authenticateWithSDK() async {
+Future<void> _authenticateWithSDK() async {
     final externalId = _externalIdController.text.trim();
     
     if (externalId.isEmpty) {
@@ -95,7 +81,7 @@ class _SahhaProfileDemoScreenState extends State<SahhaProfileDemoScreen> {
           _currentExternalId = externalId;
           _statusMessage = '✅ Authenticated successfully!';
         });
-        await _checkInitialStatus(); // Update status
+        await _checkInitialStatus(); 
       } else {
         setState(() {
           _statusMessage = '❌ Authentication failed';
@@ -110,11 +96,7 @@ class _SahhaProfileDemoScreenState extends State<SahhaProfileDemoScreen> {
     }
   }
 
-  // ============================================================================
-  // METHOD 2: AUTHENTICATE CURRENT USER
-  // ============================================================================
-
-  Future<void> _authenticateCurrentUser() async {
+Future<void> _authenticateCurrentUser() async {
     setState(() {
       _isLoading = true;
       _statusMessage = 'Authenticating current Supabase user...';
@@ -143,11 +125,7 @@ class _SahhaProfileDemoScreenState extends State<SahhaProfileDemoScreen> {
     }
   }
 
-  // ============================================================================
-  // METHOD 3: CHECK AUTHENTICATION
-  // ============================================================================
-
-  Future<void> _checkAuthentication() async {
+Future<void> _checkAuthentication() async {
     setState(() {
       _isLoading = true;
       _statusMessage = 'Checking authentication...';
@@ -171,11 +149,7 @@ class _SahhaProfileDemoScreenState extends State<SahhaProfileDemoScreen> {
     }
   }
 
-  // ============================================================================
-  // METHOD 4: GET PROFILE TOKEN
-  // ============================================================================
-
-  Future<void> _getProfileToken() async {
+Future<void> _getProfileToken() async {
     setState(() {
       _isLoading = true;
       _statusMessage = 'Getting profile token...';
@@ -199,11 +173,7 @@ class _SahhaProfileDemoScreenState extends State<SahhaProfileDemoScreen> {
     }
   }
 
-  // ============================================================================
-  // METHOD 5: DEAUTHENTICATE
-  // ============================================================================
-
-  Future<void> _deauthenticate() async {
+Future<void> _deauthenticate() async {
     setState(() {
       _isLoading = true;
       _statusMessage = 'Deauthenticating...';
@@ -234,11 +204,7 @@ class _SahhaProfileDemoScreenState extends State<SahhaProfileDemoScreen> {
     }
   }
 
-  // ============================================================================
-  // METHOD 6: SWITCH USER
-  // ============================================================================
-
-  Future<void> _switchUser() async {
+Future<void> _switchUser() async {
     final newExternalId = _externalIdController.text.trim();
     
     if (newExternalId.isEmpty) {
@@ -276,21 +242,13 @@ class _SahhaProfileDemoScreenState extends State<SahhaProfileDemoScreen> {
     }
   }
 
-  // ============================================================================
-  // UI HELPER METHODS
-  // ============================================================================
-
-  void _showMessage(String message) {
+void _showMessage(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(message)),
     );
   }
 
-  // ============================================================================
-  // BUILD UI
-  // ============================================================================
-
-  @override
+@override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
@@ -313,23 +271,20 @@ class _SahhaProfileDemoScreenState extends State<SahhaProfileDemoScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  // Status Card
+                  
                   _buildStatusCard(),
                   const SizedBox(height: 24),
 
-                  // External ID Input
-                  _buildExternalIdInput(),
+_buildExternalIdInput(),
                   const SizedBox(height: 24),
 
-                  // Authentication Methods
-                  Text(
+Text(
                     'Authentication Methods',
                     style: Theme.of(context).textTheme.headlineSmall,
                   ),
                   const SizedBox(height: 16),
 
-                  // Method 1: Authenticate with SDK
-                  _buildMethodButton(
+_buildMethodButton(
                     title: '1. Authenticate with SDK',
                     description: 'Using External ID, App ID & App Secret',
                     onPressed: _authenticateWithSDK,
@@ -337,8 +292,7 @@ class _SahhaProfileDemoScreenState extends State<SahhaProfileDemoScreen> {
                     color: Colors.blue,
                   ),
 
-                  // Method 2: Authenticate Current User
-                  _buildMethodButton(
+_buildMethodButton(
                     title: '2. Authenticate Current User',
                     description: 'Auto-generate External ID from Supabase user',
                     onPressed: _authenticateCurrentUser,
@@ -350,15 +304,13 @@ class _SahhaProfileDemoScreenState extends State<SahhaProfileDemoScreen> {
                   const Divider(),
                   const SizedBox(height: 24),
 
-                  // Status Methods
-                  Text(
+Text(
                     'Status & Info Methods',
                     style: Theme.of(context).textTheme.headlineSmall,
                   ),
                   const SizedBox(height: 16),
 
-                  // Method 3: Check Authentication
-                  _buildMethodButton(
+_buildMethodButton(
                     title: '3. Check Authentication',
                     description: 'Check if user is authenticated',
                     onPressed: _checkAuthentication,
@@ -366,8 +318,7 @@ class _SahhaProfileDemoScreenState extends State<SahhaProfileDemoScreen> {
                     color: Colors.orange,
                   ),
 
-                  // Method 4: Get Profile Token
-                  _buildMethodButton(
+_buildMethodButton(
                     title: '4. Get Profile Token',
                     description: 'Retrieve current user\'s token',
                     onPressed: _getProfileToken,
@@ -379,15 +330,13 @@ class _SahhaProfileDemoScreenState extends State<SahhaProfileDemoScreen> {
                   const Divider(),
                   const SizedBox(height: 24),
 
-                  // User Management
-                  Text(
+Text(
                     'User Management',
                     style: Theme.of(context).textTheme.headlineSmall,
                   ),
                   const SizedBox(height: 16),
 
-                  // Method 5: Deauthenticate
-                  _buildMethodButton(
+_buildMethodButton(
                     title: '5. Deauthenticate',
                     description: 'Logout current user',
                     onPressed: _deauthenticate,
@@ -395,8 +344,7 @@ class _SahhaProfileDemoScreenState extends State<SahhaProfileDemoScreen> {
                     color: Colors.red,
                   ),
 
-                  // Method 6: Switch User
-                  _buildMethodButton(
+_buildMethodButton(
                     title: '6. Switch User',
                     description: 'Logout current & login with new External ID',
                     onPressed: _switchUser,
@@ -409,11 +357,7 @@ class _SahhaProfileDemoScreenState extends State<SahhaProfileDemoScreen> {
     );
   }
 
-  // ============================================================================
-  // UI WIDGETS
-  // ============================================================================
-
-  Widget _buildStatusCard() {
+Widget _buildStatusCard() {
     final user = SupabaseService.currentUser;
     
     return Card(
@@ -428,40 +372,35 @@ class _SahhaProfileDemoScreenState extends State<SahhaProfileDemoScreen> {
               style: Theme.of(context).textTheme.titleLarge,
             ),
             const SizedBox(height: 12),
-            
-            // Supabase User
-            _buildStatusRow(
+
+_buildStatusRow(
               label: 'Supabase User',
               value: user != null ? '✅ Logged in' : '❌ Not logged in',
               valueColor: user != null ? Colors.green : Colors.red,
             ),
-            
-            // Authentication Status
-            _buildStatusRow(
+
+_buildStatusRow(
               label: 'Sahha Authenticated',
               value: _isAuthenticated == true ? '✅ Yes' : '❌ No',
               valueColor: _isAuthenticated == true ? Colors.green : Colors.red,
             ),
-            
-            // External ID
-            if (_currentExternalId != null)
+
+if (_currentExternalId != null)
               _buildStatusRow(
                 label: 'External ID',
                 value: _currentExternalId!,
                 valueColor: Colors.blue,
               ),
-            
-            // Profile Token
-            _buildStatusRow(
+
+_buildStatusRow(
               label: 'Profile Token',
               value: _profileToken != null ? '✅ Available' : '❌ Not available',
               valueColor: _profileToken != null ? Colors.green : Colors.red,
             ),
             
             const SizedBox(height: 12),
-            
-            // Status Message
-            Container(
+
+Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
                 color: Colors.grey[200],

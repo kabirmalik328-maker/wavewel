@@ -26,54 +26,53 @@ class SupabaseService {
     final u = currentUser;
     if (u == null) return null;
 
-    // ✅ ALWAYS use Supabase user ID as external ID (consistent with main.dart)
     final extId = u.id;
-    
+
     try {
       final profile = await getProfile();
       final current = profile?['sahha_profile_id']?.toString();
-      
-      // If profile already exists with correct ID and tokens, return it
+
       if (current == extId) {
         final token = profile?['sahha_profile_token']?.toString();
         if (token != null && token.isNotEmpty) {
-          if (kDebugMode) debugPrint('ensureSahhaProfile: already configured with id=$extId');
-          SahhaService.sahhaProfileId = extId;
+          if (kDebugMode)
+            debugPrint('ensureSahhaProfile: already configured with id=$extId');
+          SahhaDataService.sahhaProfileId = extId;
           return profile;
         }
       }
-      
-      // If different ID found, log warning (migration scenario)
+
       if (current != null && current != extId) {
         if (kDebugMode) {
-          debugPrint('⚠️ ensureSahhaProfile: Found old sahha_profile_id=$current (migrating to $extId)');
+          debugPrint(
+            '⚠️ ensureSahhaProfile: Found old sahha_profile_id=$current (migrating to $extId)',
+          );
         }
       }
 
       try {
-        // Try server-side registration first
-        // Persist the chosen external id immediately (best-effort). This
-        // ensures every user has a unique `sahha_profile_id` even if the
-        // server or Sahha account registration fails. If RLS prevents client
-        // upserts, see server/supabase_policies.sql to add policies.
         try {
           await upsertProfile(id: u.id, sahhaProfileId: extId);
-          SahhaService.sahhaProfileId = extId;
-          if (kDebugMode) debugPrint('ensureSahhaProfile: immediate upsert of sahha_profile_id=$extId');
+          SahhaDataService.sahhaProfileId = extId;
+          if (kDebugMode)
+            debugPrint(
+              'ensureSahhaProfile: immediate upsert of sahha_profile_id=$extId',
+            );
         } catch (e) {
-          if (kDebugMode) debugPrint('ensureSahhaProfile: immediate upsert failed: $e');
+          if (kDebugMode)
+            debugPrint('ensureSahhaProfile: immediate upsert failed: $e');
         }
 
         final uri = Uri.parse('$sahhaBackendBase/sahha/register');
         final resp = await http
             .post(
-          uri,
-          headers: {'Content-Type': 'application/json'},
-          body: json.encode({'externalId': extId, 'userId': u.id}),
-        )
+              uri,
+              headers: {'Content-Type': 'application/json'},
+              body: json.encode({'externalId': extId, 'userId': u.id}),
+            )
             .timeout(const Duration(seconds: 15));
 
-          if (resp.statusCode == 200 || resp.statusCode == 201) {
+        if (resp.statusCode == 200 || resp.statusCode == 201) {
           final decoded = json.decode(resp.body) as Map<String, dynamic>;
           final profileToken = decoded['profileToken'] as String?;
           final refreshToken = decoded['refreshToken'] as String?;
@@ -85,11 +84,15 @@ class SupabaseService {
             sahhaRefreshToken: refreshToken,
           );
 
-          // verify persistence and retry once if necessary
           try {
             var stored = await getProfile();
-            if (stored == null || (stored['sahha_profile_id'] == null || stored['sahha_profile_id'].toString().trim().isEmpty)) {
-              if (kDebugMode) debugPrint('ensureSahhaProfile: verifying upsert failed, retrying once');
+            if (stored == null ||
+                (stored['sahha_profile_id'] == null ||
+                    stored['sahha_profile_id'].toString().trim().isEmpty)) {
+              if (kDebugMode)
+                debugPrint(
+                  'ensureSahhaProfile: verifying upsert failed, retrying once',
+                );
               await upsertProfile(
                 id: u.id,
                 sahhaProfileId: extId,
@@ -99,20 +102,34 @@ class SupabaseService {
               stored = await getProfile();
             }
 
-            // fallback: save tokens locally for debugging if DB didn't persist
-            if (stored == null || (stored['sahha_profile_id'] == null || stored['sahha_profile_id'].toString().trim().isEmpty)) {
+            if (stored == null ||
+                (stored['sahha_profile_id'] == null ||
+                    stored['sahha_profile_id'].toString().trim().isEmpty)) {
               final prefs = await SharedPreferences.getInstance();
-              await prefs.setString('sahha_profile_token_${u.id}', profileToken ?? '');
-              await prefs.setString('sahha_refresh_token_${u.id}', refreshToken ?? '');
-              if (kDebugMode) debugPrint('ensureSahhaProfile: saved sahha tokens locally for user ${u.id}');
+              await prefs.setString(
+                'sahha_profile_token_${u.id}',
+                profileToken ?? '',
+              );
+              await prefs.setString(
+                'sahha_refresh_token_${u.id}',
+                refreshToken ?? '',
+              );
+              if (kDebugMode)
+                debugPrint(
+                  'ensureSahhaProfile: saved sahha tokens locally for user ${u.id}',
+                );
             }
           } catch (e) {
-            if (kDebugMode) debugPrint('ensureSahhaProfile: verification error: $e');
+            if (kDebugMode)
+              debugPrint('ensureSahhaProfile: verification error: $e');
           }
 
           if (profileToken != null && refreshToken != null) {
-            await SahhaService.authenticateToken(profileToken: profileToken, refreshToken: refreshToken);
-            // After successful authentication, fetch recent Sahha data (last 7 days)
+            await SahhaDataService.authenticateToken(
+              profileToken: profileToken,
+              refreshToken: refreshToken,
+            );
+
             try {
               final end = DateTime.now();
               final start = end.subtract(const Duration(days: 6));
@@ -120,7 +137,7 @@ class SupabaseService {
                   '${dt.year.toString().padLeft(4, '0')}-'
                   '${dt.month.toString().padLeft(2, '0')}-'
                   '${dt.day.toString().padLeft(2, '0')}';
-              await SahhaService.fetchAndSaveAll(
+              await SahhaDataService.fetchAndSaveAll(
                 profileId: extId,
                 startDate: fmt(start),
                 endDate: fmt(end),
@@ -130,11 +147,13 @@ class SupabaseService {
             }
           }
 
-          SahhaService.sahhaProfileId = extId;
+          SahhaDataService.sahhaProfileId = extId;
         } else {
-          // backend returned non-success; fall back to direct Sahha API (sandbox only)
-          if (kDebugMode) debugPrint('Backend returned ${resp.statusCode}, falling back to direct Sahha API');
-          final direct = await SahhaService.registerProfile(externalId: extId);
+          if (kDebugMode)
+            debugPrint(
+              'Backend returned ${resp.statusCode}, falling back to direct Sahha API',
+            );
+          final direct = await SahhaDataService.registerProfile(externalId: extId);
           final profileToken = direct['profileToken']?.toString();
           final refreshToken = direct['refreshToken']?.toString();
           await upsertProfile(
@@ -144,21 +163,37 @@ class SupabaseService {
             sahhaRefreshToken: refreshToken,
           );
 
-          // verify and fallback to local storage as above
           try {
             var stored = await getProfile();
-            if (stored == null || (stored['sahha_profile_id'] == null || stored['sahha_profile_id'].toString().trim().isEmpty)) {
-              if (kDebugMode) debugPrint('ensureSahhaProfile: direct register upsert not persisted, saving tokens locally');
+            if (stored == null ||
+                (stored['sahha_profile_id'] == null ||
+                    stored['sahha_profile_id'].toString().trim().isEmpty)) {
+              if (kDebugMode)
+                debugPrint(
+                  'ensureSahhaProfile: direct register upsert not persisted, saving tokens locally',
+                );
               final prefs = await SharedPreferences.getInstance();
-              await prefs.setString('sahha_profile_token_${u.id}', profileToken ?? '');
-              await prefs.setString('sahha_refresh_token_${u.id}', refreshToken ?? '');
+              await prefs.setString(
+                'sahha_profile_token_${u.id}',
+                profileToken ?? '',
+              );
+              await prefs.setString(
+                'sahha_refresh_token_${u.id}',
+                refreshToken ?? '',
+              );
             }
           } catch (e) {
-            if (kDebugMode) debugPrint('ensureSahhaProfile verification error after direct register: $e');
+            if (kDebugMode)
+              debugPrint(
+                'ensureSahhaProfile verification error after direct register: $e',
+              );
           }
 
           if (profileToken != null && refreshToken != null) {
-            await SahhaService.authenticateToken(profileToken: profileToken, refreshToken: refreshToken);
+            await SahhaDataService.authenticateToken(
+              profileToken: profileToken,
+              refreshToken: refreshToken,
+            );
             try {
               final end = DateTime.now();
               final start = end.subtract(const Duration(days: 6));
@@ -166,7 +201,7 @@ class SupabaseService {
                   '${dt.year.toString().padLeft(4, '0')}-'
                   '${dt.month.toString().padLeft(2, '0')}-'
                   '${dt.day.toString().padLeft(2, '0')}';
-              await SahhaService.fetchAndSaveAll(
+              await SahhaDataService.fetchAndSaveAll(
                 profileId: extId,
                 startDate: fmt(start),
                 endDate: fmt(end),
@@ -175,13 +210,13 @@ class SupabaseService {
               if (kDebugMode) debugPrint('Post-register fetch failed: $e');
             }
           }
-          SahhaService.sahhaProfileId = extId;
+          SahhaDataService.sahhaProfileId = extId;
         }
       } catch (e) {
-        // Try direct Sahha API (sandbox) as a fallback if server is unreachable
         try {
-          if (kDebugMode) debugPrint('Backend call failed, trying direct Sahha API: $e');
-          final direct = await SahhaService.registerProfile(externalId: extId);
+          if (kDebugMode)
+            debugPrint('Backend call failed, trying direct Sahha API: $e');
+          final direct = await SahhaDataService.registerProfile(externalId: extId);
           final profileToken = direct['profileToken']?.toString();
           final refreshToken = direct['refreshToken']?.toString();
           await upsertProfile(
@@ -191,63 +226,60 @@ class SupabaseService {
             sahhaRefreshToken: refreshToken,
           );
           if (profileToken != null && refreshToken != null) {
-            await SahhaService.authenticateToken(profileToken: profileToken, refreshToken: refreshToken);
+            await SahhaDataService.authenticateToken(
+              profileToken: profileToken,
+              refreshToken: refreshToken,
+            );
           }
-          SahhaService.sahhaProfileId = extId;
+          SahhaDataService.sahhaProfileId = extId;
         } catch (e2) {
-          if (kDebugMode) debugPrint('ensureSahhaProfile failed (direct API): $e2');
+          if (kDebugMode)
+            debugPrint('ensureSahhaProfile failed (direct API): $e2');
         }
       }
     } catch (e) {
       if (kDebugMode) debugPrint('ensureSahhaProfile error: $e');
     }
 
-    // Clean up: ensure consistent ID in database
     try {
       final stored = await getProfile();
       final storedId = stored?['sahha_profile_id']?.toString();
-      
-      // If stored ID is different from user.id, update to use consistent ID
+
       if (storedId != extId) {
-        if (kDebugMode) debugPrint('ensureSahhaProfile: updating sahha_profile_id to $extId for consistency');
+        if (kDebugMode)
+          debugPrint(
+            'ensureSahhaProfile: updating sahha_profile_id to $extId for consistency',
+          );
         try {
           await upsertProfile(id: u.id, sahhaProfileId: extId);
-          SahhaService.sahhaProfileId = extId;
+          SahhaDataService.sahhaProfileId = extId;
         } catch (up) {
-          if (kDebugMode) debugPrint('ensureSahhaProfile: ID update failed: $up');
+          if (kDebugMode)
+            debugPrint('ensureSahhaProfile: ID update failed: $up');
         }
       }
     } catch (finalErr) {
-      if (kDebugMode) debugPrint('ensureSahhaProfile final check error: $finalErr');
+      if (kDebugMode)
+        debugPrint('ensureSahhaProfile final check error: $finalErr');
     }
 
     return await getProfile();
   }
 
   static Future<void> init() async {
-    // ═══════════════════════════════════════════════════════════════════════════
-    // 🔐 Initialize Supabase with proper auth configuration
-    // ═══════════════════════════════════════════════════════════════════════════
-    // Supports:
-    // - Email/Password authentication with email verification
-    // - Google OAuth with PKCE flow
-    // - Apple OAuth
-    // - Deep link callback handling (afiawellness://login-callback)
-    // ═══════════════════════════════════════════════════════════════════════════
-    
     if (kDebugMode) {
       debugPrint('🔧 Initializing Supabase...');
       debugPrint('   URL: ${AppConfig.supabaseUrl}');
       debugPrint('   Auth redirect: $authRedirectUrl');
     }
-    
+
     await Supabase.initialize(
       url: AppConfig.supabaseUrl,
       anonKey: AppConfig.supabaseAnonKey,
       authOptions: FlutterAuthClientOptions(
-        authFlowType: AuthFlowType.pkce, // Required for OAuth and secure email verification
-        autoRefreshToken: true, // Auto-refresh tokens before expiry
-        detectSessionInUri: true, // Enable deep link detection for email verification
+        authFlowType: AuthFlowType.pkce,
+        autoRefreshToken: true,
+        detectSessionInUri: true,
       ),
       debug: kDebugMode,
     );
@@ -261,12 +293,10 @@ class SupabaseService {
         );
       }
     });
-    
+
     if (kDebugMode) debugPrint('✅ Supabase initialized successfully');
   }
 
-  /// Lightweight reachability check for the Supabase host.
-  /// Returns true when DNS resolves and an address is available.
   static Future<bool> isHostReachable({
     Duration timeout = const Duration(seconds: 5),
   }) async {
@@ -377,19 +407,19 @@ class SupabaseService {
     if (biometricDeviceId != null) {
       row['biometric_device_id'] = biometricDeviceId;
     }
-    // Skip terms_agreed fields if not in schema to avoid PGRST204 error
-    // if (termsAgreed != null) row['terms_agreed'] = termsAgreed;
-    // if (termsAgreedAt != null) row['terms_agreed_at'] = termsAgreedAt;
+
     if (sahhaProfileId != null) row['sahha_profile_id'] = sahhaProfileId;
-    if (sahhaProfileToken != null) row['sahha_profile_token'] = sahhaProfileToken;
-    if (sahhaRefreshToken != null) row['sahha_refresh_token'] = sahhaRefreshToken;
+    if (sahhaProfileToken != null)
+      row['sahha_profile_token'] = sahhaProfileToken;
+    if (sahhaRefreshToken != null)
+      row['sahha_refresh_token'] = sahhaRefreshToken;
 
     try {
       await client.from('profiles').upsert(row, onConflict: 'id');
     } catch (e) {
       if (kDebugMode) {
-        // 42501 = RLS violation; expected during unverified email signup — suppress
-        if (!e.toString().contains('42501')) debugPrint('Failed to upsert profile: $e');
+        if (!e.toString().contains('42501'))
+          debugPrint('Failed to upsert profile: $e');
       }
     }
   }
@@ -441,7 +471,6 @@ class SupabaseService {
               debugPrint('ensureAfiaId: assigning $candidate to ${u.id}');
             }
             try {
-              // try upsert first (handles missing profile row)
               try {
                 final upsertRes = await client
                     .from('profiles')
@@ -460,12 +489,10 @@ class SupabaseService {
                 }
               }
 
-              // verify
               Map<String, dynamic>? updated = await getProfile();
               if (updated == null ||
                   (updated['afia_id'] == null ||
                       updated['afia_id'].toString().trim().isEmpty)) {
-                // try insert (if row missing)
                 try {
                   final insertRes = await client
                       .from('profiles')
@@ -495,7 +522,7 @@ class SupabaseService {
                     }
                   }
                 }
-                // final verify
+
                 try {
                   updated = await getProfile();
                 } catch (_) {}

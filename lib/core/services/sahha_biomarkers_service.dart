@@ -4,7 +4,7 @@ import 'package:sahha_flutter/sahha_flutter.dart';
 import 'package:afiawellness/features/sensors/model/sahha_biomarker_model.dart';
 
 class SahhaBiomarkersService {
-  /// Fetch biomarkers for given categories/types and date range.
+  
   static Future<List<SahhaBiomarker>> getBiomarkers({
     required List<SahhaBiomarkerCategory> categories,
     required List<SahhaBiomarkerType> types,

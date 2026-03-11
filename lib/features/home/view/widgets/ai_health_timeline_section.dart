@@ -91,18 +91,16 @@ class _AiHealthTimelineSectionState extends State<AiHealthTimelineSection> {
                 itemBuilder: (context, index) {
                   final card = cards[index];
                   final isActive = index == _currentIndex;
-                  
-                  // Calculate position relative to center
-                  final offset = index - _currentIndex;
-                  
-                  // Determine rotation angle
-                  double rotationAngle = 0;
+
+final offset = index - _currentIndex;
+
+double rotationAngle = 0;
                   if (offset < 0) {
-                    // Left card - tilt left
-                    rotationAngle = -0.05; // ~3 degrees
+                    
+                    rotationAngle = -0.05; 
                   } else if (offset > 0) {
-                    // Right card - tilt right
-                    rotationAngle = 0.05; // ~3 degrees
+                    
+                    rotationAngle = 0.05; 
                   }
 
                   return AnimatedPadding(
@@ -141,12 +139,12 @@ class _AiHealthTimelineSectionState extends State<AiHealthTimelineSection> {
         : 23;
 
     return [
-      // BLUE
+      
       _TimelineCardData(
         title: 'Afia Horizon',
         period: '30 Days',
         accent: const Color(0xFF3598F3),
-        // gradient like design reference
+        
         gradient: const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
@@ -169,10 +167,7 @@ class _AiHealthTimelineSectionState extends State<AiHealthTimelineSection> {
         ],
       ),
 
-      // GREEN (LIVE) - matches your screenshot reference:
-      // gradient: #FFFFFF, #F0FBF4, #E6F9EE
-      // border: #B2E8C8
-      _TimelineCardData(
+_TimelineCardData(
         title: 'Afia Today',
         period: 'Live',
         accent: const Color(0xFF33B56A),
@@ -194,8 +189,7 @@ class _AiHealthTimelineSectionState extends State<AiHealthTimelineSection> {
         insights: const [],
       ),
 
-      // ORANGE
-      _TimelineCardData(
+_TimelineCardData(
         title: 'Afia Foresight',
         period: '7 Days',
         accent: const Color(0xFFF0A11F),
@@ -236,18 +230,18 @@ class _TimelineCard extends StatelessWidget {
       duration: const Duration(milliseconds: 250),
       padding: EdgeInsets.fromLTRB(22.w, 22.h, 22.w, 22.h),
       decoration: BoxDecoration(
-        // Use gradient for card background (matches figma screenshot)
+        
         gradient: data.gradient,
         borderRadius: BorderRadius.circular(28.r),
         border: Border.all(color: data.border, width: 1.15),
         boxShadow: [
-          // Drop shadow 1: x0 y2 blur8 color #000 6%
+          
           BoxShadow(
             color: const Color(0xFF000000).withValues(alpha: 0.06),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
-          // Drop shadow 2: x0 y12 blur40 color #000 10%
+          
           BoxShadow(
             color: const Color(0xFF000000).withValues(alpha: 0.10),
             blurRadius: 40,
@@ -258,7 +252,7 @@ class _TimelineCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // TOP ROW
+          
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -299,8 +293,7 @@ class _TimelineCard extends StatelessWidget {
 
           SizedBox(height: 16.h),
 
-          // SCROLLABLE CONTENT
-          Expanded(
+Expanded(
             child: SingleChildScrollView(
               physics: const BouncingScrollPhysics(),
               child: Column(
@@ -362,7 +355,7 @@ class _CardIconTile extends StatelessWidget {
       width: 44.w,
       height: 44.w,
       decoration: BoxDecoration(
-        color: data.iconTileColor, // different for each card
+        color: data.iconTileColor, 
         borderRadius: BorderRadius.circular(16.r),
         boxShadow: [
           BoxShadow(
@@ -558,13 +551,11 @@ class _TimelineCardData {
 
   final Color accent;
 
-  /// Card background gradient (different for each card)
-  final LinearGradient gradient;
+final LinearGradient gradient;
 
   final Color border;
 
-  /// Icon tile background (different for each card)
-  final Color iconTileColor;
+final Color iconTileColor;
 
   final String? badge;
 

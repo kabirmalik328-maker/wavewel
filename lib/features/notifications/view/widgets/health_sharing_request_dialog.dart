@@ -38,8 +38,7 @@ class HealthSharingRequestDialog extends StatelessWidget {
                     color: AppColors.statusGreenGradientStart,
                   ),
 
-                  
-                  SingleChildScrollView(
+SingleChildScrollView(
                     child: Padding(
                       padding: EdgeInsets.fromLTRB(18.w, 18.h, 18.w, 18.h),
                       child: Column(
@@ -47,28 +46,24 @@ class HealthSharingRequestDialog extends StatelessWidget {
                         children: [
                           SizedBox(height: 26.h),
 
-                          
-                          Container(
+Container(
                             width: 64.w,
                             height: 52.w,
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(30.w),
 
-                              
-                              border: Border.all(
+border: Border.all(
                                 color: AppColors.white,
                                 width: 3.59,
                               ),
 
-                              
-                              gradient: const LinearGradient(
+gradient: const LinearGradient(
                                 begin: Alignment.topCenter,
                                 end: Alignment.bottomCenter,
                                 colors: [Color(0xffed0fae5), Color(0xFFCBFBF1)],
                               ),
 
-                              
-                              boxShadow: [
+boxShadow: [
                                 BoxShadow(
                                   color: AppColors.black.withOpacity(0.10),
                                   blurRadius: 16,
@@ -87,8 +82,7 @@ class HealthSharingRequestDialog extends StatelessWidget {
 
                           SizedBox(height: 18.h),
 
-                          
-                          Text(
+Text(
                             AppStrings.healthDataSharingRequest.tr(),
                             textAlign: TextAlign.center,
                             style: AppTextStyles.heading2.copyWith(
@@ -101,8 +95,7 @@ class HealthSharingRequestDialog extends StatelessWidget {
 
                           SizedBox(height: 8.h),
 
-                          
-                          Text(
+Text(
                             AppStrings.reviewAndRespond.tr(),
                             textAlign: TextAlign.center,
                             style: AppTextStyles.bodyMedium.copyWith(
@@ -115,8 +108,7 @@ class HealthSharingRequestDialog extends StatelessWidget {
 
                           SizedBox(height: 30.h),
 
-                          
-                          Container(
+Container(
                             padding: EdgeInsets.all(14.w),
                             decoration: BoxDecoration(
                               color: AppColors.backgroundLight,
@@ -245,8 +237,7 @@ class HealthSharingRequestDialog extends StatelessWidget {
 
                                 SizedBox(height: 12.h),
 
-                                
-                                Row(
+Row(
                                   children: [
                                     Text(
                                       AppStrings.relationship.tr(),
@@ -275,8 +266,7 @@ class HealthSharingRequestDialog extends StatelessWidget {
 
                           SizedBox(height: 18.h),
 
-                          
-                          Align(
+Align(
                             alignment: Alignment.centerLeft,
                             child: Text(
                               AppStrings.byAcceptingCanDo.tr(),
@@ -329,8 +319,7 @@ class HealthSharingRequestDialog extends StatelessWidget {
 
                           SizedBox(height: 14.h),
 
-                          
-                          Container(
+Container(
                             padding: EdgeInsets.all(12.w),
                             decoration: BoxDecoration(
                               color: AppColors.statusOrangeGradientStart.withOpacity(0.5),
@@ -367,8 +356,7 @@ class HealthSharingRequestDialog extends StatelessWidget {
 
                           SizedBox(height: 18.h),
 
-                          
-                          Row(
+Row(
                             children: [
                               Expanded(
                                 child: OutlinedButton(
@@ -414,16 +402,14 @@ class HealthSharingRequestDialog extends StatelessWidget {
                               ),
                               SizedBox(width: 12.w),
 
-                              
-                              Expanded(
+Expanded(
                                 child: GestureDetector(
                                   onTap: () async {
                                       await notificationProvider.acceptSharingRequest(
                                         request.id,
                                       );
 
-                                      
-                                      try {
+try {
                                         final homeProv = Provider.of<HomeProvider>(parentContext, listen: false);
                                         await homeProv.loadFamilyMembers();
                                       } catch (_) {}
@@ -482,8 +468,7 @@ class HealthSharingRequestDialog extends StatelessWidget {
                     ),
                   ),
 
-                  
-                  Positioned(
+Positioned(
                     top: 8.h,
                     right: 8.w,
                     child: IconButton(

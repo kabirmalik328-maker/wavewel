@@ -39,8 +39,7 @@ class SahhaDemographicService {
     final err = validateDemographic(demographic);
     if (err != null) throw ArgumentError(err);
 
-    // Check authentication status first
-    try {
+try {
       final isAuth = await SahhaFlutter.isAuthenticated();
       if (!isAuth) {
         throw Exception('Sahha is not authenticated. Please authenticate first.');

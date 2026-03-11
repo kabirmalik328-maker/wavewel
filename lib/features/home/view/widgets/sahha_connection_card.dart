@@ -8,7 +8,6 @@ import '../../../../core/services/sahha_sensors_service.dart';
 import '../../../../core/services/notification_service.dart';
 import 'package:sahha_flutter/sahha_flutter.dart';
 
-/// Card displaying Sahha connection status on home screen
 class SahhaConnectionCard extends StatefulWidget {
   const SahhaConnectionCard({super.key});
 
@@ -44,8 +43,7 @@ class _SahhaConnectionCardState extends State<SahhaConnectionCard> {
         return;
       }
 
-      // Check if profile exists in database
-      final profile = await SupabaseService.client
+final profile = await SupabaseService.client
           .from('profiles')
           .select('sahha_profile_id, sahha_profile_token')
           .eq('id', user.id)
@@ -54,8 +52,7 @@ class _SahhaConnectionCardState extends State<SahhaConnectionCard> {
       final profileId = profile?['sahha_profile_id']?.toString();
       final profileToken = profile?['sahha_profile_token']?.toString();
 
-      // Check if SDK is authenticated
-      final isAuth = await SahhaService.isAuthenticated();
+final isAuth = await SahhaDataService.isAuthenticated();
 
       setState(() {
         _profileId = profileId;
@@ -85,8 +82,7 @@ class _SahhaConnectionCardState extends State<SahhaConnectionCard> {
       final user = SupabaseService.currentUser;
       if (user == null) return;
 
-      // Get profile data
-      final profile = await SupabaseService.client
+final profile = await SupabaseService.client
           .from('profiles')
           .select('sahha_profile_id, sahha_profile_token, sahha_refresh_token')
           .eq('id', user.id)
@@ -97,17 +93,16 @@ class _SahhaConnectionCardState extends State<SahhaConnectionCard> {
       final refreshToken = profile?['sahha_refresh_token']?.toString();
 
       if (profileId == null || profileToken == null) {
-        // Need to create new profile
+        
         await SupabaseService.ensureSahhaProfile();
       } else {
-        // Re-authenticate with existing profile
-        await SahhaService.authenticateToken(
+        
+        await SahhaDataService.authenticateToken(
           profileToken: profileToken,
           refreshToken: refreshToken ?? '',
         );
 
-        // Re-enable sensors
-        try {
+try {
           await SahhaSensorsService.enableSensors([
             SahhaSensor.sleep,
             SahhaSensor.steps,
@@ -115,7 +110,7 @@ class _SahhaConnectionCardState extends State<SahhaConnectionCard> {
             SahhaSensor.exercise,
           ]);
         } catch (e) {
-          // Sensor enable failed is non-fatal
+          
         }
       }
 
@@ -123,8 +118,7 @@ class _SahhaConnectionCardState extends State<SahhaConnectionCard> {
         NotificationService.show(context, 'Successfully reconnected to Sahha', backgroundColor: AppColors.primaryGreen);
       }
 
-      // Refresh connection status
-      await _checkConnection();
+await _checkConnection();
     } catch (e) {
       if (mounted) {
         NotificationService.show(context, 'Failed to reconnect: $e', backgroundColor: AppColors.error);
@@ -141,7 +135,7 @@ class _SahhaConnectionCardState extends State<SahhaConnectionCard> {
     setState(() => _retryingActivation = true);
 
     try {
-      final success = await SahhaService.retryActivation();
+      final success = await SahhaDataService.retryActivation();
       
       if (mounted) {
         NotificationService.show(context, success
@@ -151,8 +145,7 @@ class _SahhaConnectionCardState extends State<SahhaConnectionCard> {
         );
       }
 
-      // Refresh connection status
-      await _checkConnection();
+await _checkConnection();
     } catch (e) {
       if (mounted) {
         NotificationService.show(context, 'Retry failed: $e', backgroundColor: AppColors.error);
@@ -294,7 +287,7 @@ class _SahhaConnectionCardState extends State<SahhaConnectionCard> {
               ),
             ),
             SizedBox(height: 8.h),
-            // Retry Activation button for profiles that might be inactive
+            
             SizedBox(
               width: double.infinity,
               child: OutlinedButton.icon(

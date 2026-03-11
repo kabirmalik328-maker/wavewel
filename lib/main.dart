@@ -3,8 +3,7 @@ import 'dart:async';
 import 'package:afiawellness/core/components/app_page_transitions.dart';
 import 'package:afiawellness/core/services/sahha_service.dart';
 import 'package:afiawellness/core/services/sahha_sensors_service.dart';
-// import 'package:afiawellness/core/models/demographic.dart';
-// Firebase removed: imports deleted
+
 import 'package:afiawellness/core/services/session_refresh_service.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -13,30 +12,29 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import 'core/services/supabase_service.dart';
-import 'core/config/app_router.dart';
-import 'features/authentication/viewmodel/auth_provider.dart';
-import 'features/authentication/viewmodel/language_provider.dart';
-import 'features/authentication/viewmodel/onboarding_provider.dart';
-import 'features/authentication/viewmodel/email_verification_provider.dart';
-import 'features/authentication/viewmodel/biometric_provider.dart';
-import 'features/authentication/viewmodel/splash_provider.dart';
-import 'features/authentication/viewmodel/loading_provider.dart';
-import 'features/home/viewmodel/home_provider.dart';
-import 'features/notifications/viewmodel/notification_provider.dart';
-import 'features/profile/viewmodel/profile_provider.dart';
-import 'features/settings/viewmodel/account_settings_provider.dart';
-import 'features/sensors/viewmodel/webhook_provider.dart';
-import 'core/services/local_notification_service.dart';
+import 'package:afiawellness/core/services/supabase_service.dart';
+import 'package:afiawellness/core/config/app_router.dart';
+import 'package:afiawellness/features/authentication/viewmodel/auth_provider.dart';
+import 'package:afiawellness/features/authentication/viewmodel/language_provider.dart';
+import 'package:afiawellness/features/authentication/viewmodel/onboarding_provider.dart';
+import 'package:afiawellness/features/authentication/viewmodel/email_verification_provider.dart';
+import 'package:afiawellness/features/authentication/viewmodel/biometric_provider.dart';
+import 'package:afiawellness/features/authentication/viewmodel/splash_provider.dart';
+import 'package:afiawellness/features/authentication/viewmodel/loading_provider.dart';
+import 'package:afiawellness/features/home/viewmodel/home_provider.dart';
+import 'package:afiawellness/features/notifications/viewmodel/notification_provider.dart';
+import 'package:afiawellness/features/profile/viewmodel/profile_provider.dart';
+import 'package:afiawellness/features/settings/viewmodel/account_settings_provider.dart';
+import 'package:afiawellness/features/sensors/viewmodel/webhook_provider.dart';
+import 'package:afiawellness/core/services/local_notification_service.dart';
 
 void main() async {
-  // Global error handling to prevent crashes
+  
   runZonedGuarded(
     () async {
       WidgetsFlutterBinding.ensureInitialized();
 
-      // Handle Flutter framework errors
-      FlutterError.onError = (FlutterErrorDetails details) {
+FlutterError.onError = (FlutterErrorDetails details) {
         FlutterError.presentError(details);
         if (kDebugMode) {
           debugPrint('Flutter Error: ${details.exception}');
@@ -58,10 +56,9 @@ void main() async {
         debugPrint('LocalNotificationService init failed: $e');
       }
 
-      // Avoid SDK/token activity before login. Refresh only for authenticated users.
-      if (SupabaseService.auth.currentUser != null) {
+if (SupabaseService.auth.currentUser != null) {
         unawaited(
-          SahhaService.refreshAccountToken().catchError((e) {
+          SahhaDataService.refreshAccountToken().catchError((e) {
             if (kDebugMode) debugPrint('Initial token refresh failed: $e');
             return false;
           }),
@@ -81,11 +78,10 @@ void main() async {
           SessionRefreshService.stop();
         }
 
-        // ── Har signin pe Sahha profile ensure karo — sirf confirmed email ya OAuth ──
-        if (authState.event == AuthChangeEvent.signedIn &&
+if (authState.event == AuthChangeEvent.signedIn &&
             authState.session != null) {
           final signingUser = authState.session?.user;
-          // Skip if email is unconfirmed (prevents RLS 42501 during signup flow)
+          
           if (signingUser?.emailConfirmedAt != null) {
             _ensureSahhaProfileOnSignIn();
           }
@@ -102,7 +98,7 @@ void main() async {
       );
     },
     (error, stack) {
-      // Catch async errors that aren't caught by FlutterError.onError
+      
       if (kDebugMode) {
         debugPrint('Uncaught error: $error');
         debugPrint('Stack trace: $stack');
@@ -111,30 +107,25 @@ void main() async {
   );
 }
 
-/// Har signin pe call hoti hai — signup aur signin dono mein.
-/// Check karta hai kya profile exist karta hai, nahi toh banata hai.
 void _ensureSahhaProfileOnSignIn() {
   Future(() async {
     try {
       final user = SupabaseService.currentUser;
       if (user == null) return;
 
-      // Minimal profile row ensure karo
-      try {
+try {
         await SupabaseService.upsertProfile(id: user.id, email: user.email);
       } catch (e) {
         if (kDebugMode) debugPrint('Minimal profile upsert failed: $e');
       }
 
-      // Sahha SDK configure karo
-      try {
-        await SahhaService.configure();
+try {
+        await SahhaDataService.configure();
       } catch (e) {
-        if (kDebugMode) debugPrint('SahhaService.configure failed: $e');
+        if (kDebugMode) debugPrint('SahhaDataService.configure failed: $e');
       }
 
-      // Check karo kya sahha_profile_id already exist karta hai
-      final profile = await SupabaseService.client
+final profile = await SupabaseService.client
           .from('profiles')
           .select('sahha_profile_id, sahha_profile_token, sahha_refresh_token')
           .eq('id', user.id)
@@ -143,24 +134,22 @@ void _ensureSahhaProfileOnSignIn() {
       final existingId = profile?['sahha_profile_id']?.toString();
 
       if (existingId != null && existingId.trim().isNotEmpty) {
-        // Profile already hai — static ref set karo aur SDK authenticate karo
-        SahhaService.sahhaProfileId = existingId;
+        
+        SahhaDataService.sahhaProfileId = existingId;
         if (kDebugMode) debugPrint('✅ Sahha profile loaded: $existingId');
 
         final pt = profile?['sahha_profile_token']?.toString();
         final rt = profile?['sahha_refresh_token']?.toString();
         if (pt != null && pt.isNotEmpty) {
           try {
-            await SahhaService.authenticateToken(
+            await SahhaDataService.authenticateToken(
               profileToken: pt,
               refreshToken: rt ?? '',
             );
 
             if (kDebugMode) debugPrint('✅ SDK re-authenticated successfully');
 
-            // Do not request permissions on app launch.
-            // Only inspect status here; the home screen button should own the permission prompt.
-            try {
+try {
               final perSensor = await SahhaSensorsService.getIndividualStatuses(
                 SahhaSensorsService.trackedSensors,
               );
@@ -175,7 +164,7 @@ void _ensureSahhaProfileOnSignIn() {
                   debugPrint(
                     '🔄 Triggering analyze (sensor already enabled)...',
                   );
-                await SahhaService.triggerAnalyze();
+                await SahhaDataService.triggerAnalyze();
                 if (kDebugMode) debugPrint('✅ Analyze triggered successfully');
               } else if (kDebugMode) {
                 debugPrint(
@@ -195,19 +184,16 @@ void _ensureSahhaProfileOnSignIn() {
             }
           }
         }
-        return; // kaam ho gaya
+        return; 
       }
 
-      // ── Profile nahi hai — naya banao ──
-      if (kDebugMode) {
+if (kDebugMode) {
         debugPrint('🔄 Creating new Sahha profile for: ${user.id}');
       }
 
-      // Use user's Supabase UUID directly as external ID (clean, unique identifier)
-      final externalId = user.id;
+final externalId = user.id;
 
-      // Sahha API pe register karo
-      final tokens = await SahhaService.registerProfile(externalId: externalId);
+final tokens = await SahhaDataService.registerProfile(externalId: externalId);
 
       final profileToken = tokens['profileToken']?.toString();
       final refreshToken = tokens['refreshToken']?.toString();
@@ -217,28 +203,23 @@ void _ensureSahhaProfileOnSignIn() {
         return;
       }
 
-      // Supabase mein save karo
-      await SupabaseService.upsertProfile(
+await SupabaseService.upsertProfile(
         id: user.id,
         sahhaProfileId: externalId,
         sahhaProfileToken: profileToken,
         sahhaRefreshToken: refreshToken,
       );
 
-      // Static ref set karo
-      SahhaService.sahhaProfileId = externalId;
+SahhaDataService.sahhaProfileId = externalId;
 
-      // SDK authenticate karo
-      try {
-        await SahhaService.authenticateToken(
+try {
+        await SahhaDataService.authenticateToken(
           profileToken: profileToken,
           refreshToken: refreshToken ?? '',
         );
         if (kDebugMode) debugPrint('✅ Sahha SDK authenticated');
 
-        // Do not request sensor permissions during signup/init.
-        // The home screen button will prompt the user at the right moment.
-        try {
+try {
           final perSensor = await SahhaSensorsService.getIndividualStatuses(
             SahhaSensorsService.trackedSensors,
           );
@@ -254,10 +235,9 @@ void _ensureSahhaProfileOnSignIn() {
           }
         }
 
-        // Trigger analysis so Sahha starts processing any collected data
-        try {
+try {
           if (kDebugMode) debugPrint('🔄 Triggering initial analyze...');
-          await SahhaService.triggerAnalyze();
+          await SahhaDataService.triggerAnalyze();
           if (kDebugMode) debugPrint('✅ Initial analyze triggered');
         } catch (e, st) {
           if (kDebugMode) {
@@ -274,8 +254,7 @@ void _ensureSahhaProfileOnSignIn() {
 
       if (kDebugMode) debugPrint('✅ Sahha profile created: $externalId');
 
-      // Last 7 din ka data fetch karo background mein
-      _fetchInitialSahhaData(externalId);
+_fetchInitialSahhaData(externalId);
     } catch (e) {
       if (kDebugMode) debugPrint('_ensureSahhaProfileOnSignIn error: $e');
     }
@@ -284,7 +263,6 @@ void _ensureSahhaProfileOnSignIn() {
   });
 }
 
-/// Signup ke baad last 7 din ka data fetch karo
 void _fetchInitialSahhaData(String externalId) {
   Future(() async {
     try {
@@ -295,7 +273,7 @@ void _fetchInitialSahhaData(String externalId) {
           '${dt.month.toString().padLeft(2, '0')}-'
           '${dt.day.toString().padLeft(2, '0')}';
 
-      await SahhaService.fetchAndSaveAll(
+      await SahhaDataService.fetchAndSaveAll(
         profileId: externalId,
         startDate: fmt(start),
         endDate: fmt(end),
@@ -342,18 +320,15 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
   void didChangeAppLifecycleState(AppLifecycleState state) {
     super.didChangeAppLifecycleState(state);
     if (state == AppLifecycleState.resumed) {
-      // When user returns from app settings (after granting permissions),
-      // attempt to fetch Sahha data and refresh webhook events so the
-      // home screen shows newly-available device data.
-      if (_sensorCheckInProgress) return;
+
+if (_sensorCheckInProgress) return;
       _sensorCheckInProgress = true;
       Future(() async {
         try {
           final user = SupabaseService.client.auth.currentUser;
           if (user == null) return;
 
-          // Check sensor status; if enabled, trigger analyze + fetch
-          try {
+try {
             final status = await SahhaSensorsService.checkSensorStatus(
               SahhaSensorsService.trackedSensors,
             );
@@ -375,7 +350,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
             if (hasAnyEnabled) {
               try {
                 if (kDebugMode) debugPrint('🎯 Triggering analyze...');
-                final analyzed = await SahhaService.triggerAnalyze();
+                final analyzed = await SahhaDataService.triggerAnalyze();
                 if (kDebugMode) {
                   if (analyzed) {
                     debugPrint('✅ Analyze triggered');
@@ -401,7 +376,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
                   debugPrint(
                     '🔄 Fetching Sahha data: ${fmt(start)} → ${fmt(end)}',
                   );
-                final counts = await SahhaService.fetchAndSaveAll(
+                final counts = await SahhaDataService.fetchAndSaveAll(
                   startDate: fmt(start),
                   endDate: fmt(end),
                 );
@@ -427,8 +402,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
             if (kDebugMode) debugPrint('⚠️ Sensor check on resume failed: $e');
           }
 
-          // Refresh webhook events and home data
-          if (_providerContext != null && _providerContext!.mounted) {
+if (_providerContext != null && _providerContext!.mounted) {
             try {
               final webhookProv = Provider.of<WebhookProvider>(
                 _providerContext!,
@@ -501,7 +475,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
           ],
           child: Builder(
             builder: (ctx) {
-              // Save builder context for lifecycle observer to access providers
+              
               _providerContext = ctx;
 
               if (!_providersBootstrapped) {
@@ -529,8 +503,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
                       }
                     }();
 
-                    // Firebase Messaging removed — FCM setup skipped
-                  } catch (_) {}
+} catch (_) {}
                 });
               }
               return MaterialApp.router(

@@ -4,7 +4,7 @@ class SahhaBiomarker {
   final String type;
   final String periodicity;
   final String aggregation;
-  final String value; // keep as string because it can be numeric or datetime
+  final String value; 
   final String unit;
   final String valueType;
   final DateTime startDateTime;

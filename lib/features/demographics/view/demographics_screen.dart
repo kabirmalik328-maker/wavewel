@@ -98,14 +98,12 @@ class _DemographicsPageState extends State<DemographicsPage> {
       }
     } catch (e) {
       if (!mounted) return;
-      
-      // Show detailed error message
-      final errorMsg = e.toString().replaceFirst('Exception: ', '').replaceFirst('ArgumentError: ', '');
+
+final errorMsg = e.toString().replaceFirst('Exception: ', '').replaceFirst('ArgumentError: ', '');
       
       NotificationService.show(context, '❌ Error: $errorMsg', backgroundColor: Colors.red, duration: const Duration(seconds: 5));
-      
-      // Also log to console
-      debugPrint('❌ Demographic save error: $e');
+
+debugPrint('❌ Demographic save error: $e');
     } finally {
       if (mounted) {
         setState(() => _saving = false);

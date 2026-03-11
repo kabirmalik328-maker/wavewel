@@ -4,9 +4,8 @@ import 'package:sahha_flutter/sahha_flutter.dart';
 import 'package:afiawellness/features/sensors/model/sahha_sample_model.dart';
 
 class SahhaSamplesService {
-  /// Fetch samples for a sensor between [start] and [end].
-  /// Returns an empty list if no samples found.
-  static Future<List<SahhaSample>> getSamples(
+
+static Future<List<SahhaSample>> getSamples(
     SahhaSensor sensor,
     DateTime start,
     DateTime end,

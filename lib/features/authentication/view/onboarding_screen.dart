@@ -38,8 +38,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
     if (!context.mounted) return;
 
-    
-    context.go(AppRoutes.signin);
+context.go(AppRoutes.signin);
   }
 
   @override
@@ -123,8 +122,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
                     SizedBox(height: 24.h),
 
-                    
-                    Row(
+Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: List.generate(
                         3,

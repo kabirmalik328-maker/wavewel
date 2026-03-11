@@ -6,7 +6,6 @@ import '../../../../core/utils/app_text_styles.dart';
 import '../../../sensors/viewmodel/webhook_provider.dart';
 import '../../../../core/services/supabase_service.dart';
 
-/// Card displaying recent webhook scores data on home screen
 class WebhookScoresCard extends StatefulWidget {
   const WebhookScoresCard({super.key});
 
@@ -20,7 +19,7 @@ class _WebhookScoresCardState extends State<WebhookScoresCard> {
   @override
   void initState() {
     super.initState();
-    // Defer data loading until after first build
+    
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _loadWebhookData();
     });
@@ -42,7 +41,7 @@ class _WebhookScoresCardState extends State<WebhookScoresCard> {
       final webhookProvider = context.read<WebhookProvider>();
       await webhookProvider.fetchScoreEvents(user.id);
     } catch (e) {
-      // Handle error silently - service already logs
+      
     } finally {
       if (mounted) {
         setState(() {
@@ -112,14 +111,14 @@ class _WebhookScoresCardState extends State<WebhookScoresCard> {
               SizedBox(height: 12.h),
               
               if (latestScore != null) ...[
-                // Display main score value (type and percent)
+                
                 _buildScoreItem(
                   '${_capitalize(latestScore.type)} Score',
                   '${(latestScore.score * 100).toStringAsFixed(0)}%',
                   _getScoreColor(latestScore.score),
                 ),
                 SizedBox(height: 8.h),
-                // Show up to two factor names + their contribution
+                
                 ..._buildFactorItems(latestScore.factors),
                 SizedBox(height: 8.h),
                 Text(
@@ -203,7 +202,7 @@ class _WebhookScoresCardState extends State<WebhookScoresCard> {
     if (score >= 0.8) return AppColors.stableGreen;
     if (score >= 0.6) return AppColors.primaryGreen;
     if (score >= 0.4) return AppColors.attentionOrange;
-    return const Color(0xFFE53E3E); // Red color for low scores
+    return const Color(0xFFE53E3E); 
   }
 
   String _formatDate(DateTime? date) {

@@ -2,7 +2,6 @@ import 'package:flutter/foundation.dart';
 import 'package:sahha_flutter/sahha_flutter.dart';
 import 'package:afiawellness/core/services/sahha_stats_service.dart';
 
-/// Provider for Stats Screen
 class StatsProvider with ChangeNotifier {
   DateTime _start = DateTime.now().subtract(const Duration(days: 7));
   DateTime _end = DateTime.now();

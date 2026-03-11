@@ -1,5 +1,5 @@
-/// Sahha Webhook Event Models
-/// Based on Sahha API documentation: https://docs.sahha.ai/docs/connect/webhooks/events
+
+
 library;
 
 class ScoreCreatedIntegrationEvent {
@@ -7,9 +7,9 @@ class ScoreCreatedIntegrationEvent {
   final String profileId;
   final String accountId;
   final String externalId;
-  final String type; // activity, sleep, readiness, wellbeing, mental_wellbeing
-  final String state; // minimal, low, medium, high
-  final double score; // 0.0 to 1.0
+  final String type; 
+  final String state; 
+  final double score; 
   final List<ScoreFactor> factors;
   final List<String> dataSources;
   final String scoreDateTime;
@@ -119,13 +119,13 @@ class BiomarkerCreatedIntegrationEvent {
   final String profileId;
   final String accountId;
   final String externalId;
-  final String category; // activity, sleep, body, vitals, engagement
+  final String category; 
   final String type;
-  final String periodicity; // daily, weekly, monthly, none
-  final String aggregation; // total, average, maximum, minimum, none
+  final String periodicity; 
+  final String aggregation; 
   final String value;
   final String unit;
-  final String valueType; // integer, float, boolean, string
+  final String valueType; 
   final String startDateTime;
   final String endDateTime;
   final String createdAtUtc;
@@ -195,8 +195,8 @@ class ArchetypeCreatedIntegrationEvent {
   final String profileId;
   final String accountId;
   final String externalId;
-  final String name; // activity_level, chronotype, sleep_pattern
-  final String value; // early_bird, night_owl, highly_active, etc.
+  final String name; 
+  final String value; 
   final String dataType;
   final String periodicity;
   final int ordinality;
@@ -315,7 +315,7 @@ class DataLog {
 }
 
 class DataLogReceivedIntegrationEvent {
-  final String logType; // activity, sleep, heart, body, energy, exercise, blood, oxygen, temperature, device
+  final String logType; 
   final String dataType;
   final String profileId;
   final String accountId;
@@ -360,12 +360,11 @@ class DataLogReceivedIntegrationEvent {
   }
 }
 
-/// Base webhook envelope containing event type and headers
 class WebhookEvent {
   final String eventType;
   final String externalId;
   final String signature;
-  final dynamic payload; // Can be any of the above event types
+  final dynamic payload; 
 
   WebhookEvent({
     required this.eventType,

@@ -36,7 +36,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   @override
   void initState() {
     super.initState();
-    // Load profile data when screen initializes
+    
     WidgetsBinding.instance.addPostFrameCallback((_) {
       context.read<AccountSettingsProvider>().loadProfile();
     });
@@ -117,9 +117,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               },
                             ),
                           SizedBox(height: 14.h),
-                      
-                          
-                          FutureBuilder<Map<String, dynamic>?>(
+
+FutureBuilder<Map<String, dynamic>?>(
                             future: profileFuture,
                             builder: (ctx, snap) {
                               final profile = snap.data ?? {};
@@ -134,8 +133,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                   user?.userMetadata?['avatar_url']?.toString() ??
                                   user?.userMetadata?['picture']?.toString();
 
-                              
-                              final checks = <String, bool>{
+final checks = <String, bool>{
                                 AppStrings.name.tr(): (name != null && name.toString().trim().isNotEmpty),
                                 AppStrings.email.tr(): (emailVal.toString().trim().isNotEmpty),
                                 'avatar': (avatar != null && avatar.toString().trim().isNotEmpty),
@@ -149,8 +147,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               final filled = checks.values.where((v) => v).length;
                               final progress = total == 0 ? 0.0 : (filled / total);
 
-                              
-                              final nameKey = AppStrings.name.tr();
+final nameKey = AppStrings.name.tr();
                               final emailKey = AppStrings.email.tr();
                               final phoneKey = AppStrings.phone.tr();
                               final ageKey = AppStrings.age.tr();
@@ -210,9 +207,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             },
                           ),
                           SizedBox(height: 16.h),
-                      
-                          
-                          ProfileOptionTile(
+
+ProfileOptionTile(
                             icon: AppIcons.settings,
                             iconColor: AppColors.primaryBlue,
                             iconBg: AppColors.lightBlueBackground,
@@ -228,9 +224,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             },
                           ),
                           SizedBox(height: 12.h),
-                      
-                          
-                          ProfileLogoutTile(
+
+ProfileLogoutTile(
                             title: AppStrings.logout.tr(),
                             subtitle: AppStrings.logoutSubtitle.tr(),
                             onTap: () async {
@@ -254,9 +249,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             },
                           ),
                           SizedBox(height: 12.h),
-                      
-                          
-                          const AfiaMemberCard(),
+
+const AfiaMemberCard(),
                         ],
                       ),
                     ),

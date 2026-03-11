@@ -34,9 +34,7 @@ class HomeScreen extends StatelessWidget {
       auth.clearOAuthIntent();
     });
 
-    
-    
-    return const _HomeScreenContent();
+return const _HomeScreenContent();
   }
 }
 
@@ -75,8 +73,7 @@ class _HomeScreenContent extends StatelessWidget {
                               ),
                             ),
 
-                          
-                          if (provider.sahhaTablesMissing)
+if (provider.sahhaTablesMissing)
                             Padding(
                               padding: EdgeInsets.symmetric(
                                 horizontal: 16.w,
@@ -177,8 +174,7 @@ CREATE TABLE IF NOT EXISTS sahha_score (
                       ),
                     ),
 
-                    
-                    if (provider.isFetchingSahha)
+if (provider.isFetchingSahha)
                       Positioned.fill(
                         child: Container(
                           color: AppColors.black.withValues(alpha: 0.35),
@@ -221,18 +217,15 @@ CREATE TABLE IF NOT EXISTS sahha_score (
                         '${dt.day.toString().padLeft(2, '0')}';
 
                     try {
-                      // 1. Load local device stats first (instant real-time data)
-                      await provider.loadLocalStats();
                       
-                      // 2. Direct fetch from API for historical data
-                      // (Background BigQuery processing happens via webhook queue)
-                      await SahhaService.fetchAndSaveAll(
+                      await provider.loadLocalStats();
+
+await SahhaDataService.fetchAndSaveAll(
                         startDate: fmt(start),
                         endDate: fmt(end),
                       );
-                      
-                      // 3. Reload database data
-                      await provider.loadSahhaData();
+
+await provider.loadSahhaData();
                       
                       if (context.mounted) {
                         ScaffoldMessenger.of(context).showSnackBar(
@@ -248,7 +241,7 @@ CREATE TABLE IF NOT EXISTS sahha_score (
                       if (msg.contains('401') ||
                           msg.contains('Token expired')) {
                         userMsg =
-                            'Sahha token expired. Update SahhaService.authorizationHeader.';
+                            'Sahha token expired. Update SahhaDataService.authorizationHeader.';
                       } else if (msg.contains('Missing database table')) {
                         userMsg =
                             'Sahha tables missing — run database_schema.sql in Supabase.';
@@ -297,13 +290,11 @@ CREATE TABLE IF NOT EXISTS sahha_score (
         return;
       }
 
-      // Mark first-time prompt as handled before showing dialog
-      await prefs.setBool(key, true);
+await prefs.setBool(key, true);
 
       if (!context.mounted) return;
 
-      // Show dialog first
-      final shouldOpenSettings = await showSahhaAuthRequiredDialog(context);
+final shouldOpenSettings = await showSahhaAuthRequiredDialog(context);
       
       if (shouldOpenSettings != true) return;
       if (!context.mounted) return;
@@ -315,8 +306,7 @@ CREATE TABLE IF NOT EXISTS sahha_score (
           await SupabaseService.ensureSahhaProfile();
         }
 
-        // First attempt native permission prompt.
-        final enableStatus = await SahhaSensorsService.enableSensors(
+final enableStatus = await SahhaSensorsService.enableSensors(
           SahhaSensorsService.trackedSensors,
         );
 
@@ -331,8 +321,7 @@ CREATE TABLE IF NOT EXISTS sahha_score (
           return;
         }
 
-        // Fallback to settings if direct permission prompt is unavailable.
-        await SahhaSensorsService.openAppSettings();
+await SahhaSensorsService.openAppSettings();
 
         if (!context.mounted) return;
 

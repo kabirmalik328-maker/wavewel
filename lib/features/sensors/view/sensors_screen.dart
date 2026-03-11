@@ -61,22 +61,19 @@ class _SensorsPageState extends State<SensorsPage> {
     NotificationService.show(context, AppStrings.selectAtLeastOneSensor.tr());
     setState(() => _loading = true);
     try {
-      // Do not show any dialogs from Sensors. If the user has not yet
-      // seen the first-time consent, perform registration silently so
-      // the Sensors flow can proceed without a dialog.
-      final u = SupabaseService.currentUser;
+
+final u = SupabaseService.currentUser;
       if (u != null) {
         final prefs = await SharedPreferences.getInstance();
         final key = 'sahha_prompt_shown_${u.id}';
         if (prefs.getBool(key) != true) {
-          // Mark as shown and create/register Sahha profile silently.
+          
           await prefs.setBool(key, true);
           await SupabaseService.ensureSahhaProfile();
         }
       }
 
-      // Ensure Sahha SDK authenticated before enabling sensors.
-      final isAuthNow = await SahhaService.isAuthenticated();
+final isAuthNow = await SahhaDataService.isAuthenticated();
       if (!isAuthNow) {
         if (context.mounted) {
           NotificationService.show(context, AppStrings.sahhaAuthRequiredEnableSensors.tr());

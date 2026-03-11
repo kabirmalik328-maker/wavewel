@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-
-
 class ResponsiveScaffold extends StatelessWidget {
   final Widget body;
   final PreferredSizeWidget? appBar;
@@ -33,8 +31,7 @@ class ResponsiveScaffold extends StatelessWidget {
     final screenWidth = MediaQuery.of(context).size.width;
     final maxWidth = 600.w; 
 
-    
-    final Widget safeBody = SafeArea(
+final Widget safeBody = SafeArea(
       child: isLandscape && screenWidth > maxWidth
           ? Center(
               child: SizedBox(

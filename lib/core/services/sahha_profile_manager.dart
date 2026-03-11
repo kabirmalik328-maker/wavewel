@@ -6,59 +6,32 @@ import 'package:http/http.dart' as http;
 import 'package:sahha_flutter/sahha_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-// ─────────────────────────────────────────────────────────────────────────────
-// SahhaProfileManager
-//
-// Ek baar call karo `ensureProfile(userId)` — yeh:
-//   1. Supabase se check karta hai kya user ka sahha_profile_id already hai
-//   2. Agar nahi hai toh UUID generate karke Sahha API pe register karta hai
-//   3. profileToken + refreshToken Supabase mein save karta hai
-//   4. SahhaFlutter.authenticateToken() se SDK authenticate karta hai
-//   5. Fetch & save karta hai last 7 days ka data
-// ─────────────────────────────────────────────────────────────────────────────
-
 class SahhaProfileManager {
-  // ── Config ────────────────────────────────────────────────────────────────
 
-  static const String _sahhaBaseUrl = 'https://sandbox-api.sahha.ai';
+static const String _sahhaBaseUrl = 'https://sandbox-api.sahha.ai';
 
-  // Sandbox account token — sirf testing ke liye. Production mein
-  // yeh token server-side rakhein aur /sahha/register endpoint use karein.
-  static const String _accountToken =
+static const String _accountToken =
       'account eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9'
       '.eyJodHRwczovL2FwaS5zYWhyYS5haS9jbGFpbXMvYWNjb3VudElkIjoiMTVkZjA0NzYtNGNhZC00MWJiLWExYzAtMTE3Mzg0ZGFlNGJlIiwiaHR0cHM6Ly9hcGkuc2FoaGEuYWkvY2xhaW1zL2FkbWluIjoiVHJ1ZSIsImh0dHBzOi8vYXBpLnNhaGhhLmFpL2NsYWltcy9hY2NvdW50IjoiVHJ1ZSIsImh0dHBzOi8vYXBpLnNhaGhhLmFpL2NsYWltcy9zYWhoYUFwaVNjb3BlIjoic2FuZGJveCIsImh0dHBzOi8vYXBpLnNhaGhhLmFpL2NsYWltcy9yZWdpb24iOiJVUyIsImV4cCI6MTc3MzkwODIyNCwiaXNzIjoiaHR0cHM6Ly9zYWhoYS1wcm9kdWN0aW9uLmF1LmF1dGgwLmNvbS8iLCJhdWQiOiJodHRwczovL3NhaGhhLXByb2R1Y3Rpb24uYXUuYXV0aDAuY29tL2FwaS92Mi8ifQ'
       '.ifrlGlFSgCUTUla_xaG60mXd8-WiHSRUvTLdrtDPjr8';
 
-  // ── Public API ─────────────────────────────────────────────────────────────
-
-  /// Main method — call this after login.
-  ///
-  /// Returns the sahha_profile_id string on success, null on failure.
-  ///
-  /// Example:
-  ///   final sahhaId = await SahhaProfileManager.ensureProfile(
-  ///     userId: supabase.auth.currentUser!.id,
-  ///     supabase: Supabase.instance.client,
-  ///   );
-  static Future<String?> ensureProfile({
+static Future<String?> ensureProfile({
     required String userId,
-    required dynamic supabase, // SupabaseClient
+    required dynamic supabase, 
   }) async {
     try {
-      // Step 1: Pehle check karo kya already exist karta hai
+      
       final existing = await _getStoredProfileId(userId: userId, supabase: supabase);
       if (existing != null && existing.isNotEmpty) {
         if (kDebugMode) debugPrint('✅ SahhaProfile already exists: $existing');
-        SahhaService.sahhaProfileId = existing;
+        SahhaDataService.sahhaProfileId = existing;
         return existing;
       }
 
-      // Step 2: Naya unique ID generate karo
-      final externalId = _generateExternalId(userId);
+final externalId = _generateExternalId(userId);
       if (kDebugMode) debugPrint('🆕 Generated Sahha externalId: $externalId');
 
-      // Step 3: Sahha API pe register karo
-      final tokens = await _registerOnSahha(externalId);
+final tokens = await _registerOnSahha(externalId);
       if (tokens == null) {
         if (kDebugMode) debugPrint('❌ Sahha registration failed');
         return null;
@@ -67,8 +40,7 @@ class SahhaProfileManager {
       final profileToken = tokens['profileToken']!;
       final refreshToken = tokens['refreshToken']!;
 
-      // Step 4: Supabase mein save karo
-      await _saveToSupabase(
+await _saveToSupabase(
         userId: userId,
         externalId: externalId,
         profileToken: profileToken,
@@ -76,16 +48,14 @@ class SahhaProfileManager {
         supabase: supabase,
       );
 
-      // Step 5: Local prefs mein bhi save karo (fallback)
-      await _saveLocally(
+await _saveLocally(
         userId: userId,
         externalId: externalId,
         profileToken: profileToken,
         refreshToken: refreshToken,
       );
 
-      // Step 6: SDK authenticate karo
-      try {
+try {
         await SahhaFlutter.authenticateToken(
           profileToken: profileToken,
           refreshToken: refreshToken,
@@ -95,8 +65,7 @@ class SahhaProfileManager {
         if (kDebugMode) debugPrint('⚠️ SDK auth failed (non-fatal): $e');
       }
 
-      // Step 7: Static reference set karo
-      SahhaService.sahhaProfileId = externalId;
+SahhaDataService.sahhaProfileId = externalId;
 
       if (kDebugMode) debugPrint('✅ Sahha profile ready: $externalId');
       return externalId;
@@ -109,8 +78,7 @@ class SahhaProfileManager {
     }
   }
 
-  /// Stored tokens local se retrieve karo (offline fallback).
-  static Future<Map<String, String?>> getLocalTokens(String userId) async {
+static Future<Map<String, String?>> getLocalTokens(String userId) async {
     final prefs = await SharedPreferences.getInstance();
     return {
       'externalId': prefs.getString('sahha_ext_$userId'),
@@ -119,11 +87,8 @@ class SahhaProfileManager {
     };
   }
 
-  // ── Private helpers ───────────────────────────────────────────────────────
-
-  /// UUID v4 generate karo jisme userId prefix ho — easy debugging ke liye.
-  static String _generateExternalId(String userId) {
-    // Pehle 8 chars userId ke + UUID v4
+static String _generateExternalId(String userId) {
+    
     final shortId = userId.replaceAll('-', '').substring(0, 8);
     return '${shortId}_${_uuidV4()}';
   }
@@ -143,8 +108,7 @@ class SahhaProfileManager {
     ].join('-');
   }
 
-  /// Supabase se stored sahha_profile_id fetch karo.
-  static Future<String?> _getStoredProfileId({
+static Future<String?> _getStoredProfileId({
     required String userId,
     required dynamic supabase,
   }) async {
@@ -162,8 +126,7 @@ class SahhaProfileManager {
     }
   }
 
-  /// Sahha REST API pe profile register karo.
-  static Future<Map<String, String>?> _registerOnSahha(String externalId) async {
+static Future<Map<String, String>?> _registerOnSahha(String externalId) async {
     final uri = Uri.parse('$_sahhaBaseUrl/api/v1/oauth/profile/register');
     try {
       final res = await http
@@ -191,8 +154,7 @@ class SahhaProfileManager {
         }
       }
 
-      // 400 = externalId already exists — get token instead
-      if (res.statusCode == 400) {
+if (res.statusCode == 400) {
         if (kDebugMode) debugPrint('ExternalId exists, fetching token...');
         return await _getTokenForExisting(externalId);
       }
@@ -205,8 +167,7 @@ class SahhaProfileManager {
     }
   }
 
-  /// Agar profile already registered hai toh token fetch karo.
-  static Future<Map<String, String>?> _getTokenForExisting(String externalId) async {
+static Future<Map<String, String>?> _getTokenForExisting(String externalId) async {
     final uri = Uri.parse('$_sahhaBaseUrl/api/v1/oauth/profile/token');
     try {
       final res = await http
@@ -238,8 +199,7 @@ class SahhaProfileManager {
     }
   }
 
-  /// Supabase profiles table mein upsert karo.
-  static Future<void> _saveToSupabase({
+static Future<void> _saveToSupabase({
     required String userId,
     required String externalId,
     required String profileToken,
@@ -262,8 +222,7 @@ class SahhaProfileManager {
     }
   }
 
-  /// SharedPreferences mein backup save karo.
-  static Future<void> _saveLocally({
+static Future<void> _saveLocally({
     required String userId,
     required String externalId,
     required String profileToken,

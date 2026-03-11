@@ -18,10 +18,6 @@ import '../viewmodel/auth_provider.dart';
 import 'widgets/auth_header_widget.dart';
 import 'widgets/back_button_widget.dart';
 
-
-
-
-
 class ForgotPasswordScreen extends StatefulWidget {
   const ForgotPasswordScreen({super.key});
 
@@ -94,8 +90,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                   ),
                                               SizedBox(height: 140.h),
 
-
-                  Center(
+Center(
                     child: ConstrainedBox(
                       constraints: BoxConstraints(maxWidth: 360.w),
                       child: Column(

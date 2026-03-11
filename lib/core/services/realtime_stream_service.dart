@@ -1,19 +1,11 @@
-/// Supabase Realtime Stream Service
-/// Production-ready service for listening to real-time database updates
-/// 
-/// Features:
-/// - Automatic connection management
-/// - Error handling and reconnection
-/// - Support for INSERT, UPDATE, DELETE events
-/// - Type-safe stream handling
-/// - Clean architecture approach
+
+
 library;
 
 import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:afiawellness/core/services/supabase_service.dart';
 
-/// Service for managing Supabase Realtime streams
 class RealtimeStreamService {
   static RealtimeStreamService? _instance;
   
@@ -27,8 +19,7 @@ class RealtimeStreamService {
   final Map<String, StreamSubscription> _subscriptions = {};
   final Map<String, StreamController> _controllers = {};
 
-  /// Get stream for webhook_events table
-  Stream<List<Map<String, dynamic>>> getWebhookEventsStream({
+Stream<List<Map<String, dynamic>>> getWebhookEventsStream({
     String? externalId,
   }) {
     return _getTableStream(
@@ -37,36 +28,31 @@ class RealtimeStreamService {
     );
   }
 
-  /// Get stream for family_members table
-  Stream<List<Map<String, dynamic>>> getFamilyMembersStream(String userId) {
+Stream<List<Map<String, dynamic>>> getFamilyMembersStream(String userId) {
     return _getTableStream(
       'family_members',
       filters: {'user_id': userId, 'is_active': true},
     );
   }
 
-  /// Get stream for notifications table
-  Stream<List<Map<String, dynamic>>> getNotificationsStream(String userId) {
+Stream<List<Map<String, dynamic>>> getNotificationsStream(String userId) {
     return _getTableStream(
       'notifications',
       filters: {'recipient_id': userId},
     );
   }
 
-  /// Generic method to get a stream for any table
-  Stream<List<Map<String, dynamic>>> _getTableStream(
+Stream<List<Map<String, dynamic>>> _getTableStream(
     String tableName, {
     Map<String, dynamic>? filters,
   }) {
     final streamKey = _generateStreamKey(tableName, filters);
 
-    // Return existing stream if already created
-    if (_controllers.containsKey(streamKey)) {
+if (_controllers.containsKey(streamKey)) {
       return _controllers[streamKey]!.stream as Stream<List<Map<String, dynamic>>>;
     }
 
-    // Create new stream controller
-    final controller = StreamController<List<Map<String, dynamic>>>.broadcast(
+final controller = StreamController<List<Map<String, dynamic>>>.broadcast(
       onCancel: () => _cleanupStream(streamKey),
     );
     _controllers[streamKey] = controller;
@@ -85,32 +71,27 @@ class RealtimeStreamService {
     try {
       final supabase = SupabaseService.client;
 
-      // Build initial query
-      var query = supabase.from(tableName).select();
+var query = supabase.from(tableName).select();
 
-      // Apply filters
-      if (filters != null) {
+if (filters != null) {
         filters.forEach((key, value) {
           query = query.eq(key, value);
         });
       }
 
-      // Get initial data
-      final initialData = await query;
+final initialData = await query;
       if (!controller.isClosed) {
         controller.add(List<Map<String, dynamic>>.from(initialData));
       }
 
-      // Set up realtime subscription
-      final streamQuery = supabase
+final streamQuery = supabase
           .from(tableName)
           .stream(primaryKey: ['id']);
 
-      // Subscribe to changes
-      final subscription = streamQuery.listen(
+final subscription = streamQuery.listen(
         (data) {
           if (!controller.isClosed) {
-            // Apply filters on client side
+            
             var filteredData = List<Map<String, dynamic>>.from(data);
             if (filters != null) {
               filteredData = filteredData.where((row) {
@@ -168,8 +149,7 @@ class RealtimeStreamService {
     }
   }
 
-  /// Dispose all streams
-  void disposeAll() {
+void disposeAll() {
     for (var subscription in _subscriptions.values) {
       subscription.cancel();
     }

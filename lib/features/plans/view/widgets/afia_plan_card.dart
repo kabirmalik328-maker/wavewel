@@ -81,8 +81,7 @@ class AfiaPlanCard extends StatelessWidget {
 
               SizedBox(height: 12.h),
 
-              
-              if (!isComingSoon)
+if (!isComingSoon)
                 Text(
                   price,
                   style: AppTextStyles.heading1.copyWith(
@@ -100,14 +99,12 @@ class AfiaPlanCard extends StatelessWidget {
                 height: 22.h,
               ),
 
-              
-              Stack(
+Stack(
                 clipBehavior: Clip.none,
                 children: [
                   PlanFeatureList(accent: theme.accent, features: features),
 
-                  
-                  if (isComingSoon)
+if (isComingSoon)
                     Positioned(
                       top: 46.h,
                       left: 0,
@@ -134,8 +131,7 @@ class AfiaPlanCard extends StatelessWidget {
 
         if (isCurrent) CurrentPlanBadge(accent: theme.accent),
 
-        
-      ],
+],
     );
   }
 

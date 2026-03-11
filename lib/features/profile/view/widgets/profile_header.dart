@@ -32,11 +32,9 @@ class ProfileHeader extends StatelessWidget {
     return Container(
       width: double.infinity,
 
-      
-      padding: EdgeInsets.only(top: 18.h, bottom: 28.h),
+padding: EdgeInsets.only(top: 18.h, bottom: 28.h),
 
-      
-      decoration: const BoxDecoration(
+decoration: const BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
@@ -57,68 +55,21 @@ class ProfileHeader extends StatelessWidget {
               padding: EdgeInsets.symmetric(horizontal: 16.w),
               child: Material(
                 color: Colors.transparent,
-                
-                
-                
-                
-                
-                
-                
-                
-                
-                
-                
-                
-                
-                
-                
-                
-                
-                
-                
-                
-                
-                
-                
-                
-                
-                
-                
-                
-                
-                
-                
-              ),
+
+),
             ),
           ),
 
           SizedBox(height: 26.h),
 
-          
-          Column(
+Column(
             children: [
               Stack(
                 clipBehavior: Clip.none,
                 alignment: Alignment.center,
                 children: [
-                  
-                  
-                  
-                  
-                  
-                  
-                  
-                  
-                  
-                  
-                  
-                  
-                  
-                  
-                  
 
-                  
-                  Container(
+Container(
                     width: 127.99.w,
                     height: 127.99.w,
                     decoration: BoxDecoration(
@@ -176,8 +127,7 @@ class ProfileHeader extends StatelessWidget {
                     ),
                   ),
 
-                  
-                  Positioned(
+Positioned(
                     right: -10.w,
                     bottom: -12.w,
                     child: Container(
@@ -219,8 +169,7 @@ class ProfileHeader extends StatelessWidget {
 
               SizedBox(height: 18.h),
 
-              
-              Padding(
+Padding(
                 padding: EdgeInsets.symmetric(horizontal: 16.w),
                 child: Text(
                   name,
@@ -235,8 +184,7 @@ class ProfileHeader extends StatelessWidget {
 
               SizedBox(height: 6.h),
 
-              
-              Padding(
+Padding(
                 padding: EdgeInsets.symmetric(horizontal: 16.w),
                 child: Text(
                   email,
@@ -283,8 +231,7 @@ class ProfileHeader extends StatelessWidget {
 
               SizedBox(height: 16.h),
 
-              
-              Material(
+Material(
                 color: Colors.transparent,
                 child: InkWell(
                   borderRadius: BorderRadius.circular(40.r),

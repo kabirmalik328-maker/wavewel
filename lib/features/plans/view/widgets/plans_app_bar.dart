@@ -81,8 +81,7 @@ class PlansAppBar extends StatelessWidget implements PreferredSizeWidget {
 
                 SizedBox(width: 12.w),
 
-                
-                Expanded(
+Expanded(
                   child: Center(
                     child: Text(
                       AppStrings.afiaPlans.tr(),
@@ -100,8 +99,7 @@ class PlansAppBar extends StatelessWidget implements PreferredSizeWidget {
 
                 SizedBox(width: 12.w),
 
-                
-                Builder(
+Builder(
                   builder: (context) => GestureDetector(
                     onTap: () => Scaffold.of(context).openDrawer(),
                     child: Padding(

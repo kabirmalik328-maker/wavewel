@@ -91,13 +91,11 @@ class FamilyMember {
   factory FamilyMember.fromJson(Map<String, dynamic> json) {
     final id = (json['id'] ?? '').toString();
 
-    
-    final name = (json['member_name'] ?? json['full_name'] ?? json['name'] ?? '').toString();
+final name = (json['member_name'] ?? json['full_name'] ?? json['name'] ?? '').toString();
 
     final relationship = (json['relationship'] ?? json['relation'] ?? '').toString();
 
-    
-    final avatar = (json['avatar_url'] ?? json['avatarUrl'] ?? json['profile_image'] ?? json['photo_url'])?.toString();
+final avatar = (json['avatar_url'] ?? json['avatarUrl'] ?? json['profile_image'] ?? json['photo_url'])?.toString();
 
     final isActive = (json['is_active'] ?? json['isActive'] ?? false) == true;
 
@@ -114,8 +112,7 @@ class FamilyMember {
       }
     }
 
-    
-    HealthStatus status;
+HealthStatus status;
     if (healthScore != null) {
       status = healthScore >= 70 ? HealthStatus.stable : HealthStatus.needsAttention;
     } else {

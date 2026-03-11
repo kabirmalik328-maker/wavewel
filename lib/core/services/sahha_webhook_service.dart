@@ -4,23 +4,10 @@ import 'package:flutter/foundation.dart';
 import 'package:afiawellness/core/models/webhook_events.dart';
 import 'package:afiawellness/core/services/supabase_service.dart';
 
-/// Service for handling Sahha webhooks
-/// 
-/// This service provides functionality to:
-/// 1. Verify webhook signatures
-/// 2. Parse webhook events
-/// 3. Store webhook data in Supabase
-/// 4. Poll for new webhook events
 class SahhaWebhookService {
   static const String _webhookTable = 'sahha_webhooks';
-  
-  /// Verify webhook signature using HMAC-SHA256
-  /// 
-  /// @param rawBody - The raw JSON body as string
-  /// @param signature - The X-Signature header value  
-  /// @param secretKey - Your webhook secret key from Sahha dashboard
-  /// @returns true if signature is valid
-  static bool verifySignature({
+
+static bool verifySignature({
     required String rawBody,
     required String signature,
     required String secretKey,
@@ -44,8 +31,7 @@ class SahhaWebhookService {
     }
   }
 
-  /// Parse webhook event from headers and body
-  static WebhookEvent? parseWebhookEvent({
+static WebhookEvent? parseWebhookEvent({
     required String eventType,
     required String externalId,
     required String signature,
@@ -60,8 +46,7 @@ class SahhaWebhookService {
     }
   }
 
-  /// Store webhook event in Supabase for processing
-  static Future<bool> storeWebhookEvent(WebhookEvent event) async {
+static Future<bool> storeWebhookEvent(WebhookEvent event) async {
     try {
       final supabase = SupabaseService.client;
 
@@ -83,8 +68,7 @@ class SahhaWebhookService {
     }
   }
 
-  /// Fetch unprocessed webhook events from Supabase
-  static Future<List<WebhookEvent>> fetchUnprocessedEvents({
+static Future<List<WebhookEvent>> fetchUnprocessedEvents({
     String? externalId,
     int limit = 50,
   }) async {
@@ -117,8 +101,7 @@ class SahhaWebhookService {
     }
   }
 
-  /// Mark webhook event as processed
-  static Future<bool> markEventAsProcessed(String eventId) async {
+static Future<bool> markEventAsProcessed(String eventId) async {
     try {
       final supabase = SupabaseService.client;
 
@@ -134,8 +117,7 @@ class SahhaWebhookService {
     }
   }
 
-  /// Fetch score events for a user
-  static Future<List<ScoreCreatedIntegrationEvent>> fetchScoreEvents(String externalId) async {
+static Future<List<ScoreCreatedIntegrationEvent>> fetchScoreEvents(String externalId) async {
     try {
       final events = await fetchUnprocessedEvents(externalId: externalId);
       return events
@@ -148,8 +130,7 @@ class SahhaWebhookService {
     }
   }
 
-  /// Fetch biomarker events for a user
-  static Future<List<BiomarkerCreatedIntegrationEvent>> fetchBiomarkerEvents(String externalId) async {
+static Future<List<BiomarkerCreatedIntegrationEvent>> fetchBiomarkerEvents(String externalId) async {
     try {
       final events = await fetchUnprocessedEvents(externalId: externalId);
       return events
@@ -162,8 +143,7 @@ class SahhaWebhookService {
     }
   }
 
-  /// Fetch archetype events for a user
-  static Future<List<ArchetypeCreatedIntegrationEvent>> fetchArchetypeEvents(String externalId) async {
+static Future<List<ArchetypeCreatedIntegrationEvent>> fetchArchetypeEvents(String externalId) async {
     try {
       final events = await fetchUnprocessedEvents(externalId: externalId);
       return events
@@ -176,8 +156,7 @@ class SahhaWebhookService {
     }
   }
 
-  /// Fetch data log events for a user
-  static Future<List<DataLogReceivedIntegrationEvent>> fetchDataLogEvents(String externalId) async {
+static Future<List<DataLogReceivedIntegrationEvent>> fetchDataLogEvents(String externalId) async {
     try {
       final events = await fetchUnprocessedEvents(externalId: externalId);
       return events

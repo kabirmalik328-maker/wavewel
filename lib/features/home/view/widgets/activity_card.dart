@@ -51,13 +51,10 @@ class ActivityCard extends StatelessWidget {
     final unit = metric.unit.trim();
     final bool isTargetUnit = unit.startsWith('/');
 
-    
-    
-    final String? target =
+final String? target =
         parts.target ?? (isTargetUnit ? unit.substring(1) : null);
 
-    
-    final String? suffixUnit =
+final String? suffixUnit =
         (!isTargetUnit && unit.isNotEmpty && parts.target == null)
         ? unit
         : null;
@@ -71,8 +68,7 @@ class ActivityCard extends StatelessWidget {
       letterSpacing: -0.45.sp,
     );
 
-    
-    final targetStyle = AppTextStyles.bodySmall.copyWith(
+final targetStyle = AppTextStyles.bodySmall.copyWith(
       color: AppColors.textSecondary,
       fontWeight: FontWeight.w400,
       height: 1.0,
@@ -146,8 +142,7 @@ class ActivityCard extends StatelessWidget {
                   ),
                   SizedBox(height: 8.h),
 
-                  
-                  if (suffixUnit != null)
+if (suffixUnit != null)
                     Text(
                       '${parts.main}suffixUnit', 
                       style: mainStyle,

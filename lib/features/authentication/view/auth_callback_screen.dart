@@ -1,4 +1,4 @@
-﻿import 'dart:async';
+import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -27,22 +27,20 @@ class _AuthCallbackScreenState extends State<AuthCallbackScreen> {
   @override
   void initState() {
     super.initState();
-    // Add small delay to let router settle before handling callback
+    
     Future.delayed(const Duration(milliseconds: 300), () {
       if (mounted && !_navigated) {
         _handleCallback();
       }
     });
-    
-    // Add timeout to prevent infinite loading
-    _timeoutTimer = Timer(const Duration(seconds: 20), () {
+
+_timeoutTimer = Timer(const Duration(seconds: 20), () {
       if (mounted && !_navigated) {
         if (kDebugMode) debugPrint('AUTH_TRACE: Callback timeout - forcing navigation');
         _navigated = true;
         AuthProvider.oauthInProgress = false;
-        
-        // Check if user is authenticated before deciding where to go
-        final isAuth = SupabaseService.currentUser != null;
+
+final isAuth = SupabaseService.currentUser != null;
         if (isAuth) {
           context.go(AppRoutes.home);
         } else {
@@ -79,15 +77,14 @@ class _AuthCallbackScreenState extends State<AuthCallbackScreen> {
   }
 
   Future<void> _handleCallback() async {
-    // Prevent multiple processing attempts
+    
     if (_isProcessing || _navigated) return;
     _isProcessing = true;
 
     try {
       _setStatus('Processing authentication...');
-      
-      // Get the current URI from GoRouter
-      final uri = GoRouterState.of(context).uri;
+
+final uri = GoRouterState.of(context).uri;
       if (kDebugMode) {
         debugPrint('AUTH_TRACE: Callback URI: $uri');
         debugPrint('AUTH_TRACE: Query params: ${uri.queryParameters}');
@@ -95,19 +92,16 @@ class _AuthCallbackScreenState extends State<AuthCallbackScreen> {
       }
 
       final authProvider = context.read<AuthProvider>();
-      
-      // Load any pending credentials
-      await authProvider.ensurePendingCredentialsLoaded();
 
-      // Check if this is an OAuth callback (has code or token)
-      final hasCode = uri.queryParameters.containsKey('code');
+await authProvider.ensurePendingCredentialsLoaded();
+
+final hasCode = uri.queryParameters.containsKey('code');
       final hasToken = uri.queryParameters.containsKey('access_token') || 
                        uri.fragment.contains('access_token');
       final errorCode = uri.queryParameters['error'];
       final errorDescription = uri.queryParameters['error_description'];
-      
-      // Check if this is email verification
-      final type = uri.queryParameters['type'] ?? 
+
+final type = uri.queryParameters['type'] ?? 
                    (uri.fragment.isNotEmpty && uri.fragment.contains('type=') 
                      ? Uri.parse('?${uri.fragment}').queryParameters['type']
                      : null);
@@ -123,8 +117,7 @@ class _AuthCallbackScreenState extends State<AuthCallbackScreen> {
         debugPrint('AUTH_TRACE: oauthInProgress=${AuthProvider.oauthInProgress}');
       }
 
-      // Handle OAuth errors
-      if (errorCode != null) {
+if (errorCode != null) {
         if (kDebugMode) {
           debugPrint('AUTH_TRACE: OAuth error: $errorCode - $errorDescription');
         }
@@ -134,8 +127,7 @@ class _AuthCallbackScreenState extends State<AuthCallbackScreen> {
         return;
       }
 
-      // If this is a password recovery flow
-      if (authProvider.isPasswordRecovery || type == 'recovery') {
+if (authProvider.isPasswordRecovery || type == 'recovery') {
         _setStatus('Redirecting to password update...');
         authProvider.clearPasswordRecoveryFlag();
         AuthProvider.oauthInProgress = false;
@@ -143,29 +135,24 @@ class _AuthCallbackScreenState extends State<AuthCallbackScreen> {
         return;
       }
 
-      // Process the session from URL if we have a code or token
-      if (hasCode || hasToken) {
+if (hasCode || hasToken) {
         _setStatus('Finalizing sign in...');
         
         try {
-          // Let Supabase handle the callback
+          
           final response = await SupabaseService.client.auth.getSessionFromUrl(uri);
           
           if (kDebugMode) {
             debugPrint('AUTH_TRACE: getSessionFromUrl response - session: true, user: ${response.session.user.email}');
           }
-          
-          // Session established successfully
-          // For email verification, clear pending credentials
-          if (isEmailVerification) {
+
+if (isEmailVerification) {
             await authProvider.clearPendingCredentials();
           }
                 } catch (e) {
           if (kDebugMode) debugPrint('AUTH_TRACE: getSessionFromUrl error: $e');
-          
-          // If this is email verification and getSessionFromUrl failed,
-          // try signing in with pending credentials
-          if (isEmailVerification && authProvider.pendingEmail != null) {
+
+if (isEmailVerification && authProvider.pendingEmail != null) {
             _setStatus('Signing in...');
             final signedIn = await authProvider.signInPending();
             if (kDebugMode) debugPrint('AUTH_TRACE: signInPending result: $signedIn');
@@ -173,17 +160,13 @@ class _AuthCallbackScreenState extends State<AuthCallbackScreen> {
         }
       }
 
-      // Wait for authentication to complete
-      _setStatus('Verifying authentication...');
-      
-      // Give the auth state change listener time to update
-      await Future.delayed(const Duration(milliseconds: 800));
-      
-      // Check if user is authenticated
-      var user = SupabaseService.currentUser;
-      
-      // If not authenticated yet, wait a bit longer
-      if (user == null) {
+_setStatus('Verifying authentication...');
+
+await Future.delayed(const Duration(milliseconds: 800));
+
+var user = SupabaseService.currentUser;
+
+if (user == null) {
         final success = await authProvider.waitForSignedInUser(
           timeout: const Duration(seconds: 8),
         );
@@ -196,18 +179,15 @@ class _AuthCallbackScreenState extends State<AuthCallbackScreen> {
 
       if (!mounted || _navigated) return;
 
-      // Clear OAuth flags
-      AuthProvider.oauthInProgress = false;
+AuthProvider.oauthInProgress = false;
       authProvider.clearOAuthIntent();
 
       if (user != null) {
         _setStatus('Success! Redirecting...');
-        
-        // Clear last auth route
-        await LastAuthRouteHelper.clearLastAuthRoute();
-        
-        // Navigate to home with delay to show success message
-        _navigateAfterDelay(AppRoutes.home, delay: const Duration(milliseconds: 800));
+
+await LastAuthRouteHelper.clearLastAuthRoute();
+
+_navigateAfterDelay(AppRoutes.home, delay: const Duration(milliseconds: 800));
       } else {
         _setStatus('Authentication incomplete');
         if (kDebugMode) debugPrint('AUTH_TRACE: No user found after processing');
@@ -230,7 +210,7 @@ class _AuthCallbackScreenState extends State<AuthCallbackScreen> {
   @override
   Widget build(BuildContext context) {
     return PopScope(
-      canPop: false, // Prevent back button during processing
+      canPop: false, 
       child: Scaffold(
         backgroundColor: Colors.white,
         body: SafeArea(
@@ -238,7 +218,7 @@ class _AuthCallbackScreenState extends State<AuthCallbackScreen> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                // Simple, reliable loading indicator
+                
                 const SizedBox(
                   width: 48,
                   height: 48,
