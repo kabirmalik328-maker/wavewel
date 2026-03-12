@@ -160,10 +160,11 @@ try {
               }
 
               if (SahhaSensorsService.hasAnyEnabled(perSensor)) {
-                if (kDebugMode)
+                if (kDebugMode) {
                   debugPrint(
                     '🔄 Triggering analyze (sensor already enabled)...',
                   );
+                }
                 await SahhaDataService.triggerAnalyze();
                 if (kDebugMode) debugPrint('✅ Analyze triggered successfully');
               } else if (kDebugMode) {
@@ -372,10 +373,11 @@ try {
                     '${dt.month.toString().padLeft(2, '0')}-'
                     '${dt.day.toString().padLeft(2, '0')}';
 
-                if (kDebugMode)
+                if (kDebugMode) {
                   debugPrint(
                     '🔄 Fetching Sahha data: ${fmt(start)} → ${fmt(end)}',
                   );
+                }
                 final counts = await SahhaDataService.fetchAndSaveAll(
                   startDate: fmt(start),
                   endDate: fmt(end),

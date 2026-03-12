@@ -1,3 +1,5 @@
+import 'package:afiawellness/core/utils/app_strings.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:afiawellness/features/demographics/model/demographic_model.dart';
 import 'package:afiawellness/features/demographics/services/sahha_demographic_service.dart';
@@ -60,19 +62,33 @@ class _DemographicsPageState extends State<DemographicsPage> {
       birthCountry: _birthCountryController.text.trim().isEmpty
           ? null
           : _birthCountryController.text.trim().toUpperCase(),
-      birthDate:
-          _birthDateController.text.trim().isEmpty ? null : _birthDateController.text.trim(),
-      ethnicity:
-          _ethnicityController.text.trim().isEmpty ? null : _ethnicityController.text.trim(),
-      occupation:
-          _occupationController.text.trim().isEmpty ? null : _occupationController.text.trim(),
-      industry:
-          _industryController.text.trim().isEmpty ? null : _industryController.text.trim(),
-      incomeRange: _incomeRangeController.text.trim().isEmpty ? null : _incomeRangeController.text.trim(),
-      education: _educationController.text.trim().isEmpty ? null : _educationController.text.trim(),
-      relationship: _relationshipController.text.trim().isEmpty ? null : _relationshipController.text.trim(),
-      locale: _localeController.text.trim().isEmpty ? null : _localeController.text.trim(),
-      livingArrangement: _livingArrangementController.text.trim().isEmpty ? null : _livingArrangementController.text.trim(),
+      birthDate: _birthDateController.text.trim().isEmpty
+          ? null
+          : _birthDateController.text.trim(),
+      ethnicity: _ethnicityController.text.trim().isEmpty
+          ? null
+          : _ethnicityController.text.trim(),
+      occupation: _occupationController.text.trim().isEmpty
+          ? null
+          : _occupationController.text.trim(),
+      industry: _industryController.text.trim().isEmpty
+          ? null
+          : _industryController.text.trim(),
+      incomeRange: _incomeRangeController.text.trim().isEmpty
+          ? null
+          : _incomeRangeController.text.trim(),
+      education: _educationController.text.trim().isEmpty
+          ? null
+          : _educationController.text.trim(),
+      relationship: _relationshipController.text.trim().isEmpty
+          ? null
+          : _relationshipController.text.trim(),
+      locale: _localeController.text.trim().isEmpty
+          ? null
+          : _localeController.text.trim(),
+      livingArrangement: _livingArrangementController.text.trim().isEmpty
+          ? null
+          : _livingArrangementController.text.trim(),
     );
   }
 
@@ -82,28 +98,50 @@ class _DemographicsPageState extends State<DemographicsPage> {
 
     final validation = SahhaDemographicService.validateDemographic(demographic);
     if (validation != null) {
-      NotificationService.show(context, validation, backgroundColor: Colors.orange);
+      NotificationService.show(
+        context,
+        validation,
+        backgroundColor: Colors.orange,
+      );
       return;
     }
 
     setState(() => _saving = true);
     try {
-      final success = await SahhaDemographicService.postDemographic(demographic);
+      final success = await SahhaDemographicService.postDemographic(
+        demographic,
+      );
       if (!mounted) return;
-      
+
       if (success) {
-        NotificationService.show(context, '✅ Demographic saved successfully', backgroundColor: Colors.green);
+        NotificationService.show(
+          context,
+          '✅ Demographic saved successfully',
+          backgroundColor: Colors.green,
+        );
       } else {
-        NotificationService.show(context, '❌ Failed to save demographic', backgroundColor: Colors.orange);
+        NotificationService.show(
+          context,
+          '❌ Failed to save demographic',
+          backgroundColor: Colors.orange,
+        );
       }
     } catch (e) {
       if (!mounted) return;
 
-final errorMsg = e.toString().replaceFirst('Exception: ', '').replaceFirst('ArgumentError: ', '');
-      
-      NotificationService.show(context, '❌ Error: $errorMsg', backgroundColor: Colors.red, duration: const Duration(seconds: 5));
+      final errorMsg = e
+          .toString()
+          .replaceFirst('Exception: ', '')
+          .replaceFirst('ArgumentError: ', '');
 
-debugPrint('❌ Demographic save error: $e');
+      NotificationService.show(
+        context,
+        '❌ Error: $errorMsg',
+        backgroundColor: Colors.red,
+        duration: const Duration(seconds: 5),
+      );
+
+      debugPrint('❌ Demographic save error: $e');
     } finally {
       if (mounted) {
         setState(() => _saving = false);
@@ -116,7 +154,11 @@ debugPrint('❌ Demographic save error: $e');
       final d = await SahhaDemographicService.getDemographic();
       if (d == null) {
         if (!mounted) return;
-        NotificationService.show(context, '⚠️ No demographic data found', backgroundColor: Colors.orange);
+        NotificationService.show(
+          context,
+          '⚠️ No demographic data found',
+          backgroundColor: Colors.orange,
+        );
         return;
       }
 
@@ -135,16 +177,28 @@ debugPrint('❌ Demographic save error: $e');
         _localeController.text = d.locale ?? '';
         _livingArrangementController.text = d.livingArrangement ?? '';
       });
-      
+
       if (!mounted) return;
-      NotificationService.show(context, '✅ Demographic data loaded', backgroundColor: Colors.green);
+      NotificationService.show(
+        context,
+        '✅ Demographic data loaded',
+        backgroundColor: Colors.green,
+      );
     } catch (e) {
       if (!mounted) return;
-      
-      final errorMsg = e.toString().replaceFirst('Exception: ', '').replaceFirst('ArgumentError: ', '');
-      
-      NotificationService.show(context, '❌ Load failed: $errorMsg', backgroundColor: Colors.red, duration: const Duration(seconds: 5));
-      
+
+      final errorMsg = e
+          .toString()
+          .replaceFirst('Exception: ', '')
+          .replaceFirst('ArgumentError: ', '');
+
+      NotificationService.show(
+        context,
+        '❌ Load failed: $errorMsg',
+        backgroundColor: Colors.red,
+        duration: const Duration(seconds: 5),
+      );
+
       debugPrint('❌ Demographic load error: $e');
     }
   }
@@ -152,7 +206,8 @@ debugPrint('❌ Demographic save error: $e');
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Demographics')),
+      appBar: AppBar(title: Text(AppStrings.demographics.tr())),
+
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: Form(
@@ -163,87 +218,142 @@ debugPrint('❌ Demographic save error: $e');
               TextFormField(
                 controller: _ageController,
                 keyboardType: TextInputType.number,
-                decoration: const InputDecoration(labelText: 'Age'),
+                decoration: InputDecoration(labelText: AppStrings.age.tr()),
                 validator: (v) {
                   if (v == null || v.trim().isEmpty) return null;
                   final n = int.tryParse(v.trim());
-                  if (n == null) return 'Enter a valid number';
-                  if (!Demographic.isValidAge(n)) return 'Age must be 1-99';
+                  if (n == null) return AppStrings.enterValidNumber.tr();
+                  if (!Demographic.isValidAge(n)) {
+                    return AppStrings.ageMustBeBetween.tr();
+                  }
                   return null;
                 },
               ),
               const SizedBox(height: 8),
               DropdownButtonFormField<String>(
                 initialValue: _gender,
-                items: const [
-                  DropdownMenuItem(value: 'male', child: Text('Male')),
-                  DropdownMenuItem(value: 'female', child: Text('Female')),
-                  DropdownMenuItem(value: 'gender diverse', child: Text('Gender Diverse')),
+                items: [
+                  DropdownMenuItem(
+                    value: 'male',
+                    child: Text(AppStrings.male.tr()),
+                  ),
+                  DropdownMenuItem(
+                    value: 'female',
+                    child: Text(AppStrings.female.tr()),
+                  ),
+                  DropdownMenuItem(
+                    value: 'gender diverse',
+                    child: Text(AppStrings.genderDiverse.tr()),
+                  ),
                 ],
                 onChanged: (v) => setState(() => _gender = v),
-                decoration: const InputDecoration(labelText: 'Gender'),
+                decoration: InputDecoration(labelText: AppStrings.gender.tr()),
               ),
               const SizedBox(height: 8),
               TextFormField(
                 controller: _countryController,
-                decoration: const InputDecoration(labelText: 'Country (2-letter ISO)'),
+                decoration: InputDecoration(
+                  labelText: AppStrings.countryCode.tr(),
+                ),
                 validator: (v) {
                   if (v == null || v.trim().isEmpty) return null;
-                  if (!RegExp(r'^[A-Za-z]{2}\$').hasMatch(v.trim())) return 'Enter 2-letter country code';
+                  if (!RegExp(r'^[A-Za-z]{2}\$').hasMatch(v.trim())) {
+                    return 'Enter 2-letter country code';
+                  }
                   return null;
                 },
               ),
               const SizedBox(height: 8),
               TextFormField(
                 controller: _birthCountryController,
-                decoration: const InputDecoration(labelText: 'Birth Country (2-letter ISO)'),
+                decoration: const InputDecoration(
+                  labelText: 'Birth Country (2-letter ISO)',
+                ),
                 validator: (v) {
                   if (v == null || v.trim().isEmpty) return null;
-                  if (!RegExp(r'^[A-Za-z]{2}\$').hasMatch(v.trim())) return 'Enter 2-letter country code';
+                  if (!RegExp(r'^[A-Za-z]{2}\$').hasMatch(v.trim())) {
+                    return 'Enter 2-letter country code';
+                  }
                   return null;
                 },
               ),
               const SizedBox(height: 8),
               TextFormField(
                 controller: _birthDateController,
-                decoration: const InputDecoration(labelText: 'Birth Date (YYYY-MM-DD)'),
+                decoration: const InputDecoration(
+                  labelText: 'Birth Date (YYYY-MM-DD)',
+                ),
                 validator: (v) {
                   if (v == null || v.trim().isEmpty) return null;
-                  if (!Demographic.isValidBirthDate(v.trim())) return 'Use YYYY-MM-DD';
+                  if (!Demographic.isValidBirthDate(v.trim())) {
+                    return 'Use YYYY-MM-DD';
+                  }
                   return null;
                 },
               ),
               const SizedBox(height: 8),
-              TextFormField(controller: _ethnicityController, decoration: const InputDecoration(labelText: 'Ethnicity')),
+              TextFormField(
+                controller: _ethnicityController,
+                decoration: const InputDecoration(labelText: 'Ethnicity'),
+              ),
               const SizedBox(height: 8),
-              TextFormField(controller: _occupationController, decoration: const InputDecoration(labelText: 'Occupation')),
+              TextFormField(
+                controller: _occupationController,
+                decoration: const InputDecoration(labelText: 'Occupation'),
+              ),
               const SizedBox(height: 8),
-              TextFormField(controller: _industryController, decoration: const InputDecoration(labelText: 'Industry')),
+              TextFormField(
+                controller: _industryController,
+                decoration: const InputDecoration(labelText: 'Industry'),
+              ),
               const SizedBox(height: 8),
-              TextFormField(controller: _incomeRangeController, decoration: const InputDecoration(labelText: 'Income Range')),
+              TextFormField(
+                controller: _incomeRangeController,
+                decoration: const InputDecoration(labelText: 'Income Range'),
+              ),
               const SizedBox(height: 8),
-              TextFormField(controller: _educationController, decoration: const InputDecoration(labelText: 'Education')),
+              TextFormField(
+                controller: _educationController,
+                decoration: const InputDecoration(labelText: 'Education'),
+              ),
               const SizedBox(height: 8),
-              TextFormField(controller: _relationshipController, decoration: const InputDecoration(labelText: 'Relationship')),
+              TextFormField(
+                controller: _relationshipController,
+                decoration: const InputDecoration(labelText: 'Relationship'),
+              ),
               const SizedBox(height: 8),
-              TextFormField(controller: _localeController, decoration: const InputDecoration(labelText: 'Locale')),
+              TextFormField(
+                controller: _localeController,
+                decoration: const InputDecoration(labelText: 'Locale'),
+              ),
               const SizedBox(height: 8),
-              TextFormField(controller: _livingArrangementController, decoration: const InputDecoration(labelText: 'Living Arrangement')),
+              TextFormField(
+                controller: _livingArrangementController,
+                decoration: const InputDecoration(
+                  labelText: 'Living Arrangement',
+                ),
+              ),
               const SizedBox(height: 16),
               Row(
                 children: [
                   Expanded(
                     child: ElevatedButton.icon(
                       onPressed: _saving ? null : _save,
-                      icon: _saving ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.save),
-                      label: const Text('Save'),
+                      icon: _saving
+                          ? const SizedBox(
+                              width: 16,
+                              height: 16,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const Icon(Icons.save),
+                      label: Text(AppStrings.save.tr()),
                     ),
                   ),
                   const SizedBox(width: 12),
                   ElevatedButton.icon(
                     onPressed: _load,
                     icon: const Icon(Icons.download),
-                    label: const Text('Load'),
+                    label: Text(AppStrings.load.tr()),
                   ),
                 ],
               ),

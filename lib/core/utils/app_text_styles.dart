@@ -126,7 +126,7 @@ static TextStyle inputText = TextStyle(
 
   static TextStyle inputLabel = TextStyle(
     fontFamily: fontFamily,
-    fontSize: 16.sp,
+    fontSize: 14.sp,
     letterSpacing: -0.31.sp,
     fontWeight: FontWeight.w500,
     color: AppColors.textGray,

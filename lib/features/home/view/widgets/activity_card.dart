@@ -15,6 +15,19 @@ class ActivityCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final String metricLabelLower = metric.label.trim().toLowerCase();
+    String displayLabel = metric.label;
+    // Map common metric labels to localized strings when possible
+    if (metricLabelLower.contains('steps') || metricLabelLower == AppStrings.steps.tr().toLowerCase()) {
+      displayLabel = AppStrings.steps.tr();
+    } else if (metricLabelLower.contains('sleep') || metricLabelLower == AppStrings.sleep.tr().toLowerCase()) {
+      displayLabel = AppStrings.sleep.tr();
+    } else if (metricLabelLower.contains('heart') || metricLabelLower == AppStrings.heartRate.tr().toLowerCase()) {
+      displayLabel = AppStrings.heartRate.tr();
+    } else if (metricLabelLower.contains('calor') || metricLabelLower == AppStrings.calories.tr().toLowerCase()) {
+      displayLabel = AppStrings.calories.tr();
+    }
+
     String svgAsset;
     Color iconColor;
     Color iconBg;
@@ -129,7 +142,7 @@ final targetStyle = AppTextStyles.bodySmall.copyWith(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text(
-                    metric.label,
+                    displayLabel,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: AppTextStyles.bodySmall.copyWith(

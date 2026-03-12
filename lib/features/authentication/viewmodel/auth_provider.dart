@@ -56,7 +56,7 @@ class AuthProvider extends ChangeNotifier {
     _loadPendingCredentials();
     _loadLastRoute();
     _syncSessionOnStart();
-    
+
     Future.microtask(() async {
       try {
         await refreshCurrentSession();
@@ -84,7 +84,7 @@ class AuthProvider extends ChangeNotifier {
       if (event == AuthChangeEvent.passwordRecovery) {
         _isPasswordRecovery = true;
         _user = session?.user;
-        oauthInProgress = false; 
+        oauthInProgress = false;
         notifyListeners();
         return;
       }
@@ -92,19 +92,19 @@ class AuthProvider extends ChangeNotifier {
       _user = session?.user;
 
       if (session != null && _user != null) {
-        
         final isEmailUnconfirmed =
             _user!.emailConfirmedAt == null &&
             (_user!.appMetadata['provider'] ?? '') == 'email';
         if (!isEmailUnconfirmed) await _safeUpsertProfile(_user!);
-        
+
         if (event == AuthChangeEvent.signedIn ||
             event == AuthChangeEvent.tokenRefreshed) {
           await _saveSessionTokens(session);
 
-if (event == AuthChangeEvent.signedIn) {
+          if (event == AuthChangeEvent.signedIn) {
             oauthInProgress = false;
-            if (kDebugMode) debugPrint('🔐 signedIn event → oauthInProgress = false');
+            if (kDebugMode)
+              debugPrint('🔐 signedIn event → oauthInProgress = false');
           }
         }
       }
@@ -121,8 +121,7 @@ if (event == AuthChangeEvent.signedIn) {
   }
 
   AuthProviderType _detectProvider(User user) {
-
-final identities = user.identities;
+    final identities = user.identities;
     if (identities != null && identities.isNotEmpty) {
       final p = identities.first.provider.toLowerCase();
       if (p == 'google') return AuthProviderType.google;
@@ -155,19 +154,18 @@ final identities = user.identities;
       await _secureStorage.write(key: _savedAccessTokenKey, value: at);
       await _secureStorage.write(key: _savedProviderKey, value: provider.name);
 
-      if (provider == AuthProviderType.email &&
-          rt != null &&
-          rt.length >= 20 &&
-          !_isJwtToken(rt)) {
+      // Store refresh token if available and valid (not a JWT)
+      if (rt != null && rt.length >= 20 && !_isJwtToken(rt)) {
         await _secureStorage.write(key: _savedRefreshTokenKey, value: rt);
         if (kDebugMode) {
-          debugPrint('✅ Saved email refreshToken, length: ${rt.length}');
+          debugPrint('✅ Saved refreshToken, length: ${rt.length}');
         }
       } else {
+        // Fallback to storing access token if no refresh token exists
         await _secureStorage.write(key: _savedRefreshTokenKey, value: at);
         if (kDebugMode) {
           debugPrint(
-            '✅ Saved OAuth accessToken (${provider.name}), length: ${at.length}',
+            '⚠️ No valid refreshToken, saved accessToken as fallback (${provider.name}), length: ${at.length}',
           );
         }
       }
@@ -279,9 +277,25 @@ final identities = user.identities;
         return true;
       }
 
-      if (provider == AuthProviderType.email && !_isJwtToken(token)) {
-        if (kDebugMode) debugPrint('Email user → restoring with refreshToken');
-        return await _restoreWithRefreshToken(token);
+      // Prefer restoring email users with their refresh token even if the
+      // stored token looks like a JWT. Some providers may return JWT-like
+      // values for refresh/access tokens and treating them as JWTs causes
+      // recoverSession to try parsing them as JSON which fails.
+      if (provider == AuthProviderType.email) {
+        if (kDebugMode)
+          debugPrint('Email user → attempting restore with refreshToken');
+        final ok = await _restoreWithRefreshToken(token);
+        if (ok) return true;
+        // If refresh restore failed, fall back to JWT recover (if token looks like JWT)
+        if (_isJwtToken(token)) {
+          if (kDebugMode)
+            debugPrint(
+              'Email refresh failed — trying recover with JWT as fallback',
+            );
+          final ok2 = await _restoreWithJwt(token, storedAccess);
+          if (ok2) return true;
+        }
+        return false;
       }
 
       if (_isJwtToken(token)) {
@@ -289,6 +303,7 @@ final identities = user.identities;
         return await _restoreWithJwt(token, storedAccess);
       }
 
+      // Last resort: try restoring with refresh token semantics
       return await _restoreWithRefreshToken(token);
     } catch (e) {
       if (kDebugMode) debugPrint('restoreSessionFromBiometric error: $e');
@@ -299,7 +314,6 @@ final identities = user.identities;
   Future<bool> _restoreWithRefreshToken(String refreshToken) async {
     if (kDebugMode) debugPrint('Restoring with refreshToken…');
     try {
-      
       final response = await SupabaseService.auth.refreshSession(refreshToken);
       await Future.delayed(const Duration(milliseconds: 500));
 
@@ -307,7 +321,8 @@ final identities = user.identities;
       if (user != null) {
         if (kDebugMode) debugPrint('✅ Restored session for ${user.email}');
         _user = user;
-        if (response.session != null) await _saveSessionTokens(response.session!);
+        if (response.session != null)
+          await _saveSessionTokens(response.session!);
         notifyListeners();
         return true;
       }
@@ -318,33 +333,57 @@ final identities = user.identities;
   }
 
   Future<bool> _restoreWithJwt(String accessToken, String? storedAt) async {
-    if (kDebugMode) debugPrint('OAuth → trying recoverSession with JWT…');
+    if (kDebugMode) debugPrint('OAuth → trying session restoration…');
 
     final at = (storedAt != null && storedAt.length > 100)
         ? storedAt
         : accessToken;
 
     try {
-      
-      final response = await SupabaseService.auth.recoverSession(at);
-      await Future.delayed(const Duration(milliseconds: 500));
+      if (_isJwtToken(at)) {
+        if (kDebugMode) {
+          debugPrint('OAuth → detected JWT, using setSession...');
+        }
+        await SupabaseService.auth.setSession(at);
+        final user = SupabaseService.currentUser;
+        if (user != null) {
+          _user = user;
+          notifyListeners();
+          return true;
+        }
+      }
 
+      // If it's not a JWT or setSession didn't yield a user, use recoverSession (expects refreshToken)
+      if (kDebugMode) {
+        debugPrint('OAuth → using recoverSession (token len: ${at.length})');
+      }
+      final response = await SupabaseService.auth.recoverSession(at);
       final user = response.user;
+
       if (user != null) {
         if (kDebugMode) {
           debugPrint('✅ Restored OAuth session for ${user.email}');
         }
         _user = user;
-        if (response.session != null) await _saveSessionTokens(response.session!);
+        if (response.session != null) {
+          await _saveSessionTokens(response.session!);
+        }
         notifyListeners();
         return true;
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('JWT recoverSession failed (likely expired): $e');
+      if (kDebugMode) {
+        debugPrint('OAuth restoration failed: $e');
+        if (e is FormatException) {
+          debugPrint(
+            'Tip: FormatException often means recoverSession was passed a JWT instead of a refreshToken/session JSON.',
+          );
+        }
+      }
     }
 
     if (kDebugMode) {
-      debugPrint('⚠️ JWT expired → UI should trigger fresh OAuth');
+      debugPrint('⚠️ OAuth restoration failed or token expired');
     }
     return false;
   }
@@ -354,13 +393,12 @@ final identities = user.identities;
   }) async {
     final start = DateTime.now();
     var consecutiveChecks = 0;
-    
+
     while (DateTime.now().difference(start) < timeout) {
       final user = SupabaseService.currentUser;
       final session = SupabaseService.auth.currentSession;
-      
+
       if (user != null && session != null) {
-        
         consecutiveChecks++;
         if (consecutiveChecks >= 2) {
           if (kDebugMode) debugPrint('✅ User authenticated and stable');
@@ -370,16 +408,17 @@ final identities = user.identities;
         continue;
       }
 
-consecutiveChecks = 0;
+      consecutiveChecks = 0;
 
-if (!oauthInProgress && user == null) {
-        if (kDebugMode) debugPrint('⚠️ OAuth not in progress and no user - aborting wait');
+      if (!oauthInProgress && user == null) {
+        if (kDebugMode)
+          debugPrint('⚠️ OAuth not in progress and no user - aborting wait');
         return false;
       }
-      
+
       await Future.delayed(const Duration(milliseconds: 300));
     }
-    
+
     if (kDebugMode) debugPrint('⏱️ waitForSignedInUser timeout');
     return false;
   }
@@ -501,7 +540,7 @@ if (!oauthInProgress && user == null) {
     try {
       _setLoading(true);
       _errorMessage = null;
-      oauthInProgress = false; 
+      oauthInProgress = false;
       if (kDebugMode) debugPrint('🔐 Email signup → oauthInProgress = false');
       final response = await SupabaseService.auth.signUp(
         email: email.trim(),
@@ -520,7 +559,6 @@ if (!oauthInProgress && user == null) {
             id: response.user!.id,
             fullName: fullName,
             email: email.trim(),
-            
           );
         } catch (_) {}
 
@@ -553,7 +591,7 @@ if (!oauthInProgress && user == null) {
     try {
       _setLoading(true);
       _errorMessage = null;
-      oauthInProgress = false; 
+      oauthInProgress = false;
       if (kDebugMode) debugPrint('🔐 Email signin → oauthInProgress = false');
       final response = await SupabaseService.auth.signInWithPassword(
         email: email.trim(),
@@ -613,11 +651,13 @@ if (!oauthInProgress && user == null) {
       if (kDebugMode) debugPrint('⚠️ No pending credentials found');
       return false;
     }
-    
+
     if (kDebugMode) {
-      debugPrint('🔐 Attempting signin with pending credentials: $_pendingEmail');
+      debugPrint(
+        '🔐 Attempting signin with pending credentials: $_pendingEmail',
+      );
     }
-    
+
     return await signInWithEmail(
       email: _pendingEmail!,
       password: _pendingPassword!,

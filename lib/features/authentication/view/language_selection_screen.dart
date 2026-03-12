@@ -8,6 +8,7 @@ import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../../../core/utils/app_colors.dart';
+import '../../../core/services/notification_service.dart';
 import '../../../core/utils/app_text_styles.dart';
 import '../../../core/utils/app_strings.dart';
 import '../../../core/config/app_routes.dart';
@@ -141,12 +142,9 @@ Consumer<LanguageProvider>(
 
                                   context.go(AppRoutes.loading);
                                 } else {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      content: Text(
-                                        'please_select_language'.tr(),
-                                      ),
-                                    ),
+                                  NotificationService.show(
+                                    context,
+                                    'please_select_language'.tr(),
                                   );
                                 }
                               },

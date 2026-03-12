@@ -1037,14 +1037,11 @@ SectionTitle(title: AppStrings.dangerZone.tr()),
                                 );
                                 context.go(AppRoutes.signin);
                               }
-                            } else {
+                              } else {
                               if (context.mounted) {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(
-                                    content: Text(
-                                      AppStrings.unexpectedError.tr(),
-                                    ),
-                                  ),
+                                NotificationService.show(
+                                  context,
+                                  AppStrings.unexpectedError.tr(),
                                 );
                               }
                             }

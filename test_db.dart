@@ -1,4 +1,3 @@
-import 'package:afiawellness/core/services/supabase_service.dart';
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:afiawellness/core/config/app_config.dart';

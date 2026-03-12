@@ -25,8 +25,8 @@ class AccountInformationCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: EdgeInsets.symmetric(horizontal: 16.w),
-      padding: EdgeInsets.all(18.w),
+      margin: EdgeInsets.symmetric(horizontal: 12.w),
+      padding: EdgeInsets.all(14.w),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(22.r),
@@ -53,10 +53,11 @@ class AccountInformationCard extends StatelessWidget {
           SizedBox(height: 14.h),
 
           Container(
-            padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
+            width: double.infinity,
+            padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 14.h),
             decoration: BoxDecoration(
               color: AppColors.lightGreenBackground.withOpacity(0.55),
-              borderRadius: BorderRadius.circular(16.r),
+              borderRadius: BorderRadius.circular(14.r),
               border: Border.all(
                 color: AppColors.primaryGreen.withOpacity(0.18),
                 width: 1,
@@ -88,10 +89,11 @@ class AccountInformationCard extends StatelessWidget {
                 ),
 
                 Container(
-                  width: 52.w,
-                  height: 52.w,
+                  width: 50.w,
+                  height: 50.w,
+                  padding: EdgeInsets.all(8.w),
                   decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(14.r),
+                    borderRadius: BorderRadius.circular(12.r),
                     gradient: LinearGradient(
                       colors: [AppColors.primaryGreen, AppColors.primaryBlue],
                       begin: Alignment.topLeft,
@@ -99,17 +101,17 @@ class AccountInformationCard extends StatelessWidget {
                     ),
                     boxShadow: [
                       BoxShadow(
-                        color: AppColors.primaryGreen.withOpacity(0.20),
-                        blurRadius: 18,
-                        offset: const Offset(0, 8),
+                        color: AppColors.primaryGreen.withOpacity(0.14),
+                        blurRadius: 10,
+                        offset: const Offset(0, 6),
                       ),
                     ],
                   ),
                   child: Center(
                     child: SvgPicture.asset(
                       AppImages.logo,
-                      width: 22.w,
-                      height: 22.h,
+                      width: 26.w,
+                      height: 26.h,
                       colorFilter: const ColorFilter.mode(
                         Colors.white,
                         BlendMode.srcIn,
@@ -121,7 +123,7 @@ class AccountInformationCard extends StatelessWidget {
             ),
           ),
 
-          SizedBox(height: 14.h),
+          // SizedBox(height: 14.h),
 
           SizedBox(height: 12.h),
           _InfoTile(
@@ -150,6 +152,7 @@ class _InfoTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
+      width: double.infinity,
       padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
       decoration: BoxDecoration(
         color: Colors.white,
@@ -166,32 +169,26 @@ class _InfoTile extends StatelessWidget {
           ),
         ],
       ),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Expanded(
-            child: Text(
-              label,
-              overflow: TextOverflow.ellipsis,
-              maxLines: 1,
-              style: AppTextStyles.bodySmall.copyWith(
-                color: AppColors.textSecondary,
-                fontWeight: FontWeight.w600,
-              ),
+          Text(
+            label,
+            overflow: TextOverflow.ellipsis,
+            maxLines: 1,
+            style: AppTextStyles.bodySmall.copyWith(
+              color: AppColors.textSecondary,
+              fontWeight: FontWeight.w600,
             ),
           ),
-          
-          Spacer(),
-          Expanded(
-            flex: 2,
-            child: Text(
-              value,
-              overflow: TextOverflow.ellipsis,
-              maxLines: 1,
-              textAlign: TextAlign.end,
-              style: AppTextStyles.bodyMedium.copyWith(
-                fontWeight: FontWeight.w700,
-                color: AppColors.textPrimary,
-              ),
+          SizedBox(height: 8.h),
+          Text(
+            value,
+            overflow: TextOverflow.ellipsis,
+            maxLines: 2,
+            style: AppTextStyles.bodyMedium.copyWith(
+              fontWeight: FontWeight.w700,
+              color: AppColors.textPrimary,
             ),
           ),
         ],

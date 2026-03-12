@@ -18,6 +18,9 @@ s = s.toUtc();
     e = e.toUtc();
 
     if (!e.isAfter(s)) {
+      e = s.add(const Duration(seconds: 10));
+    } else if (e.difference(s).inSeconds < 1) {
+      // Ensure at least 1 second difference
       e = s.add(const Duration(seconds: 1));
     }
 

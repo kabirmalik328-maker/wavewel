@@ -16,6 +16,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'widgets/logout_confirm_dialog.dart';
+import 'widgets/health_data_dialog.dart';
 import 'package:afiawellness/features/menu/view/menu_drawer_screen.dart';
 
 import '../../../core/config/app_routes.dart';
@@ -71,68 +72,14 @@ class ProfileScreen extends StatelessWidget {
                         child: Container(
                           child: Column(
                             children: [
-                              if (showHeader)
-                                FutureBuilder<Map<String, dynamic>?>(
-                                  future: profileFuture,
-                                  builder: (ctx, snap) {
-                                    final profile = snap.data;
-                                    final afiaId =
-                                        profile?['afia_id']?.toString() ?? '';
-                                    final sahhaId = profile?['sahha_profile_id']
-                                        ?.toString();
-                                    final name =
-                                        (settingsProvider.loaded &&
-                                            settingsProvider.userName
-                                                .trim()
-                                                .isNotEmpty)
-                                        ? settingsProvider.userName
-                                        : (profile?['full_name']?.toString() ??
-                                              userName);
-                                    final email =
-                                        (settingsProvider.loaded &&
-                                            settingsProvider.userEmail
-                                                .trim()
-                                                .isNotEmpty)
-                                        ? settingsProvider.userEmail
-                                        : (profile?['email']?.toString() ??
-                                              userEmail);
-                                    final avatar =
-                                        profile?['avatar_url']?.toString() ??
-                                        user?.userMetadata?['avatar_url']
-                                            ?.toString() ??
-                                        user?.userMetadata?['picture']
-                                            ?.toString();
-                                    return ProfileHeader(
-                                      name: name,
-                                      email: email,
-                                      avatarUrl: avatar,
-                                      afiaId: afiaId.isEmpty ? null : afiaId,
-                                      sahhaId:
-                                          (sahhaId != null &&
-                                              sahhaId.trim().isNotEmpty)
-                                          ? sahhaId
-                                          : null,
-                                      onCompletePressed: () {
-                                        Navigator.push(
-                                          context,
-                                          MaterialPageRoute(
-                                            builder: (_) =>
-                                                const AccountSettingsScreen(),
-                                          ),
-                                        );
-                                      },
-                                      onBack: () => Navigator.maybePop(context),
-                                    );
-                                  },
-                                ),
-                              SizedBox(height: 14.h),
-
                               FutureBuilder<Map<String, dynamic>?>(
                                 future: profileFuture,
                                 builder: (ctx, snap) {
                                   final profile = snap.data ?? {};
                                   final afiaId =
                                       profile['afia_id']?.toString() ?? '';
+                                  final sahhaId = profile['sahha_profile_id']
+                                      ?.toString();
                                   final name =
                                       (settingsProvider.loaded &&
                                           settingsProvider.userName
@@ -156,6 +103,7 @@ class ProfileScreen extends StatelessWidget {
                                       user?.userMetadata?['picture']
                                           ?.toString();
 
+                                  // Calculate progress
                                   final checks = <String, bool>{
                                     AppStrings.name.tr():
                                         (name != null &&
@@ -168,21 +116,21 @@ class ProfileScreen extends StatelessWidget {
                                         (avatar != null &&
                                         avatar.toString().trim().isNotEmpty),
                                     AppStrings.phone.tr():
-                                        (profile[AppStrings.phone.tr()]
+                                        (profile['phone']
                                             ?.toString()
                                             .trim()
                                             .isNotEmpty ==
                                         true),
                                     AppStrings.age.tr():
-                                        (profile[AppStrings.age.tr()] != null &&
-                                        profile[AppStrings.age.tr()]
+                                        (profile['age'] != null &&
+                                        profile['age']
                                             .toString()
                                             .trim()
                                             .isNotEmpty),
                                     AppStrings.weight.tr():
-                                        (profile[AppStrings.weight.tr()] !=
+                                        (profile['weight'] !=
                                             null &&
-                                        profile[AppStrings.weight.tr()]
+                                        profile['weight']
                                             .toString()
                                             .trim()
                                             .isNotEmpty),
@@ -197,66 +145,18 @@ class ProfileScreen extends StatelessWidget {
                                       ? 0.0
                                       : (filled / total);
 
-                                  final nameKey = AppStrings.name.tr();
-                                  final emailKey = AppStrings.email.tr();
-                                  final phoneKey = AppStrings.phone.tr();
-                                  final ageKey = AppStrings.age.tr();
-                                  final weightKey = AppStrings.weight.tr();
-                                  final afiaIdKey = AppStrings.afiaId.tr();
+                                  final isComplete = progress >= 1.0;
 
                                   final missing = checks.entries
                                       .where((e) => !e.value)
-                                      .map((e) {
-                                        if (e.key == nameKey) {
-                                          return nameKey;
-                                        } else if (e.key == emailKey) {
-                                          return emailKey;
-                                        } else if (e.key ==
-                                            AppStrings.avatar.tr()) {
-                                          return AppStrings.avatar.tr();
-                                        } else if (e.key == phoneKey) {
-                                          return phoneKey;
-                                        } else if (e.key == ageKey) {
-                                          return ageKey;
-                                        } else if (e.key == weightKey) {
-                                          return weightKey;
-                                        } else if (e.key == afiaIdKey) {
-                                          return AppStrings.afiaId.tr();
-                                        } else {
-                                          return e.key;
-                                        }
-                                      })
+                                      .map((e) => e.key)
                                       .toList();
-                                  final subtitle = missing.isEmpty
+                                  
+                                  final subtitle = isComplete
                                       ? AppStrings.profileCompleteGreatJob.tr()
                                       : "${AppStrings.completeLabel.tr()}: ${missing.take(3).join(', ')}${missing.length > 3 ? '...' : ''}";
 
-                                  return ProfileProgressCard(
-                                    progress: progress,
-                                    subtitle: subtitle,
-                                  );
-                                },
-                              ),
-                              SizedBox(height: 14.h),
-                              FutureBuilder<Map<String, dynamic>?>(
-                                future: profileFuture,
-                                builder: (ctx, snap) {
-                                  final profile = snap.data;
-                                  final afiaId =
-                                      profile?['afia_id']?.toString() ?? '#-';
-                                  final sahhaId = profile?['sahha_profile_id']
-                                      ?.toString();
-                                  
-                                  final name =
-                                      (settingsProvider.loaded &&
-                                          settingsProvider.userName
-                                              .trim()
-                                              .isNotEmpty)
-                                      ? settingsProvider.userName
-                                      : (profile?['full_name']?.toString() ??
-                                            userName);
-                                  final created = profile?['created_at']
-                                      ?.toString();
+                                  final created = profile['created_at']?.toString();
                                   String memberSince = AppStrings.unknown.tr();
                                   if (created != null) {
                                     try {
@@ -265,11 +165,51 @@ class ProfileScreen extends StatelessWidget {
                                       ).toLocal().toString().split(' ')[0];
                                     } catch (_) {}
                                   }
-                                  return AccountInformationCard(
-                                    afiaId: afiaId,
-                                    sahhaId: sahhaId,
-                                    name: name,
-                                    memberSince: memberSince,
+
+                                  return Column(
+                                    children: [
+                                      if (showHeader)
+                                        ProfileHeader(
+                                          name: name,
+                                          email: emailVal,
+                                          avatarUrl: avatar,
+                                          afiaId: afiaId.isEmpty ? null : afiaId,
+                                          sahhaId:
+                                              (sahhaId != null &&
+                                                  sahhaId.trim().isNotEmpty)
+                                              ? sahhaId
+                                              : null,
+                                          isComplete: isComplete,
+                                          onCompletePressed: () {
+                                            showDialog(
+                                              context: context,
+                                              builder: (ctx) => HealthDataDialog(
+                                                initialData: profile,
+                                                onSaved: () {
+                                                  settingsProvider.refreshProfile();
+                                                },
+                                              ),
+                                            );
+                                          },
+                                          onBack: () => Navigator.maybePop(context),
+                                        ),
+                                      SizedBox(height: 14.h),
+                                      
+                                      if (!isComplete) ...[
+                                        ProfileProgressCard(
+                                          progress: progress,
+                                          subtitle: subtitle,
+                                        ),
+                                        SizedBox(height: 14.h),
+                                      ],
+                                      
+                                      AccountInformationCard(
+                                        afiaId: afiaId.isEmpty ? '#-' : afiaId,
+                                        sahhaId: sahhaId,
+                                        name: name,
+                                        memberSince: memberSince,
+                                      ),
+                                    ],
                                   );
                                 },
                               ),

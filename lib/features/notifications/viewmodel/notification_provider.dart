@@ -393,8 +393,9 @@ final typeString = row['type']?.toString() ?? 'healthSharingRequest';
         callback: (payload) async {
           try {
             if (_isDisposed) return;
-            if (kDebugMode)
+            if (kDebugMode) {
               debugPrint('Notif channel payload:{payload.toString()}');
+            }
             await _loadRemoteNotifications();
           } catch (e) {
             if (kDebugMode) {
@@ -419,8 +420,9 @@ final typeString = row['type']?.toString() ?? 'healthSharingRequest';
         callback: (payload) async {
           try {
             if (_isDisposed) return;
-            if (kDebugMode)
+            if (kDebugMode) {
               debugPrint('Agreements channel payload:{payload.toString()}');
+            }
             await _loadRemoteNotifications();
           } catch (e) {
             if (kDebugMode) {
@@ -542,10 +544,11 @@ void onNotificationTap(NotificationItem notification) {
       
       try {
         _acceptController.add(null);
-        if (kDebugMode)
+        if (kDebugMode) {
           debugPrint(
             '✅ Sharing accepted notification tapped → triggering refresh',
           );
+        }
       } catch (e) {
         if (kDebugMode) debugPrint('Failed to trigger accept event: $e');
       }
@@ -749,10 +752,11 @@ void onNotificationTap(NotificationItem notification) {
               }
             }
           } catch (e) {
-            if (kDebugMode)
+            if (kDebugMode) {
               debugPrint(
                 'Failed to insert/update requester family_members: $e',
               );
+            }
           }
           try {
             

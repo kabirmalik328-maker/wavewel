@@ -8,6 +8,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+import '../../../core/services/notification_service.dart';
 
 import '../../../core/components/animated_fade_slide.dart';
 import '../../../core/components/gradient_button.dart';
@@ -191,11 +192,9 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
 
       if (email == null || email.trim().isEmpty) {
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(AppStrings.verificationEmailFailed.tr()),
-              backgroundColor: AppColors.error,
-            ),
+          NotificationService.showError(
+            context,
+            AppStrings.verificationEmailFailed.tr(),
           );
         }
         return;
@@ -204,30 +203,25 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
       final ok = await authProvider.resendSignupVerification(email);
       if (ok) {
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(AppStrings.verificationEmailSuccess.tr()),
-              backgroundColor: AppColors.primaryGreen,
-            ),
+          NotificationService.show(
+            context,
+            AppStrings.verificationEmailSuccess.tr(),
+            backgroundColor: AppColors.primaryGreen,
           );
         }
       } else {
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(AppStrings.verificationEmailFailed.tr()),
-              backgroundColor: AppColors.error,
-            ),
+          NotificationService.showError(
+            context,
+            AppStrings.verificationEmailFailed.tr(),
           );
         }
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(AppStrings.verificationEmailFailed.tr()),
-            backgroundColor: AppColors.error,
-          ),
+        NotificationService.showError(
+          context,
+          AppStrings.verificationEmailFailed.tr(),
         );
       }
     } finally {
@@ -257,21 +251,17 @@ Future<void> _checkVerification({bool forceSnackIfNotVerified = false}) async {
       }
 
       if (forceSnackIfNotVerified && mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(AppStrings.pleaseVerifyEmail.tr()),
-            backgroundColor: AppColors.error,
-          ),
+        NotificationService.showError(
+          context,
+          AppStrings.pleaseVerifyEmail.tr(),
         );
       }
     } catch (e) {
       if (kDebugMode) debugPrint('_checkVerification error: $e');
       if (forceSnackIfNotVerified && mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(AppStrings.pleaseVerifyEmail.tr()),
-            backgroundColor: AppColors.error,
-          ),
+        NotificationService.showError(
+          context,
+          AppStrings.pleaseVerifyEmail.tr(),
         );
       }
     }

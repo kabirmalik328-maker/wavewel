@@ -388,15 +388,17 @@ try {
 
       final Map<String, Map<String, dynamic>> latestByType = {};
       if (biomarkerRows.isNotEmpty) {
-        if (kDebugMode)
+        if (kDebugMode) {
           debugPrint('Biomarker rows count: ${biomarkerRows.length}');
+        }
         for (final r in biomarkerRows) {
           final type = r['biomarker_type']?.toString();
           if (type == null) continue;
           latestByType.putIfAbsent(type, () => Map<String, dynamic>.from(r));
         }
-        if (kDebugMode)
+        if (kDebugMode) {
           debugPrint('Biomarker types found:{latestByType.keys.toList()}');
+        }
 
         void updateMetric(String label, List<String> typeKeys) {
           for (final key in typeKeys) {
@@ -479,15 +481,17 @@ try {
       }
       final unmatchedMetricIndexes = <int>[];
       for (var i = 0; i < _activityMetrics.length; i++) {
-        if (_activityMetrics[i].value.trim() == '--')
+        if (_activityMetrics[i].value.trim() == '--') {
           unmatchedMetricIndexes.add(i);
+        }
       }
 
       if (unmatchedMetricIndexes.isNotEmpty) {
-        if (kDebugMode)
+        if (kDebugMode) {
           debugPrint(
             'Fallback mapping: attempting substring matches for ${unmatchedMetricIndexes.length} metrics',
           );
+        }
         for (final idx in unmatchedMetricIndexes) {
           final metric = _activityMetrics[idx];
           final key = metric.iconType.toLowerCase();
@@ -498,18 +502,22 @@ try {
               '',
             );
             if (chosenType != null) return;
-            if (key.contains('step') && normType.contains('step'))
+            if (key.contains('step') && normType.contains('step')) {
               chosenType = type;
+            }
             if (key.contains('heart') &&
                 (normType.contains('heart') ||
                     normType.contains('hr') ||
-                    normType.contains('rhr')))
+                    normType.contains('rhr'))) {
               chosenType = type;
-            if (key.contains('sleep') && normType.contains('sleep'))
+            }
+            if (key.contains('sleep') && normType.contains('sleep')) {
               chosenType = type;
+            }
             if (key.contains('calor') &&
-                (normType.contains('calor') || normType.contains('kcal')))
+                (normType.contains('calor') || normType.contains('kcal'))) {
               chosenType = type;
+            }
           });
 
           if (chosenType != null) {
@@ -540,10 +548,11 @@ try {
                   unit: metric.unit,
                   iconType: metric.iconType,
                 );
-                if (kDebugMode)
+                if (kDebugMode) {
                   debugPrint(
                     'Fallback mapped biomarker "$chosenType" -> ${metric.label} = $formatted',
                   );
+                }
               }
             }
           }
@@ -607,8 +616,9 @@ if (statsMap.containsKey('sleep')) {
               unit: _activityMetrics[idx].unit,
               iconType: 'sleep',
             );
-            if (kDebugMode)
+            if (kDebugMode) {
               debugPrint('✅ Sleep updated: ${hours.toStringAsFixed(1)}h');
+            }
           }
         }
       }
@@ -628,8 +638,9 @@ if (statsMap.containsKey('heart_rate')) {
               unit: _activityMetrics[idx].unit,
               iconType: 'heart_rate',
             );
-            if (kDebugMode)
+            if (kDebugMode) {
               debugPrint('✅ Heart rate updated: ${avgHr.round()} bpm');
+            }
           }
         }
       }
@@ -674,8 +685,9 @@ if (statsMap.containsKey('exercise')) {
 
 final hasData = _activityMetrics.any((m) => m.value != '--');
     if (!hasData) {
-      if (kDebugMode)
+      if (kDebugMode) {
         debugPrint('No data after refresh, trying local stats...');
+      }
       await loadLocalStats();
     }
   }
@@ -708,10 +720,11 @@ if (provider != null) {
       try {
         _acceptRequestSub = provider.acceptStream.listen((_) async {
           if (_isDisposed) return;
-          if (kDebugMode)
+          if (kDebugMode) {
             debugPrint(
               '🔄 Accept request detected → refreshing family members',
             );
+          }
           await loadFamilyMembers();
         });
       } catch (e) {

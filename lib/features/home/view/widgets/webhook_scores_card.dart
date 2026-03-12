@@ -40,8 +40,6 @@ class _WebhookScoresCardState extends State<WebhookScoresCard> {
     try {
       final webhookProvider = context.read<WebhookProvider>();
       await webhookProvider.fetchScoreEvents(user.id);
-    } catch (e) {
-      
     } finally {
       if (mounted) {
         setState(() {

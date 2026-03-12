@@ -34,7 +34,7 @@ class _LanguageSelectionScreenState extends State<LanguageSelectionScreen> {
             RadioListTile<String>(
               value: 'Urdu',
               groupValue: _selected,
-              title: const Text('اردو'),
+              title: Text(AppStrings.urdu.tr()),
               onChanged: (v) => setState(() => _selected = v!),
             ),
             RadioListTile<String>(

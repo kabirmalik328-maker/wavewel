@@ -18,6 +18,7 @@ import 'package:go_router/go_router.dart';
 import 'package:afiawellness/core/config/app_routes.dart';
 import '../home/viewmodel/home_provider.dart';
 import 'package:provider/provider.dart';
+import '../../core/services/notification_service.dart' as _notif;
 
 class WearablesScreen extends StatelessWidget {
   const WearablesScreen({super.key});
@@ -129,8 +130,9 @@ class _WearablesScreenBodyState extends State<_WearablesScreenBody> {
 
 final authorized = await HealthDataService().requestPermissions();
     if (!authorized && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Health permissions are strictly needed to fetch genuine watch data.')),
+      _notif.NotificationService.show(
+        context,
+        AppStrings.healthPermissionsRequired.tr(),
       );
     }
 
@@ -160,8 +162,9 @@ final authorized = await HealthDataService().requestPermissions();
       } catch (e) {
         debugPrint('Failed to save device: $e');
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Failed to save to database. Have you run the SQL migration?')),
+          _notif.NotificationService.showError(
+            context,
+            AppStrings.databaseSaveFailed.tr(),
           );
         }
       }

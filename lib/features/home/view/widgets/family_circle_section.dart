@@ -88,9 +88,9 @@ class _FamilyCircleSectionState extends State<FamilyCircleSection> {
           if (provider.familyMembers.isNotEmpty) ...[
             Row(
               children: [
-                LegendItem(color: AppColors.stableGreen, label: '$stableCount Stable'),
+                LegendItem(color: AppColors.stableGreen, label: '$stableCount ${AppStrings.stable.tr()}'),
                 SizedBox(width: 16.w),
-                LegendItem(color: AppColors.needsAttentionOrange, label: '$attentionCount Needs Attention'),
+                LegendItem(color: AppColors.needsAttentionOrange, label: '$attentionCount ${AppStrings.needAttention.tr()}'),
               ],
             ),
             SizedBox(height: 16.h),
@@ -147,7 +147,7 @@ class _FamilyCircleSectionState extends State<FamilyCircleSection> {
                       ),
                       SizedBox(width: 10.w),
                       Text(
-                        'Add Relative',
+                        AppStrings.addRelative.tr(),
                         style: TextStyle(
                           fontSize: 15.sp,
                           fontWeight: FontWeight.w700,

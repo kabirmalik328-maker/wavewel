@@ -33,17 +33,16 @@ class PlansScreen extends StatelessWidget {
 AfiaPlanCard(
                 type: AfiaPlanType.basic,
                 title: AppStrings.afiaBasic.tr(),
-                description:
-                    'Your current active plan. Daily wellness monitoring and basic insights.',
+                description: AppStrings.basicPlanDesc.tr(),
                 price: AppStrings.free.tr(),
-                features: const [
-                  'Basic health monitoring',
-                  'Steps & calories tracking',
-                  '1 connected device',
-                  '1 profile',
+                features: [
+                  AppStrings.basicPlanFeature1.tr(),
+                  AppStrings.basicPlanFeature2.tr(),
+                  AppStrings.basicPlanFeature3.tr(),
+                  AppStrings.basicPlanFeature4.tr(),
                 ],
                 isCurrent: true,
-                buttonText: 'Active Now',
+                buttonText: AppStrings.activateNow.tr(),
                 iconBgColor: Color(0xFFFFF4E6),
                 onPressed: () {},
               ),
@@ -53,15 +52,14 @@ AfiaPlanCard(
               AfiaPlanCard(
                 type: AfiaPlanType.sport,
                 title: AppStrings.afiaSport.tr(),
-                description:
-                    'Real-time exercise metrics, pro coaching, and performance analytics.',
+                description: AppStrings.sportPlanDesc.tr(),
                 price: '\$9.99/mo',
-                features: const [
-                  'All Basic features',
-                  'Advanced workout tracking',
-                  'Custom training plans',
-                  '3 connected devices',
-                  'Performance analytics',
+                features: [
+                  AppStrings.sportPlanFeature1.tr(),
+                  AppStrings.sportPlanFeature2.tr(),
+                  AppStrings.sportPlanFeature3.tr(),
+                  AppStrings.sportPlanFeature4.tr(),
+                  AppStrings.sportPlanFeature5.tr(),
                 ],
                 isComingSoon: true,
                 buttonText: AppStrings.comingSoon.tr(),
@@ -74,16 +72,15 @@ AfiaPlanCard(
               AfiaPlanCard(
                 type: AfiaPlanType.family,
                 title: AppStrings.afiaFamily.tr(),
-                description:
-                    'Complete family wellness plan. Shared tracking and secure data sharing.',
+                description: AppStrings.familyPlanDesc.tr(),
                 price: '\$24.99/mo',
-                features: const [
-                  'All Sport features',
-                  'Up to 6 profiles',
-                  'Unlimited devices',
-                  'Family member tracking',
-                  'Family health reports',
-                  'Consent management',
+                features: [
+                  AppStrings.familyPlanFeature1.tr(),
+                  AppStrings.familyPlanFeature2.tr(),
+                  AppStrings.familyPlanFeature3.tr(),
+                  AppStrings.familyPlanFeature4.tr(),
+                  AppStrings.familyPlanFeature5.tr(),
+                  AppStrings.familyPlanFeature6.tr(),
                 ],
                 isComingSoon: true,
                 buttonText: AppStrings.comingSoon.tr(),
@@ -96,16 +93,15 @@ AfiaPlanCard(
               AfiaPlanCard(
                 type: AfiaPlanType.premium,
                 title: AppStrings.afiaPremium.tr(),
-                description:
-                    'The ultimate experience. AI insights, health consultations, and priority support.',
+                description: AppStrings.premiumPlanDesc.tr(),
                 price: '\$49.99/mo',
-                features: const [
-                  'All Family features',
-                  'AI-powered analytics',
-                  'Health consultations',
-                  'Personalized nutrition',
-                  '24/7 priority support',
-                  'Early feature access',
+                features: [
+                  AppStrings.premiumPlanFeature1.tr(),
+                  AppStrings.premiumPlanFeature2.tr(),
+                  AppStrings.premiumPlanFeature3.tr(),
+                  AppStrings.premiumPlanFeature4.tr(),
+                  AppStrings.premiumPlanFeature5.tr(),
+                  AppStrings.premiumPlanFeature6.tr(),
                 ],
                 isComingSoon: true,
                 buttonText: AppStrings.comingSoon.tr(),

@@ -34,8 +34,9 @@ class _SensorsPageState extends State<SensorsPage> {
 
   Future<void> _checkStatus() async {
     if (_chosenSensors.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppStrings.selectAtLeastOneSensor.tr())),
+      NotificationService.show(
+        context,
+        AppStrings.selectAtLeastOneSensor.tr(),
       );
       return;
     }
@@ -53,8 +54,9 @@ class _SensorsPageState extends State<SensorsPage> {
 
   Future<void> _enable() async {
     if (_chosenSensors.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppStrings.selectAtLeastOneSensor.tr())),
+      NotificationService.show(
+        context,
+        AppStrings.selectAtLeastOneSensor.tr(),
       );
       return;
     }

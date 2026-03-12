@@ -1,12 +1,11 @@
 class AppStrings {
-  
   static const String chooseLanguage = 'choose_language';
   static const String selectYourLanguage = 'select_your_language';
   static const String english = 'english';
   static const String arabic = 'arabic';
   static const String international = 'international';
 
-static const String afia = 'afia';
+  static const String afia = 'afia';
   static const String beWell = 'be_well';
   static const String yourWellnessCompanion = 'your_wellness_companion';
   static const String loading = 'loading';
@@ -14,8 +13,27 @@ static const String afia = 'afia';
   static const String Wearables = 'Wearables';
   static const String AfiaStore = 'Afia Store';
   static const String linkNewWearable = 'link_new_wearable';
+  static const String healthPermissionsRequired = 'health_permissions_required';
+  static const String databaseSaveFailed = 'database_save_failed';
+  static const String urdu = 'urdu';
+  // demographics key already defined later in file; do not redeclare
+  static const String aiHealthTimeline = 'ai_health_timeline';
+  static const String possibleMatches = 'possible_matches';
+  static const String sqlCopiedMessage = 'sql_copied_message';
+  static const String permissionRequestOpened = 'permission_request_opened';
+  static const String enableHealthPermissions = 'enable_health_permissions';
+  static const String countryCode = 'country_code';
+  static const String gender = 'gender';
+  static const String enterValidNumber = 'enter_valid_number';
+  static const String ageMustBeBetween = 'age_must_be_between';
+  static const String allowHealthDataTitle = 'allow_health_data_title';
+  static const String allowHealthDataDescription =
+      'allow_health_data_description';
+  static const String sahhaAuthRequiredTitle = 'sahha_auth_required_title';
+  static const String sahhaAuthRequiredDescription =
+      'sahha_auth_required_description';
 
-static const String skip = 'skip';
+  static const String skip = 'skip';
   static const String continue_ = 'continue';
   static const String next = 'next';
 
@@ -31,7 +49,7 @@ static const String skip = 'skip';
   static const String careForFamily = 'care_for_family';
   static const String careForFamilyDesc = 'care_for_family_desc';
 
-static const String welcomeBack = 'welcome_back';
+  static const String welcomeBack = 'welcome_back';
   static const String welcomeToYourWellness = 'welcome_to_your_wellness';
   static const String signInToContinue = 'sign_in_to_continue';
   static const String signincontinue = 'Sign in to Continue';
@@ -52,7 +70,7 @@ static const String welcomeBack = 'welcome_back';
   static const String dontHaveAccount = 'dont_have_account';
   static const String signUp = 'sign_up';
 
-static const String createAccount = 'create_account';
+  static const String createAccount = 'create_account';
   static const String joinAfia = 'join_afia';
   static const String joinAfiaWellness = 'join_afia_wellness';
   static const String fullName = 'full_name';
@@ -67,17 +85,17 @@ static const String createAccount = 'create_account';
   static const String orSignUpWith = 'or_sign_up_with';
   static const String alreadyHaveAccount = 'already_have_account';
   static const String backToSignIn = 'Back';
-  
+
   static const String menu = 'menu';
 
-static const String enterYourEmailToResetPassword =
+  static const String enterYourEmailToResetPassword =
       "No worries! Enter your email and we we'll send you a reset link.";
   static const String sendResetLink = 'send_reset_link';
   static const String resetLinkSent = 'reset_link_sent';
   static const String failed = 'failed';
   static const String rememberedYourPassword = 'remembered_your_password';
 
-static const String updatePassword = 'update_password';
+  static const String updatePassword = 'update_password';
   static const String updatePasswordTitle = 'update_password_title';
   static const String updatePasswordSubtitle = 'update_password_subtitle';
   static const String newPassword = 'new_password';
@@ -88,16 +106,16 @@ static const String updatePassword = 'update_password';
   static const String passwordUpdated = 'password_updated';
   static const String updatingPassword = 'updating_password';
 
-static const String checkYourEmail = 'check_your_email';
+  static const String checkYourEmail = 'check_your_email';
   static const String verificationEmailSent =
       "We've sent a password reset link to";
   static const String didntReceiveEmail = 'didnt_receive_email';
   static const String resendEmail = 'resend_email';
   static const String emailVerified = 'email_verified';
 
-static const String welcomeToWellness = 'welcome_to_wellness';
+  static const String welcomeToWellness = 'welcome_to_wellness';
 
-static const String pleaseEnterEmail = 'please_enter_email';
+  static const String pleaseEnterEmail = 'please_enter_email';
   static const String pleaseEnterValidEmail = 'please_enter_valid_email';
   static const String pleaseEnterPassword = 'please_enter_password';
   static const String pleaseEnterFullName = 'please_enter_full_name';
@@ -105,12 +123,67 @@ static const String pleaseEnterEmail = 'please_enter_email';
   static const String pleaseSignUpFirst = 'please_sign_up_first';
   static const String invalidLoginCredentials = 'invalid_login_credentials';
 
-static const String pleaseEnterEmailAndPassword =
+  static const String pleaseEnterEmailAndPassword =
       'please_enter_email_and_password';
   static const String signInFailed = 'sign_in_failed';
   static const String biometricNotAvailable = 'biometric_not_available';
+  static const String pleaseEnableBiometricLoginFirst =
+      'please_enable_biometric_login_first';
+  static const String biometricAuthReason = 'biometric_auth_reason';
+  static const String reauthenticatingWithGoogle =
+      'reauthenticating_with_google';
+  static const String reauthenticatingWithApple = 'reauthenticating_with_apple';
+  static const String sessionExpiredPleaseSignInPassword =
+      'session_expired_sign_in_with_password';
+  static const String signInUsingYourAccount = 'sign_in_using_your_account';
+  static const String firstRegistrationConsent = 'first_registration_consent';
+  static const String iConsentProcessingMyPersonalData =
+      'i_consent_processing_my_personal_data';
+  static const String viewAgreement = 'view_agreement';
 
-static const String scanning = 'scanning';
+  // Privacy / Agreement dialog keys
+  static const String privacy_notice_title = 'privacy_notice_title';
+  static const String privacy_purpose_identity = 'privacy_purpose_identity';
+  static const String privacy_paragraph_intro = 'privacy_paragraph_intro';
+  static const String privacy_types_of_personal_data =
+      'privacy_types_of_personal_data';
+  static const String privacy_acknowledge_processing_intro =
+      'privacy_acknowledge_processing_intro';
+  static const String privacy_bullet_basic_id = 'privacy_bullet_basic_id';
+  static const String privacy_bullet_wellness_data =
+      'privacy_bullet_wellness_data';
+  static const String privacy_bullet_usage_data = 'privacy_bullet_usage_data';
+  static const String privacy_processing_and_parties =
+      'privacy_processing_and_parties';
+  static const String privacy_processing_i_understand_intro =
+      'privacy_processing_i_understand_intro';
+  static const String privacy_processing_bullet1 = 'privacy_processing_bullet1';
+  static const String privacy_processing_bullet2 = 'privacy_processing_bullet2';
+  static const String privacy_processing_bullet3 = 'privacy_processing_bullet3';
+  static const String privacy_storage_location = 'privacy_storage_location';
+  static const String privacy_storage_paragraph = 'privacy_storage_paragraph';
+  static const String privacy_purpose_limitation = 'privacy_purpose_limitation';
+  static const String privacy_purpose_used_for = 'privacy_purpose_used_for';
+  static const String privacy_purpose_bullet1 = 'privacy_purpose_bullet1';
+  static const String privacy_purpose_bullet2 = 'privacy_purpose_bullet2';
+  static const String privacy_purpose_bullet3 = 'privacy_purpose_bullet3';
+  static const String privacy_data_will_not_be_used =
+      'privacy_data_will_not_be_used';
+  static const String privacy_data_subject_rights =
+      'privacy_data_subject_rights';
+  static const String privacy_rights_intro = 'privacy_rights_intro';
+  static const String privacy_rights_bullet1 = 'privacy_rights_bullet1';
+  static const String privacy_rights_bullet2 = 'privacy_rights_bullet2';
+  static const String privacy_rights_bullet3 = 'privacy_rights_bullet3';
+  static const String privacy_rights_bullet4 = 'privacy_rights_bullet4';
+  static const String privacy_compliance_marketing =
+      'privacy_compliance_marketing';
+  static const String privacy_compliance_paragraph1 =
+      'privacy_compliance_paragraph1';
+  static const String privacy_compliance_paragraph2 =
+      'privacy_compliance_paragraph2';
+
+  static const String scanning = 'scanning';
   static const String scanningDescription = 'scanning_description';
   static const String authenticated = 'authenticated';
   static const String authenticatedDescription = 'authenticated_description';
@@ -118,7 +191,9 @@ static const String scanning = 'scanning';
   static const String authenticationFailedDescription =
       'authentication_failed_description';
 
-static const String cancel = 'cancel';
+  static const String cancel = 'cancel';
+  static const String allow = 'allow';
+  static const String openSettings = 'open_settings';
   static const String signInWithPassword = 'sign_in_with_password';
   static const String usePasswordInstead = 'use_password_instead';
   static const String biometricNoSavedCredentials =
@@ -126,15 +201,21 @@ static const String cancel = 'cancel';
   static const String biometricSignInFailed = 'biometric_sign_in_failed';
   static const String loginSucceededNoSession = 'login_succeeded_no_session';
 
-static const String errorOccurred = 'error_occurred';
+  static const String errorOccurred = 'error_occurred';
   static const String tryAgain = 'try_again';
 
-static const String afiaWellness = 'afia_wellness';
+  // callback screen statuses
+  static const String processingAuthentication = 'processing_authentication';
+  static const String verifyingAuthentication = 'verifying_authentication';
+  static const String successRedirecting = 'success_redirecting';
+  static const String authenticationIncomplete = 'authentication_incomplete';
+  static const String redirectingToPasswordUpdate =
+      'redirecting_to_password_update';
   static const String welcomeToAfiaWellness = 'welcome_to_afia_wellness';
   static const String emailVerifiedSuccessfully = 'email_verified_successfully';
   static const String emailLabel = 'email_label';
 
-static const String currentStatus = 'current_status';
+  static const String currentStatus = 'current_status';
   static const String stable = 'stable';
   static const String noConcerningChanges = 'no_concerning_changes';
   static const String futureOutlook = 'future_outlook';
@@ -161,12 +242,12 @@ static const String currentStatus = 'current_status';
   static const String calories = 'calories';
   static const String bpm = 'bpm';
 
-static const String home = 'home';
+  static const String home = 'home';
   static const String profile = 'profile';
   static const String learning = 'learning';
   static const String exercise = 'exercise';
 
-static const String emailVerificationNote =
+  static const String emailVerificationNote =
       'Click the link in the email to reset your password';
 
   static const String sending = 'sending';
@@ -178,14 +259,14 @@ static const String emailVerificationNote =
   static const String unexpectedError = 'unexpected_error';
   static const String failedToSignOut = 'failed_to_sign_out';
 
-static const String plans = 'plans';
+  static const String plans = 'plans';
   static const String relatives = 'relatives';
   static const String devices = 'devices';
   static const String marketplace = 'marketplace';
   static const String logout = 'logout';
   static const String afiaHealthVersion = 'afia_health_version';
 
-static const String notifications = 'notifications';
+  static const String notifications = 'notifications';
   static const String noNotifications = 'no_notifications';
   static const String clearAll = 'clear_all';
   static const String healthSharingRequest = 'health_sharing_request';
@@ -204,12 +285,12 @@ static const String notifications = 'notifications';
   static const String hoursAgo = 'hours_ago';
   static const String daysAgo = 'days_ago';
 
-static const String userNotFoundAfia = 'user_not_found_afia';
+  static const String userNotFoundAfia = 'user_not_found_afia';
   static const String cannotRequestSelf = 'cannot_request_self';
   static const String requestAlreadySent = 'request_already_sent';
   static const String requestAlreadyAccepted = 'request_already_accepted';
 
-static const String healthDataSharingRequest = 'health_data_sharing_request';
+  static const String healthDataSharingRequest = 'health_data_sharing_request';
   static const String reviewAndRespond = 'review_and_respond';
   static const String afiaId = 'afia_id';
   static const String afiaIdLabel = 'afia_id_label';
@@ -224,7 +305,7 @@ static const String healthDataSharingRequest = 'health_data_sharing_request';
   static const String decline = 'decline';
   static const String accept = 'accept';
 
-static const String signOut = 'sign_out';
+  static const String signOut = 'sign_out';
   static const String accountSettings = 'account_settings';
   static const String biometricAuth = 'biometric_auth';
   static const String enableFingerprintLogin = 'enable_fingerprint_login';
@@ -233,15 +314,15 @@ static const String signOut = 'sign_out';
   static const String profileProgress = 'profile_progress';
   static const String completeHealthInfo = 'complete_health_info';
   static const String accountInformation = 'account_information';
-  
+
   static const String memberSince = 'member_since';
-  
+
   static const String logoutSubtitle = 'logout_subtitle';
   static const String afiaMember = 'afia_member';
   static const String afiaMemberWelcome = 'afia_member_welcome';
   static const String manageInfoSecurity = 'manage_info_security';
 
-static const String personalInformation = 'personal_information';
+  static const String personalInformation = 'personal_information';
   static const String name = 'name';
   static const String email = 'email';
   static const String phone = 'phone';
@@ -256,7 +337,7 @@ static const String personalInformation = 'personal_information';
   static const String language = 'language';
   static const String dangerZone = 'danger_zone';
   static const String deleteAccount = 'delete_account';
-  
+
   static const String editFullName = 'edit_full_name';
   static const String editPhoneNumber = 'edit_phone_number';
   static const String editEmail = 'edit_email';
@@ -267,7 +348,7 @@ static const String personalInformation = 'personal_information';
   static const String deleteAccountConfirm = 'delete_account_confirm';
   static const String save = 'save';
 
-static const String afiaPlans = 'afia_plans';
+  static const String afiaPlans = 'afia_plans';
   static const String choosePerfectPlan = 'choose_perfect_plan';
   static const String planSubtitle =
       'Elevate your wellness journey with advanced features and personalized insights';
@@ -288,8 +369,32 @@ static const String afiaPlans = 'afia_plans';
   static const String advancedTracking = 'advanced_tracking';
   static const String familyFriendly = 'family_friendly';
   static const String premiumSupport = 'premium_support';
+    static const String basicPlanFeature1 = 'basic_plan_feature_1';
+    static const String basicPlanFeature2 = 'basic_plan_feature_2';
+    static const String basicPlanFeature3 = 'basic_plan_feature_3';
+    static const String basicPlanFeature4 = 'basic_plan_feature_4';
 
-static const String webhooks = 'webhooks';
+    static const String sportPlanFeature1 = 'sport_plan_feature_1';
+    static const String sportPlanFeature2 = 'sport_plan_feature_2';
+    static const String sportPlanFeature3 = 'sport_plan_feature_3';
+    static const String sportPlanFeature4 = 'sport_plan_feature_4';
+    static const String sportPlanFeature5 = 'sport_plan_feature_5';
+
+    static const String familyPlanFeature1 = 'family_plan_feature_1';
+    static const String familyPlanFeature2 = 'family_plan_feature_2';
+    static const String familyPlanFeature3 = 'family_plan_feature_3';
+    static const String familyPlanFeature4 = 'family_plan_feature_4';
+    static const String familyPlanFeature5 = 'family_plan_feature_5';
+    static const String familyPlanFeature6 = 'family_plan_feature_6';
+
+    static const String premiumPlanFeature1 = 'premium_plan_feature_1';
+    static const String premiumPlanFeature2 = 'premium_plan_feature_2';
+    static const String premiumPlanFeature3 = 'premium_plan_feature_3';
+    static const String premiumPlanFeature4 = 'premium_plan_feature_4';
+    static const String premiumPlanFeature5 = 'premium_plan_feature_5';
+    static const String premiumPlanFeature6 = 'premium_plan_feature_6';
+
+  static const String webhooks = 'webhooks';
   static const String scores = 'scores';
   static const String biomarkers = 'biomarkers';
   static const String archetypes = 'archetypes';
@@ -310,7 +415,7 @@ static const String webhooks = 'webhooks';
   static const String source = 'source';
   static const String retry = 'retry';
 
-static const String demographics = 'demographics';
+  static const String demographics = 'demographics';
   static const String demographicSaved = 'demographic_saved';
   static const String saveFailed = 'save_failed';
   static const String noDemographicFound = 'no_demographic_found';
@@ -320,7 +425,7 @@ static const String demographics = 'demographics';
   static const String genderDiverse = 'gender_diverse';
   static const String load = 'load';
 
-static const String sensors = 'sensors';
+  static const String sensors = 'sensors';
   static const String pleaseSignInFirst = 'please_sign_in_first';
   static const String healthDataFetched = 'health_data_fetched';
   static const String healthSetupFailed = 'health_setup_failed';
@@ -352,7 +457,7 @@ static const String sensors = 'sensors';
   static const String saving = 'saving';
   static const String profilePreferences = 'profile_preferences';
   static const String pleaseEnterValidAge = 'please_enter_valid_age';
-  static const String ageMustBeBetween = 'age_must_be_between';
+  // static const String ageMustBeBetween = 'age_must_be_between';
   static const String pleaseEnterValidWeight = 'please_enter_valid_weight';
   static const String weightMustBeBetween = 'weight_must_be_between';
   static const String oldPassword = 'old_password';
@@ -374,6 +479,7 @@ static const String sensors = 'sensors';
   static const String avatar = 'avatar';
   static const String profileCompleteGreatJob = 'profile_complete_great_job';
   static const String completeLabel = 'complete_label';
+    static const String profileComplete = 'profile_complete';
   static const String unknown = 'unknown';
   static const String profileId = 'profile_id';
   static const String notSet = 'not_set';
@@ -396,7 +502,7 @@ static const String sensors = 'sensors';
   static const String pairedWithBluetooth = 'paired_with_bluetooth';
   static const String selectPairedDevice = 'select_paired_device';
 
-static const String selectAtLeastOneSensor = 'select_at_least_one_sensor';
+  static const String selectAtLeastOneSensor = 'select_at_least_one_sensor';
   static const String chooseSensorsToEnable = 'choose_sensors_to_enable';
   static const String sahhaAuthRequiredEnableSensors =
       'sahha_auth_required_enable_sensors';
@@ -420,7 +526,7 @@ static const String selectAtLeastOneSensor = 'select_at_least_one_sensor';
   static const String getStats = 'get_stats';
   static const String noStats = 'no_stats';
 
-static const String samples = 'samples';
+  static const String samples = 'samples';
   static const String sensor = 'sensor';
   static const String start = 'start';
   static const String end = 'end';
@@ -429,4 +535,63 @@ static const String samples = 'samples';
   static const String noSamples = 'no_samples';
   static const String startBeforeEnd = 'start_before_end';
   static const String fetchFailed = 'fetch_failed';
+  static const String healthData = 'health_data';
+  static const String completeYourInformation = 'complete_your_information';
+  static const String progress = 'progress';
+  static const String ageYears = 'age_years_caps';
+  static const String weightKg = 'weight_kg_caps';
+  static const String enterYourAge = 'enter_your_age';
+  static const String enterYourWeight = 'enter_your_weight';
+  static const String needAttention = 'need_attention';
+  static const String noRelativesLinkedYet = 'no_relatives_linked_yet';
+  static const String tapLinkNewRelativeToConnect =
+      'tap_link_new_relative_to_connect';
+  static const String linkNewRelative = 'link_new_relative';
+  static const String addRelative = 'add_relative';
+  static const String enterAfiaIdExactly = 'enter_afia_id_exactly';
+  static const String pleaseEnterAfiaId = 'please_enter_afia_id';
+  static const String afiaIdMinThreeCharacters = 'afia_id_min_three_characters';
+  static const String askRelativeForAfiaId = 'ask_relative_for_afia_id';
+  static const String selectRelationship = 'select_relationship';
+  static const String relativeNotificationNote = 'relative_notification_note';
+  static const String sendRequest = 'send_request';
+  static const String disconnect = 'disconnect';
+  static const String healthDataFetchedLoaded = 'health_data_fetched_loaded';
+  static const String fetchingHealthData = 'fetching_health_data';
+  static const String note = 'note';
+  static const String startLabel = 'start_label';
+  static const String endLabel = 'end_label';
+  static const String sahhaTablesMissing = 'sahha_db_tables_missing';
+  static const String runDatabaseSchemaSql = 'run_database_schema_sql';
+  static const String copySql = 'copy_sql';
+  static const String verify = 'verify';
+  static const String dismiss = 'dismiss';
+  static const String now = 'now';
+  static const String minutesAgo = 'minutes_ago';
+  static const String hoursAgoShort = 'hours_ago_short';
+  static const String daysAgoShort = 'days_ago_short';
+  static const String family = 'family';
+  static const String lastUpdatedLabel = 'last_updated_label';
+  static const String afiaIdColon = 'afia_id_colon';
+  static const String viewDetails = 'view_details';
+  static const String disconnectConfirmation = 'disconnect_confirmation';
+  static const String allSahhaTablesPresent = 'all_sahha_tables_present';
+  static const String failedToFetchData = 'failed_to_fetch_data';
+  static const String timelineHorizon = 'timeline_horizon';
+  static const String timelineToday = 'timeline_today';
+  static const String timelineForesight = 'timeline_foresight';
+    static const String timelineHorizonDesc = 'timeline_horizon_desc';
+    static const String timelineHorizonInsight1 = 'timeline_horizon_insight_1';
+    static const String timelineHorizonInsight2 = 'timeline_horizon_insight_2';
+    static const String timelineHorizonInsight3 = 'timeline_horizon_insight_3';
+    static const String timelineTodayDesc = 'timeline_today_desc';
+    static const String timelineForesightDesc = 'timeline_foresight_desc';
+    static const String timelineForesightInsight1 = 'timeline_foresight_insight_1';
+    static const String timelineForesightInsight2 = 'timeline_foresight_insight_2';
+    static const String timelineForesightInsight3 = 'timeline_foresight_insight_3';
+  static const String thirtyDays = 'thirty_days';
+  static const String sevenDays = 'seven_days';
+  static const String live = 'live';
+  static const String excellent = 'excellent';
+  static const String healthScoreLabel = 'health_score_label';
 }

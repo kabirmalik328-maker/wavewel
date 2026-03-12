@@ -159,6 +159,11 @@ Future<void> loadProfile() async {
     }
   }
 
+  Future<void> refreshProfile() async {
+    _loaded = false;
+    await loadProfile();
+  }
+
 Future<bool> savePersonalInfo({required String name, required String phone}) async {
     final user = SupabaseService.currentUser;
     if (user == null) return false;

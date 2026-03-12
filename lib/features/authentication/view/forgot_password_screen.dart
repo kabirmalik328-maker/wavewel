@@ -13,6 +13,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:easy_localization/easy_localization.dart';
+import '../../../core/services/notification_service.dart';
 
 import '../viewmodel/auth_provider.dart';
 import 'widgets/auth_header_widget.dart';
@@ -36,11 +37,10 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   }
 
   void _showSnackBar(String message, {Color? bgColor}) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-        backgroundColor: bgColor ?? AppColors.error,
-      ),
+    NotificationService.show(
+      context,
+      message,
+      backgroundColor: bgColor ?? AppColors.error,
     );
   }
 
@@ -55,7 +55,6 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     if (!context.mounted) return;
 
     if (ok) {
-      
       context.push('${AppRoutes.checkYourEmail}?email=$email');
     } else {
       _showSnackBar(
@@ -88,9 +87,9 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                       onTap: () => Navigator.of(context).pop(),
                     ),
                   ),
-                                              SizedBox(height: 140.h),
+                  SizedBox(height: 140.h),
 
-Center(
+                  Center(
                     child: ConstrainedBox(
                       constraints: BoxConstraints(maxWidth: 360.w),
                       child: Column(
@@ -141,7 +140,10 @@ Center(
                                     if (value == null || value.trim().isEmpty) {
                                       return AppStrings.pleaseEnterEmail.tr();
                                     }
-                                    if (!value.contains('@')) {
+                                    final pattern =
+                                        r"^[\w\.+\-]+@[A-Za-z0-9\.-]+\.[A-Za-z]{2,}";
+                                    final regExp = RegExp(pattern);
+                                    if (!regExp.hasMatch(value)) {
                                       return AppStrings.pleaseEnterValidEmail
                                           .tr();
                                     }

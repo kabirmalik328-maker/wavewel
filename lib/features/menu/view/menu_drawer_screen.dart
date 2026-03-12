@@ -100,8 +100,9 @@ class MenuDrawer extends StatelessWidget {
                       : () async {
                           await Clipboard.setData(ClipboardData(text: (afiaId ?? localAfia)!));
                           if (ctx.mounted) {
-                            ScaffoldMessenger.of(ctx).showSnackBar(
-                              SnackBar(content: Text(AppStrings.afiaIdCopied.tr())),
+                            NotificationService.show(
+                              ctx,
+                              AppStrings.afiaIdCopied.tr(),
                             );
                           }
                         },
@@ -140,7 +141,7 @@ class MenuDrawer extends StatelessWidget {
             ),
             DrawerMenuItem(
               svgAsset: 'assets/images/device.svg',
-              label:    'Sensors',
+              label:    AppStrings.sensors.tr(),
               onTap: () {
                 Navigator.pop(context);
                 context.push(AppRoutes.sensors);
@@ -148,7 +149,7 @@ class MenuDrawer extends StatelessWidget {
             ),
             DrawerMenuItem(
               svgAsset: 'assets/images/device.svg',
-              label:    'Samples',
+              label:    AppStrings.samples.tr(),
               onTap: () {
                 Navigator.pop(context);
                 context.push(AppRoutes.samples);
@@ -156,7 +157,7 @@ class MenuDrawer extends StatelessWidget {
             ),
             DrawerMenuItem(
               svgAsset: 'assets/images/device.svg',
-              label:    'Stats',
+              label:    AppStrings.stats.tr(),
               onTap: () {
                 Navigator.pop(context);
                 context.push(AppRoutes.stats);
@@ -164,7 +165,7 @@ class MenuDrawer extends StatelessWidget {
             ),
             DrawerMenuItem(
               svgAsset: 'assets/images/device.svg',
-              label:    'Biomarkers',
+              label:    AppStrings.biomarkers.tr(),
               onTap: () {
                 Navigator.pop(context);
                 context.push(AppRoutes.biomarkers);
@@ -172,7 +173,7 @@ class MenuDrawer extends StatelessWidget {
             ),
             DrawerMenuItem(
               svgAsset: 'assets/images/device.svg',
-              label:    'Scores',
+              label:    AppStrings.scores.tr(),
               onTap: () {
                 Navigator.pop(context);
                 context.push(AppRoutes.scores);
@@ -180,7 +181,7 @@ class MenuDrawer extends StatelessWidget {
             ),
             DrawerMenuItem(
               svgAsset: 'assets/images/pers.svg',
-              label:    'Demographics',
+              label:    AppStrings.demographics.tr(),
               onTap: () {
                 Navigator.pop(context);
                 context.push(AppRoutes.demographics);
@@ -235,7 +236,7 @@ Future<void> _enableBiometricFromDrawer(BuildContext context) async {
     final authProvider = context.read<AuthProvider>();
 
     if (authProvider.user == null) {
-      _showSnack(context, 'Please sign in first.', AppColors.error);
+      _showSnack(context, AppStrings.pleaseSignInFirst.tr(), AppColors.error);
       return;
     }
 

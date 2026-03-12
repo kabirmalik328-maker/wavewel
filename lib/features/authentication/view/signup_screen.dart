@@ -1,10 +1,12 @@
 import 'package:afiawellness/core/utils/app_images.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
+import '../../../core/services/notification_service.dart';
 
 import '../../../core/utils/app_colors.dart';
 import '../../../core/utils/app_text_styles.dart';
@@ -12,8 +14,8 @@ import '../../../core/utils/app_strings.dart';
 import '../../../core/utils/app_icons.dart';
 import '../../../core/utils/app_responsive.dart';
 import '../../../core/config/app_routes.dart';
-import '../../../core/components/custom_text_field.dart';
-import '../../../core/components/gradient_button.dart';
+import '../../../core/components/afia_text_field.dart';
+import '../../../core/components/afia_button.dart';
 import '../../../core/components/animated_fade_slide.dart';
 import '../../../core/components/responsive_scaffold.dart';
 import '../viewmodel/auth_provider.dart';
@@ -31,12 +33,11 @@ class SignUpScreen extends StatefulWidget {
 }
 
 class _SignUpScreenState extends State<SignUpScreen> {
-
-@override
+  @override
   void initState() {
     super.initState();
 
-Future.microtask(() async {
+    Future.microtask(() async {
       await LastAuthRouteHelper.setLastAuthRoute(AppRoutes.signup);
     });
   }
@@ -54,7 +55,7 @@ Future.microtask(() async {
     super.dispose();
   }
 
-Future<void> _showAgreementDialog() async {
+  Future<void> _showAgreementDialog() async {
     await showDialog<void>(
       context: context,
       barrierDismissible: false,
@@ -66,7 +67,7 @@ Future<void> _showAgreementDialog() async {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(22.r),
           ),
-            child: Container(
+          child: Container(
             width: double.infinity,
             constraints: BoxConstraints(maxWidth: 760.w, maxHeight: 0.85.sh),
             decoration: BoxDecoration(
@@ -108,7 +109,7 @@ Future<void> _showAgreementDialog() async {
                       SizedBox(width: 12.w),
                       Expanded(
                         child: Text(
-                          'First Registration Consent',
+                          AppStrings.firstRegistrationConsent.tr(),
                           style: AppTextStyles.heading3.copyWith(
                             fontWeight: FontWeight.w800,
                           ),
@@ -138,77 +139,71 @@ Future<void> _showAgreementDialog() async {
                       padding: EdgeInsets.fromLTRB(18.w, 16.h, 18.w, 16.h),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
-                        children: const [
-                          _H1('Privacy Notice & Data Processing Consent'),
+                        children: [
+                          _H1(AppStrings.privacy_notice_title.tr()),
                           SizedBox(height: 14),
-                          _H2('Purpose & Identity'),
+                          _H2(AppStrings.privacy_purpose_identity.tr()),
                           SizedBox(height: 8),
-                          _P(
-                            'Afia is a digital preventive health and wellness platform that helps users understand their overall health status and improve their lifestyle through analyzing behavioral and physiological data, without providing medical diagnosis.',
-                          ),
+                          _P(AppStrings.privacy_paragraph_intro.tr()),
                           SizedBox(height: 16),
-                          _H2('Types of Personal Data'),
+                          _H2(AppStrings.privacy_types_of_personal_data.tr()),
                           SizedBox(height: 8),
                           _P(
-                            'I acknowledge and agree that Afia may collect and process my personal data, including but not limited to:',
+                            AppStrings.privacy_acknowledge_processing_intro
+                                .tr(),
                           ),
                           SizedBox(height: 10),
                           _Bullets([
-                            'Basic identification data (such as name and email).',
-                            'Wellness, activity, sleep, and physiological data received from connected wearable devices.',
-                            'Application usage data.',
+                            AppStrings.privacy_bullet_basic_id.tr(),
+                            AppStrings.privacy_bullet_wellness_data.tr(),
+                            AppStrings.privacy_bullet_usage_data.tr(),
                           ]),
                           SizedBox(height: 18),
-                          _H2('Processing & Parties'),
+                          _H2(AppStrings.privacy_processing_and_parties.tr()),
                           SizedBox(height: 8),
-                          _P('I understand that:'),
+                          _P(
+                            AppStrings.privacy_processing_i_understand_intro
+                                .tr(),
+                          ),
                           SizedBox(height: 10),
                           _Bullets([
-                            'Afia acts as the Data Controller.',
-                            'Data is processed through approved technical systems and trusted service providers acting on behalf of Afia and strictly under its instructions.',
-                            'Data processing and transfer are limited to what is necessary to deliver Afia services.',
+                            AppStrings.privacy_processing_bullet1.tr(),
+                            AppStrings.privacy_processing_bullet2.tr(),
+                            AppStrings.privacy_processing_bullet3.tr(),
                           ]),
                           SizedBox(height: 18),
-                          _H2('Storage & Location'),
+                          _H2(AppStrings.privacy_storage_location.tr()),
                           SizedBox(height: 8),
-                          _P(
-                            'I acknowledge that my data is stored and processed using secure technical infrastructure, with appropriate organizational and technical safeguards in accordance with the Personal Data Protection Law (PDPL) and National Data Management Office (NDMO) regulations.',
-                          ),
+                          _P(AppStrings.privacy_storage_paragraph.tr()),
                           SizedBox(height: 18),
-                          _H2('Purpose Limitation'),
+                          _H2(AppStrings.privacy_purpose_limitation.tr()),
                           SizedBox(height: 8),
-                          _P('My data is used strictly for:'),
+                          _P(AppStrings.privacy_purpose_used_for.tr()),
                           SizedBox(height: 10),
                           _Bullets([
-                            'Delivering and improving Afia services.',
-                            'Analyzing my general wellness status within a non-diagnostic preventive scope.',
-                            'Enhancing user experience and platform development.',
+                            AppStrings.privacy_purpose_bullet1.tr(),
+                            AppStrings.privacy_purpose_bullet2.tr(),
+                            AppStrings.privacy_purpose_bullet3.tr(),
                           ]),
                           SizedBox(height: 10),
-                          _P(
-                            'My data will not be used for any other purposes.',
-                          ),
+                          _P(AppStrings.privacy_data_will_not_be_used.tr()),
                           SizedBox(height: 18),
-                          _H2('Data Subject Rights'),
+                          _H2(AppStrings.privacy_data_subject_rights.tr()),
                           SizedBox(height: 8),
-                          _P('I acknowledge my rights under PDPL, including:'),
+                          _P(AppStrings.privacy_rights_intro.tr()),
                           SizedBox(height: 10),
                           _Bullets([
-                            'The right to access my personal data.',
-                            'The right to request correction or updating.',
-                            'The right to request deletion or destruction when the legal purpose ceases.',
-                            'The right to withdraw my consent, noting that this may affect access to Afia services.',
+                            AppStrings.privacy_rights_bullet1.tr(),
+                            AppStrings.privacy_rights_bullet2.tr(),
+                            AppStrings.privacy_rights_bullet3.tr(),
+                            AppStrings.privacy_rights_bullet4.tr(),
                           ]),
                           SizedBox(height: 18),
-                          _H2('Compliance & Marketing'),
+                          _H2(AppStrings.privacy_compliance_marketing.tr()),
                           SizedBox(height: 8),
-                          _P(
-                            'Afia confirms its full compliance with all regulations issued by the National Data Management Office, including the Personal Data Protection Law.',
-                          ),
+                          _P(AppStrings.privacy_compliance_paragraph1.tr()),
                           SizedBox(height: 10),
-                          _P(
-                            'Afia also confirms that no personal or contact data will be used for marketing or promotional purposes.',
-                          ),
+                          _P(AppStrings.privacy_compliance_paragraph2.tr()),
                           SizedBox(height: 24),
                         ],
                       ),
@@ -226,7 +221,7 @@ Future<void> _showAgreementDialog() async {
                         gradient: AppColors.signInGradient,
                         borderRadius: BorderRadius.circular(16.r),
                       ),
-                        child: ElevatedButton(
+                      child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
                           backgroundColor: Colors.transparent,
                           shadowColor: Colors.transparent,
@@ -238,8 +233,8 @@ Future<void> _showAgreementDialog() async {
                           context.read<AuthProvider>().setAcceptedTerms(true);
                           Navigator.of(context).pop();
                         },
-                          child: Text(
-                          'Agree',
+                        child: Text(
+                          AppStrings.agree.tr(),
                           style: AppTextStyles.button.copyWith(
                             color: AppColors.white,
                             fontWeight: FontWeight.w700,
@@ -265,16 +260,19 @@ Future<void> _showAgreementDialog() async {
         : message == AppStrings.pleaseVerifyEmail
         ? AppStrings.pleaseVerifyEmail.tr()
         : message;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(msg), backgroundColor: AppColors.error),
+    NotificationService.show(
+      context,
+      msg,
+      backgroundColor: AppColors.error,
     );
   }
+
   Future<void> _launchOAuth({required bool isGoogle}) async {
     final authProvider = context.read<AuthProvider>();
 
     final ok = isGoogle
-      ? await authProvider.signInWithGoogle(intent: OAuthIntent.signup)
-      : await authProvider.signInWithApple(intent: OAuthIntent.signup);
+        ? await authProvider.signInWithGoogle(intent: OAuthIntent.signup)
+        : await authProvider.signInWithApple(intent: OAuthIntent.signup);
 
     if (!ok || !mounted) {
       if (!ok && authProvider.errorMessage != null) {
@@ -291,8 +289,9 @@ Future<void> _showAgreementDialog() async {
   @override
   Widget build(BuildContext context) {
     final authProvider = context.watch<AuthProvider>();
+    final isIOS = defaultTargetPlatform == TargetPlatform.iOS;
 
-if (authProvider.isPasswordRecovery) {
+    if (authProvider.isPasswordRecovery) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) {
           authProvider.clearPasswordRecoveryFlag();
@@ -341,7 +340,7 @@ if (authProvider.isPasswordRecovery) {
 
                     SizedBox(height: 32.h),
 
-                    CustomTextField(
+                    AfiaTextField(
                       label: AppStrings.fullName.tr(),
                       hint: AppStrings.enterYourFullName.tr(),
                       controller: _fullNameController,
@@ -358,17 +357,11 @@ if (authProvider.isPasswordRecovery) {
                           ),
                         ),
                       ),
-                      validator: (value) {
-                        if (value == null || value.isEmpty) {
-                          return AppStrings.pleaseEnterFullName.tr();
-                        }
-                        return null;
-                      },
                     ),
 
                     SizedBox(height: 20.h),
 
-                    CustomTextField(
+                    AfiaTextField(
                       label: AppStrings.emailAddress.tr(),
                       hint: AppStrings.enterYourEmail.tr(),
                       controller: _emailController,
@@ -386,24 +379,17 @@ if (authProvider.isPasswordRecovery) {
                           ),
                         ),
                       ),
-                      validator: (value) {
-                        if (value == null || value.isEmpty) {
-                          return AppStrings.pleaseEnterEmail.tr();
-                        }
-                        if (!value.contains('@')) {
-                          return AppStrings.pleaseEnterValidEmail.tr();
-                        }
-                        return null;
-                      },
                     ),
 
                     SizedBox(height: 20.h),
 
-                    CustomTextField(
+                    AfiaTextField(
                       label: AppStrings.password.tr(),
                       hint: AppStrings.createPassword.tr(),
                       controller: _passwordController,
+                      isPassword: true,
                       obscureText: authProvider.obscurePasswordSignUp,
+                      onToggleVisibility: authProvider.toggleObscurePasswordSignUp,
                       prefixIcon: Padding(
                         padding: EdgeInsets.all(14.w),
                         child: SvgPicture.asset(
@@ -417,24 +403,6 @@ if (authProvider.isPasswordRecovery) {
                           ),
                         ),
                       ),
-                      suffixIcon: IconButton(
-                        icon: Icon(
-                          authProvider.obscurePasswordSignUp
-                              ? AppIcons.visibilityOutlined
-                              : AppIcons.visibilityOffOutlined,
-                          color: AppColors.textHint,
-                        ),
-                        onPressed: authProvider.toggleObscurePasswordSignUp,
-                      ),
-                      validator: (value) {
-                        if (value == null || value.isEmpty) {
-                          return AppStrings.pleaseEnterPassword.tr();
-                        }
-                        if (value.length < 8) {
-                          return AppStrings.passwordRequirement.tr();
-                        }
-                        return null;
-                      },
                     ),
 
                     SizedBox(height: 8.h),
@@ -444,7 +412,7 @@ if (authProvider.isPasswordRecovery) {
                     ),
                     SizedBox(height: 24.h),
 
-Consumer<AuthProvider>(
+                    Consumer<AuthProvider>(
                       builder: (context, authProvider, _) => Container(
                         width: double.infinity,
                         padding: EdgeInsets.symmetric(
@@ -494,7 +462,9 @@ Consumer<AuthProvider>(
                                   child: Padding(
                                     padding: EdgeInsets.only(top: 2.h),
                                     child: Text(
-                                      'I consent to processing my personal data',
+                                      AppStrings
+                                          .iConsentProcessingMyPersonalData
+                                          .tr(),
                                       style: AppTextStyles.bodyMedium.copyWith(
                                         color: AppColors.textPrimary,
                                         fontWeight: FontWeight.w600,
@@ -525,7 +495,7 @@ Consumer<AuthProvider>(
                                     ),
                                     SizedBox(width: 8.w),
                                     Text(
-                                      'View Agreement',
+                                      AppStrings.viewAgreement.tr(),
                                       style: AppTextStyles.bodyMedium.copyWith(
                                         color: AppColors.primaryGreen,
                                         fontWeight: FontWeight.w600,
@@ -544,70 +514,50 @@ Consumer<AuthProvider>(
 
                     AppFadeSlide(
                       delay: const Duration(milliseconds: 140),
-                      child: GradientButton(
+                      child: AfiaButton(
                         text: AppStrings.createAccount.tr(),
                         isLoading: authProvider.isLoading,
                         iconTrailing: true,
                         gradient: AppColors.signInGradient,
-                        boxShadow: [
-                          BoxShadow(
-                            color: AppColors.signInShadow.withOpacity(0.20),
-                            offset: Offset(0, 4.h),
-                            blurRadius: 6.r,
-                            spreadRadius: -4.r,
-                          ),
-                          BoxShadow(
-                            color: AppColors.signInShadow.withOpacity(0.20),
-                            offset: Offset(0, 10.h),
-                            blurRadius: 15.r,
-                            spreadRadius: -3.r,
-                          ),
-                        ],
-
-onPressed: () async {
-                          if (!_formKey.currentState!.validate()) return;
-
-                          if (!authProvider.acceptedTerms) {
-                            _showError(AppStrings.pleaseAgreeToTerms.tr());
-                            return;
-                          }
-
-                          final ok = await authProvider.signUpWithEmail(
-                            email: _emailController.text.trim(),
-                            password: _passwordController.text,
-                            fullName: _fullNameController.text.trim(),
-                          );
-
-                          if (!context.mounted) return;
-
-                          if (!ok) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text(
-                                  authProvider.errorMessage ??
-                                      AppStrings.failed.tr(),
-                                ),
-                                backgroundColor: AppColors.error,
-                              ),
-                            );
-                            return;
-                          }
-
-if (authProvider.isAuthenticated) {
-                            await LastAuthRouteHelper.clearLastAuthRoute();
-                            context.push(AppRoutes.home);
-                          } else {
-                            await LastAuthRouteHelper.clearLastAuthRoute();
-                            context.push(AppRoutes.emailVerification);
-                          }
-                        },
-
                         icon: Icon(
                           AppIcons.arrowForward,
                           color: AppColors.white,
                           size: AppResponsive.getIconSize(context, 20.sp),
                         ),
-                      ),
+                          onPressed: () async {
+                            if (!_formKey.currentState!.validate()) return;
+
+                            if (!authProvider.acceptedTerms) {
+                              _showError(AppStrings.pleaseAgreeToTerms.tr());
+                              return;
+                            }
+
+                            final ok = await authProvider.signUpWithEmail(
+                              email: _emailController.text.trim(),
+                              password: _passwordController.text,
+                              fullName: _fullNameController.text.trim(),
+                            );
+
+                            if (!context.mounted) return;
+
+                            if (!ok) {
+                              NotificationService.show(
+                                context,
+                                authProvider.errorMessage ?? AppStrings.failed.tr(),
+                                backgroundColor: AppColors.error,
+                              );
+                              return;
+                            }
+
+                            if (authProvider.isAuthenticated) {
+                              await LastAuthRouteHelper.clearLastAuthRoute();
+                              context.push(AppRoutes.home);
+                            } else {
+                              await LastAuthRouteHelper.clearLastAuthRoute();
+                              context.push(AppRoutes.emailVerification);
+                            }
+                          },
+                        ),
                     ),
 
                     SizedBox(height: 24.h),
@@ -642,19 +592,22 @@ if (authProvider.isAuthenticated) {
 
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
-                      
                       children: [
                         GestureDetector(
                           onTap: () async {
                             showDialog(
                               context: context,
                               barrierDismissible: false,
-                              builder: (_) => const Center(child: CircularProgressIndicator()),
+                              builder: (_) => const Center(
+                                child: CircularProgressIndicator(),
+                              ),
                             );
                             try {
                               await _launchOAuth(isGoogle: true);
                             } finally {
-                              if (mounted && Navigator.of(context).canPop()) Navigator.of(context).pop();
+                              if (mounted && Navigator.of(context).canPop()) {
+                                Navigator.of(context).pop();
+                              }
                             }
                           },
                           child: Container(
@@ -691,36 +644,46 @@ if (authProvider.isAuthenticated) {
                             ),
                           ),
                         ),
-                        SizedBox(width: 16.w),
-                        GestureDetector(
-                          onTap: () async {
-                            showDialog(
-                              context: context,
-                              barrierDismissible: false,
-                              builder: (_) => const Center(child: CircularProgressIndicator()),
-                            );
-                            try {
-                              await _launchOAuth(isGoogle: false);
-                            } finally {
-                              if (mounted && Navigator.of(context).canPop()) Navigator.of(context).pop();
-                            }
-                          },
-                          child: Container(
-                            height: 56.h,
-                            padding: EdgeInsets.symmetric(horizontal: 14.w),
-                            decoration: BoxDecoration(
-                              color: AppColors.black,
-                              borderRadius: BorderRadius.circular(12.r),
-                            ),
-                            child: Center(
-                              child: Icon(
-                                Icons.apple,
-                                color: AppColors.white,
-                                size: AppResponsive.getIconSize(context, 28.sp),
+
+                        if (isIOS) ...[
+                          SizedBox(width: 16.w),
+                          GestureDetector(
+                            onTap: () async {
+                              showDialog(
+                                context: context,
+                                barrierDismissible: false,
+                                builder: (_) => const Center(
+                                  child: CircularProgressIndicator(),
+                                ),
+                              );
+                              try {
+                                await _launchOAuth(isGoogle: false);
+                              } finally {
+                                if (mounted && Navigator.of(context).canPop()) {
+                                  Navigator.of(context).pop();
+                                }
+                              }
+                            },
+                            child: Container(
+                              height: 56.h,
+                              padding: EdgeInsets.symmetric(horizontal: 14.w),
+                              decoration: BoxDecoration(
+                                color: AppColors.black,
+                                borderRadius: BorderRadius.circular(12.r),
+                              ),
+                              child: Center(
+                                child: Icon(
+                                  Icons.apple,
+                                  color: AppColors.white,
+                                  size: AppResponsive.getIconSize(
+                                    context,
+                                    28.sp,
+                                  ),
+                                ),
                               ),
                             ),
                           ),
-                        ),
+                        ],
                       ],
                     ),
 

@@ -16,6 +16,7 @@ import 'package:flutter/services.dart';
 import 'package:sahha_flutter/sahha_flutter.dart';
 import '../../../core/utils/app_colors.dart';
 import '../../../core/utils/app_strings.dart';
+import '../../../core/services/notification_service.dart';
 import '../viewmodel/home_provider.dart';
 import '../../menu/view/menu_drawer_screen.dart';
 import '../../../core/services/sahha_service.dart';
@@ -34,7 +35,7 @@ class HomeScreen extends StatelessWidget {
       auth.clearOAuthIntent();
     });
 
-return const _HomeScreenContent();
+    return const _HomeScreenContent();
   }
 }
 
@@ -73,7 +74,7 @@ class _HomeScreenContent extends StatelessWidget {
                               ),
                             ),
 
-if (provider.sahhaTablesMissing)
+                          if (provider.sahhaTablesMissing)
                             Padding(
                               padding: EdgeInsets.symmetric(
                                 horizontal: 16.w,
@@ -85,9 +86,11 @@ if (provider.sahhaTablesMissing)
                                   vertical: 8.h,
                                 ),
                                 content: Text(
-                                  'Sahha DB tables missing: ${provider.missingSahhaTables.join(', ')}. '
-                                  'Run database_schema.sql in Supabase SQL editor.',
-                                  style: const TextStyle(color: AppColors.white),
+                                  '${AppStrings.sahhaTablesMissing.tr()}: ${provider.missingSahhaTables.join(', ')}. '
+                                  '${AppStrings.runDatabaseSchemaSql.tr()}',
+                                  style: const TextStyle(
+                                    color: AppColors.white,
+                                  ),
                                 ),
                                 backgroundColor: AppColors.attentionOrange,
                                 actions: [
@@ -109,41 +112,41 @@ CREATE TABLE IF NOT EXISTS sahha_score (
                                         ClipboardData(text: sahhaSql),
                                       );
                                       if (context.mounted) {
-                                        ScaffoldMessenger.of(context).showSnackBar(
-                                          const SnackBar(
-                                            content: Text('SQL copied — paste into Supabase SQL editor'),
-                                          ),
+                                        NotificationService.show(
+                                          context,
+                                          AppStrings.sqlCopiedMessage.tr(),
                                         );
                                       }
                                     },
-                                    child: const Text(
-                                      'Copy SQL',
-                                      style: TextStyle(color: AppColors.white),
+                                    child: Text(
+                                      AppStrings.copySql.tr(),
+                                      style: const TextStyle(color: AppColors.white),
                                     ),
                                   ),
                                   TextButton(
                                     onPressed: () async {
                                       await provider.checkSahhaTables();
                                       final msg = provider.sahhaTablesMissing
-                                          ? "Missing: ${provider.missingSahhaTables.join(', ')}"
-                                          : 'All Sahha tables present ✓';
+                                          ? "${AppStrings.needAttention.tr()}: ${provider.missingSahhaTables.join(', ')}"
+                                          : AppStrings.allSahhaTablesPresent.tr();
                                       if (context.mounted) {
-                                        ScaffoldMessenger.of(context).showSnackBar(
-                                          SnackBar(content: Text(msg)),
+                                        NotificationService.show(
+                                          context,
+                                          msg,
                                         );
                                       }
                                     },
-                                    child: const Text(
-                                      'Verify',
-                                      style: TextStyle(color: AppColors.white),
+                                    child: Text(
+                                      AppStrings.verify.tr(),
+                                      style: const TextStyle(color: AppColors.white),
                                     ),
                                   ),
                                   TextButton(
                                     onPressed: () =>
                                         provider.clearSahhaMissing(),
-                                    child: const Text(
-                                      'Dismiss',
-                                      style: TextStyle(color: AppColors.white),
+                                    child: Text(
+                                      AppStrings.dismiss.tr(),
+                                      style: const TextStyle(color: AppColors.white),
                                     ),
                                   ),
                                 ],
@@ -169,24 +172,23 @@ CREATE TABLE IF NOT EXISTS sahha_score (
                               child: _buildTabContent(provider),
                             ),
                           ),
-
                         ],
                       ),
                     ),
 
-if (provider.isFetchingSahha)
+                    if (provider.isFetchingSahha)
                       Positioned.fill(
                         child: Container(
                           color: AppColors.black.withValues(alpha: 0.35),
                           alignment: Alignment.center,
-                          child: const Column(
+                          child: Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              CircularProgressIndicator(color: AppColors.white),
-                              SizedBox(height: 12),
+                              const CircularProgressIndicator(color: AppColors.white),
+                              const SizedBox(height: 12),
                               Text(
-                                'Fetching health data...',
-                                style: TextStyle(color: AppColors.white),
+                                AppStrings.fetchingHealthData.tr(),
+                                style: const TextStyle(color: AppColors.white),
                               ),
                             ],
                           ),
@@ -201,8 +203,9 @@ if (provider.isFetchingSahha)
                 floatingActionButton: FloatingActionButton(
                   onPressed: () async {
                     if (SupabaseService.currentUser == null) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text(AppStrings.pleaseSignInFirst.tr())),
+                      NotificationService.show(
+                        context,
+                        AppStrings.pleaseSignInFirst.tr(),
                       );
                       return;
                     }
@@ -217,40 +220,28 @@ if (provider.isFetchingSahha)
                         '${dt.day.toString().padLeft(2, '0')}';
 
                     try {
-                      
                       await provider.loadLocalStats();
 
-await SahhaDataService.fetchAndSaveAll(
+                      await SahhaDataService.fetchAndSaveAll(
                         startDate: fmt(start),
                         endDate: fmt(end),
                       );
 
-await provider.loadSahhaData();
-                      
-                      if (context.mounted) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text('✓ Health data fetched and loaded'),
-                          ),
+                      await provider.loadSahhaData();
+
+                        if (context.mounted) {
+                        NotificationService.show(
+                          context,
+                          AppStrings.healthDataFetchedLoaded.tr(),
                         );
                       }
-                    } catch (e) {
+                      } catch (e) {
                       if (!context.mounted) return;
                       final msg = e.toString();
-                      String userMsg = 'Failed to fetch data: $msg';
-                      if (msg.contains('401') ||
-                          msg.contains('Token expired')) {
-                        userMsg =
-                            'Sahha token expired. Update SahhaDataService.authorizationHeader.';
-                      } else if (msg.contains('Missing database table')) {
-                        userMsg =
-                            'Sahha tables missing — run database_schema.sql in Supabase.';
-                      }
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(userMsg),
-                          duration: const Duration(seconds: 6),
-                        ),
+                      NotificationService.show(
+                        context,
+                        AppStrings.failedToFetchData.tr(args: [msg]),
+                        duration: const Duration(seconds: 6),
                       );
                     } finally {
                       provider.setFetchingSahha(false);
@@ -290,12 +281,12 @@ await provider.loadSahhaData();
         return;
       }
 
-await prefs.setBool(key, true);
+      await prefs.setBool(key, true);
 
       if (!context.mounted) return;
 
-final shouldOpenSettings = await showSahhaAuthRequiredDialog(context);
-      
+      final shouldOpenSettings = await showSahhaAuthRequiredDialog(context);
+
       if (shouldOpenSettings != true) return;
       if (!context.mounted) return;
 
@@ -306,39 +297,37 @@ final shouldOpenSettings = await showSahhaAuthRequiredDialog(context);
           await SupabaseService.ensureSahhaProfile();
         }
 
-final enableStatus = await SahhaSensorsService.enableSensors(
+        final enableStatus = await SahhaSensorsService.enableSensors(
           SahhaSensorsService.trackedSensors,
         );
 
         if (enableStatus == SahhaSensorStatus.enabled ||
             enableStatus == SahhaSensorStatus.pending) {
           if (!context.mounted) return;
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Permission request opened. Please allow access to continue.'),
-            ),
+          NotificationService.show(
+            context,
+            AppStrings.permissionRequestOpened.tr(),
           );
           return;
         }
 
-await SahhaSensorsService.openAppSettings();
+        await SahhaSensorsService.openAppSettings();
 
         if (!context.mounted) return;
 
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Please enable health permissions in settings and return to the app.'),
-          ),
+        NotificationService.show(
+          context,
+          AppStrings.enableHealthPermissions.tr(),
         );
       } catch (e) {
         if (context.mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('${AppStrings.healthSetupFailed.tr()}: $e')),
+          NotificationService.show(
+            context,
+            '${AppStrings.healthSetupFailed.tr()}: $e',
           );
         }
       }
-    } catch (_) {
-    }
+    } catch (_) {}
   }
 
   Route _createNotificationRoute() {
@@ -359,11 +348,11 @@ await SahhaSensorsService.openAppSettings();
 
   Widget _buildTabContent(HomeProvider provider) {
     switch (provider.selectedBottomNavIndex) {
-      case 0:
-        return const ProfileScreen(
-          key: ValueKey('profile_tab'),
-          showHeader: true,
-        );
+          case 0:
+            return ProfileScreen(
+              key: ValueKey('profile_tab'),
+              showHeader: true,
+            );
       case 2:
         return const ExerciseScreen(key: ValueKey('exercise_tab'));
       case 1:
@@ -380,11 +369,11 @@ await SahhaSensorsService.openAppSettings();
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const AiHealthTimelineSection(),
+                    AiHealthTimelineSection(),
                 SizedBox(height: 16.h),
                 TodaysActivitySection(),
                 SizedBox(height: 20.h),
-                const WellnessPastDaysSection(),
+                    WellnessPastDaysSection(),
                 SizedBox(height: 20.h),
                 FamilyCircleSection(provider: provider),
               ],

@@ -27,11 +27,19 @@ bool _enabled             = false;
 
 Future<void> _load() async {
     final v = await _storage.read(key: _keyEnabled);
-    _enabled              = v == 'true';
-    _hasStoredCredentials = await hasSavedCredentials();
+    final storedFlag = v == 'true';
+    final savedEmail = await getSavedEmail();
+    final storedValid = await validateStoredCredentials();
+
+    // Enable biometrics when the user previously enabled it and valid stored
+    // credentials exist for some email. This allows the biometric sign-in
+    // button to appear on the sign-in screen even after the user logs out.
+    _enabled = storedFlag && storedValid && savedEmail != null;
+    _hasStoredCredentials = storedValid;
+
     if (kDebugMode) {
       debugPrint(
-        'BiometricProvider loaded: enabled=$_enabled, hasCredentials=$_hasStoredCredentials',
+        'BiometricProvider loaded: enabled=$_enabled, hasCredentials=$_hasStoredCredentials (storedFlag=$storedFlag, savedEmail=$savedEmail)'
       );
     }
     notifyListeners();

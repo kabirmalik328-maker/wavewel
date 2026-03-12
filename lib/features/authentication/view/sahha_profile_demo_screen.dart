@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:afiawellness/core/services/sahha_user_profile_service.dart';
 import 'package:afiawellness/core/services/supabase_service.dart';
+import 'package:afiawellness/core/services/notification_service.dart';
 
 class SahhaProfileDemoScreen extends StatefulWidget {
   const SahhaProfileDemoScreen({super.key});
@@ -243,8 +244,9 @@ Future<void> _switchUser() async {
   }
 
 void _showMessage(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
+    NotificationService.show(
+      context,
+      message,
     );
   }
 

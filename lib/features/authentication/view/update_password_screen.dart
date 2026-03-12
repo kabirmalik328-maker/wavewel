@@ -10,6 +10,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:easy_localization/easy_localization.dart';
+import '../../../core/services/notification_service.dart';
 
 import '../../../core/config/app_routes.dart';
 import '../../../core/utils/app_colors.dart';
@@ -39,11 +40,10 @@ class _UpdatePasswordScreenState extends State<UpdatePasswordScreen> {
   }
 
   void _showSnackBar(String message, {Color? bgColor}) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-        backgroundColor: bgColor ?? AppColors.error,
-      ),
+    NotificationService.show(
+      context,
+      message,
+      backgroundColor: bgColor ?? AppColors.error,
     );
   }
 

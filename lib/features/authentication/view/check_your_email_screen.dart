@@ -10,6 +10,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/utils/app_colors.dart';
+import '../../../core/services/notification_service.dart';
 import '../../../core/utils/app_text_styles.dart';
 import '../../../core/utils/app_strings.dart';
 import '../../../core/utils/app_icons.dart';
@@ -165,13 +166,10 @@ class _CheckYourEmailScreenState extends State<CheckYourEmailScreen> {
                                     size: 20.sp,
                                   ),
                                   onPressed: () {
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      SnackBar(
-                                        content: Text(
-                                          AppStrings.openEmailApp.tr(),
-                                        ),
-                                        backgroundColor: AppColors.primaryGreen,
-                                      ),
+                                    NotificationService.show(
+                                      context,
+                                      AppStrings.openEmailApp.tr(),
+                                      backgroundColor: AppColors.primaryGreen,
                                     );
                                   },
                                 ),
@@ -198,21 +196,15 @@ class _CheckYourEmailScreenState extends State<CheckYourEmailScreen> {
                                                   widget.email,
                                                 );
                                             if (!context.mounted) return;
-      
-                                            ScaffoldMessenger.of(
+
+                                            NotificationService.show(
                                               context,
-                                            ).showSnackBar(
-                                              SnackBar(
-                                                content: Text(
-                                                  ok
-                                                      ? AppStrings.resetLinkSent
-                                                            .tr()
-                                                      : AppStrings.failed.tr(),
-                                                ),
-                                                backgroundColor: ok
-                                                    ? AppColors.primaryGreen
-                                                    : AppColors.error,
-                                              ),
+                                              ok
+                                                  ? AppStrings.resetLinkSent.tr()
+                                                  : AppStrings.failed.tr(),
+                                              backgroundColor: ok
+                                                  ? AppColors.primaryGreen
+                                                  : AppColors.error,
                                             );
       
                                             _startResendTimer();

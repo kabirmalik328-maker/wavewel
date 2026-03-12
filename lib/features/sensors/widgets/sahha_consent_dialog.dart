@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:afiawellness/core/utils/app_colors.dart';
 import 'package:afiawellness/core/utils/app_text_styles.dart';
+import '../../../core/utils/app_strings.dart';
+import 'package:easy_localization/easy_localization.dart';
 
 Future<bool?> showSahhaConsentDialog(BuildContext context) {
   return showDialog<bool>(
@@ -24,7 +26,11 @@ class _SahhaConsentDialog extends StatelessWidget {
           color: AppColors.cardBackground,
           borderRadius: BorderRadius.circular(16),
           boxShadow: [
-            BoxShadow(color: AppColors.shadowLight, blurRadius: 12, offset: Offset(0, 6)),
+            BoxShadow(
+              color: AppColors.shadowLight,
+              blurRadius: 12,
+              offset: Offset(0, 6),
+            ),
           ],
         ),
         child: Column(
@@ -32,13 +38,18 @@ class _SahhaConsentDialog extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Allow health data',
-              style: AppTextStyles.heading4.copyWith(color: AppColors.textPrimary),
+              AppStrings.allowHealthDataTitle.tr(),
+              style: AppTextStyles.heading4.copyWith(
+                color: AppColors.textPrimary,
+              ),
             ),
             const SizedBox(height: 8),
             Text(
-              'Share health data from your device with Afia to enable personalized insights and scores. You can disconnect anytime from Profile > Settings.',
-              style: AppTextStyles.bodySmall.copyWith(height: 1.45, color: AppColors.consentDialogTextGray),
+              AppStrings.allowHealthDataDescription.tr(),
+              style: AppTextStyles.bodySmall.copyWith(
+                height: 1.45,
+                color: AppColors.consentDialogTextGray,
+              ),
             ),
             const SizedBox(height: 18),
             Row(
@@ -49,9 +60,16 @@ class _SahhaConsentDialog extends StatelessWidget {
                     style: OutlinedButton.styleFrom(
                       side: BorderSide(color: AppColors.borderLight),
                       backgroundColor: AppColors.white,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
                     ),
-                    child: Text('Cancel', style: AppTextStyles.buttonSmall.copyWith(color: AppColors.textSecondary)),
+                    child: Text(
+                      AppStrings.cancel.tr(),
+                      style: AppTextStyles.buttonSmall.copyWith(
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -63,9 +81,14 @@ class _SahhaConsentDialog extends StatelessWidget {
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.primaryGreen,
                       padding: const EdgeInsets.symmetric(vertical: 14),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
                     ),
-                    child: Text('Allow', style: AppTextStyles.buttonSmall),
+                    child: Text(
+                      AppStrings.allow.tr(),
+                      style: AppTextStyles.buttonSmall,
+                    ),
                   ),
                 ),
               ],

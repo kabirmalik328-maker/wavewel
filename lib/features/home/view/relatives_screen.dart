@@ -1,31 +1,30 @@
 import 'dart:async';
 import 'dart:ui';
+import 'dart:convert';
 import 'package:afiawellness/core/services/supabase_service.dart';
 import 'package:afiawellness/core/utils/app_images.dart';
+import 'package:afiawellness/core/utils/app_strings.dart';
+import 'package:afiawellness/core/utils/app_colors.dart';
 import 'package:afiawellness/features/home/model/family_member.dart';
 import 'package:afiawellness/features/home/view/widgets/home_bottom_nav_bar.dart';
 import 'package:afiawellness/features/home/view/widgets/top_bar.dart';
 import 'package:afiawellness/features/menu/view/menu_drawer_screen.dart';
 import 'package:afiawellness/features/home/viewmodel/home_provider.dart';
-import 'package:dotted_border/dotted_border.dart';
+import 'package:afiawellness/features/home/viewmodel/relatives_provider.dart';
+import 'package:afiawellness/features/notifications/view/notification_screen.dart';
+import 'package:afiawellness/features/notifications/viewmodel/notification_provider.dart';
+import 'package:afiawellness/features/home/view/home_screen.dart';
+import 'package:afiawellness/features/profile/view/profile_screen.dart';
+import 'package:afiawellness/features/exercise/view/exercise_screen.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:flutter_svg/svg.dart';
-import 'package:provider/provider.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'dart:convert';
-import 'package:afiawellness/features/notifications/view/notification_screen.dart';
-import 'package:afiawellness/features/notifications/viewmodel/notification_provider.dart';
-import 'package:afiawellness/features/home/viewmodel/relatives_provider.dart';
-import 'package:afiawellness/core/utils/app_strings.dart';
-import 'package:afiawellness/core/utils/app_colors.dart';
 import '../../../core/services/notification_service.dart';
-import 'package:afiawellness/features/home/view/home_screen.dart';
-import 'package:afiawellness/features/profile/view/profile_screen.dart';
-import 'package:afiawellness/features/exercise/view/exercise_screen.dart';
+import 'package:dotted_border/dotted_border.dart';
 
 class RelativesScreen extends StatefulWidget {
   const RelativesScreen({super.key});
@@ -177,10 +176,14 @@ String _getInitials(String name) {
     if (dt == null) return '';
     final diff = DateTime.now().difference(dt);
 
-    if (diff.inMinutes < 1) return "now";
-    if (diff.inMinutes < 60) return "${diff.inMinutes}m ago";
-    if (diff.inHours < 24) return "${diff.inHours}h ago";
-    return "${diff.inDays}d ago";
+    if (diff.inMinutes < 1) return AppStrings.now.tr();
+    if (diff.inMinutes < 60) {
+      return AppStrings.minutesAgo.tr(args: [diff.inMinutes.toString()]);
+    }
+    if (diff.inHours < 24) {
+      return AppStrings.hoursAgoShort.tr(args: [diff.inHours.toString()]);
+    }
+    return AppStrings.daysAgoShort.tr(args: [diff.inDays.toString()]);
   }
 
   String _getHealthStatus(Map<String, dynamic> member) {
@@ -245,7 +248,7 @@ if (attentionMembers.isNotEmpty) ...[
                               size: 16.sp,
                               color: const Color(0xFFFF8A00),
                             ),
-                            title: 'NEED ATTENTION',
+                            title: AppStrings.needAttention.tr(),
                           ),
                           SizedBox(height: 12.h),
                           ...attentionMembers.map(_buildMemberCardSingle),
@@ -316,7 +319,7 @@ if (attentionMembers.isNotEmpty) ...[
                                 ),
                                 SizedBox(height: 14.h),
                                 Text(
-                                  "No relatives linked yet",
+                                  AppStrings.noRelativesLinkedYet.tr(),
                                   style: TextStyle(
                                     fontSize: 16.sp,
                                     fontWeight: FontWeight.w800,
@@ -325,7 +328,7 @@ if (attentionMembers.isNotEmpty) ...[
                                 ),
                                 SizedBox(height: 8.h),
                                 Text(
-                                  "Tap 'Link new relative' to connect\nwith family members",
+                                  AppStrings.tapLinkNewRelativeToConnect.tr(),
                                   textAlign: TextAlign.center,
                                   style: TextStyle(
                                     fontSize: 13.sp,
@@ -452,7 +455,7 @@ if (attentionMembers.isNotEmpty) ...[
               ),
               SizedBox(width: 12.w),
               Text(
-                "Link new relative",
+                AppStrings.linkNewRelative.tr(),
                 style: TextStyle(
                   fontSize: 16.sp,
                   fontWeight: FontWeight.w900,
@@ -474,8 +477,8 @@ if (attentionMembers.isNotEmpty) ...[
   }
 
   Widget _buildMemberRow(Map<String, dynamic> member) {
-    final name = (member['member_name'] ?? 'Unknown').toString();
-    final relationship = (member['relationship'] ?? 'Family').toString();
+    final name = (member['member_name'] ?? AppStrings.unknown.tr()).toString();
+    final relationship = (member['relationship'] ?? AppStrings.family.tr()).toString();
     final lastActive = (member['updated_at'] ?? member['created_at'])
         ?.toString();
 
@@ -566,7 +569,7 @@ if (attentionMembers.isNotEmpty) ...[
               ),
               SizedBox(height: 7.h),
               Text(
-                "Last\nupdated:\n${_timeAgo(lastActive)}",
+                "${AppStrings.lastUpdatedLabel.tr()}\n${_timeAgo(lastActive)}",
                 style: TextStyle(
                   height: 1.2,
                   fontSize: 14.sp,
@@ -601,7 +604,7 @@ if (attentionMembers.isNotEmpty) ...[
                 ),
                 SizedBox(width: 8.w),
                 Text(
-                  "Disconnect",
+                  AppStrings.disconnect.tr(),
                   style: TextStyle(
                     fontSize: 13.sp,
                     fontWeight: FontWeight.w900,
@@ -670,7 +673,7 @@ Future<void> _showAddRelativeDialogImageLike(BuildContext context) async {
                           SizedBox(width: 12.w),
                           Expanded(
                             child: Text(
-                              "Add Relative",
+                              AppStrings.addRelative.tr(),
                               style: TextStyle(
                                 fontSize: 18.sp,
                                 fontWeight: FontWeight.w800,
@@ -696,7 +699,7 @@ Future<void> _showAddRelativeDialogImageLike(BuildContext context) async {
                       Align(
                         alignment: Alignment.centerLeft,
                         child: Text(
-                          "Afia ID",
+                          AppStrings.afiaId.tr(),
                           style: TextStyle(
                             fontSize: 14.sp,
                             fontWeight: FontWeight.w800,
@@ -719,10 +722,10 @@ Future<void> _showAddRelativeDialogImageLike(BuildContext context) async {
                           onChanged: (_) => setDialogState(() {}),
                           validator: (value) {
                             if (value == null || value.trim().isEmpty) {
-                              return 'Please enter Afia ID';
+                              return AppStrings.pleaseEnterAfiaId.tr();
                             }
                             if (value.trim().length < 3) {
-                              return 'Afia ID must be at least 3 characters';
+                              return AppStrings.afiaIdMinThreeCharacters.tr();
                             }
                             return null;
                           },
@@ -732,7 +735,7 @@ Future<void> _showAddRelativeDialogImageLike(BuildContext context) async {
                               color: const Color(0xFF8B91A1),
                               size: 20.sp,
                             ),
-                              hintText: "Enter Afia ID exactly as shown (e.g., 1234567)",
+                              hintText: AppStrings.enterAfiaIdExactly.tr(),
                               hintStyle: TextStyle(
                                 color: const Color(0xFFA0A6B6),
                                 fontSize: 14.sp,
@@ -750,7 +753,7 @@ Future<void> _showAddRelativeDialogImageLike(BuildContext context) async {
                       Align(
                         alignment: Alignment.centerLeft,
                         child: Text(
-                          "Ask your relative for their unique Afia ID",
+                          AppStrings.askRelativeForAfiaId.tr(),
                           style: TextStyle(
                             fontSize: 12.sp,
                             color: const Color(0xFF8B91A1),
@@ -786,7 +789,7 @@ Future<void> _showAddRelativeDialogImageLike(BuildContext context) async {
                             isExpanded: true,
                             icon: const Icon(Icons.keyboard_arrow_down_rounded),
                             hint: Text(
-                              "Select relationship",
+                              AppStrings.selectRelationship.tr(),
                               style: TextStyle(
                                 color: const Color(0xFFA0A6B6),
                                 fontSize: 14.sp,
@@ -798,9 +801,9 @@ Future<void> _showAddRelativeDialogImageLike(BuildContext context) async {
                                 value: AppStrings.mother.tr(),
                                 child: Text(AppStrings.mother.tr()),
                               ),
-                              const DropdownMenuItem(
-                                value: "Father",
-                                child: Text("Father"),
+                              DropdownMenuItem(
+                                value: AppStrings.father.tr(),
+                                child: Text(AppStrings.father.tr()),
                               ),
                               DropdownMenuItem(
                                 value: AppStrings.sister.tr(),
@@ -810,17 +813,17 @@ Future<void> _showAddRelativeDialogImageLike(BuildContext context) async {
                                 value: AppStrings.brother.tr(),
                                 child:  Text(AppStrings.brother.tr()),
                               ),
-                              const DropdownMenuItem(
-                                value: "Spouse",
-                                child: Text("Spouse"),
+                              DropdownMenuItem(
+                                value: AppStrings.spouse.tr(),
+                                child: Text(AppStrings.spouse.tr()),
                               ),
-                              const DropdownMenuItem(
-                                value: "Child",
-                                child: Text("Child"),
+                              DropdownMenuItem(
+                                value: AppStrings.child.tr(),
+                                child: Text(AppStrings.child.tr()),
                               ),
-                              const DropdownMenuItem(
-                                value: "Other",
-                                child: Text("Other"),
+                              DropdownMenuItem(
+                                value: AppStrings.other.tr(),
+                                child: Text(AppStrings.other.tr()),
                               ),
                             ],
                             onChanged: (v) =>
@@ -898,7 +901,7 @@ Future<void> _showAddRelativeDialogImageLike(BuildContext context) async {
                           Expanded(
                             child: _gradientButton(
                               enabled: enabled,
-                              text: "Send Request",
+                              text: AppStrings.sendRequest.tr(),
                               onPressed: () async {
                                 final afia = idController.text.trim();
                                 final relationship =
@@ -1011,7 +1014,7 @@ final tempId =
                                           showDialog(
                                             context: context,
                                             builder: (dctx) => AlertDialog(
-                                              title: Text('Possible matches'),
+                                              title: Text(AppStrings.possibleMatches.tr()),
                                               content: SizedBox(
                                                 width: double.maxFinite,
                                                 child: ListView(
@@ -1349,10 +1352,20 @@ Future<void> _showDisconnectDialogImageLike(
                   child: Icon(
                     Icons.warning_rounded,
                     color: Color(0xFFE23B56),
-                    size: 30,
+                    size: 30.sp,
                   ),
                 ),
-                          SizedBox(width: 12.w),
+                SizedBox(height: 16.h),
+                Text(
+                  AppStrings.disconnectConfirmation.tr(args: [name]),
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 16.sp,
+                    fontWeight: FontWeight.w600,
+                    color: const Color(0xFF1C1D22),
+                  ),
+                ),
+                SizedBox(height: 24.h),
                 Row(
                   children: [
                     Expanded(
@@ -1488,7 +1501,7 @@ try {
                             }
                           },
                           child: Text(
-                            "Disconnect",
+                            AppStrings.disconnect.tr(),
                             style: TextStyle(
                               color: Colors.white,
                               fontWeight: FontWeight.w900,

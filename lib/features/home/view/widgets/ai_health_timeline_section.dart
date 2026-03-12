@@ -1,5 +1,7 @@
 import 'package:afiawellness/core/utils/app_images.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import '../../../../core/utils/app_strings.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
@@ -50,7 +52,10 @@ class _AiHealthTimelineSectionState extends State<AiHealthTimelineSection> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text('AI Health Timeline', style: AppTextStyles.sectionTitle),
+                  Text(
+                    AppStrings.aiHealthTimeline.tr(),
+                    style: AppTextStyles.sectionTitle,
+                  ),
                   Row(
                     children: List.generate(cards.length, (index) {
                       final active = index == _currentIndex;
@@ -92,15 +97,13 @@ class _AiHealthTimelineSectionState extends State<AiHealthTimelineSection> {
                   final card = cards[index];
                   final isActive = index == _currentIndex;
 
-final offset = index - _currentIndex;
+                  final offset = index - _currentIndex;
 
-double rotationAngle = 0;
+                  double rotationAngle = 0;
                   if (offset < 0) {
-                    
-                    rotationAngle = -0.05; 
+                    rotationAngle = -0.05;
                   } else if (offset > 0) {
-                    
-                    rotationAngle = 0.05; 
+                    rotationAngle = 0.05;
                   }
 
                   return AnimatedPadding(
@@ -139,12 +142,11 @@ double rotationAngle = 0;
         : 23;
 
     return [
-      
       _TimelineCardData(
-        title: 'Afia Horizon',
-        period: '30 Days',
+        title: AppStrings.timelineHorizon.tr(),
+        period: AppStrings.thirtyDays.tr(),
         accent: const Color(0xFF3598F3),
-        
+
         gradient: const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
@@ -158,18 +160,23 @@ double rotationAngle = 0;
         score: null,
         scoreDenominator: null,
         scoreLabel: null,
-        description:
-            '${improvement.abs()}% cardiovascular improvement with stable sleep patterns.',
+        description: AppStrings.timelineHorizonDesc.tr(namedArgs: {'pct': '${improvement.abs()}'}),
         insights: [
-          'Cardio fitness up ${improvement.abs()}%',
-          'Avg ${provider.activityMetrics[1].value}${provider.activityMetrics[1].unit.replaceFirst('/', ' ')} maintained',
-          'Steps goal met ${trend.isEmpty ? 18 : trend.length}/${trend.isEmpty ? 30 : 30}',
+          AppStrings.timelineHorizonInsight1.tr(namedArgs: {'pct': '${improvement.abs()}'}),
+          AppStrings.timelineHorizonInsight2.tr(namedArgs: {
+            'value': provider.activityMetrics[1].value,
+            'unit': provider.activityMetrics[1].unit.replaceFirst('/', ' '),
+          }),
+          AppStrings.timelineHorizonInsight3.tr(namedArgs: {
+            'met': '${trend.isEmpty ? 18 : trend.length}',
+            'total': '${trend.isEmpty ? 30 : 30}'
+          }),
         ],
       ),
 
-_TimelineCardData(
-        title: 'Afia Today',
-        period: 'Live',
+      _TimelineCardData(
+        title: AppStrings.timelineToday.tr(),
+        period: AppStrings.live.tr(),
         accent: const Color(0xFF33B56A),
         gradient: const LinearGradient(
           begin: Alignment.topLeft,
@@ -178,20 +185,19 @@ _TimelineCardData(
         ),
         border: const Color(0xFFB2E8C8),
         iconTileColor: const Color(0xFFEAFBF1),
-        badge: 'Live',
+        badge: AppStrings.live.tr(),
         icon: null,
         svgIcon: AppImages.flow,
         score: baseline == 0 ? 87 : baseline,
         scoreDenominator: 100,
-        scoreLabel: label == 'Loading...' ? 'Excellent' : label,
-        description:
-            'All vital signs within optimal range. Excellent health state detected.',
+        scoreLabel: label == 'Loading...' ? AppStrings.excellent.tr() : label,
+        description: AppStrings.timelineTodayDesc.tr(),
         insights: const [],
       ),
 
-_TimelineCardData(
-        title: 'Afia Foresight',
-        period: '7 Days',
+      _TimelineCardData(
+        title: AppStrings.timelineForesight.tr(),
+        period: AppStrings.sevenDays.tr(),
         accent: const Color(0xFFF0A11F),
         gradient: const LinearGradient(
           begin: Alignment.topLeft,
@@ -206,12 +212,11 @@ _TimelineCardData(
         score: null,
         scoreDenominator: null,
         scoreLabel: null,
-        description:
-            'Mild stress increase predicted. 3 relaxation sessions recommended.',
-        insights: const [
-          '15 min daily meditation',
-          'Sleep before 11 PM',
-          'Keep hydration above 2.5L',
+        description: AppStrings.timelineForesightDesc.tr(),
+        insights: [
+          AppStrings.timelineForesightInsight1.tr(),
+          AppStrings.timelineForesightInsight2.tr(),
+          AppStrings.timelineForesightInsight3.tr(),
         ],
       ),
     ];
@@ -230,18 +235,16 @@ class _TimelineCard extends StatelessWidget {
       duration: const Duration(milliseconds: 250),
       padding: EdgeInsets.fromLTRB(22.w, 22.h, 22.w, 22.h),
       decoration: BoxDecoration(
-        
         gradient: data.gradient,
         borderRadius: BorderRadius.circular(28.r),
         border: Border.all(color: data.border, width: 1.15),
         boxShadow: [
-          
           BoxShadow(
             color: const Color(0xFF000000).withValues(alpha: 0.06),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
-          
+
           BoxShadow(
             color: const Color(0xFF000000).withValues(alpha: 0.10),
             blurRadius: 40,
@@ -252,7 +255,6 @@ class _TimelineCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -293,7 +295,7 @@ class _TimelineCard extends StatelessWidget {
 
           SizedBox(height: 16.h),
 
-Expanded(
+          Expanded(
             child: SingleChildScrollView(
               physics: const BouncingScrollPhysics(),
               child: Column(
@@ -355,7 +357,7 @@ class _CardIconTile extends StatelessWidget {
       width: 44.w,
       height: 44.w,
       decoration: BoxDecoration(
-        color: data.iconTileColor, 
+        color: data.iconTileColor,
         borderRadius: BorderRadius.circular(16.r),
         boxShadow: [
           BoxShadow(
@@ -402,7 +404,7 @@ class _ScorePanel extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Health Score',
+            AppStrings.healthScoreLabel.tr(),
             style: AppTextStyles.bodySmall.copyWith(
               color: AppColors.textSecondary,
               fontSize: 12.5.sp,
@@ -551,11 +553,11 @@ class _TimelineCardData {
 
   final Color accent;
 
-final LinearGradient gradient;
+  final LinearGradient gradient;
 
   final Color border;
 
-final Color iconTileColor;
+  final Color iconTileColor;
 
   final String? badge;
 

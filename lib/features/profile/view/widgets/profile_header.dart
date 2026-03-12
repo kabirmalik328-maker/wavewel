@@ -15,6 +15,7 @@ class ProfileHeader extends StatelessWidget {
   final String? avatarUrl;
   final VoidCallback? onCompletePressed;
   final VoidCallback? onBack;
+  final bool isComplete;
 
   const ProfileHeader({
     super.key,
@@ -24,7 +25,8 @@ class ProfileHeader extends StatelessWidget {
     this.sahhaId,
     this.avatarUrl,
     this.onCompletePressed,
-    this.onBack, 
+    this.onBack,
+    this.isComplete = false,
   });
 
   @override
@@ -231,50 +233,82 @@ Padding(
 
               SizedBox(height: 16.h),
 
-Material(
-                color: Colors.transparent,
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(40.r),
-                  onTap: onCompletePressed,
-                  child: Container(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: 18.w,
-                      vertical: 10.h,
-                    ),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(40.r),
-                      border: Border.all(
-                        color: const Color(0xFFFEE685),
-                        width: 0.57,
+              if (!isComplete) ...[
+                SizedBox(height: 16.h),
+                Material(
+                  color: Colors.transparent,
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(40.r),
+                    onTap: onCompletePressed,
+                    child: Container(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 18.w,
+                        vertical: 10.h,
                       ),
-                      color: const Color(0xFFFFFBEB),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        SvgPicture.asset(
-                          AppImages.pencil,
-                          width: 14.w,
-                          height: 14.h,
-                          colorFilter: const ColorFilter.mode(
-                            Color(0xFFE17100),
-                            BlendMode.srcIn,
-                          ),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(40.r),
+                        border: Border.all(
+                          color: const Color(0xFFFEE685),
+                          width: 0.57,
                         ),
-                        SizedBox(width: 8.w),
-                        Text(
-                          AppStrings.completeYourProfile.tr(),
-                          style: AppTextStyles.bodyMedium.copyWith(
-                            color: const Color(0xFFE17100),
-                            fontSize: 13.5.sp,
-                            fontWeight: FontWeight.w700,
+                        color: const Color(0xFFFFFBEB),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          SvgPicture.asset(
+                            AppImages.pencil,
+                            width: 14.w,
+                            height: 14.h,
+                            colorFilter: const ColorFilter.mode(
+                              Color(0xFFE17100),
+                              BlendMode.srcIn,
+                            ),
                           ),
-                        ),
-                      ],
+                          SizedBox(width: 8.w),
+                          Text(
+                            AppStrings.completeYourProfile.tr(),
+                            style: AppTextStyles.bodyMedium.copyWith(
+                              color: const Color(0xFFE17100),
+                              fontSize: 13.5.sp,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
-              ),
+              ] else ...[
+                SizedBox(height: 16.h),
+                Container(
+                  padding: EdgeInsets.symmetric(horizontal: 18.w, vertical: 10.h),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(40.r),
+                    color: AppColors.lightGreenBackground,
+                    border: Border.all(color: AppColors.primaryGreen.withOpacity(0.25)),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.check_circle,
+                        color: AppColors.primaryGreen,
+                        size: 18.sp,
+                      ),
+                      SizedBox(width: 8.w),
+                      Text(
+                        AppStrings.profileComplete.tr(),
+                        style: AppTextStyles.bodyMedium.copyWith(
+                          color: AppColors.primaryGreen,
+                          fontSize: 13.5.sp,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
 
               SizedBox(height: 10.h),
             ],
