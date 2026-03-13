@@ -70,7 +70,7 @@ class AfiaTextField extends StatelessWidget {
                     ),
                     onPressed: onToggleVisibility,
                   )
-                : (suffixIcon ?? null),
+                : (suffixIcon),
             filled: true,
             fillColor: AppColors.white,
             errorText: errorText,

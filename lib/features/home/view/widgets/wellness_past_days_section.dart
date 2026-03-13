@@ -1,3 +1,6 @@
+import 'package:afiawellness/core/utils/app_strings.dart';
+import 'package:easy_localization/easy_localization.dart';
+import 'package:intl/intl.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
@@ -68,12 +71,12 @@ class _WellnessPastDaysSectionState extends State<WellnessPastDaysSection> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Wellness - Past 15 Days',
+                              AppStrings.wellnessPast15Days.tr(),
                               style: AppTextStyles.heading4.copyWith(fontWeight: FontWeight.w700),
                             ),
                             SizedBox(height: 2.h),
                             Text(
-                              'Avg Score: $avgScore',
+                              AppStrings.avgScoreLabel.tr(namedArgs: {'value': avgScore.toString()}),
                               style: AppTextStyles.bodySmall.copyWith(
                                 color: const Color(0xFF60708A),
                               ),
@@ -143,7 +146,7 @@ class _WellnessPastDaysSectionState extends State<WellnessPastDaysSection> {
                                 children: [
                                   Expanded(
                                     child: _MetricPill(
-                                      label: 'Avg',
+                                      label: AppStrings.avgLabel.tr(),
                                       value: '$avgScore',
                                       icon: Icons.show_chart_rounded,
                                       accent: const Color(0xFF1EBE83),
@@ -154,7 +157,7 @@ class _WellnessPastDaysSectionState extends State<WellnessPastDaysSection> {
                                   SizedBox(width: 10.w),
                                   Expanded(
                                     child: _MetricPill(
-                                      label: 'Steps',
+                                      label: AppStrings.steps.tr(),
                                       value: metrics.isNotEmpty ? metrics[0].value : '7.8k',
                                       icon: Icons.directions_walk_rounded,
                                       accent: const Color(0xFF3C7DFF),
@@ -165,7 +168,7 @@ class _WellnessPastDaysSectionState extends State<WellnessPastDaysSection> {
                                   SizedBox(width: 10.w),
                                   Expanded(
                                     child: _MetricPill(
-                                      label: 'Sleep',
+                                      label: AppStrings.sleep.tr(),
                                       value: metrics.length > 1 ? metrics[1].value : '7h',
                                       icon: Icons.nightlight_round,
                                       accent: const Color(0xFF6C63FF),
@@ -176,7 +179,7 @@ class _WellnessPastDaysSectionState extends State<WellnessPastDaysSection> {
                                   SizedBox(width: 10.w),
                                   Expanded(
                                     child: _MetricPill(
-                                      label: 'HR',
+                                      label: AppStrings.heartRate.tr(),
                                       value: metrics.length > 2 ? metrics[2].value : '72',
                                       icon: Icons.favorite_border_rounded,
                                       accent: const Color(0xFFFF5478),
@@ -276,12 +279,12 @@ class _CollapsedWellnessBars extends StatelessWidget {
 extension on _WellnessPastDaysSectionState {
   String _buildInsight(int avgScore, String label) {
     if (avgScore >= 85) {
-      return 'Your recent activity patterns show consistent performance with 11 excellent days. Keep maintaining this momentum!';
+      return AppStrings.insightExcellent.tr(namedArgs: {'count': '11'});
     }
     if (avgScore >= 70) {
-      return 'Your momentum is positive. Keep sleep and movement steady to push this trend into an excellent range.';
+      return AppStrings.insightPositive.tr();
     }
-    return 'Your recent patterns suggest some instability. Prioritize recovery, sleep consistency, and lighter stress days.';
+    return AppStrings.insightUnstable.tr();
   }
 
   List<_WellnessEntry> _buildEntries(HomeProvider provider) {
@@ -294,7 +297,7 @@ extension on _WellnessPastDaysSectionState {
 
     return List.generate(values.length, (index) {
       final date = now.subtract(Duration(days: index + 1));
-      final label = _formatMonthDay(date);
+      final label = _formatMonthDay(context, date);
       final score = values[index].round();
 
 final dotColor = index == 2
@@ -342,11 +345,12 @@ if (normalized.contains('h')) return raw;
     return whole ? '${adjusted.round()}$suffix' : '${adjusted.toStringAsFixed(decimals)}$suffix';
   }
 
-  String _formatMonthDay(DateTime date) {
-    const months = <String>[
-      'Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec',
-    ];
-    return '${months[date.month - 1]} ${date.day}';
+  String _formatMonthDay(BuildContext context, DateTime date) {
+    try {
+      return DateFormat.MMMd(context.locale.toString()).format(date);
+    } catch (_) {
+      return DateFormat.MMMd().format(date);
+    }
   }
 }
 
@@ -464,7 +468,7 @@ class _WellnessEntryTile extends StatelessWidget {
                 ),
               ),
               Text(
-                'score',
+                AppStrings.score.tr(),
                 style: AppTextStyles.caption.copyWith(color: const Color(0xFF7A8799)),
               ),
             ],

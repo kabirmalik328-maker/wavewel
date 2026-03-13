@@ -55,7 +55,7 @@ class LogoutConfirmDialog extends StatelessWidget {
               ),
               SizedBox(height: 18.h),
               Text(
-                'Confirm Logout',
+                AppStrings.logoutConfirmTitle.tr(),
                 style: AppTextStyles.bodyLarge.copyWith(
                   fontWeight: FontWeight.w800,
                   color: AppColors.textPrimary,
@@ -64,7 +64,7 @@ class LogoutConfirmDialog extends StatelessWidget {
               ),
               SizedBox(height: 12.h),
               Text(
-                'Are you sure you want to logout from your account?',
+                AppStrings.logoutConfirmMessage.tr(),
                 textAlign: TextAlign.center,
                 style: AppTextStyles.bodySmall.copyWith(
                   color: AppColors.textSecondary,

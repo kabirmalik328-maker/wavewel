@@ -1,14 +1,13 @@
-import 'dart:async';
-
-import 'package:afiawellness/core/services/supabase_service.dart';
-import 'package:afiawellness/core/services/sahha_service.dart';
+import 'package:afiawellness/features/authentication/controllers/email_verification_controller.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
-import '../../../core/services/notification_service.dart';
+
+// import '../view/controllers/email_verification_controller.dart';
+import '../viewmodel/auth_provider.dart';
+import '../viewmodel/email_verification_provider.dart';
 
 import '../../../core/components/animated_fade_slide.dart';
 import '../../../core/components/gradient_button.dart';
@@ -19,9 +18,6 @@ import '../../../core/utils/app_icons.dart';
 import '../../../core/utils/app_responsive.dart';
 import '../../../core/utils/app_strings.dart';
 import '../../../core/utils/app_text_styles.dart';
-import '../viewmodel/auth_provider.dart';
-import '../viewmodel/email_verification_provider.dart';
-import '../../../core/utils/last_auth_route_helper.dart';
 import 'widgets/email_icon_widget.dart';
 
 class EmailVerificationScreen extends StatefulWidget {
@@ -32,43 +28,28 @@ class EmailVerificationScreen extends StatefulWidget {
 }
 
 class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
-  StreamSubscription? _authSub;
+  late final EmailVerificationController _controller;
 
   @override
   void initState() {
     super.initState();
-    
-    _authSub = SupabaseService.auth.onAuthStateChange.listen((data) {
-      final user = data.session?.user;
-      if (user != null && user.emailConfirmedAt != null && mounted) {
-        _authSub?.cancel();
-        _navigateToHome();
-      }
-    });
+
+    final authProvider = context.read<AuthProvider>();
+    final verificationProvider = context.read<EmailVerificationProvider>();
+
+    _controller = EmailVerificationController(
+      context: context,
+      authProvider: authProvider,
+      verificationProvider: verificationProvider,
+    );
+
+    _controller.initAuthListener();
   }
 
-  void _navigateToHome() {
-    LastAuthRouteHelper.clearLastAuthRoute();
-    if (mounted) context.go(AppRoutes.home);
-    _triggerSahhaFetch();
-  }
-
-  void _triggerSahhaFetch() {
-    Future.delayed(const Duration(milliseconds: 1000), () async {
-      try {
-        final now = DateTime.now();
-        final start = now.subtract(const Duration(days: 7));
-        String fmt(DateTime d) =>
-            '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
-        await SahhaDataService.fetchAndSaveAll(
-          startDate: fmt(start),
-          endDate: fmt(now),
-        );
-        if (kDebugMode) debugPrint('✅ Auto-fetch completed after email verification');
-      } catch (e) {
-        if (kDebugMode) debugPrint('Auto-fetch failed (non-critical): $e');
-      }
-    });
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
   }
 
   @override
@@ -123,12 +104,8 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
                         SizedBox(height: 48.h),
 
                         TextButton(
-                          onPressed: () {
-                            final verificationProvider =
-                                context.read<EmailVerificationProvider>();
-                            if (!verificationProvider.isResending) {
-                              _resendVerificationEmail();
-                            }
+                          onPressed: () async {
+                            await _controller.resendVerificationEmail();
                           },
                           child: Consumer<EmailVerificationProvider>(
                             builder: (context, verificationProvider, child) {
@@ -149,7 +126,9 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
                           text: AppStrings.emailVerified.tr(),
                           isLoading: authProvider.isLoading,
                           onPressed: () async {
-                            await _checkVerification(forceSnackIfNotVerified: true);
+                            await _controller.checkVerification(
+                              forceSnackIfNotVerified: true,
+                            );
                           },
                           icon: Icon(
                             AppIcons.checkCircle,
@@ -179,97 +158,4 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
     );
   }
 
-  Future<void> _resendVerificationEmail() async {
-    final verificationProvider =
-        Provider.of<EmailVerificationProvider>(context, listen: false);
-    final authProvider = Provider.of<AuthProvider>(context, listen: false);
-    verificationProvider.setResending(true);
-
-    try {
-      final email = SupabaseService.auth.currentUser?.email ??
-          authProvider.user?.email ??
-          authProvider.pendingEmail;
-
-      if (email == null || email.trim().isEmpty) {
-        if (mounted) {
-          NotificationService.showError(
-            context,
-            AppStrings.verificationEmailFailed.tr(),
-          );
-        }
-        return;
-      }
-
-      final ok = await authProvider.resendSignupVerification(email);
-      if (ok) {
-        if (mounted) {
-          NotificationService.show(
-            context,
-            AppStrings.verificationEmailSuccess.tr(),
-            backgroundColor: AppColors.primaryGreen,
-          );
-        }
-      } else {
-        if (mounted) {
-          NotificationService.showError(
-            context,
-            AppStrings.verificationEmailFailed.tr(),
-          );
-        }
-      }
-    } catch (e) {
-      if (mounted) {
-        NotificationService.showError(
-          context,
-          AppStrings.verificationEmailFailed.tr(),
-        );
-      }
-    } finally {
-      if (mounted) verificationProvider.setResending(false);
-    }
-  }
-
-Future<void> _checkVerification({bool forceSnackIfNotVerified = false}) async {
-    try {
-      
-      var current = SupabaseService.auth.currentUser;
-
-      if (current == null || current.emailConfirmedAt == null) {
-        final authProvider = Provider.of<AuthProvider>(context, listen: false);
-        if (authProvider.pendingEmail != null && authProvider.pendingPassword != null) {
-          await authProvider.signInPending();
-          current = SupabaseService.auth.currentUser;
-        }
-      }
-
-      if (current != null && current.emailConfirmedAt != null) {
-        _authSub?.cancel();
-        if (!mounted) return;
-        if (kDebugMode) debugPrint('✅ Email verified! Navigating to home...');
-        _navigateToHome();
-        return;
-      }
-
-      if (forceSnackIfNotVerified && mounted) {
-        NotificationService.showError(
-          context,
-          AppStrings.pleaseVerifyEmail.tr(),
-        );
-      }
-    } catch (e) {
-      if (kDebugMode) debugPrint('_checkVerification error: $e');
-      if (forceSnackIfNotVerified && mounted) {
-        NotificationService.showError(
-          context,
-          AppStrings.pleaseVerifyEmail.tr(),
-        );
-      }
-    }
-  }
-
-  @override
-  void dispose() {
-    _authSub?.cancel();
-    super.dispose();
-  }
 }

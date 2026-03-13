@@ -1,16 +1,13 @@
-import 'package:afiawellness/core/services/supabase_service.dart';
 import 'package:afiawellness/core/utils/app_images.dart';
-import 'package:afiawellness/core/utils/last_auth_route_helper.dart';
+import 'package:afiawellness/features/authentication/controllers/sign_in_controller.dart';
 import 'package:afiawellness/features/authentication/view/widgets/app_logo_widget.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
-import 'package:local_auth/local_auth.dart';
-import '../../../core/services/notification_service.dart';
+import 'package:provider/provider.dart';
 
 import '../../../core/utils/app_colors.dart';
 import '../../../core/utils/app_text_styles.dart';
@@ -36,25 +33,22 @@ class _SignInScreenState extends State<SignInScreen> {
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
-  bool _snackShown = false;
-  late Future<List<dynamic>> _biometricFuture;
+  late final SignInController _controller;
 
   @override
   void initState() {
     super.initState();
-    Future.microtask(
-      () => LastAuthRouteHelper.setLastAuthRoute(AppRoutes.signin),
-    );
-    _initBiometricFuture();
-  }
+    final authProvider = context.read<AuthProvider>();
+    final biometricProvider = context.read<BiometricProvider>();
 
-  void _initBiometricFuture() {
-    final bio = context.read<BiometricProvider>();
-    _biometricFuture = Future.wait([
-      bio.getSavedEmail(),
-      bio.validateStoredCredentials(),
-      LastAuthRouteHelper.getLastAuthRoute(),
-    ]);
+    // Ensure biometric state is up to date when showing sign-in.
+    biometricProvider.reload();
+
+    _controller = SignInController(
+      context: context,
+      authProvider: authProvider,
+      biometricProvider: biometricProvider,
+    );
   }
 
   @override
@@ -64,140 +58,10 @@ class _SignInScreenState extends State<SignInScreen> {
     super.dispose();
   }
 
-  void _showSnack(String msg, Color color, {int seconds = 3}) {
-    if (!mounted) return;
-    NotificationService.show(
-      context,
-      msg,
-      backgroundColor: color,
-      duration: Duration(seconds: seconds),
-    );
-  }
-
-  Future<void> _handleBiometricAuth() async {
-    final bioProvider = context.read<BiometricProvider>();
-    final authProvider = context.read<AuthProvider>();
-
-    if (!bioProvider.enabled) {
-      _showSnack(
-        AppStrings.pleaseEnableBiometricLoginFirst.tr(),
-        Colors.orange,
-      );
-      return;
-    }
-
-    final hasCredentials = await bioProvider.hasSavedCredentials();
-    if (!hasCredentials) {
-      _showSnack(AppStrings.biometricNoSavedCredentials.tr(), Colors.orange);
-      return;
-    }
-
-    bioProvider.setLoading(true);
-
-    try {
-      final localAuth = LocalAuthentication();
-      if (!await localAuth.canCheckBiometrics ||
-          !await localAuth.isDeviceSupported()) {
-        _showSnack(AppStrings.biometricNotAvailable.tr(), Colors.red);
-        return;
-      }
-      final authenticated = await localAuth.authenticate(
-        localizedReason: AppStrings.biometricAuthReason.tr(),
-        options: const AuthenticationOptions(
-          biometricOnly: true,
-          stickyAuth: true,
-        ),
-      );
-      if (!authenticated || !mounted) return;
-      final ok = await authProvider.restoreSessionFromBiometric();
-      if (!mounted) return;
-
-      if (ok) {
-        if (kDebugMode) debugPrint('✅ Biometric session restored → home');
-        await LastAuthRouteHelper.clearLastAuthRoute();
-        context.go(AppRoutes.home);
-        return;
-      }
-      final provider = await authProvider.getSavedProviderType();
-      if (kDebugMode) debugPrint('JWT expired, re-auth via ${provider.name}');
-
-      if (provider == AuthProviderType.google) {
-        _showSnack(
-          AppStrings.reauthenticatingWithGoogle.tr(),
-          Colors.blue,
-          seconds: 3,
-        );
-        await _launchOAuth(isGoogle: true);
-      } else if (provider == AuthProviderType.apple) {
-        _showSnack(
-          AppStrings.reauthenticatingWithApple.tr(),
-          Colors.blue,
-          seconds: 3,
-        );
-        await _launchOAuth(isGoogle: false);
-      } else {
-        await bioProvider.clearSavedCredentials();
-        _showSnack(
-          AppStrings.sessionExpiredPleaseSignInPassword.tr(),
-          Colors.orange,
-        );
-      }
-    } catch (e) {
-      if (kDebugMode) debugPrint('Biometric error: $e');
-      _showSnack(
-        '${AppStrings.errorOccurred.tr()}: ${e.toString()}',
-        Colors.red,
-      );
-    } finally {
-      if (mounted) bioProvider.setLoading(false);
-    }
-  }
-
-  Future<void> _launchOAuth({required bool isGoogle}) async {
-    final auth = context.read<AuthProvider>();
-
-    final ok = isGoogle
-        ? await auth.signInWithGoogle(intent: OAuthIntent.signin)
-        : await auth.signInWithApple(intent: OAuthIntent.signin);
-
-    if (!ok || !mounted) {
-      if (!ok && auth.errorMessage != null) {
-        _showSnack(auth.errorMessage!, Colors.red);
-      }
-      return;
-    }
-
-    context.go(AppRoutes.loading);
-  }
-
   @override
   Widget build(BuildContext context) {
     final authProvider = context.watch<AuthProvider>();
     final isIOS = defaultTargetPlatform == TargetPlatform.iOS;
-    if (authProvider.errorMessage == null) {
-      _snackShown = false;
-    } else if (!_snackShown) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted) return;
-        final raw = authProvider.errorMessage!;
-        final msg = raw == AppStrings.pleaseSignUpFirst
-            ? AppStrings.pleaseSignUpFirst.tr()
-            : raw == AppStrings.invalidLoginCredentials
-            ? AppStrings.invalidLoginCredentials.tr()
-            : raw == AppStrings.pleaseVerifyEmail
-            ? AppStrings.pleaseVerifyEmail.tr()
-            : raw;
-        if (msg.isNotEmpty) {
-          NotificationService.show(
-            context,
-            msg,
-            backgroundColor: AppColors.error,
-          );
-        }
-        authProvider.clearError();
-      });
-      _snackShown = true;
-    }
 
     return OrientationBuilder(
       builder: (context, _) => SafeArea(
@@ -228,34 +92,18 @@ class _SignInScreenState extends State<SignInScreen> {
                         textAlign: TextAlign.center,
                       ),
                       SizedBox(height: 10.h),
+
                       Consumer<BiometricProvider>(
-                        builder: (context, bio, _) => FutureBuilder<List<dynamic>>(
-                          future: _biometricFuture,
-                          builder: (context, snap) {
-                            final savedEmail = snap.hasData
-                                ? snap.data![0] as String?
-                                : null;
-                            final storedValid = snap.hasData
-                                ? snap.data![1] as bool
-                                : false;
-                            final lastAuthRoute = snap.hasData
-                                ? snap.data![2] as String?
-                                : null;
-                            // Biometric button should only appear when:
-                            // 1. Biometrics have been enabled via the menu and
-                            //    we have valid stored credentials, and
-                            // 2. The user is on the sign‑in screen itself (not
-                            //    immediately after signup or on first launch).
-                            if (!bio.enabled ||
-                                !storedValid ||
-                                savedEmail == null ||
-                                lastAuthRoute != AppRoutes.signin) {
+                        builder: (context, bio, _) => FutureBuilder<bool>(
+                          future: _controller.canShowBiometricButton(),
+                          builder: (context, snapshot) {
+                            if (snapshot.data != true) {
                               return const SizedBox.shrink();
                             }
                             return GestureDetector(
                               onTap: bio.isLoading
                                   ? null
-                                  : _handleBiometricAuth,
+                                  : _controller.handleBiometricAuth,
                               child: Container(
                                 height: 52.h,
                                 width: double.infinity,
@@ -292,16 +140,17 @@ class _SignInScreenState extends State<SignInScreen> {
                                               height: 18.h,
                                               colorFilter:
                                                   const ColorFilter.mode(
-                                                    Colors.white,
-                                                    BlendMode.srcIn,
-                                                  ),
+                                                Colors.white,
+                                                BlendMode.srcIn,
+                                              ),
                                             ),
                                             SizedBox(width: 10.w),
                                             Text(
                                               AppStrings.signInWithBiometrics
                                                   .tr(),
-                                              style: AppTextStyles.button
-                                                  .copyWith(fontSize: 15.sp),
+                                              style: AppTextStyles.button.copyWith(
+                                                fontSize: 15.sp,
+                                              ),
                                             ),
                                           ],
                                         ),
@@ -311,6 +160,7 @@ class _SignInScreenState extends State<SignInScreen> {
                           },
                         ),
                       ),
+
                       SizedBox(height: 14.h),
                       Row(
                         children: [
@@ -364,7 +214,8 @@ class _SignInScreenState extends State<SignInScreen> {
                         controller: _passwordController,
                         isPassword: true,
                         obscureText: authProvider.obscurePasswordSignIn,
-                        onToggleVisibility: authProvider.toggleObscurePasswordSignIn,
+                        onToggleVisibility:
+                            authProvider.toggleObscurePasswordSignIn,
                         prefixIcon: Padding(
                           padding: EdgeInsets.all(12.w),
                           child: SvgPicture.asset(
@@ -383,8 +234,7 @@ class _SignInScreenState extends State<SignInScreen> {
                       Align(
                         alignment: Alignment.centerRight,
                         child: TextButton(
-                          onPressed: () =>
-                              context.push(AppRoutes.forgotPassword),
+                          onPressed: () => context.push(AppRoutes.forgotPassword),
                           child: Text(
                             AppStrings.forgotPassword.tr(),
                             style: AppTextStyles.link.copyWith(
@@ -403,42 +253,10 @@ class _SignInScreenState extends State<SignInScreen> {
                           gradient: AppColors.signInGradient,
                           onPressed: () async {
                             if (!_formKey.currentState!.validate()) return;
-                            final success = await authProvider.signInWithEmail(
-                              email: _emailController.text.trim(),
+                            await _controller.handleEmailSignIn(
+                              email: _emailController.text,
                               password: _passwordController.text,
                             );
-                            if (!mounted) return;
-                            if (success) {
-                              final bio = context.read<BiometricProvider>();
-                              final session =
-                                  SupabaseService.auth.currentSession;
-                              final rt = session?.refreshToken;
-                              if (bio.enabled) {
-                                await bio.saveIfAvailable(
-                                  email: _emailController.text.trim(),
-                                  accessToken: session?.accessToken,
-                                  refreshToken: rt,
-                                );
-                              }
-                              await LastAuthRouteHelper.clearLastAuthRoute();
-                              final currentUser =
-                                  SupabaseService.auth.currentUser;
-                              final provider =
-                                  (currentUser?.appMetadata['provider']
-                                              ?.toString() ??
-                                          '')
-                                      .toLowerCase();
-                              final isEmailProvider =
-                                  provider.isEmpty || provider == 'email';
-                              final isVerified =
-                                  currentUser?.emailConfirmedAt != null;
-
-                              if (isEmailProvider && !isVerified) {
-                                context.go(AppRoutes.emailVerification);
-                              } else {
-                                context.go(AppRoutes.home);
-                              }
-                            }
                           },
                         ),
                       ),
@@ -466,7 +284,7 @@ class _SignInScreenState extends State<SignInScreen> {
                                 ),
                               );
                               try {
-                                await _launchOAuth(isGoogle: true);
+                                await _controller.launchOAuth(isGoogle: true);
                               } finally {
                                 if (mounted && Navigator.of(context).canPop()) {
                                   Navigator.of(context).pop();
@@ -519,7 +337,7 @@ class _SignInScreenState extends State<SignInScreen> {
                                   ),
                                 );
                                 try {
-                                  await _launchOAuth(isGoogle: false);
+                                  await _controller.launchOAuth(isGoogle: false);
                                 } finally {
                                   if (mounted &&
                                       Navigator.of(context).canPop()) {

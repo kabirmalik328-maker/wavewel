@@ -89,6 +89,23 @@ final targetStyle = AppTextStyles.bodySmall.copyWith(
       fontFamily: AppTextStyles.fontFamily,
     );
 
+    // Localize suffix unit when possible (e.g., bpm, steps, calories)
+    String localizedSuffix = '';
+    if (suffixUnit != null && suffixUnit.trim().isNotEmpty) {
+      final su = suffixUnit.trim().toLowerCase();
+      if (su == 'bpm') {
+        localizedSuffix = AppStrings.bpm.tr();
+      } else if (su == 'steps') {
+        localizedSuffix = AppStrings.steps.tr();
+      } else if (su.contains('calor') || su.contains('kcal')) {
+        localizedSuffix = AppStrings.calories.tr();
+      } else if (su == '%') {
+        localizedSuffix = '%';
+      } else {
+        localizedSuffix = suffixUnit;
+      }
+    }
+
     return Material(
       color: Colors.white,
       elevation: 0,
@@ -155,9 +172,9 @@ final targetStyle = AppTextStyles.bodySmall.copyWith(
                   ),
                   SizedBox(height: 8.h),
 
-if (suffixUnit != null)
+                  if (suffixUnit != null)
                     Text(
-                      '${parts.main}suffixUnit', 
+                      '${parts.main}${localizedSuffix.isNotEmpty ? ' $localizedSuffix' : ''}',
                       style: mainStyle,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,

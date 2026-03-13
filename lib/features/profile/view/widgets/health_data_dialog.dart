@@ -1,6 +1,5 @@
 import 'package:afiawellness/core/components/afia_button.dart';
 import 'package:afiawellness/core/components/afia_text_field.dart';
-import 'package:afiawellness/core/services/supabase_service.dart';
 import 'package:provider/provider.dart';
 import 'package:afiawellness/features/settings/viewmodel/account_settings_provider.dart';
 import 'package:afiawellness/core/utils/app_colors.dart';
@@ -59,40 +58,40 @@ class _HealthDataDialogState extends State<HealthDataDialog> {
   }
 
   void _incrementAge() {
-    const int _minAge = 1;
-    const int _maxAge = 125;
+    const int minAge = 1;
+    const int maxAge = 125;
     final current = int.tryParse(_ageController.text.trim()) ?? 0;
-    final next = (current < _minAge) ? _minAge : (current + 1).clamp(_minAge, _maxAge);
+    final next = (current < minAge) ? minAge : (current + 1).clamp(minAge, maxAge);
     _ageController.text = next.toString();
     _ageError = null;
     _updateProgress();
   }
 
   void _decrementAge() {
-    const int _minAge = 1;
-    const int _maxAge = 125;
-    final current = int.tryParse(_ageController.text.trim()) ?? _minAge;
-    final next = (current - 1).clamp(_minAge, _maxAge);
+    const int minAge = 1;
+    const int maxAge = 125;
+    final current = int.tryParse(_ageController.text.trim()) ?? minAge;
+    final next = (current - 1).clamp(minAge, maxAge);
     _ageController.text = next.toString();
     _ageError = null;
     _updateProgress();
   }
 
   void _incrementWeight() {
-    const double _minWeightKg = 20.0;
-    const double _maxWeightKg = 300.0;
-    final current = double.tryParse(_weightController.text.trim()) ?? _minWeightKg;
-    final next = (current + 1.0).clamp(_minWeightKg, _maxWeightKg);
+    const double minWeightKg = 20.0;
+    const double maxWeightKg = 300.0;
+    final current = double.tryParse(_weightController.text.trim()) ?? minWeightKg;
+    final next = (current + 1.0).clamp(minWeightKg, maxWeightKg);
     _weightController.text = next.toStringAsFixed((next % 1 == 0) ? 0 : 1);
     _weightError = null;
     _updateProgress();
   }
 
   void _decrementWeight() {
-    const double _minWeightKg = 20.0;
-    const double _maxWeightKg = 300.0;
-    final current = double.tryParse(_weightController.text.trim()) ?? _minWeightKg;
-    final next = (current - 1.0).clamp(_minWeightKg, _maxWeightKg);
+    const double minWeightKg = 20.0;
+    const double maxWeightKg = 300.0;
+    final current = double.tryParse(_weightController.text.trim()) ?? minWeightKg;
+    final next = (current - 1.0).clamp(minWeightKg, maxWeightKg);
     _weightController.text = next.toStringAsFixed((next % 1 == 0) ? 0 : 1);
     _weightError = null;
     _updateProgress();
@@ -172,10 +171,10 @@ class _HealthDataDialogState extends State<HealthDataDialog> {
       _weightError = null;
     });
 
-    const int _minAge = 1;
-    const int _maxAge = 125;
-    const double _minWeightKg = 20.0;
-    const double _maxWeightKg = 300.0;
+    const int minAge = 1;
+    const int maxAge = 125;
+    const double minWeightKg = 20.0;
+    const double maxWeightKg = 300.0;
 
     final ageText = _ageController.text.trim();
     final weightText = _weightController.text.trim();
@@ -186,9 +185,9 @@ class _HealthDataDialogState extends State<HealthDataDialog> {
       final age = int.tryParse(ageText);
       if (age == null) {
         _ageError = AppStrings.pleaseEnterValidAge.tr();
-      } else if (age < _minAge || age > _maxAge) {
+      } else if (age < minAge || age > maxAge) {
         _ageError = AppStrings.ageMustBeBetween.tr(
-          namedArgs: {'min': '$_minAge', 'max': '$_maxAge'},
+          namedArgs: {'min': '$minAge', 'max': '$maxAge'},
         );
       }
     }
@@ -199,11 +198,11 @@ class _HealthDataDialogState extends State<HealthDataDialog> {
       final weight = double.tryParse(weightText);
       if (weight == null) {
         _weightError = AppStrings.pleaseEnterValidWeight.tr();
-      } else if (weight < _minWeightKg || weight > _maxWeightKg) {
+      } else if (weight < minWeightKg || weight > maxWeightKg) {
         _weightError = AppStrings.weightMustBeBetween.tr(
           namedArgs: {
-            'min': _minWeightKg.toStringAsFixed(0),
-            'max': _maxWeightKg.toStringAsFixed(0),
+            'min': minWeightKg.toStringAsFixed(0),
+            'max': maxWeightKg.toStringAsFixed(0),
           },
         );
       }

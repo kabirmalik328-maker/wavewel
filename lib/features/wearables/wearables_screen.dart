@@ -18,7 +18,7 @@ import 'package:go_router/go_router.dart';
 import 'package:afiawellness/core/config/app_routes.dart';
 import '../home/viewmodel/home_provider.dart';
 import 'package:provider/provider.dart';
-import '../../core/services/notification_service.dart' as _notif;
+import '../../core/services/notification_service.dart' as notif;
 
 class WearablesScreen extends StatelessWidget {
   const WearablesScreen({super.key});
@@ -130,7 +130,7 @@ class _WearablesScreenBodyState extends State<_WearablesScreenBody> {
 
 final authorized = await HealthDataService().requestPermissions();
     if (!authorized && mounted) {
-      _notif.NotificationService.show(
+      notif.NotificationService.show(
         context,
         AppStrings.healthPermissionsRequired.tr(),
       );
@@ -162,7 +162,7 @@ final authorized = await HealthDataService().requestPermissions();
       } catch (e) {
         debugPrint('Failed to save device: $e');
         if (mounted) {
-          _notif.NotificationService.showError(
+          notif.NotificationService.showError(
             context,
             AppStrings.databaseSaveFailed.tr(),
           );

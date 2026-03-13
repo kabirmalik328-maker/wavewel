@@ -88,10 +88,10 @@ class _WearablesConsentDialog extends StatelessWidget {
                   children: [
                     _ShieldIcon(),
                     const SizedBox(width: 14),
-                    const Expanded(
+                    Expanded(
                       child: Text(
-                        'Wearable Devices\nIntegration and Data\nTransfer',
-                        style: TextStyle(
+                        AppStrings.wearablesConsentTitle.tr(),
+                        style: const TextStyle(
                           fontSize: 20,
                           height: 1.15,
                           fontWeight: FontWeight.w800,
@@ -185,55 +185,29 @@ class _ConsentBody extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _sectionTitle('Scope of Consent'),
+        _sectionTitle(AppStrings.wearablesConsentScope.tr()),
         const SizedBox(height: 8),
-        _para(
-          'I acknowledge and consent to linking my wearable devices to the Afia application and '
-          'transferring the generated data for collection and processing within Afia services, '
-          'in accordance with the Personal Data Protection Law (PDPL) and NDMO regulations.',
-        ),
+        _para(AppStrings.wearablesConsentScope.tr()),
         const SizedBox(height: 14),
 
-        _sectionTitle('Controller & Processor'),
+        _sectionTitle(AppStrings.wearablesConsentControllerTitle.tr()),
         const SizedBox(height: 8),
-        _bullet(
-          'Afia acts as the Data Controller determining the purposes and means of processing.',
-        ),
-        _bullet(
-          'Data transfer is conducted through a Data Processor acting solely on behalf of Afia.',
-        ),
+        _para(AppStrings.wearablesConsentControllerPara.tr()),
         const SizedBox(height: 14),
 
-        _sectionTitle('Cross-Border Data Transfer'),
+        _sectionTitle(AppStrings.wearablesConsentCrossBorderTitle.tr()),
         const SizedBox(height: 8),
-        _bullet('In compliance with PDPL and NDMO-approved controls.'),
-        _bullet(
-          'Limited strictly to the minimum necessary to deliver Afia services.',
-        ),
-        _bullet(
-          'Without compromising data sovereignty or data subject rights.',
-        ),
+        _para(AppStrings.wearablesConsentCrossBorderPara.tr()),
         const SizedBox(height: 14),
 
-        _sectionTitle('Processor Restrictions'),
+        _sectionTitle(AppStrings.wearablesConsentProcessorTitle.tr()),
         const SizedBox(height: 8),
-        _bullet(
-          'Is not permitted to retain data beyond the legal purpose of transfer.',
-        ),
-        _bullet(
-          'Must delete the data immediately after completing the required transfer.',
-        ),
-        _bullet(
-          'Is prohibited from using, retaining, or sharing the data for any other purpose.',
-        ),
+        _para(AppStrings.wearablesConsentProcessorPara.tr()),
         const SizedBox(height: 14),
 
-        _sectionTitle('Legal Basis'),
+        _sectionTitle(AppStrings.wearablesConsentExplicitTitle.tr()),
         const SizedBox(height: 8),
-        _para(
-          'This consent constitutes explicit authorization under PDPL for data transfer and processing, '
-          'without prejudice to the data subject\'s right to withdraw consent at any time.',
-        ),
+        _para(AppStrings.wearablesConsentExplicitPara.tr()),
         const SizedBox(height: 16),
 
         Container(
@@ -250,7 +224,7 @@ class _ConsentBody extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Explicit Consent:',
+                AppStrings.wearablesConsentExplicitTitle.tr(),
                 style: TextStyle(
                   fontWeight: FontWeight.w800,
                   color: AppColors.wearableTitle,
@@ -259,7 +233,7 @@ class _ConsentBody extends StatelessWidget {
               ),
               const SizedBox(height: 10),
               Text(
-                'I agree to connect my wearable devices and transfer their data as described above.',
+                AppStrings.wearablesConsentExplicitPara.tr(),
                 style: TextStyle(
                   color: AppColors.wearableParaDark,
                   fontSize: 14,
@@ -802,7 +776,7 @@ try {
                   const SizedBox(height: 8),
                   Text(
                     displayDeviceName == null
-                        ? 'Make sure Bluetooth is enabled. Select a paired device below.'
+                        ? AppStrings.noNearbyDevices.tr()
                         : AppStrings.makeSureBluetoothEnabled.tr(
                             namedArgs: {'device': displayDeviceName},
                           ),
@@ -849,13 +823,13 @@ try {
                       ),
                     )
                   else if (_devices.isEmpty)
-                    const Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 20.0),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 20.0),
                       child: Align(
                         alignment: Alignment.centerLeft,
                         child: Text(
-                          'No nearby Bluetooth devices found yet.',
-                          style: TextStyle(
+                          AppStrings.noNearbyDevices.tr(),
+                          style: const TextStyle(
                             color: Color(0xFF667085),
                             fontSize: 13,
                           ),
@@ -935,7 +909,7 @@ try {
                   TextButton(
                     onPressed: _isScanning ? null : _startScan,
                     child: Text(
-                      _isScanning ? 'Scanning...' : 'Scan again',
+                      _isScanning ? AppStrings.scanning.tr() : AppStrings.scanAgain.tr(),
                       style: const TextStyle(fontWeight: FontWeight.w700),
                     ),
                   ),

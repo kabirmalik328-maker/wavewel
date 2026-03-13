@@ -989,20 +989,15 @@ SectionTitle(title: AppStrings.securityAndPreferences.tr()),
                               ),
                             );
                             if (selected != null) {
+                              // `selected` is a language code ('en','ar','ur') from the selector
                               await settingsProvider.updateLanguage(selected);
                               final code = selected.toLowerCase();
-                              if (code == 'ur' || code == 'urdu') {
-                                await EasyLocalization.of(
-                                  context,
-                                )?.setLocale(const Locale('ur'));
-                              } else if (code == 'ar' || code == 'arabic') {
-                                await EasyLocalization.of(
-                                  context,
-                                )?.setLocale(const Locale('ar'));
+                              if (code == 'ur') {
+                                await EasyLocalization.of(context)?.setLocale(const Locale('ur'));
+                              } else if (code == 'ar') {
+                                await EasyLocalization.of(context)?.setLocale(const Locale('ar'));
                               } else {
-                                await EasyLocalization.of(
-                                  context,
-                                )?.setLocale(const Locale('en'));
+                                await EasyLocalization.of(context)?.setLocale(const Locale('en'));
                               }
                             }
                           },

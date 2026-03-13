@@ -847,16 +847,16 @@ Future<void> _showAddRelativeDialogImageLike(BuildContext context) async {
                             Row(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text("Note:",
-                                    style: TextStyle(
-                                      fontSize: 14.sp,
-                                      fontWeight: FontWeight.w800,
-                                      color: AppColors.primary,
-                                    )),
+                                Text(AppStrings.note.tr(),
+                                        style: TextStyle(
+                                          fontSize: 14.sp,
+                                          fontWeight: FontWeight.w800,
+                                          color: AppColors.primary,
+                                        )),
                                 SizedBox(width: 6.w),
                                 Expanded(
                                   child: Text(
-                                    "Your relative will receive a notification to accept or decline your request to view their health data.",
+                                    AppStrings.relativeNotificationNote.tr(),
                                     softWrap: true,
                                     style: TextStyle(
                                       fontSize: 14.sp,

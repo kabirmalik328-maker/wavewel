@@ -36,7 +36,7 @@ class ExerciseScreen extends StatelessWidget {
                 SizedBox(height: 10.h),
 
                 Text(
-                  'Coming soon...',
+                  AppStrings.comingSoon.tr(),
                     style: AppTextStyles.bodySmall.copyWith(
                     color: AppColors.activityCardTextGray,
                   ),
@@ -49,7 +49,7 @@ class ExerciseScreen extends StatelessWidget {
                     showGeneralDialog(
                       context: context,
                       barrierDismissible: true,
-                      barrierLabel: 'Preview',
+                      barrierLabel: AppStrings.preview.tr(),
                       barrierColor: AppColors.black.withOpacity(0.54),
                       transitionDuration: const Duration(milliseconds: 300),
                       pageBuilder: (context, a1, a2) {
@@ -64,7 +64,7 @@ class ExerciseScreen extends StatelessWidget {
                     );
                   },
                   child: Text(
-                    'Tap to preview',
+                    AppStrings.tapToPreview.tr(),
                     style: AppTextStyles.bodySmall.copyWith(
                       color: AppColors.stableGreen,
                       fontWeight: FontWeight.w700,

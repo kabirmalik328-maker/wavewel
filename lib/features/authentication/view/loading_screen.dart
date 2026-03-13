@@ -1,16 +1,12 @@
-import 'package:afiawellness/core/services/supabase_service.dart';
+import 'package:afiawellness/features/authentication/controllers/loading_screen_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:easy_localization/easy_localization.dart';
-import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+
 import '../../../core/utils/app_colors.dart';
 import '../../../core/utils/app_text_styles.dart';
 import '../../../core/utils/app_strings.dart';
-import '../../../core/config/app_routes.dart';
-import '../../../core/services/local_notification_service.dart';
-import '../../settings/view/account_settings_screen.dart';
 import '../../../core/components/animated_fade_slide.dart';
 import '../viewmodel/auth_provider.dart';
 import '../viewmodel/loading_screen_providers.dart';
@@ -25,22 +21,22 @@ class LoadingScreen extends StatelessWidget {
       create: (_) => LoadingScreenProvider()..start(),
       child: Consumer2<LoadingScreenProvider, AuthProvider>(
         builder: (context, provider, authProvider, child) {
-          final user = SupabaseService.auth.currentUser;
-          final isOAuthFlow = AuthProvider.oauthInProgress;
+          final controller = LoadingScreenController(
+            context: context,
+            authProvider: authProvider,
+          );
 
-if (isOAuthFlow || user != null) {
+          final shouldNavigate = controller.shouldNavigate(
+            isOAuthFlow: AuthProvider.oauthInProgress,
+            shouldNavigateFromProvider: provider.shouldNavigate,
+          );
+
+          if (shouldNavigate) {
             WidgetsBinding.instance.addPostFrameCallback((_) {
               if (!context.mounted) {
                 return;
               }
-              _navigateFromLoading(context, authProvider);
-            });
-          } else if (provider.shouldNavigate) {
-            WidgetsBinding.instance.addPostFrameCallback((_) {
-              if (!context.mounted) {
-                return;
-              }
-              _navigateFromLoading(context, authProvider);
+              controller.navigateFromLoading();
             });
           }
 
@@ -95,72 +91,7 @@ Text(
     );
   }
 
- Future<void> _navigateFromLoading(
-  BuildContext context,
-  AuthProvider authProvider,
- ) async {
-  final prefs = await SharedPreferences.getInstance();
-    await _maybeRequestNotificationPermission(prefs);
-    if (!context.mounted) return;
-
-  final user = SupabaseService.auth.currentUser;
-  final isOAuthFlow = AuthProvider.oauthInProgress;
-
-if (isOAuthFlow && user == null) {
-    return;
-  }
-  
-  final returnAfter = prefs.getString('return_after_loading');
-  if (returnAfter != null && returnAfter == AppStrings.accountSettings.tr()) {
-    await prefs.remove('return_after_loading');
-    if (!context.mounted) return;
-    
-    Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const AccountSettingsScreen()));
-    return;
-  }
-
-  final isFirstTime = prefs.getBool('first_time_user') ?? true;
-
-if (isFirstTime) {
-    if (!context.mounted) return;
-    context.go(AppRoutes.onboarding);
-    return;
-  }
-
-if (SupabaseService.auth.currentUser == null) {
-    if (!context.mounted) return;
-    context.go(AppRoutes.signin);
-    return;
-  }
-
-  final currentUser = SupabaseService.auth.currentUser!;
-
-  final provider = (currentUser.appMetadata['provider']?.toString() ?? '').toLowerCase();
-  final isEmailProvider = provider.isEmpty || provider == 'email';
-  final verified = currentUser.emailConfirmedAt != null;
-
-  if (isEmailProvider && !verified) {
-    if (!context.mounted) return;
-    context.go(AppRoutes.emailVerification);
-  } else {
-    if (!context.mounted) return;
-    context.go(AppRoutes.home);
-  }
-}
-
-Future<void> _maybeRequestNotificationPermission(SharedPreferences prefs) async {
-  const promptKey = 'notification_permission_prompted';
-  if (prefs.getBool(promptKey) == true) return;
-
-  try {
-    await LocalNotificationService.requestNotificationPermission();
-  } catch (_) {
-    
-  } finally {
-    await prefs.setBool(promptKey, true);
-  }
-}
-
+ 
 }
 
 class ThreeDotLoader extends StatelessWidget {

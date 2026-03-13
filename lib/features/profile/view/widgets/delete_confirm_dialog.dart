@@ -87,8 +87,8 @@ class _DeleteConfirmDialogState extends State<DeleteConfirmDialog> {
                 ),
                 SizedBox(height: 12.h),
                 Text(
-                  widget.message ??
-                      'Are you sure you want to delete your account?',
+                  widget.message?.tr() ??
+                      AppStrings.deleteAccountConfirm.tr(),
                   textAlign: TextAlign.center,
                   style: AppTextStyles.bodySmall.copyWith(
                     color: AppColors.textSecondary,
@@ -148,7 +148,7 @@ class _DeleteConfirmDialogState extends State<DeleteConfirmDialog> {
                                 ),
                               )
                             : Text(
-                                'Delete',
+                                AppStrings.deleteAccount.tr(),
                                 style: AppTextStyles.bodyMedium.copyWith(
                                   fontWeight: FontWeight.w700,
                                   color: Colors.white,

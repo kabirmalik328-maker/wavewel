@@ -1,8 +1,8 @@
-import 'dart:async';
-
 import 'package:afiawellness/core/components/animated_fade_slide.dart';
 import 'package:afiawellness/core/components/gradient_button.dart';
 import 'package:afiawellness/core/components/responsive_scaffold.dart';
+import 'package:afiawellness/core/services/notification_service.dart';
+import 'package:afiawellness/features/authentication/controllers/check_your_email_controller.dart';
 import 'package:afiawellness/features/authentication/view/widgets/back_button_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -10,10 +10,10 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/utils/app_colors.dart';
-import '../../../core/services/notification_service.dart';
 import '../../../core/utils/app_text_styles.dart';
 import '../../../core/utils/app_strings.dart';
 import '../../../core/utils/app_icons.dart';
+// import '../view/controllers/check_your_email_controller.dart';
 import '../viewmodel/auth_provider.dart';
 import 'widgets/email_icon_widget.dart';
 
@@ -27,35 +27,31 @@ class CheckYourEmailScreen extends StatefulWidget {
 }
 
 class _CheckYourEmailScreenState extends State<CheckYourEmailScreen> {
-  int _resendTimer = 0;
-  late Timer? _timer;
+  late final CheckYourEmailController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+
+    final authProvider = context.read<AuthProvider>();
+    _controller = CheckYourEmailController(
+      context: context,
+      authProvider: authProvider,
+      onTimerChanged: (value) {
+        if (!mounted) return;
+        setState(() {});
+      },
+    );
+  }
 
   @override
   void dispose() {
-    _timer?.cancel();
+    _controller.dispose();
     super.dispose();
-  }
-
-  void _startResendTimer() {
-    setState(() {
-      _resendTimer = 30; 
-    });
-
-    _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
-      if (_resendTimer == 0) {
-        timer.cancel();
-      } else {
-        setState(() {
-          _resendTimer--;
-        });
-      }
-    });
   }
 
   @override
   Widget build(BuildContext context) {
-    final authProvider = context.watch<AuthProvider>();
-
     return SafeArea(
       child: OrientationBuilder(
         builder: (context, orientation) {
@@ -189,35 +185,18 @@ class _CheckYourEmailScreenState extends State<CheckYourEmailScreen> {
                                     ),
                                   ),
                                   TextButton(
-                                    onPressed: _resendTimer == 0
+                                    onPressed: _controller.canResend
                                         ? () async {
-                                            final ok = await authProvider
-                                                .sendPasswordResetEmail(
-                                                  widget.email,
-                                                );
-                                            if (!context.mounted) return;
-
-                                            NotificationService.show(
-                                              context,
-                                              ok
-                                                  ? AppStrings.resetLinkSent.tr()
-                                                  : AppStrings.failed.tr(),
-                                              backgroundColor: ok
-                                                  ? AppColors.primaryGreen
-                                                  : AppColors.error,
+                                            await _controller
+                                                .resendPasswordResetEmail(
+                                              widget.email,
                                             );
-      
-                                            _startResendTimer();
                                           }
-                                        : null, 
+                                        : null,
                                     child: Text(
-                                      _resendTimer == 0
-                                          ? AppStrings.resendEmail.tr()
-                                          : '${AppStrings.resendEmail.tr()} ($_resendTimer s)',
+                                      _controller.getResendButtonText(),
                                       style: AppTextStyles.link.copyWith(
-                                        color: _resendTimer == 0
-                                            ? AppColors.primaryGreen
-                                            : AppColors.textSecondary,
+                                        color: _controller.getResendButtonColor(),
                                       ),
                                     ),
                                   ),

@@ -1,3 +1,5 @@
+import 'package:afiawellness/core/utils/app_strings.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../core/utils/app_colors.dart';
@@ -31,7 +33,7 @@ class ComingSoonFloatingPill extends StatelessWidget {
           Text('🎉', style: TextStyle(fontSize: 14.sp)),
           SizedBox(width: 8.w),
           Text(
-            'Coming Soon',
+            AppStrings.comingSoon.tr(),
             style: AppTextStyles.bodySmall.copyWith(
               fontWeight: FontWeight.w800,
               color: AppColors.textPrimary,

@@ -7,6 +7,7 @@ import 'package:afiawellness/core/utils/app_colors.dart';
 import 'package:afiawellness/core/utils/app_images.dart';
 import 'package:afiawellness/core/utils/app_strings.dart';
 import 'package:afiawellness/core/utils/app_text_styles.dart';
+import 'package:afiawellness/features/authentication/controllers/forgot_password_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -14,7 +15,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:easy_localization/easy_localization.dart';
 import '../../../core/services/notification_service.dart';
-
+// import '../view/controllers/forgot_password_controller.dart';
 import '../viewmodel/auth_provider.dart';
 import 'widgets/auth_header_widget.dart';
 import 'widgets/back_button_widget.dart';
@@ -27,41 +28,24 @@ class ForgotPasswordScreen extends StatefulWidget {
 }
 
 class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
+  late final ForgotPasswordController _controller;
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    final authProvider = context.read<AuthProvider>();
+    _controller = ForgotPasswordController(
+      context: context,
+      authProvider: authProvider,
+    );
+  }
 
   @override
   void dispose() {
     _emailController.dispose();
     super.dispose();
-  }
-
-  void _showSnackBar(String message, {Color? bgColor}) {
-    NotificationService.show(
-      context,
-      message,
-      backgroundColor: bgColor ?? AppColors.error,
-    );
-  }
-
-  Future<void> _onResetPressed() async {
-    if (!(_formKey.currentState?.validate() ?? false)) return;
-
-    final authProvider = context.read<AuthProvider>();
-    final email = _emailController.text.trim();
-
-    final ok = await authProvider.sendPasswordResetEmail(email);
-
-    if (!context.mounted) return;
-
-    if (ok) {
-      context.push('${AppRoutes.checkYourEmail}?email=$email');
-    } else {
-      _showSnackBar(
-        authProvider.errorMessage ?? AppStrings.failed.tr(),
-        bgColor: AppColors.error,
-      );
-    }
   }
 
   @override
@@ -176,8 +160,10 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                                       ),
                                     ],
                                     onPressed: () async {
-                                      if (authProvider.isLoading) return;
-                                      await _onResetPressed();
+                                      if (!_formKey.currentState!.validate()) return;
+                                      await _controller.sendPasswordResetEmail(
+                                        _emailController.text.trim(),
+                                      );
                                     },
                                   ),
                                 ),

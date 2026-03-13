@@ -40,22 +40,22 @@ class AfiaWhyChooseCard extends StatelessWidget {
           ),
           SizedBox(height: 16.h),
           Row(
-            children: const [
+            children: [
               Expanded(
                 child: WhyItem(
                   icon: Icons.shield_outlined,
                   color: Color(0xFF20B26B),
-                  title: 'Safe & Secure',
-                  subtitle: 'Your data protected',
+                  title: AppStrings.safeSecure.tr(),
+                  subtitle: AppStrings.safeSecureDesc.tr(),
                 ),
               ),
-              SizedBox(width: 12),
+              SizedBox(width: 12.w),
               Expanded(
                 child: WhyItem(
                   icon: Icons.trending_up,
                   color: Color(0xFF2F80ED),
-                  title: 'Advanced Tracking',
-                  subtitle: 'Real-time insights',
+                  title: AppStrings.advancedTracking.tr(),
+                  subtitle: AppStrings.advancedTrackingDesc.tr(),
                 ),
               ),
             ],
@@ -67,8 +67,8 @@ class AfiaWhyChooseCard extends StatelessWidget {
                 child: WhyItem(
                   svgPath: AppImages.twoperson, 
                   color: const Color(0xFFFF2D55),
-                  title: 'Family Friendly',
-                  subtitle: 'Shared plans',
+                  title: AppStrings.familyFriendly.tr(),
+                  subtitle: AppStrings.familyFriendlyDesc.tr(),
                 ),
               ),
               SizedBox(width: 12.w),
@@ -76,8 +76,8 @@ class AfiaWhyChooseCard extends StatelessWidget {
                 child: WhyItem(
                   svgPath: AppImages.fourstar, 
                   color: const Color(0xFF9F7AFF),
-                  title: 'Premium Support',
-                  subtitle: '24/7 assistance',
+                  title: AppStrings.premiumSupport.tr(),
+                  subtitle: AppStrings.premiumSupportDesc.tr(),
                 ),
               ),
             ],

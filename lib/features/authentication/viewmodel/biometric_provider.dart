@@ -45,6 +45,11 @@ Future<void> _load() async {
     notifyListeners();
   }
 
+  /// Refreshes provider state by re-reading stored flags and credentials.
+  Future<void> reload() async {
+    await _load();
+  }
+
 void setLoading(bool v) {
     _isLoading = v;
     notifyListeners();

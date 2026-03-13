@@ -40,15 +40,19 @@ class AccountSettingsProvider with ChangeNotifier {
 
   String _languageCodeFromLabel(String value) {
     final lower = value.trim().toLowerCase();
-    if (lower == 'ur' || lower == 'urdu') return 'ur';
-    if (lower == 'ar' || lower == 'arabic') return 'ar';
+    final englishLabel = AppStrings.english.tr().toLowerCase();
+    final arabicLabel = AppStrings.arabic.tr().toLowerCase();
+    final urduLabel = AppStrings.urdu.tr().toLowerCase();
+    if (lower == 'ur' || lower == 'urdu' || lower == urduLabel) return 'ur';
+    if (lower == 'ar' || lower == 'arabic' || lower == arabicLabel) return 'ar';
+    if (lower == 'en' || lower == 'english' || lower == englishLabel) return 'en';
     return 'en';
   }
 
   String _languageLabelFromCode(String? code) {
     final normalized = (code ?? '').trim().toLowerCase();
-    if (normalized == 'ur') return 'Urdu';
-    if (normalized == 'ar') return 'Arabic';
+    if (normalized == 'ur' || normalized == 'urdu') return AppStrings.urdu.tr();
+    if (normalized == 'ar' || normalized == 'arabic') return AppStrings.arabic.tr();
     return AppStrings.english.tr();
   }
 

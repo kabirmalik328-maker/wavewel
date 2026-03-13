@@ -140,7 +140,7 @@ class _ExercisePreviewState extends State<ExercisePreview>
                     SizedBox(height: 4.h),
 
                     Text(
-                      "Be Well",
+                      AppStrings.beWell.tr(),
                       style: AppTextStyles.bodySmall.copyWith(
                         color: AppColors.white.withOpacity(0.70),
                         fontWeight: FontWeight.w600,
@@ -149,7 +149,7 @@ class _ExercisePreviewState extends State<ExercisePreview>
                     SizedBox(height: 6.h),
 
                     Text(
-                      "Your wellness companion",
+                      AppStrings.yourWellnessCompanion.tr(),
                       style: AppTextStyles.bodySmall.copyWith(
                         color: AppColors.white.withOpacity(0.65),
                       ),
@@ -158,7 +158,7 @@ class _ExercisePreviewState extends State<ExercisePreview>
                     SizedBox(height: 38.h),
 
                     Text(
-                      "Coming Soon",
+                      AppStrings.comingSoon.tr(),
                       style: AppTextStyles.heading1.copyWith(
                         color: AppColors.white.withOpacity(0.95),
                         fontWeight: FontWeight.w900,

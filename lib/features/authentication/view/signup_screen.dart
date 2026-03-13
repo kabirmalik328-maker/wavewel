@@ -1,4 +1,5 @@
 import 'package:afiawellness/core/utils/app_images.dart';
+import 'package:afiawellness/features/authentication/controllers/sign_up_controller.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -6,7 +7,6 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
-import '../../../core/services/notification_service.dart';
 
 import '../../../core/utils/app_colors.dart';
 import '../../../core/utils/app_text_styles.dart';
@@ -23,7 +23,7 @@ import 'widgets/app_logo_widget.dart';
 import 'widgets/auth_header_widget.dart';
 import 'widgets/back_button_widget.dart';
 import 'widgets/auth_footer_widget.dart';
-import 'package:afiawellness/core/utils/last_auth_route_helper.dart';
+
 
 class SignUpScreen extends StatefulWidget {
   const SignUpScreen({super.key});
@@ -33,19 +33,28 @@ class SignUpScreen extends StatefulWidget {
 }
 
 class _SignUpScreenState extends State<SignUpScreen> {
-  @override
-  void initState() {
-    super.initState();
-
-    Future.microtask(() async {
-      await LastAuthRouteHelper.setLastAuthRoute(AppRoutes.signup);
-    });
-  }
+  late final SignUpController _controller;
 
   final _formKey = GlobalKey<FormState>();
   final _fullNameController = TextEditingController();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    final authProvider = context.read<AuthProvider>();
+    _controller = SignUpController(
+      context: context,
+      authProvider: authProvider,
+    );
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        _controller.handlePasswordRecoveryRedirect();
+      }
+    });
+  }
 
   @override
   void dispose() {
@@ -252,53 +261,10 @@ class _SignUpScreenState extends State<SignUpScreen> {
     );
   }
 
-  void _showError(String message) {
-    final String msg = message == AppStrings.pleaseSignUpFirst
-        ? AppStrings.pleaseSignUpFirst.tr()
-        : message == AppStrings.invalidLoginCredentials
-        ? AppStrings.invalidLoginCredentials.tr()
-        : message == AppStrings.pleaseVerifyEmail
-        ? AppStrings.pleaseVerifyEmail.tr()
-        : message;
-    NotificationService.show(
-      context,
-      msg,
-      backgroundColor: AppColors.error,
-    );
-  }
-
-  Future<void> _launchOAuth({required bool isGoogle}) async {
-    final authProvider = context.read<AuthProvider>();
-
-    final ok = isGoogle
-        ? await authProvider.signInWithGoogle(intent: OAuthIntent.signup)
-        : await authProvider.signInWithApple(intent: OAuthIntent.signup);
-
-    if (!ok || !mounted) {
-      if (!ok && authProvider.errorMessage != null) {
-        _showError(authProvider.errorMessage!);
-      }
-      return;
-    }
-
-    if (mounted) {
-      context.go(AppRoutes.loading);
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final authProvider = context.watch<AuthProvider>();
     final isIOS = defaultTargetPlatform == TargetPlatform.iOS;
-
-    if (authProvider.isPasswordRecovery) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) {
-          authProvider.clearPasswordRecoveryFlag();
-          context.push(AppRoutes.updatePassword);
-        }
-      });
-    }
 
     return OrientationBuilder(
       builder: (context, orientation) {
@@ -525,38 +491,14 @@ class _SignUpScreenState extends State<SignUpScreen> {
                           size: AppResponsive.getIconSize(context, 20.sp),
                         ),
                           onPressed: () async {
-                            if (!_formKey.currentState!.validate()) return;
+                          if (!_formKey.currentState!.validate()) return;
 
-                            if (!authProvider.acceptedTerms) {
-                              _showError(AppStrings.pleaseAgreeToTerms.tr());
-                              return;
-                            }
-
-                            final ok = await authProvider.signUpWithEmail(
-                              email: _emailController.text.trim(),
-                              password: _passwordController.text,
-                              fullName: _fullNameController.text.trim(),
-                            );
-
-                            if (!context.mounted) return;
-
-                            if (!ok) {
-                              NotificationService.show(
-                                context,
-                                authProvider.errorMessage ?? AppStrings.failed.tr(),
-                                backgroundColor: AppColors.error,
-                              );
-                              return;
-                            }
-
-                            if (authProvider.isAuthenticated) {
-                              await LastAuthRouteHelper.clearLastAuthRoute();
-                              context.push(AppRoutes.home);
-                            } else {
-                              await LastAuthRouteHelper.clearLastAuthRoute();
-                              context.push(AppRoutes.emailVerification);
-                            }
-                          },
+                          await _controller.handleSignUp(
+                            email: _emailController.text,
+                            password: _passwordController.text,
+                            fullName: _fullNameController.text,
+                          );
+                        },
                         ),
                     ),
 
@@ -603,7 +545,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                               ),
                             );
                             try {
-                              await _launchOAuth(isGoogle: true);
+                              await _controller.launchOAuth(isGoogle: true);
                             } finally {
                               if (mounted && Navigator.of(context).canPop()) {
                                 Navigator.of(context).pop();
@@ -657,7 +599,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                                 ),
                               );
                               try {
-                                await _launchOAuth(isGoogle: false);
+                                await _controller.launchOAuth(isGoogle: false);
                               } finally {
                                 if (mounted && Navigator.of(context).canPop()) {
                                   Navigator.of(context).pop();

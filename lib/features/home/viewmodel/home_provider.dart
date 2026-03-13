@@ -284,15 +284,15 @@ try {
 
   void _setHealthLabelFromScore(double score) {
     if (score >= 80) {
-      _healthScoreLabel = 'Excellent';
+      _healthScoreLabel = AppStrings.excellent.tr();
     } else if (score >= 65) {
       _healthScoreLabel = AppStrings.good.tr();
     } else if (score >= 40) {
-      _healthScoreLabel = 'Fair';
+      _healthScoreLabel = AppStrings.fair.tr();
     } else if (score > 0) {
-      _healthScoreLabel = 'Poor';
+      _healthScoreLabel = AppStrings.poor.tr();
     } else {
-      _healthScoreLabel = 'No Data';
+      _healthScoreLabel = AppStrings.noData.tr();
     }
   }
 
@@ -343,7 +343,7 @@ try {
         _setHealthLabelFromScore(_healthScore);
       } else {
         _healthScore = 0;
-        _healthScoreLabel = 'No Data';
+        _healthScoreLabel = AppStrings.noData.tr();
       }
 
       _wellnessChartData.clear();

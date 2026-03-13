@@ -1,8 +1,8 @@
 class AppStrings {
   static const String chooseLanguage = 'choose_language';
   static const String selectYourLanguage = 'select_your_language';
-  static const String english = 'english';
-  static const String arabic = 'arabic';
+    static const String english = 'english';
+    static const String arabic = 'arabic';
   static const String international = 'international';
 
   static const String afia = 'afia';
@@ -10,8 +10,8 @@ class AppStrings {
   static const String yourWellnessCompanion = 'your_wellness_companion';
   static const String loading = 'loading';
   static const String openEmailApp = 'open_email_app';
-  static const String Wearables = 'Wearables';
-  static const String AfiaStore = 'Afia Store';
+    static const String Wearables = 'wearables';
+    static const String AfiaStore = 'afia_store';
   static const String linkNewWearable = 'link_new_wearable';
   static const String healthPermissionsRequired = 'health_permissions_required';
   static const String databaseSaveFailed = 'database_save_failed';
@@ -38,21 +38,17 @@ class AppStrings {
   static const String next = 'next';
 
   static const String getStarted = 'get_started';
-  static const String monitorYourHealth =
-      'Monitor Your Health with your own wearable watch';
-  static const String monitorYourHealthDesc =
-      'Track your vital signs, activity levels, and wellness metrics in real-time with connected devices.';
-  static const String stayActiveHealthy =
-      'Stay Ahead of Time for Your Well-Being';
-  static const String stayActiveHealthyDesc =
-      'Get future-focused insights and health recommendations built on a personalized health journey designed specifically for you.';
+  static const String monitorYourHealth = 'monitor_your_health';
+  static const String monitorYourHealthDesc = 'monitor_your_health_desc';
+  static const String stayActiveHealthy = 'stay_active_healthy';
+  static const String stayActiveHealthyDesc = 'stay_active_healthy_desc';
   static const String careForFamily = 'care_for_family';
   static const String careForFamilyDesc = 'care_for_family_desc';
 
   static const String welcomeBack = 'welcome_back';
   static const String welcomeToYourWellness = 'welcome_to_your_wellness';
   static const String signInToContinue = 'sign_in_to_continue';
-  static const String signincontinue = 'Sign in to Continue';
+    static const String signincontinue = 'sign_in_to_continue';
 
   static const String signInToContinueWellness = 'sign_in_to_continue_wellness';
   static const String emailAddress = 'email_address';
@@ -84,12 +80,11 @@ class AppStrings {
   static const String privacyPolicy = 'privacy_policy';
   static const String orSignUpWith = 'or_sign_up_with';
   static const String alreadyHaveAccount = 'already_have_account';
-  static const String backToSignIn = 'Back';
+    static const String backToSignIn = 'back_to_sign_in';
 
   static const String menu = 'menu';
 
-  static const String enterYourEmailToResetPassword =
-      "No worries! Enter your email and we we'll send you a reset link.";
+    static const String enterYourEmailToResetPassword = 'enter_your_email_to_reset_password';
   static const String sendResetLink = 'send_reset_link';
   static const String resetLinkSent = 'reset_link_sent';
   static const String failed = 'failed';
@@ -107,8 +102,7 @@ class AppStrings {
   static const String updatingPassword = 'updating_password';
 
   static const String checkYourEmail = 'check_your_email';
-  static const String verificationEmailSent =
-      "We've sent a password reset link to";
+    static const String verificationEmailSent = 'verification_email_sent';
   static const String didntReceiveEmail = 'didnt_receive_email';
   static const String resendEmail = 'resend_email';
   static const String emailVerified = 'email_verified';
@@ -226,6 +220,13 @@ class AppStrings {
   static const String good = 'good';
   static const String wellnessTrend = 'wellness_trend';
   static const String past15Days = 'past_15_days';
+    static const String wellnessPast15Days = 'wellness_past_15_days';
+    static const String avgScoreLabel = 'avg_score_label';
+    static const String avgLabel = 'avg_label';
+
+    static const String insightExcellent = 'insight_excellent';
+    static const String insightPositive = 'insight_positive';
+    static const String insightUnstable = 'insight_unstable';
   static const String generallyStable = 'generally_stable';
   static const String familyCircle = 'family_circle';
   static const String viewAll = 'view_all';
@@ -274,6 +275,8 @@ class AppStrings {
   static const String tapToRespond = 'tap_to_respond';
   static const String healthSharingAccepted = 'health_sharing_request_accepted';
   static const String dailyGoalAchieved = 'daily_goal_achieved';
+    static const String tapToPreview = 'tap_to_preview';
+    static const String preview = 'preview';
   static const String greatJobSteps = 'great_job_steps';
   static const String healthAlert = 'health_alert';
   static const String brotherNeedsAttention = 'brother_needs_attention';
@@ -318,6 +321,8 @@ class AppStrings {
   static const String memberSince = 'member_since';
 
   static const String logoutSubtitle = 'logout_subtitle';
+    static const String logoutConfirmTitle = 'logout_confirm_title';
+    static const String logoutConfirmMessage = 'logout_confirm_message';
   static const String afiaMember = 'afia_member';
   static const String afiaMemberWelcome = 'afia_member_welcome';
   static const String manageInfoSecurity = 'manage_info_security';
@@ -350,8 +355,7 @@ class AppStrings {
 
   static const String afiaPlans = 'afia_plans';
   static const String choosePerfectPlan = 'choose_perfect_plan';
-  static const String planSubtitle =
-      'Elevate your wellness journey with advanced features and personalized insights';
+    static const String planSubtitle = 'plan_subtitle';
   static const String afiaBasic = 'afia_basic';
   static const String afiaSport = 'afia_sport';
   static const String afiaFamily = 'afia_family';
@@ -362,6 +366,19 @@ class AppStrings {
   static const String premiumPlanDesc = 'premium_plan_desc';
   static const String free = 'free';
   static const String comingSoon = 'coming_soon';
+    static const String wearablesConsentTitle = 'wearables_consent_title';
+    static const String wearablesConsentScope = 'wearables_consent_scope';
+    static const String wearablesConsentControllerTitle = 'wearables_consent_controller_title';
+    static const String wearablesConsentControllerPara = 'wearables_consent_controller_para';
+    static const String wearablesConsentCrossBorderTitle = 'wearables_consent_cross_border_title';
+    static const String wearablesConsentCrossBorderPara = 'wearables_consent_cross_border_para';
+    static const String wearablesConsentProcessorTitle = 'wearables_consent_processor_title';
+    static const String wearablesConsentProcessorPara = 'wearables_consent_processor_para';
+    static const String wearablesConsentExplicitTitle = 'wearables_consent_explicit_title';
+    static const String wearablesConsentExplicitPara = 'wearables_consent_explicit_para';
+    static const String makeSureBluetoothEnabled = 'make_sure_bluetooth_enabled';
+    static const String noNearbyDevices = 'no_nearby_devices';
+    static const String scanAgain = 'scan_again';
   static const String activateNow = 'activate_now';
   static const String currentPlan = 'current_plan';
   static const String whyChooseAfia = 'why_choose_afia';
@@ -369,6 +386,10 @@ class AppStrings {
   static const String advancedTracking = 'advanced_tracking';
   static const String familyFriendly = 'family_friendly';
   static const String premiumSupport = 'premium_support';
+  static const String safeSecureDesc = 'safe_secure_desc';
+  static const String advancedTrackingDesc = 'advanced_tracking_desc';
+  static const String familyFriendlyDesc = 'family_friendly_desc';
+  static const String premiumSupportDesc = 'premium_support_desc';
     static const String basicPlanFeature1 = 'basic_plan_feature_1';
     static const String basicPlanFeature2 = 'basic_plan_feature_2';
     static const String basicPlanFeature3 = 'basic_plan_feature_3';
@@ -494,7 +515,7 @@ class AppStrings {
   static const String fitnessTrackerSubtitle = 'fitness_tracker_subtitle';
   static const String agree = 'agree';
   static const String searchingForDevices = 'searching_for_devices';
-  static const String makeSureBluetoothEnabled = 'make_sure_bluetooth_enabled';
+  // static const String makeSureBluetoothEnabled = 'make_sure_bluetooth_enabled';
   static const String simulateConnection = 'simulate_connection';
   static const String lastSync = 'last_sync';
   static const String deleteDevice = 'delete_device';
@@ -593,5 +614,8 @@ class AppStrings {
   static const String sevenDays = 'seven_days';
   static const String live = 'live';
   static const String excellent = 'excellent';
+  static const String fair = 'fair';
+  static const String poor = 'poor';
+  static const String noData = 'no_data';
   static const String healthScoreLabel = 'health_score_label';
 }

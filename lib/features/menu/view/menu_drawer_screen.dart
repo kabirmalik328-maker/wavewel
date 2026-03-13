@@ -280,8 +280,8 @@ final localAuth = LocalAuthentication();
         return;
       }
 
-final ok = await localAuth.authenticate(
-        localizedReason: 'Authenticate to enable biometric login',
+      final ok = await localAuth.authenticate(
+        localizedReason: AppStrings.biometricAuthReason.tr(),
         options: const AuthenticationOptions(
           stickyAuth:    true,
           biometricOnly: true,

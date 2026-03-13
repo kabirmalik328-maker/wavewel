@@ -12,7 +12,7 @@ class LanguageSelectionScreen extends StatefulWidget {
 }
 
 class _LanguageSelectionScreenState extends State<LanguageSelectionScreen> {
-  String _selected = AppStrings.english.tr();
+  String _selected = 'en';
 
   @override
   Widget build(BuildContext context) {
@@ -26,19 +26,19 @@ class _LanguageSelectionScreenState extends State<LanguageSelectionScreen> {
         child: Column(
           children: [
             RadioListTile<String>(
-              value: AppStrings.english.tr(),
+              value: 'en',
               groupValue: _selected,
               title: Text(AppStrings.english.tr()),
               onChanged: (v) => setState(() => _selected = v!),
             ),
             RadioListTile<String>(
-              value: 'Urdu',
+              value: 'ur',
               groupValue: _selected,
               title: Text(AppStrings.urdu.tr()),
               onChanged: (v) => setState(() => _selected = v!),
             ),
             RadioListTile<String>(
-              value: AppStrings.arabic.tr(),
+              value: 'ar',
               groupValue: _selected,
               title: Text(AppStrings.arabic.tr()),
               onChanged: (v) => setState(() => _selected = v!),

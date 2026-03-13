@@ -165,7 +165,7 @@ class _NotificationScreenState extends State<NotificationScreen> with TickerProv
                   if (notificationProvider.notifications.isEmpty) {
                     return Center(
                       child: Text(
-                        'No notifications',
+                        AppStrings.noNotifications.tr(),
                         style: TextStyle(
                           fontWeight: FontWeight.w500,
                           fontSize: 16.sp,
@@ -223,7 +223,7 @@ return Padding(
                                 notificationProvider.clearAllNotifications();
                               },
                               child: Text(
-                                'Clear All',
+                                AppStrings.clearAll.tr(),
                                 style: TextStyle(
                                   color: AppColors.textSecondary,
                                   fontWeight: FontWeight.w600,
@@ -385,7 +385,7 @@ Widget _buildNotificationItem(
                   Row(
                     children: [
                       Text(
-                        'Tap to respond',
+                        AppStrings.tapToRespond.tr(),
                           style: TextStyle(
                           fontWeight: FontWeight.w600,
                           fontSize: 13.sp,

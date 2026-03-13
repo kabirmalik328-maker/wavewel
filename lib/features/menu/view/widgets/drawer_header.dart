@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -36,7 +37,7 @@ class DrawerHeaderBar extends StatelessWidget {
           SizedBox(width: 8.w),
           Expanded(
             child: Text(
-              AppStrings.afia.toUpperCase(),
+              AppStrings.afia.tr().toUpperCase(),
               style: AppTextStyles.drawerTitle,
               overflow: TextOverflow.ellipsis,
             ),

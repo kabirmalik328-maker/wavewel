@@ -160,9 +160,8 @@ class ProfileScreen extends StatelessWidget {
                                   String memberSince = AppStrings.unknown.tr();
                                   if (created != null) {
                                     try {
-                                      memberSince = DateTime.parse(
-                                        created,
-                                      ).toLocal().toString().split(' ')[0];
+                                      final dt = DateTime.parse(created).toLocal();
+                                      memberSince = DateFormat.yMMMd(context.locale.toString()).format(dt);
                                     } catch (_) {}
                                   }
 
