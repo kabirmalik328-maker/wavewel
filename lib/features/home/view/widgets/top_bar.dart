@@ -7,8 +7,8 @@ import 'package:provider/provider.dart';
 import '../../../../core/utils/app_colors.dart';
 import '../../../../core/utils/app_images.dart';
 import '../../../authentication/viewmodel/auth_provider.dart';
-import '../../../notifications/viewmodel/notification_provider.dart';
-import '../../viewmodel/home_provider.dart';
+import '../../../notifications/viewmodel/notification_viewmodel.dart';
+import '../../viewmodel/home_viewmodel.dart';
 import 'package:go_router/go_router.dart';
 
 class TopBar extends StatelessWidget {
@@ -62,7 +62,7 @@ class TopBar extends StatelessWidget {
               ),
               Row(
                 children: [
-                  Consumer<NotificationProvider>(
+                  Consumer<NotificationViewModel>(
                     builder: (context, notifProvider, child) {
                       final hasNotifications = notifProvider.notifications.isNotEmpty;
                       
@@ -108,8 +108,8 @@ class TopBar extends StatelessWidget {
                               GestureDetector(
                                 onTap: () {
                                   try {
-                                    final homeProv = Provider.of<HomeProvider>(context, listen: false);
-                                    homeProv.updateBottomNavIndex(0);
+                                    final homeViewModel = Provider.of<HomeViewModel>(context, listen: false);
+                                    homeViewModel.updateBottomNavIndex(0);
                                   } catch (_) {}
                                   try {
                                     context.go(AppRoutes.home);

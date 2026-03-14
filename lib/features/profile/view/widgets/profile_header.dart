@@ -145,6 +145,10 @@ Positioned(
                             AppColors.primaryBlue,
                           ],
                         ),
+                        border: Border.all(
+                          color: const Color(0xFFFFFFFF),
+                          width: 2,
+                        ),
                         boxShadow: [
                           BoxShadow(
                             color: AppColors.primaryGreen.withOpacity(0.25),
@@ -291,14 +295,15 @@ Padding(
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(
-                        Icons.check_circle,
-                        color: AppColors.primaryGreen,
-                        size: 18.sp,
+                      SvgPicture.asset(
+                        AppImages.check,
+                        width: 18.w,
+                        height: 18.h,
+                        colorFilter: const ColorFilter.mode(AppColors.primaryGreen, BlendMode.srcIn),
                       ),
                       SizedBox(width: 8.w),
                       Text(
-                        AppStrings.profileComplete.tr(),
+                        AppStrings.completedProfile.tr(),
                         style: AppTextStyles.bodyMedium.copyWith(
                           color: AppColors.primaryGreen,
                           fontSize: 13.5.sp,

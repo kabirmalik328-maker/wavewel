@@ -1,0 +1,31 @@
+import 'package:afiawellness/features/notifications/view/widgets/health_sharing_request_dialog.dart';
+import 'package:afiawellness/features/notifications/viewmodel/notification_viewmodel.dart';
+import 'package:afiawellness/core/models/notification_item.dart';
+import 'package:flutter/material.dart';
+
+class NotificationController {
+  final BuildContext context;
+  final NotificationViewModel viewModel;
+
+  NotificationController({required this.context, required this.viewModel});
+
+  void handleNotificationTap(NotificationItem notification) {
+    viewModel.markAsRead(notification.id);
+    viewModel.onNotificationTap(notification);
+
+    if (notification.type == NotificationType.healthSharingRequest) {
+      showDialog(
+        context: context,
+        builder: (context) => const HealthSharingRequestDialog(),
+      );
+    }
+  }
+
+  void handleClearAll() {
+    viewModel.clearAllNotifications();
+  }
+
+  void handleClose() {
+    Navigator.of(context).pop();
+  }
+}

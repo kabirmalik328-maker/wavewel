@@ -5,7 +5,7 @@ import 'package:provider/provider.dart';
 import '../../../../core/utils/app_colors.dart';
 import '../../../../core/utils/app_text_styles.dart';
 import '../../../../core/utils/app_strings.dart';
-import '../../viewmodel/home_provider.dart';
+import '../../viewmodel/home_viewmodel.dart';
 import 'line_chart_painter.dart';
 
 class WellnessTrendCard extends StatelessWidget {
@@ -18,7 +18,7 @@ class WellnessTrendCard extends StatelessWidget {
         return Container(
           height: 226.44.h,
           width: 194.44.w,
-          padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 20.h),
+          padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 0.h),
           decoration: BoxDecoration(
             color: AppColors.white,
             borderRadius: BorderRadius.circular(24.r),
@@ -54,19 +54,19 @@ class WellnessTrendCard extends StatelessWidget {
                 AppStrings.past15Days.tr(),
                 style: AppTextStyles.cardSubtitle,
               ),
-              SizedBox(height: 8.h),
+              SizedBox(height: 4.h),
               
-              Consumer<HomeProvider>(builder: (context, provider, _) {
+              Consumer<HomeViewModel>(builder: (context, viewModel, _) {
                 return Text(
-                  provider.wellnessTrend,
+                  viewModel.wellnessTrend,
                   style: AppTextStyles.cardValue,
                 );
               }),
-              SizedBox(height: 16.h),
+              SizedBox(height: 10.h),
               Expanded(
-                child: Consumer<HomeProvider>(builder: (context, provider, _) {
+                child: Consumer<HomeViewModel>(builder: (context, viewModel, _) {
                   return CustomPaint(
-                    painter: LineChartPainter(List<double>.from(provider.wellnessChartData)),
+                    painter: LineChartPainter(List<double>.from(viewModel.wellnessChartData)),
                     size: Size(double.infinity, double.infinity),
                   );
                 }),

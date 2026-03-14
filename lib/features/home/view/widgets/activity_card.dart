@@ -15,41 +15,29 @@ class ActivityCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final String metricLabelLower = metric.label.trim().toLowerCase();
-    String displayLabel = metric.label;
-    // Map common metric labels to localized strings when possible
-    if (metricLabelLower.contains('steps') || metricLabelLower == AppStrings.steps.tr().toLowerCase()) {
-      displayLabel = AppStrings.steps.tr();
-    } else if (metricLabelLower.contains('sleep') || metricLabelLower == AppStrings.sleep.tr().toLowerCase()) {
-      displayLabel = AppStrings.sleep.tr();
-    } else if (metricLabelLower.contains('heart') || metricLabelLower == AppStrings.heartRate.tr().toLowerCase()) {
-      displayLabel = AppStrings.heartRate.tr();
-    } else if (metricLabelLower.contains('calor') || metricLabelLower == AppStrings.calories.tr().toLowerCase()) {
-      displayLabel = AppStrings.calories.tr();
-    }
+    // Use the metric label as a translation key when possible.
+    // If the label is already a localized string (or missing key), .tr() will return it unchanged.
+    final displayLabel = metric.label.tr();
 
     String svgAsset;
     Color iconColor;
     Color iconBg;
 
     final normalized = metric.iconType.toLowerCase();
-    final stepsKey = 'steps';
-    final sleepKey = 'sleep';
-    final caloriesKey = 'calories';
 
-    if (normalized.contains(stepsKey) || normalized == AppStrings.steps.tr().toLowerCase()) {
+    if (normalized.contains('steps') || metric.label == AppStrings.steps) {
       svgAsset = 'assets/images/fot.svg';
       iconColor = AppColors.activityStepsIconColor;
       iconBg = AppColors.activityStepsIconBg;
-    } else if (normalized.contains(sleepKey) || normalized == AppStrings.sleep.tr().toLowerCase()) {
+    } else if (normalized.contains('sleep') || metric.label == AppStrings.sleep) {
       svgAsset = 'assets/images/mon.svg';
       iconColor = AppColors.activitySleepIconColor;
       iconBg = AppColors.activitySleepIconBg;
-    } else if (normalized.contains('heart') || normalized.contains('hr') || normalized == AppStrings.heartRate.tr().toLowerCase()) {
+    } else if (normalized.contains('heart') || normalized.contains('hr') || metric.label == AppStrings.heartRate) {
       svgAsset = 'assets/images/heartt.svg';
       iconColor = AppColors.activityHeartIconColor;
       iconBg = AppColors.activityHeartIconBg;
-    } else if (normalized.contains(caloriesKey) || normalized.contains('kcal') || normalized == AppStrings.calories.tr().toLowerCase()) {
+    } else if (normalized.contains('calories') || normalized.contains('kcal') || metric.label == AppStrings.calories) {
       svgAsset = 'assets/images/fire.svg';
       iconColor = AppColors.activityCaloriesIconColor;
       iconBg = AppColors.activityCaloriesIconBg;
@@ -170,7 +158,7 @@ final targetStyle = AppTextStyles.bodySmall.copyWith(
                       fontFamily: AppTextStyles.fontFamily,
                     ),
                   ),
-                  SizedBox(height: 8.h),
+                  SizedBox(height: 4.h),
 
                   if (suffixUnit != null)
                     Text(

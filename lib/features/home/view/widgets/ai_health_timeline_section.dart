@@ -8,7 +8,7 @@ import 'package:provider/provider.dart';
 
 import '../../../../core/utils/app_colors.dart';
 import '../../../../core/utils/app_text_styles.dart';
-import '../../viewmodel/home_provider.dart';
+import '../../viewmodel/home_viewmodel.dart';
 
 class AiHealthTimelineSection extends StatefulWidget {
   const AiHealthTimelineSection({super.key});
@@ -36,9 +36,9 @@ class _AiHealthTimelineSectionState extends State<AiHealthTimelineSection> {
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<HomeProvider>(
-      builder: (context, provider, _) {
-        final cards = _buildCards(provider);
+    return Consumer<HomeViewModel>(
+      builder: (context, viewModel, _) {
+        final cards = _buildCards(viewModel);
 
         if (_currentIndex >= cards.length) {
           _currentIndex = cards.isEmpty ? 0 : cards.length - 1;
@@ -131,10 +131,10 @@ class _AiHealthTimelineSectionState extends State<AiHealthTimelineSection> {
     );
   }
 
-  List<_TimelineCardData> _buildCards(HomeProvider provider) {
-    final score = provider.healthScore.round();
-    final label = provider.healthScoreLabel;
-    final trend = provider.wellnessChartData;
+  List<_TimelineCardData> _buildCards(HomeViewModel viewModel) {
+    final score = viewModel.healthScore.round();
+    final label = viewModel.healthScoreLabel;
+    final trend = viewModel.wellnessChartData;
 
     final baseline = trend.isNotEmpty ? trend.last.round() : score;
     final improvement = trend.length >= 2
@@ -164,8 +164,8 @@ class _AiHealthTimelineSectionState extends State<AiHealthTimelineSection> {
         insights: [
           AppStrings.timelineHorizonInsight1.tr(namedArgs: {'pct': '${improvement.abs()}'}),
           AppStrings.timelineHorizonInsight2.tr(namedArgs: {
-            'value': provider.activityMetrics[1].value,
-            'unit': provider.activityMetrics[1].unit.replaceFirst('/', ' '),
+            'value': viewModel.activityMetrics[1].value,
+            'unit': viewModel.activityMetrics[1].unit.replaceFirst('/', ' '),
           }),
           AppStrings.timelineHorizonInsight3.tr(namedArgs: {
             'met': '${trend.isEmpty ? 18 : trend.length}',
@@ -233,7 +233,7 @@ class _TimelineCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return AnimatedContainer(
       duration: const Duration(milliseconds: 250),
-      padding: EdgeInsets.fromLTRB(22.w, 22.h, 22.w, 22.h),
+      padding: EdgeInsets.fromLTRB(20.w, 18.h, 20.w, 18.h),
       decoration: BoxDecoration(
         gradient: data.gradient,
         borderRadius: BorderRadius.circular(28.r),
@@ -309,7 +309,7 @@ class _TimelineCard extends StatelessWidget {
                       fontSize: 22.sp,
                     ),
                   ),
-                  SizedBox(height: 8.h),
+                  SizedBox(height: 6.h),
                   Container(
                     width: 42.w,
                     height: 3.h,
@@ -318,17 +318,17 @@ class _TimelineCard extends StatelessWidget {
                       borderRadius: BorderRadius.circular(999.r),
                     ),
                   ),
-                  SizedBox(height: 14.h),
+                  SizedBox(height: 8.h),
                   Text(
                     data.description,
                     style: AppTextStyles.bodySmall.copyWith(
                       color: AppColors.slateTextSecondary,
                       fontSize: 12.5.sp,
-                      height: 1.6,
+                      height: 1.4,
                       fontWeight: FontWeight.w400,
                     ),
                   ),
-                  SizedBox(height: 18.h),
+                  SizedBox(height: 10.h),
 
                   if (data.score != null) ...[
                     _ScorePanel(data: data),
@@ -482,7 +482,7 @@ class _InsightsList extends StatelessWidget {
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
       itemCount: data.insights.length,
-      separatorBuilder: (_, __) => SizedBox(height: 10.h),
+      separatorBuilder: (_, __) => SizedBox(height: 8.h),
       itemBuilder: (context, index) {
         return Container(
           padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),

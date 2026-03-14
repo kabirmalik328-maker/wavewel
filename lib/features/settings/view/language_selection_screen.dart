@@ -3,6 +3,8 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../core/utils/app_colors.dart';
 import '../../../core/utils/app_strings.dart';
 import 'package:easy_localization/easy_localization.dart';
+import 'package:afiawellness/features/settings/viewmodel/settings_viewmodel.dart';
+import 'package:provider/provider.dart';
 
 class LanguageSelectionScreen extends StatefulWidget {
   const LanguageSelectionScreen({super.key});
@@ -12,7 +14,13 @@ class LanguageSelectionScreen extends StatefulWidget {
 }
 
 class _LanguageSelectionScreenState extends State<LanguageSelectionScreen> {
-  String _selected = 'en';
+  late String _selected;
+
+  @override
+  void initState() {
+    super.initState();
+    _selected = context.read<SettingsViewModel>().selectedLanguage;
+  }
 
   @override
   Widget build(BuildContext context) {

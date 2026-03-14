@@ -2,7 +2,6 @@ import 'package:afiawellness/core/components/animated_fade_slide.dart';
 import 'package:afiawellness/core/components/custom_text_field.dart';
 import 'package:afiawellness/core/components/gradient_button.dart';
 import 'package:afiawellness/core/components/responsive_scaffold.dart';
-import 'package:afiawellness/core/config/app_routes.dart';
 import 'package:afiawellness/core/utils/app_colors.dart';
 import 'package:afiawellness/core/utils/app_images.dart';
 import 'package:afiawellness/core/utils/app_strings.dart';
@@ -11,10 +10,8 @@ import 'package:afiawellness/features/authentication/controllers/forgot_password
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:easy_localization/easy_localization.dart';
-import '../../../core/services/notification_service.dart';
 // import '../view/controllers/forgot_password_controller.dart';
 import '../viewmodel/auth_provider.dart';
 import 'widgets/auth_header_widget.dart';

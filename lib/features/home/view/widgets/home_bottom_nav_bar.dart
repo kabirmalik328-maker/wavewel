@@ -5,12 +5,12 @@ import 'package:flutter_svg/flutter_svg.dart';
 import '../../../../core/utils/app_colors.dart';
 import '../../../../core/utils/app_text_styles.dart';
 import '../../../../core/utils/app_strings.dart';
-import '../../viewmodel/home_provider.dart';
+import '../../viewmodel/home_viewmodel.dart';
 import 'home_floating_action_button.dart';
 import '../../../../core/utils/app_images.dart';
 
 class HomeBottomNavBar extends StatelessWidget {
-  final HomeProvider provider;
+  final HomeViewModel provider;
   final ValueChanged<int>? onIndexChanged;
 
   const HomeBottomNavBar({super.key, required this.provider, this.onIndexChanged});

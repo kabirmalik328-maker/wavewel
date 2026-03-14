@@ -5,7 +5,7 @@ import 'package:provider/provider.dart';
 import '../../../../core/utils/app_colors.dart';
 import '../../../../core/utils/app_text_styles.dart';
 import '../../../../core/utils/app_strings.dart';
-import '../../viewmodel/home_provider.dart';
+import '../../viewmodel/home_viewmodel.dart';
 import 'activity_card.dart';
 import 'package:afiawellness/core/services/sahha_service.dart';
 import 'package:afiawellness/core/services/supabase_service.dart';
@@ -115,20 +115,21 @@ final profile = await SupabaseService.client
                 ),
               ],
             ),
-            SizedBox(height: 12.h),
-            
-            Consumer<HomeProvider>(builder: (context, provider, _) {
+            SizedBox(height: 8.h),
+
+            Consumer<HomeViewModel>(builder: (context, viewModel, _) {
               return Column(
                 children: [
                   
                   GridView.count(
                     crossAxisCount: 2,
                     shrinkWrap: true,
+                    padding: EdgeInsets.zero,
                     physics: const NeverScrollableScrollPhysics(),
-                    mainAxisSpacing: 12.h,
-                    crossAxisSpacing: 12.w,
-                    childAspectRatio: 2.05,
-                    children: provider.activityMetrics
+                    mainAxisSpacing: 16.h,
+                    crossAxisSpacing: 16.w,
+                    childAspectRatio: 2.1,
+                    children: viewModel.activityMetrics
                         .map((m) => ActivityCard(metric: m))
                         .toList(),
                   ),

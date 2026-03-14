@@ -121,7 +121,7 @@ try {
                 final tempId = 'temp_$nid';
                 final requesterName = data['requesterName']?.toString() ?? '';
                 final avatar = data['requesterAvatar']?.toString();
-                final relationship = data[AppStrings.relationship.tr()]?.toString() ?? data['relationship']?.toString() ?? 'Other';
+                final relationship = data[AppStrings.relationship]?.toString() ?? data['relationship']?.toString() ?? 'Other';
                 final exists = list.any((m) => (m['id'] ?? '') == tempId || (m['member_name'] ?? '') == requesterName);
                 if (!exists) {
                   final temp = {

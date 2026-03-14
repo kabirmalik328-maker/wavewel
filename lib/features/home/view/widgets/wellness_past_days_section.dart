@@ -1,19 +1,19 @@
 import 'package:afiawellness/core/utils/app_strings.dart';
 import 'package:easy_localization/easy_localization.dart';
-import 'package:intl/intl.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../core/utils/app_colors.dart';
 import '../../../../core/utils/app_text_styles.dart';
-import '../../viewmodel/home_provider.dart';
+import '../../viewmodel/home_viewmodel.dart';
 
 class WellnessPastDaysSection extends StatefulWidget {
   const WellnessPastDaysSection({super.key});
 
   @override
-  State<WellnessPastDaysSection> createState() => _WellnessPastDaysSectionState();
+  State<WellnessPastDaysSection> createState() =>
+      _WellnessPastDaysSectionState();
 }
 
 class _WellnessPastDaysSectionState extends State<WellnessPastDaysSection> {
@@ -21,20 +21,22 @@ class _WellnessPastDaysSectionState extends State<WellnessPastDaysSection> {
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<HomeProvider>(
-      builder: (context, provider, _) {
-        final entries = _buildEntries(provider);
+    return Consumer<HomeViewModel>(
+      builder: (context, viewModel, _) {
+        final entries = _buildEntries(viewModel);
 
         final avgScore = entries.isEmpty
-            ? provider.healthScore.round()
-            : (entries.map((e) => e.score).reduce((a, b) => a + b) / entries.length).round();
+            ? viewModel.healthScore.round()
+            : (entries.map((e) => e.score).reduce((a, b) => a + b) /
+                      entries.length)
+                  .round();
 
-        final metrics = provider.activityMetrics;
+        final metrics = viewModel.activityMetrics;
 
         return Column(
           children: [
             Container(
-              padding: EdgeInsets.fromLTRB(16.w, 16.h, 16.w, 14.h),
+              padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 10.h),
               decoration: BoxDecoration(
                 color: AppColors.white,
                 borderRadius: BorderRadius.circular(26.r),
@@ -72,11 +74,15 @@ class _WellnessPastDaysSectionState extends State<WellnessPastDaysSection> {
                           children: [
                             Text(
                               AppStrings.wellnessPast15Days.tr(),
-                              style: AppTextStyles.heading4.copyWith(fontWeight: FontWeight.w700),
+                              style: AppTextStyles.heading4.copyWith(
+                                fontWeight: FontWeight.w700,
+                              ),
                             ),
                             SizedBox(height: 2.h),
                             Text(
-                              AppStrings.avgScoreLabel.tr(namedArgs: {'value': avgScore.toString()}),
+                              AppStrings.avgScoreLabel.tr(
+                                namedArgs: {'value': avgScore.toString()},
+                              ),
                               style: AppTextStyles.bodySmall.copyWith(
                                 color: const Color(0xFF60708A),
                               ),
@@ -107,8 +113,8 @@ class _WellnessPastDaysSectionState extends State<WellnessPastDaysSection> {
                       ),
                     ],
                   ),
-                  SizedBox(height: 14.h),
-                  _CollapsedWellnessBars(provider: provider),
+                  SizedBox(height: 8.h),
+                  _CollapsedWellnessBars(viewModel: viewModel),
                 ],
               ),
             ),
@@ -117,7 +123,7 @@ class _WellnessPastDaysSectionState extends State<WellnessPastDaysSection> {
               curve: Curves.easeInOut,
               child: _isExpanded
                   ? Padding(
-                      padding: EdgeInsets.only(top: 12.h),
+                      padding: EdgeInsets.only(top: 8.h),
                       child: Container(
                         width: double.infinity,
                         padding: EdgeInsets.all(12.w),
@@ -136,11 +142,16 @@ class _WellnessPastDaysSectionState extends State<WellnessPastDaysSection> {
                         child: Column(
                           children: [
                             Container(
-                              padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 10.h),
+                              padding: EdgeInsets.symmetric(
+                                horizontal: 10.w,
+                                vertical: 10.h,
+                              ),
                               decoration: BoxDecoration(
                                 color: const Color(0xFFFBFCFF),
                                 borderRadius: BorderRadius.circular(18.r),
-                                border: Border.all(color: const Color(0xFFE9EEF6)),
+                                border: Border.all(
+                                  color: const Color(0xFFE9EEF6),
+                                ),
                               ),
                               child: Row(
                                 children: [
@@ -158,7 +169,9 @@ class _WellnessPastDaysSectionState extends State<WellnessPastDaysSection> {
                                   Expanded(
                                     child: _MetricPill(
                                       label: AppStrings.steps.tr(),
-                                      value: metrics.isNotEmpty ? metrics[0].value : '7.8k',
+                                      value: metrics.isNotEmpty
+                                          ? metrics[0].value
+                                          : '7.8k',
                                       icon: Icons.directions_walk_rounded,
                                       accent: const Color(0xFF3C7DFF),
                                       bg: const Color(0xFFECF3FF),
@@ -169,7 +182,9 @@ class _WellnessPastDaysSectionState extends State<WellnessPastDaysSection> {
                                   Expanded(
                                     child: _MetricPill(
                                       label: AppStrings.sleep.tr(),
-                                      value: metrics.length > 1 ? metrics[1].value : '7h',
+                                      value: metrics.length > 1
+                                          ? metrics[1].value
+                                          : '7h',
                                       icon: Icons.nightlight_round,
                                       accent: const Color(0xFF6C63FF),
                                       bg: const Color(0xFFF0EEFF),
@@ -180,7 +195,9 @@ class _WellnessPastDaysSectionState extends State<WellnessPastDaysSection> {
                                   Expanded(
                                     child: _MetricPill(
                                       label: AppStrings.heartRate.tr(),
-                                      value: metrics.length > 2 ? metrics[2].value : '72',
+                                      value: metrics.length > 2
+                                          ? metrics[2].value
+                                          : '72',
                                       icon: Icons.favorite_border_rounded,
                                       accent: const Color(0xFFFF5478),
                                       bg: const Color(0xFFFFEFF3),
@@ -190,25 +207,36 @@ class _WellnessPastDaysSectionState extends State<WellnessPastDaysSection> {
                                 ],
                               ),
                             ),
-                            SizedBox(height: 14.h),
+                            SizedBox(height: 8.h),
                             ListView.separated(
                               itemCount: entries.length,
                               shrinkWrap: true,
+                              padding: EdgeInsets.zero,
                               physics: const NeverScrollableScrollPhysics(),
-                              separatorBuilder: (_, __) => SizedBox(height: 10.h),
-                              itemBuilder: (context, index) => _WellnessEntryTile(entry: entries[index]),
+                              separatorBuilder: (_, __) =>
+                                  SizedBox(height: 8.h),
+                              itemBuilder: (context, index) =>
+                                  _WellnessEntryTile(entry: entries[index]),
                             ),
-                            SizedBox(height: 14.h),
+                            SizedBox(height: 6.h),
                             Container(
                               width: double.infinity,
-                              padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
+                              padding: EdgeInsets.symmetric(
+                                horizontal: 14.w,
+                                vertical: 12.h,
+                              ),
                               decoration: BoxDecoration(
                                 color: const Color(0xFFEFF5FF),
                                 borderRadius: BorderRadius.circular(18.r),
-                                border: Border.all(color: const Color(0xFFD8E4FF)),
+                                border: Border.all(
+                                  color: const Color(0xFFD8E4FF),
+                                ),
                               ),
                               child: Text(
-                                _buildInsight(avgScore, provider.healthScoreLabel),
+                                _buildInsight(
+                                  avgScore,
+                                  viewModel.healthScoreLabel,
+                                ),
                                 style: AppTextStyles.bodySmall.copyWith(
                                   color: const Color(0xFF43506B),
                                   fontSize: 13.sp,
@@ -227,23 +255,24 @@ class _WellnessPastDaysSectionState extends State<WellnessPastDaysSection> {
       },
     );
   }
-
 }
 
 class _CollapsedWellnessBars extends StatelessWidget {
-  const _CollapsedWellnessBars({required this.provider});
+  const _CollapsedWellnessBars({required this.viewModel});
 
-  final HomeProvider provider;
+  final HomeViewModel viewModel;
 
   @override
   Widget build(BuildContext context) {
-    final raw = provider.wellnessChartData.isEmpty
+    final raw = viewModel.wellnessChartData.isEmpty
         ? <double>[74, 78, 82, 80, 76, 84, 81]
-        : provider.wellnessChartData.reversed.take(7).toList();
-    final bars = raw.length < 7 ? [...raw, ...List<double>.filled(7 - raw.length, 78)] : raw.take(7).toList();
+        : viewModel.wellnessChartData.reversed.take(7).toList();
+    final bars = raw.length < 7
+        ? [...raw, ...List<double>.filled(7 - raw.length, 78)]
+        : raw.take(7).toList();
 
     return SizedBox(
-      height: 44.h,
+      height: 32.h,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.end,
         children: List.generate(bars.length, (index) {
@@ -255,10 +284,7 @@ class _CollapsedWellnessBars extends StatelessWidget {
                 height: 32.h * normalized,
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
-                    colors: [
-                      const Color(0xFFB7DBE9),
-                      const Color(0xFFA8D7C5),
-                    ],
+                    colors: [const Color(0xFFB7DBE9), const Color(0xFFA8D7C5)],
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
                   ),
@@ -287,11 +313,10 @@ extension on _WellnessPastDaysSectionState {
     return AppStrings.insightUnstable.tr();
   }
 
-  List<_WellnessEntry> _buildEntries(HomeProvider provider) {
-    
-    final values = provider.wellnessChartData.isEmpty
+  List<_WellnessEntry> _buildEntries(HomeViewModel viewModel) {
+    final values = viewModel.wellnessChartData.isEmpty
         ? <double>[91, 84, 87, 82]
-        : provider.wellnessChartData.reversed.take(4).toList();
+        : viewModel.wellnessChartData.reversed.take(4).toList();
 
     final now = DateTime.now();
 
@@ -300,7 +325,7 @@ extension on _WellnessPastDaysSectionState {
       final label = _formatMonthDay(context, date);
       final score = values[index].round();
 
-final dotColor = index == 2
+      final dotColor = index == 2
           ? const Color(0xFFF0A11F)
           : (index.isEven ? const Color(0xFF1EBE83) : const Color(0xFF3C7DFF));
 
@@ -308,29 +333,44 @@ final dotColor = index == 2
         title: label,
         score: score,
         dotColor: dotColor,
-        meta: _buildMeta(provider, index),
+        meta: _buildMeta(viewModel, index),
       );
     });
   }
 
-  String _buildMeta(HomeProvider provider, int index) {
-    final metrics = provider.activityMetrics;
+  String _buildMeta(HomeViewModel viewModel, int index) {
+    final metrics = viewModel.activityMetrics;
 
-final stepsRaw = metrics.isNotEmpty ? metrics[0].value : '8.0k';
+    final stepsRaw = metrics.isNotEmpty ? metrics[0].value : '8.0k';
     final sleepRaw = metrics.length > 1 ? metrics[1].value : '7h 20m';
     final hrRaw = metrics.length > 2 ? metrics[2].value : '72';
 
     final steps = _adjustCompact(stepsRaw, offset: -0.4 + (index * 0.2));
-    final sleep = _adjustCompact(sleepRaw, offset: (index % 2 == 0) ? 0.2 : -0.1, suffix: '', decimals: 0);
-    final hr = _adjustCompact(hrRaw, offset: (index - 2).toDouble(), suffix: ' bpm', decimals: 0);
+    final sleep = _adjustCompact(
+      sleepRaw,
+      offset: (index % 2 == 0) ? 0.2 : -0.1,
+      suffix: '',
+      decimals: 0,
+    );
+    final hr = _adjustCompact(
+      hrRaw,
+      offset: (index - 2).toDouble(),
+      suffix: ' bpm',
+      decimals: 0,
+    );
 
     return '$steps  •  $sleep  •  $hr';
   }
 
-  String _adjustCompact(String raw, {required double offset, String suffix = '', int decimals = 1}) {
+  String _adjustCompact(
+    String raw, {
+    required double offset,
+    String suffix = '',
+    int decimals = 1,
+  }) {
     final normalized = raw.toLowerCase().replaceAll(',', '').trim();
 
-if (normalized.contains('h')) return raw;
+    if (normalized.contains('h')) return raw;
 
     final kilo = normalized.endsWith('k');
     final base = double.tryParse(normalized.replaceAll('k', ''));
@@ -342,7 +382,9 @@ if (normalized.contains('h')) return raw;
     if (decimals == 0) return '${adjusted.round()}$suffix';
 
     final whole = adjusted == adjusted.roundToDouble();
-    return whole ? '${adjusted.round()}$suffix' : '${adjusted.toStringAsFixed(decimals)}$suffix';
+    return whole
+        ? '${adjusted.round()}$suffix'
+        : '${adjusted.toStringAsFixed(decimals)}$suffix';
   }
 
   String _formatMonthDay(BuildContext context, DateTime date) {
@@ -374,7 +416,7 @@ class _MetricPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 12.h),
+      padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 10.h),
       decoration: BoxDecoration(
         color: bg,
         borderRadius: BorderRadius.circular(16.r),
@@ -383,7 +425,7 @@ class _MetricPill extends StatelessWidget {
       child: Column(
         children: [
           Icon(icon, color: accent, size: 18.sp),
-          SizedBox(height: 8.h),
+          SizedBox(height: 6.h),
           Text(
             label,
             style: AppTextStyles.caption.copyWith(
@@ -414,7 +456,7 @@ class _WellnessEntryTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 14.h),
+      padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
       decoration: BoxDecoration(
         color: const Color(0xFFFFFFFF),
         borderRadius: BorderRadius.circular(18.r),
@@ -432,7 +474,10 @@ class _WellnessEntryTile extends StatelessWidget {
           Container(
             width: 8.w,
             height: 8.w,
-            decoration: BoxDecoration(color: entry.dotColor, shape: BoxShape.circle),
+            decoration: BoxDecoration(
+              color: entry.dotColor,
+              shape: BoxShape.circle,
+            ),
           ),
           SizedBox(width: 12.w),
           Expanded(
@@ -469,7 +514,9 @@ class _WellnessEntryTile extends StatelessWidget {
               ),
               Text(
                 AppStrings.score.tr(),
-                style: AppTextStyles.caption.copyWith(color: const Color(0xFF7A8799)),
+                style: AppTextStyles.caption.copyWith(
+                  color: const Color(0xFF7A8799),
+                ),
               ),
             ],
           ),

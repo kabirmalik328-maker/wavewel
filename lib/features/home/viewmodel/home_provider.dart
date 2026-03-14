@@ -75,10 +75,10 @@ try {
   }
 
   double _healthScore = 0;
-  String _healthScoreLabel = 'Loading...';
+  String _healthScoreLabelKey = AppStrings.loading;
 
   double get healthScore => _healthScore;
-  String get healthScoreLabel => _healthScoreLabel;
+  String get healthScoreLabel => _healthScoreLabelKey.tr();
 
   final List<double> _wellnessChartData = [];
   List<double> get wellnessChartData => _wellnessChartData;
@@ -90,20 +90,20 @@ try {
 
   final List<ActivityMetric> _activityMetrics = [
     ActivityMetric(
-      label: 'Steps',
+      label: AppStrings.steps,
       value: '--',
       unit: '/10k',
       iconType: 'steps',
     ),
-    ActivityMetric(label: 'Sleep', value: '--', unit: '/8h', iconType: 'sleep'),
+    ActivityMetric(label: AppStrings.sleep, value: '--', unit: '/8h', iconType: 'sleep'),
     ActivityMetric(
-      label: 'Heart Rate',
+      label: AppStrings.heartRate,
       value: '--',
       unit: 'bpm',
       iconType: 'heart_rate',
     ),
     ActivityMetric(
-      label: 'Calories',
+      label: AppStrings.calories,
       value: '--',
       unit: '/2.2k',
       iconType: 'calories',
@@ -284,15 +284,15 @@ try {
 
   void _setHealthLabelFromScore(double score) {
     if (score >= 80) {
-      _healthScoreLabel = AppStrings.excellent.tr();
+      _healthScoreLabelKey = AppStrings.excellent;
     } else if (score >= 65) {
-      _healthScoreLabel = AppStrings.good.tr();
+      _healthScoreLabelKey = AppStrings.good;
     } else if (score >= 40) {
-      _healthScoreLabel = AppStrings.fair.tr();
+      _healthScoreLabelKey = AppStrings.fair;
     } else if (score > 0) {
-      _healthScoreLabel = AppStrings.poor.tr();
+      _healthScoreLabelKey = AppStrings.poor;
     } else {
-      _healthScoreLabel = AppStrings.noData.tr();
+      _healthScoreLabelKey = AppStrings.noData;
     }
   }
 
@@ -343,7 +343,7 @@ try {
         _setHealthLabelFromScore(_healthScore);
       } else {
         _healthScore = 0;
-        _healthScoreLabel = AppStrings.noData.tr();
+        _healthScoreLabelKey = AppStrings.noData;
       }
 
       _wellnessChartData.clear();
@@ -429,12 +429,12 @@ try {
             }
 
             String formatted;
-            if (label == 'Heart Rate') {
+            if (label == AppStrings.heartRate) {
               formatted = value.round().toString();
-            } else if (label == AppStrings.sleep.tr()) {
+            } else if (label == AppStrings.sleep) {
               formatted = (value > 100 ? (value / 60.0) : value)
                   .toStringAsFixed(1);
-            } else if (label == AppStrings.steps.tr() || label == 'Calories') {
+            } else if (label == AppStrings.steps || label == AppStrings.calories) {
               formatted = value >= 1000
                   ? '${(value / 1000).toStringAsFixed(1)}k'
                   : value.round().toString();
@@ -452,20 +452,20 @@ try {
           }
         }
 
-        updateMetric('Steps', ['steps']);
-        updateMetric('Steps', [
+        updateMetric(AppStrings.steps, ['steps']);
+        updateMetric(AppStrings.steps, [
           'steps',
           'step_count',
           'step_count_total',
           'step_count_daily',
           'step',
         ]);
-        updateMetric('Sleep', [
+        updateMetric(AppStrings.sleep, [
           'sleep',
           'sleep_duration',
           'sleep_in_bed_duration',
         ]);
-        updateMetric('Heart Rate', [
+        updateMetric(AppStrings.heartRate, [
           'heart_rate_resting',
           'heart_rate_sleep',
           'heart_rate',
@@ -473,7 +473,7 @@ try {
           'rhr',
           'hr',
         ]);
-        updateMetric('Calories', [
+        updateMetric(AppStrings.calories, [
           'active_energy_burned',
           'total_energy_burned',
           'calories',
@@ -529,13 +529,13 @@ try {
                   : double.tryParse(v.toString());
               if (value != null) {
                 String formatted;
-                if (metric.label == 'Heart Rate') {
+                if (metric.label == AppStrings.heartRate) {
                   formatted = value.round().toString();
-                } else if (metric.label == AppStrings.sleep.tr()) {
+                } else if (metric.label == AppStrings.sleep) {
                   formatted = (value > 100 ? (value / 60.0) : value)
                       .toStringAsFixed(1);
-                } else if (metric.label == AppStrings.steps.tr() ||
-                    metric.label == 'Calories') {
+                } else if (metric.label == AppStrings.steps ||
+                    metric.label == AppStrings.calories) {
                   formatted = value >= 1000
                       ? '${(value / 1000).toStringAsFixed(1)}k'
                       : value.round().toString();

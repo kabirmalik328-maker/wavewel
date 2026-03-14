@@ -5,13 +5,13 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/utils/app_colors.dart';
 import '../../../../core/utils/app_text_styles.dart';
 import '../../../../core/utils/app_strings.dart';
-import '../../viewmodel/home_provider.dart';
+import '../../viewmodel/home_viewmodel.dart';
 import '../../model/family_member.dart';
 import 'family_member_card.dart';
 import 'legend_item.dart';
 
 class FamilyCircleSection extends StatefulWidget {
-  final HomeProvider provider;
+  final HomeViewModel provider;
   const FamilyCircleSection({super.key, required this.provider});
 
   @override
@@ -51,9 +51,9 @@ class _FamilyCircleSectionState extends State<FamilyCircleSection> {
 
   @override
   Widget build(BuildContext context) {
-    final provider = widget.provider;
-    final stableCount = provider.familyMembers.where((m) => m.status == HealthStatus.stable).length;
-    final attentionCount = provider.familyMembers.where((m) => m.status == HealthStatus.needsAttention).length;
+    final viewModel = widget.provider;
+    final stableCount = viewModel.familyMembers.where((m) => m.status == HealthStatus.stable).length;
+    final attentionCount = viewModel.familyMembers.where((m) => m.status == HealthStatus.needsAttention).length;
 
     return Container(
       padding: EdgeInsets.fromLTRB(18.w, 18.h, 18.w, 18.h),
@@ -74,7 +74,7 @@ class _FamilyCircleSectionState extends State<FamilyCircleSection> {
         children: [
           Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
             Text(AppStrings.familyCircle.tr(), style: AppTextStyles.sectionTitle),
-            if (provider.familyMembers.isNotEmpty)
+            if (viewModel.familyMembers.isNotEmpty)
               InkWell(
                 borderRadius: BorderRadius.circular(999.r),
                 onTap: () => context.push('/relatives'),
@@ -85,7 +85,7 @@ class _FamilyCircleSectionState extends State<FamilyCircleSection> {
               ),
           ]),
           SizedBox(height: 12.h),
-          if (provider.familyMembers.isNotEmpty) ...[
+          if (viewModel.familyMembers.isNotEmpty) ...[
             Row(
               children: [
                 LegendItem(color: AppColors.stableGreen, label: '$stableCount ${AppStrings.stable.tr()}'),
@@ -104,7 +104,7 @@ class _FamilyCircleSectionState extends State<FamilyCircleSection> {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.start,
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  children: provider.familyMembers
+                  children: viewModel.familyMembers
                       .map((member) => Padding(
                             padding: EdgeInsets.only(right: 12.w),
                             child: FamilyMemberCard(member: member),

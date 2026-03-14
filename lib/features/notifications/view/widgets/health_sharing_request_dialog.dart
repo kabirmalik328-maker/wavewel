@@ -8,8 +8,8 @@ import '../../../../core/utils/app_colors.dart';
 import '../../../../core/utils/app_text_styles.dart';
 import '../../../../core/utils/app_strings.dart';
 import '../../../../core/utils/app_icons.dart';
-import '../../viewmodel/notification_provider.dart';
-import '../../../../features/home/viewmodel/home_provider.dart';
+import '../../viewmodel/notification_viewmodel.dart';
+import '../../../../features/home/viewmodel/home_viewmodel.dart';
 
 class HealthSharingRequestDialog extends StatelessWidget {
   const HealthSharingRequestDialog({super.key});
@@ -21,9 +21,9 @@ class HealthSharingRequestDialog extends StatelessWidget {
     return Dialog(
       insetPadding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 18.h),
       backgroundColor: Colors.transparent,
-      child: Consumer<NotificationProvider>(
-        builder: (context, notificationProvider, child) {
-          final request = notificationProvider.selectedSharingRequest;
+      child: Consumer<NotificationViewModel>(
+        builder: (context, notificationViewModel, child) {
+          final request = notificationViewModel.selectedSharingRequest;
           if (request == null) return const SizedBox.shrink();
 
           return ClipRRect(
@@ -361,12 +361,12 @@ Row(
                             children: [
                               Expanded(
                                 child: OutlinedButton(
-                                  onPressed: () {
-                                    notificationProvider.declineSharingRequest(
-                                      request.id,
-                                    );
-                                    Navigator.pop(context);
-                                  },
+                                    onPressed: () {
+                                      notificationViewModel.declineSharingRequest(
+                                        request.id,
+                                      );
+                                      Navigator.pop(context);
+                                    },
                                     style: OutlinedButton.styleFrom(
                                     side: BorderSide(
                                       color: AppColors.cardBorderGray,
@@ -406,13 +406,13 @@ Row(
 Expanded(
                                 child: GestureDetector(
                                   onTap: () async {
-                                      await notificationProvider.acceptSharingRequest(
+                                      await notificationViewModel.acceptSharingRequest(
                                         request.id,
                                       );
 
-try {
-                                        final homeProv = Provider.of<HomeProvider>(parentContext, listen: false);
-                                        await homeProv.loadFamilyMembers();
+                                      try {
+                                        final homeVM = Provider.of<HomeViewModel>(parentContext, listen: false);
+                                        await homeVM.loadFamilyMembers();
                                       } catch (_) {}
 
                                       Navigator.pop(context);
@@ -474,7 +474,7 @@ Positioned(
                         color: AppColors.activityCardTextGray,
                       ),
                       onPressed: () {
-                        notificationProvider.clearSharingRequest();
+                        notificationViewModel.clearSharingRequest();
                         Navigator.pop(context);
                       },
                     ),

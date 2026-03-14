@@ -18,7 +18,7 @@ import 'package:afiawellness/features/home/view/home_screen.dart';
 import 'package:afiawellness/features/home/view/relatives_screen.dart';
 import 'package:afiawellness/features/profile/view/profile_screen.dart';
 import 'package:afiawellness/features/plans/view/plans_screen.dart';
-import 'package:afiawellness/features/wearables/wearables_screen.dart';
+import 'package:afiawellness/features/wearables/view/wearables_screen.dart';
 import 'package:afiawellness/features/demographics/view/demographics_screen.dart';
 import 'package:afiawellness/features/sensors/view/sensors_screen.dart';
 import 'package:afiawellness/features/sensors/view/samples_screen.dart';

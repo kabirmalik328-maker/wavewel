@@ -315,6 +315,7 @@ class AppStrings {
   static const String pleaseSelectLanguage = 'please_select_language';
   static const String completeYourProfile = 'complete_your_profile';
   static const String profileProgress = 'profile_progress';
+  static const String completedProfile = 'completed_profile';
   static const String completeHealthInfo = 'complete_health_info';
   static const String accountInformation = 'account_information';
 
@@ -618,4 +619,10 @@ class AppStrings {
   static const String poor = 'poor';
   static const String noData = 'no_data';
   static const String healthScoreLabel = 'health_score_label';
+  static const String passwordUpdateFailed = 'password_update_failed';
+  static const String deleteAccountFailed = 'delete_account_failed';
+  static const String healthPermissionsDenied = 'health_permissions_denied';
+  static const String connectionFailed = 'connection_failed';
+  static const String deviceRemoved = 'device_removed';
+  static const String removeFailed = 'remove_failed';
 }

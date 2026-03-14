@@ -7,14 +7,14 @@ import 'package:provider/provider.dart';
 import '../../../../core/utils/app_colors.dart';
 import '../../../../core/utils/app_text_styles.dart';
 import '../../../../core/utils/app_strings.dart';
-import '../../viewmodel/home_provider.dart';
+import '../../viewmodel/home_viewmodel.dart';
 
 class HealthScoreCard extends StatelessWidget {
   const HealthScoreCard({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<HomeProvider>(builder: (context, provider, _) {
+    return Consumer<HomeViewModel>(builder: (context, viewModel, _) {
       return OrientationBuilder(
         builder: (context, orientation) {
           return Container(
@@ -64,7 +64,7 @@ class HealthScoreCard extends StatelessWidget {
                         TweenAnimationBuilder<double>(
                           tween: Tween<double>(
                             begin: 0,
-                            end: (provider.healthScore / 100).clamp(0.0, 1.0),
+                            end: (viewModel.healthScore / 100).clamp(0.0, 1.0),
                           ),
                           duration: const Duration(milliseconds: 900),
                           curve: Curves.easeOutCubic,
@@ -91,7 +91,7 @@ class HealthScoreCard extends StatelessWidget {
                               text: TextSpan(
                                 children: [
                                   TextSpan(
-                                    text: '${provider.healthScore.toInt()}',
+                                    text: '${viewModel.healthScore.toInt()}',
                                     style: AppTextStyles.cardScoreValue,
                                   ),
                                   TextSpan(
@@ -103,7 +103,7 @@ class HealthScoreCard extends StatelessWidget {
                             ),
                             SizedBox(height: 6.h),
                             Text(
-                              provider.healthScoreLabel,
+                              viewModel.healthScoreLabel,
                               style: AppTextStyles.cardScoreLabel,
                             ),
                           ],

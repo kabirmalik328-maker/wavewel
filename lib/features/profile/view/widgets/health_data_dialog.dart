@@ -1,7 +1,5 @@
 import 'package:afiawellness/core/components/afia_button.dart';
 import 'package:afiawellness/core/components/afia_text_field.dart';
-import 'package:provider/provider.dart';
-import 'package:afiawellness/features/settings/viewmodel/account_settings_provider.dart';
 import 'package:afiawellness/core/utils/app_colors.dart';
 import 'package:afiawellness/core/utils/app_images.dart';
 import 'package:afiawellness/core/utils/app_strings.dart';
@@ -12,14 +10,18 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../../../../core/services/notification_service.dart';
 
+import 'package:afiawellness/features/profile/controllers/profile_controller.dart';
+
 class HealthDataDialog extends StatefulWidget {
   final Map<String, dynamic>? initialData;
   final VoidCallback onSaved;
+  final ProfileController? controller;
 
   const HealthDataDialog({
     super.key,
     this.initialData,
     required this.onSaved,
+    this.controller,
   });
 
   @override
@@ -34,6 +36,8 @@ class _HealthDataDialogState extends State<HealthDataDialog> {
   String? _ageError;
   String? _weightError;
   bool _saved = false;
+  late FocusNode _ageFocusNode;
+  late FocusNode _weightFocusNode;
 
   @override
   void initState() {
@@ -44,6 +48,8 @@ class _HealthDataDialogState extends State<HealthDataDialog> {
     _weightController = TextEditingController(
       text: widget.initialData?['weight']?.toString() ?? '',
     );
+    _ageFocusNode = FocusNode()..addListener(() => setState(() {}));
+    _weightFocusNode = FocusNode()..addListener(() => setState(() {}));
     _updateProgress();
   }
 
@@ -101,6 +107,8 @@ class _HealthDataDialogState extends State<HealthDataDialog> {
   void dispose() {
     _ageController.dispose();
     _weightController.dispose();
+    _ageFocusNode.dispose();
+    _weightFocusNode.dispose();
     super.dispose();
   }
 
@@ -111,48 +119,41 @@ class _HealthDataDialogState extends State<HealthDataDialog> {
     setState(() => _isLoading = true);
 
     try {
-      final settingsProv = context.read<AccountSettingsProvider>();
+      final controller = widget.controller;
+      if (controller == null) return;
 
-      final ok = await settingsProv.savePreferences(
-        age: _ageController.text.trim().isEmpty ? null : _ageController.text.trim(),
-        weight: _weightController.text.trim().isEmpty ? null : _weightController.text.trim(),
+      final ok = await controller.saveHealthData(
+        age: _ageController.text,
+        weight: _weightController.text,
       );
 
       if (!mounted) return;
 
       if (!ok) {
-        if (mounted) {
-          NotificationService.showError(
-            context,
-            AppStrings.saveFailed.tr(),
-          );
-          setState(() => _isLoading = false);
-        }
+        NotificationService.showError(
+          context,
+          AppStrings.saveFailed.tr(),
+        );
+        setState(() => _isLoading = false);
         return;
       }
 
-      // show saved state in dialog before closing
       setState(() {
         _isLoading = false;
         _saved = true;
         _progress = 1.0;
       });
 
-      // give a short visual feedback then refresh profile UI and close
       await Future.delayed(const Duration(milliseconds: 450));
 
-        if (mounted) {
-        try {
-          widget.onSaved();
-        } catch (_) {}
-        Navigator.of(context).pop();
-        if (mounted) {
-          NotificationService.show(
-            context,
-            AppStrings.profileUpdated.tr(),
-            backgroundColor: AppColors.primaryGreen,
-          );
-        }
+      if (mounted) {
+        widget.onSaved();
+        Navigator.of(context).pop(true);
+        NotificationService.show(
+          context,
+          AppStrings.profileUpdated.tr(),
+          backgroundColor: AppColors.primaryGreen,
+        );
       }
     } catch (e) {
       if (mounted) {
@@ -482,100 +483,186 @@ class _HealthDataDialogState extends State<HealthDataDialog> {
                     // SizedBox(height: 16.h),
                   ],
 
-                  // Age field
-                  AfiaTextField(
-                    label: AppStrings.ageYears.tr(),
-                    hint: AppStrings.enterYourAge.tr(),
-                    controller: _ageController,
-                    keyboardType: TextInputType.number,
-                    prefixIcon: Padding(
-                      padding: const EdgeInsets.only(left: 12),
-                      child: SvgPicture.asset(
-                        AppImages.caln,
-                        width: 20.w,
-                        height: 20.h,
-                        colorFilter: const ColorFilter.mode(AppColors.primaryGreen, BlendMode.srcIn),
+                  // Age field (stepper, show arrows only on focus)
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        AppStrings.ageYears.tr(),
+                        style: AppTextStyles.bodySmall.copyWith(color: AppColors.textSecondary),
                       ),
-                    ),
-                    prefixIconConstraints: BoxConstraints(minWidth: 20.w, minHeight: 20.h),
-                    contentPadding: EdgeInsets.only(left: 20.w, right: 12.w, top: 12.h, bottom: 12.h),
-                      inputTextStyle: AppTextStyles.inputText.copyWith(fontSize: 16.sp),
-                    suffixIcon: SizedBox(
-                      width: 28.w,
-                      child: Center(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          mainAxisAlignment: MainAxisAlignment.center,
+                      SizedBox(height: 8.h),
+                      Container(
+                        height: 56.h,
+                        padding: EdgeInsets.symmetric(horizontal: 12.w),
+                        decoration: BoxDecoration(
+                          color: AppColors.white,
+                          borderRadius: BorderRadius.circular(12.r),
+                          border: Border.all(color: _ageError == null ? AppColors.borderLight : AppColors.error),
+                        ),
+                        child: Row(
                           children: [
-                            GestureDetector(
-                              onTap: _incrementAge,
-                              child: Icon(Icons.keyboard_arrow_up, size: 16.sp, color: AppColors.slateText),
+                            Padding(
+                              padding: const EdgeInsets.only(left: 8.0),
+                              child: SvgPicture.asset(
+                                AppImages.caln,
+                                width: 20.w,
+                                height: 20.h,
+                                colorFilter: const ColorFilter.mode(AppColors.primaryGreen, BlendMode.srcIn),
+                              ),
                             ),
-                            SizedBox(height: 2.h),
-                            GestureDetector(
-                              onTap: _decrementAge,
-                              child: Icon(Icons.keyboard_arrow_down, size: 16.sp, color: AppColors.slateText),
+                            SizedBox(width: 12.w),
+                            Expanded(
+                              child: TextField(
+                                controller: _ageController,
+                                focusNode: _ageFocusNode,
+                                keyboardType: TextInputType.number,
+                                onTap: () => _ageFocusNode.requestFocus(),
+                                onChanged: (v) {
+                                  _ageError = null;
+                                  _updateProgress();
+                                },
+                                decoration: InputDecoration(
+                                  border: InputBorder.none,
+                                  hintText: AppStrings.enterYourAge.tr(),
+                                  hintStyle: AppTextStyles.inputHint,
+                                  isDense: true,
+                                ),
+                                style: AppTextStyles.inputText,
+                              ),
+                            ),
+                            SizedBox(
+                              width: 36.w,
+                              child: AnimatedOpacity(
+                                duration: const Duration(milliseconds: 160),
+                                opacity: _ageFocusNode.hasFocus ? 1.0 : 0.0,
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    GestureDetector(
+                                      onTap: () {
+                                        _incrementAge();
+                                        _ageFocusNode.requestFocus();
+                                      },
+                                      child: Icon(Icons.keyboard_arrow_up, size: 18.sp, color: AppColors.slateText),
+                                    ),
+                                    SizedBox(height: 4.h),
+                                    GestureDetector(
+                                      onTap: () {
+                                        _decrementAge();
+                                        _ageFocusNode.requestFocus();
+                                      },
+                                      child: Icon(Icons.keyboard_arrow_down, size: 18.sp, color: AppColors.slateText),
+                                    ),
+                                  ],
+                                ),
+                              ),
                             ),
                           ],
                         ),
                       ),
-                    ),
-                    onChanged: (v) {
-                      _ageError = null;
-                      _updateProgress();
-                    },
-                    errorText: _ageError,
-                    borderColor: AppColors.primaryGreen.withOpacity(0.25),
-                    borderWidth: 2,
+                      if (_ageError != null)
+                        Padding(
+                          padding: EdgeInsets.only(top: 6.h, left: 6.w),
+                          child: Text(
+                            _ageError ?? '',
+                            style: AppTextStyles.bodySmall.copyWith(color: AppColors.error),
+                          ),
+                        ),
+                    ],
                   ),
 
                   SizedBox(height: 12.h),
 
-                  // Weight field
-                  AfiaTextField(
-                    label: AppStrings.weightKg.tr(),
-                    hint: AppStrings.enterYourWeight.tr(),
-                    controller: _weightController,
-                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                    prefixIcon: Padding(
-                      padding: const EdgeInsets.only(left: 12),
-                      child: SvgPicture.asset(
-                        AppImages.weightt,
-                        width: 20.w,
-                        height: 20.h,
-                        colorFilter: const ColorFilter.mode(AppColors.primaryGreen, BlendMode.srcIn),
+                  // Weight field (stepper, show arrows only on focus)
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        AppStrings.weightKg.tr(),
+                        style: AppTextStyles.bodySmall.copyWith(color: AppColors.textSecondary),
                       ),
-                    ),
-                    prefixIconConstraints: BoxConstraints(minWidth: 20.w, minHeight: 20.h),
-                    contentPadding: EdgeInsets.only(left:120.w, right: 12.w, top: 12.h, bottom: 12.h),
-                      inputTextStyle: AppTextStyles.inputText.copyWith(fontSize: 16.sp),
-                    suffixIcon: SizedBox(
-                      width: 28.w,
-                      child: Center(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          mainAxisAlignment: MainAxisAlignment.center,
+                      SizedBox(height: 8.h),
+                      Container(
+                        height: 56.h,
+                        padding: EdgeInsets.symmetric(horizontal: 12.w),
+                        decoration: BoxDecoration(
+                          color: AppColors.white,
+                          borderRadius: BorderRadius.circular(12.r),
+                          border: Border.all(color: _weightError == null ? AppColors.borderLight : AppColors.error),
+                        ),
+                        child: Row(
                           children: [
-                            GestureDetector(
-                              onTap: _incrementWeight,
-                              child: Icon(Icons.keyboard_arrow_up, size: 16.sp, color: AppColors.slateText),
+                            Padding(
+                              padding: const EdgeInsets.only(left: 8.0),
+                              child: SvgPicture.asset(
+                                AppImages.weightt,
+                                width: 20.w,
+                                height: 20.h,
+                                colorFilter: const ColorFilter.mode(AppColors.primaryGreen, BlendMode.srcIn),
+                              ),
                             ),
-                            SizedBox(height: 2.h),
-                            GestureDetector(
-                              onTap: _decrementWeight,
-                              child: Icon(Icons.keyboard_arrow_down, size: 16.sp, color: AppColors.slateText),
+                            SizedBox(width: 12.w),
+                            Expanded(
+                              child: TextField(
+                                controller: _weightController,
+                                focusNode: _weightFocusNode,
+                                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                                onTap: () => _weightFocusNode.requestFocus(),
+                                onChanged: (v) {
+                                  _weightError = null;
+                                  _updateProgress();
+                                },
+                                decoration: InputDecoration(
+                                  border: InputBorder.none,
+                                  hintText: AppStrings.enterYourWeight.tr(),
+                                  hintStyle: AppTextStyles.inputHint,
+                                  isDense: true,
+                                ),
+                                style: AppTextStyles.inputText,
+                              ),
+                            ),
+                            SizedBox(
+                              width: 36.w,
+                              child: AnimatedOpacity(
+                                duration: const Duration(milliseconds: 160),
+                                opacity: _weightFocusNode.hasFocus ? 1.0 : 0.0,
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    GestureDetector(
+                                      onTap: () {
+                                        _incrementWeight();
+                                        _weightFocusNode.requestFocus();
+                                      },
+                                      child: Icon(Icons.keyboard_arrow_up, size: 18.sp, color: AppColors.slateText),
+                                    ),
+                                    SizedBox(height: 4.h),
+                                    GestureDetector(
+                                      onTap: () {
+                                        _decrementWeight();
+                                        _weightFocusNode.requestFocus();
+                                      },
+                                      child: Icon(Icons.keyboard_arrow_down, size: 18.sp, color: AppColors.slateText),
+                                    ),
+                                  ],
+                                ),
+                              ),
                             ),
                           ],
                         ),
                       ),
-                    ),
-                    onChanged: (v) {
-                      _weightError = null;
-                      _updateProgress();
-                    },
-                    errorText: _weightError,
-                    borderColor: AppColors.primaryGreen.withOpacity(0.25),
-                    borderWidth: 2,
+                      if (_weightError != null)
+                        Padding(
+                          padding: EdgeInsets.only(top: 6.h, left: 6.w),
+                          child: Text(
+                            _weightError ?? '',
+                            style: AppTextStyles.bodySmall.copyWith(color: AppColors.error),
+                          ),
+                        ),
+                    ],
                   ),
 
                   SizedBox(height: 20.h),

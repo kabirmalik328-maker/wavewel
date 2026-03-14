@@ -21,10 +21,19 @@ import 'package:afiawellness/features/authentication/viewmodel/email_verificatio
 import 'package:afiawellness/features/authentication/viewmodel/biometric_provider.dart';
 import 'package:afiawellness/features/authentication/viewmodel/splash_provider.dart';
 import 'package:afiawellness/features/authentication/viewmodel/loading_provider.dart';
+import 'package:afiawellness/features/home/repository/home_repository.dart';
+import 'package:afiawellness/features/home/viewmodel/home_viewmodel.dart';
 import 'package:afiawellness/features/home/viewmodel/home_provider.dart';
-import 'package:afiawellness/features/notifications/viewmodel/notification_provider.dart';
-import 'package:afiawellness/features/profile/viewmodel/profile_provider.dart';
-import 'package:afiawellness/features/settings/viewmodel/account_settings_provider.dart';
+import 'package:afiawellness/features/notifications/repository/notification_repository.dart';
+import 'package:afiawellness/features/notifications/viewmodel/notification_viewmodel.dart';
+import 'package:afiawellness/features/menu/repository/menu_repository.dart';
+import 'package:afiawellness/features/menu/viewmodel/menu_viewmodel.dart';
+import 'package:afiawellness/features/settings/repository/settings_repository.dart';
+import 'package:afiawellness/features/settings/viewmodel/settings_viewmodel.dart';
+import 'package:afiawellness/features/profile/repository/profile_repository.dart';
+import 'package:afiawellness/features/profile/viewmodel/profile_viewmodel.dart';
+import 'package:afiawellness/features/wearables/repository/wearables_repository.dart';
+import 'package:afiawellness/features/wearables/viewmodel/wearables_viewmodel.dart';
 import 'package:afiawellness/features/sensors/viewmodel/webhook_provider.dart';
 import 'package:afiawellness/core/services/local_notification_service.dart';
 
@@ -469,10 +478,43 @@ if (_providerContext != null && _providerContext!.mounted) {
             ChangeNotifierProvider(create: (_) => BiometricProvider()),
             ChangeNotifierProvider(create: (_) => SplashProvider()),
             ChangeNotifierProvider(create: (_) => LoadingProvider()),
+            Provider(create: (_) => HomeRepository()),
+            ChangeNotifierProvider(
+              create: (context) => HomeViewModel(
+                repository: context.read<HomeRepository>(),
+              ),
+            ),
             ChangeNotifierProvider(create: (_) => HomeProvider()),
-            ChangeNotifierProvider(create: (_) => NotificationProvider()),
-            ChangeNotifierProvider(create: (_) => ProfileProvider()),
-            ChangeNotifierProvider(create: (_) => AccountSettingsProvider()),
+            Provider(create: (_) => NotificationRepository()),
+            ChangeNotifierProvider(
+              create: (context) => NotificationViewModel(
+                repository: context.read<NotificationRepository>(),
+              ),
+            ),
+            Provider(create: (_) => MenuRepository()),
+            ChangeNotifierProvider(
+              create: (context) => MenuViewModel(
+                repository: context.read<MenuRepository>(),
+              ),
+            ),
+            Provider(create: (_) => SettingsRepository()),
+            ChangeNotifierProvider(
+              create: (context) => SettingsViewModel(
+                repository: context.read<SettingsRepository>(),
+              ),
+            ),
+            Provider(create: (_) => ProfileRepository()),
+            ChangeNotifierProvider(
+              create: (context) => ProfileViewModel(
+                repository: context.read<ProfileRepository>(),
+              ),
+            ),
+            Provider(create: (_) => WearablesRepository()),
+            ChangeNotifierProvider(
+              create: (context) => WearablesViewModel(
+                repository: context.read<WearablesRepository>(),
+              ),
+            ),
             ChangeNotifierProvider(create: (_) => WebhookProvider()),
           ],
           child: Builder(
@@ -489,7 +531,7 @@ if (_providerContext != null && _providerContext!.mounted) {
                       ctx,
                       listen: false,
                     );
-                    final notifProv = Provider.of<NotificationProvider>(
+                    final notifProv = Provider.of<NotificationViewModel>(
                       ctx,
                       listen: false,
                     );
