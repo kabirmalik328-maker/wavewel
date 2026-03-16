@@ -6,7 +6,16 @@ import 'package:afiawellness/features/home/repository/home_repository.dart';
 import 'package:afiawellness/core/utils/app_strings.dart';
 import 'package:easy_localization/easy_localization.dart';
 
-class HomeViewModel extends ChangeNotifier {
+abstract class HomeViewModelBase extends ChangeNotifier {
+  int get selectedBottomNavIndex;
+  void updateBottomNavIndex(int index);
+  int get dataVersion;
+  bool get isDisposed;
+  @override
+  void notifyListeners();
+}
+
+class HomeViewModel extends HomeViewModelBase {
   final HomeRepository _repository;
 
   HomeViewModel({required HomeRepository repository}) : _repository = repository;

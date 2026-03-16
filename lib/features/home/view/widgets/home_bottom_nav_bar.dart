@@ -10,7 +10,7 @@ import 'home_floating_action_button.dart';
 import '../../../../core/utils/app_images.dart';
 
 class HomeBottomNavBar extends StatelessWidget {
-  final HomeViewModel provider;
+  final HomeViewModelBase provider;
   final ValueChanged<int>? onIndexChanged;
 
   const HomeBottomNavBar({super.key, required this.provider, this.onIndexChanged});

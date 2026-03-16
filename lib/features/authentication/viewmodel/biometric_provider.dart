@@ -105,6 +105,17 @@ Future<void> setEnabled(bool value) async {
         biometricDeviceId:  value ? deviceId : null,
       );
 
+      // If user enabled biometrics, persist current session credentials immediately
+      // so biometric login works after sign-out/sign-in.
+      if (value) {
+        final session = SupabaseService.auth.currentSession;
+        await saveCredentials(
+          email:       user.email ?? '',
+          accessToken: session?.accessToken,
+          refreshToken: session?.refreshToken,
+        );
+      }
+
       if (kDebugMode) {
         debugPrint('BIOMETRIC: saved to DB enabled=$value deviceId=$deviceId');
       }

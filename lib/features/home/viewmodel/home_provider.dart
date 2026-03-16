@@ -9,8 +9,9 @@ import 'package:afiawellness/core/services/sahha_stats_service.dart';
 import 'package:afiawellness/features/home/model/family_member.dart';
 import 'package:afiawellness/features/home/model/activity_metric.dart';
 import 'package:afiawellness/core/utils/app_strings.dart';
+import 'package:afiawellness/features/home/viewmodel/home_viewmodel.dart';
 
-class HomeProvider extends ChangeNotifier {
+class HomeProvider extends HomeViewModelBase {
   HomeProvider();
 
   bool _isDisposed = false;

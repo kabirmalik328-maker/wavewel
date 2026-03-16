@@ -103,36 +103,36 @@ class _MenuDrawerState extends State<MenuDrawer> {
                   label: AppStrings.Wearables.tr(),
                   onTap: () => _controller.handleNavigation(AppRoutes.wearables),
                 ),
-                DrawerMenuItem(
-                  svgAsset: 'assets/images/device.svg',
-                  label: AppStrings.sensors.tr(),
-                  onTap: () => _controller.handleNavigation(AppRoutes.sensors),
-                ),
-                DrawerMenuItem(
-                  svgAsset: 'assets/images/device.svg',
-                  label: AppStrings.samples.tr(),
-                  onTap: () => _controller.handleNavigation(AppRoutes.samples),
-                ),
-                DrawerMenuItem(
-                  svgAsset: 'assets/images/device.svg',
-                  label: AppStrings.stats.tr(),
-                  onTap: () => _controller.handleNavigation(AppRoutes.stats),
-                ),
-                DrawerMenuItem(
-                  svgAsset: 'assets/images/device.svg',
-                  label: AppStrings.biomarkers.tr(),
-                  onTap: () => _controller.handleNavigation(AppRoutes.biomarkers),
-                ),
-                DrawerMenuItem(
-                  svgAsset: 'assets/images/device.svg',
-                  label: AppStrings.scores.tr(),
-                  onTap: () => _controller.handleNavigation(AppRoutes.scores),
-                ),
-                DrawerMenuItem(
-                  svgAsset: 'assets/images/pers.svg',
-                  label: AppStrings.demographics.tr(),
-                  onTap: () => _controller.handleNavigation(AppRoutes.demographics),
-                ),
+                // DrawerMenuItem(
+                //   svgAsset: 'assets/images/device.svg',
+                //   label: AppStrings.sensors.tr(),
+                //   onTap: () => _controller.handleNavigation(AppRoutes.sensors),
+                // ),
+                // DrawerMenuItem(
+                //   svgAsset: 'assets/images/device.svg',
+                //   label: AppStrings.samples.tr(),
+                //   onTap: () => _controller.handleNavigation(AppRoutes.samples),
+                // ),
+                // DrawerMenuItem(
+                //   svgAsset: 'assets/images/device.svg',
+                //   label: AppStrings.stats.tr(),
+                //   onTap: () => _controller.handleNavigation(AppRoutes.stats),
+                // ),
+                // DrawerMenuItem(
+                //   svgAsset: 'assets/images/device.svg',
+                //   label: AppStrings.biomarkers.tr(),
+                //   onTap: () => _controller.handleNavigation(AppRoutes.biomarkers),
+                // ),
+                // DrawerMenuItem(
+                //   svgAsset: 'assets/images/device.svg',
+                //   label: AppStrings.scores.tr(),
+                //   onTap: () => _controller.handleNavigation(AppRoutes.scores),
+                // ),
+                // DrawerMenuItem(
+                //   svgAsset: 'assets/images/pers.svg',
+                //   label: AppStrings.demographics.tr(),
+                //   onTap: () => _controller.handleNavigation(AppRoutes.demographics),
+                // ),
                 DrawerMenuItem(
                   svgAsset: 'assets/images/market.svg',
                   label: AppStrings.AfiaStore.tr(),

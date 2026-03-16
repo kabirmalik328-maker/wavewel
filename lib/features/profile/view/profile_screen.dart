@@ -1,75 +1,63 @@
+import 'package:afiawellness/core/services/supabase_service.dart';
+import 'package:afiawellness/features/authentication/viewmodel/auth_provider.dart';
 import 'package:afiawellness/features/home/view/widgets/top_bar.dart';
 import 'package:afiawellness/features/notifications/view/notification_screen.dart';
-import 'package:afiawellness/features/profile/controllers/profile_controller.dart';
-import 'package:afiawellness/features/profile/repository/profile_repository.dart';
 import 'package:afiawellness/features/profile/view/widgets/account_information_card.dart';
 import 'package:afiawellness/features/profile/view/widgets/afia_memeber_card.dart';
 import 'package:afiawellness/features/profile/view/widgets/profile_header.dart';
 import 'package:afiawellness/features/profile/view/widgets/profile_logout_tile.dart';
 import 'package:afiawellness/features/profile/view/widgets/profile_option_tile.dart';
 import 'package:afiawellness/features/profile/view/widgets/profile_progress_card.dart';
-import 'package:afiawellness/features/profile/viewmodel/profile_viewmodel.dart';
+import 'package:afiawellness/features/settings/view/account_settings_screen.dart';
 import 'package:afiawellness/features/settings/viewmodel/settings_viewmodel.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:easy_localization/easy_localization.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+import 'widgets/logout_confirm_dialog.dart';
+import 'widgets/health_data_dialog.dart';
 import 'package:afiawellness/features/menu/view/menu_drawer_screen.dart';
+
+import '../../../core/config/app_routes.dart';
 import '../../../core/utils/app_colors.dart';
 import '../../../core/utils/app_icons.dart';
 import '../../../core/utils/app_strings.dart';
 
-class ProfileScreen extends StatelessWidget {
+class ProfileScreen extends StatefulWidget {
   final bool showHeader;
 
   const ProfileScreen({super.key, this.showHeader = true});
 
   @override
-  Widget build(BuildContext context) {
-    return _ProfileScreenContent(showHeader: showHeader);
-  }
+  State<ProfileScreen> createState() => _ProfileScreenState();
 }
 
-class _ProfileScreenContent extends StatefulWidget {
-  final bool showHeader;
-
-  const _ProfileScreenContent({required this.showHeader});
-
-  @override
-  State<_ProfileScreenContent> createState() => _ProfileScreenContentState();
-}
-
-class _ProfileScreenContentState extends State<_ProfileScreenContent> {
-  late ProfileController _controller;
+class _ProfileScreenState extends State<ProfileScreen> {
+  bool _forceComplete = false;
 
   @override
   void initState() {
     super.initState();
-    final viewModel = context.read<ProfileViewModel>();
-    _controller = ProfileController(
-      context: context,
-      viewModel: viewModel,
-      repository: context.read<ProfileRepository>(),
-    );
-    
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      viewModel.loadProfile();
-      final settingsViewModel = context.read<SettingsViewModel>();
-      settingsViewModel.loadProfile(force: true);
+      final provider = context.read<SettingsViewModel>();
+      if (!provider.loaded) {
+        provider.loadProfile();
+      }
     });
   }
 
   @override
   Widget build(BuildContext context) {
-    return Consumer2<ProfileViewModel, SettingsViewModel>(
-      builder: (context, viewModel, settingsViewModel, _) {
-        if (viewModel.loading) {
-          return const Scaffold(body: Center(child: CircularProgressIndicator()));
-        }
+    final user = SupabaseService.auth.currentUser;
+    final userName =
+        user?.userMetadata?['full_name'] ?? user?.userMetadata?['name'] ?? '';
+    final userEmail = user?.email ?? '';
 
-        final progressInfo = viewModel.getProgressInfo(settingsViewModel);
-        final progress = progressInfo['progress']!;
-        
+    return Consumer<SettingsViewModel>(
+      builder: (context, settingsProvider, _) {
+        final profileFuture = SupabaseService.getProfile();
+
         return SafeArea(
           child: Scaffold(
             drawer: const MenuDrawer(),
@@ -97,41 +85,164 @@ class _ProfileScreenContentState extends State<_ProfileScreenContent> {
                       },
                     ),
                     Expanded(
-                      child: RefreshIndicator(
-                        onRefresh: () async => viewModel.refreshProfile(),
-                        child: SingleChildScrollView(
-                          physics: const AlwaysScrollableScrollPhysics(),
-                          padding: EdgeInsets.only(bottom: 40.h),
+                      child: SingleChildScrollView(
+                        padding: EdgeInsets.only(bottom: 40.h),
+                        child: Container(
                           child: Column(
                             children: [
-                              if (widget.showHeader)
-                                ProfileHeader(
-                                  name: viewModel.name,
-                                  email: viewModel.email,
-                                  avatarUrl: viewModel.avatarUrl.isEmpty ? null : viewModel.avatarUrl,
-                                  afiaId: viewModel.afiaId.isEmpty ? null : viewModel.afiaId,
-                                  sahhaId: viewModel.sahhaId,
-                                  isComplete: viewModel.isProfileComplete(progress),
-                                  onCompletePressed: () => _controller.handleUpdateProfile(),
-                                  onBack: () => _controller.handleBack(),
-                                ),
-                              SizedBox(height: 8.h),
-                              
-                              if (!viewModel.isProfileComplete(progress)) ...[
-                                ProfileProgressCard(
-                                  progress: progress,
-                                  subtitle: viewModel.getSubtitle(settingsViewModel, progress),
-                                ),
-                                SizedBox(height: 10.h),
-                              ],
-                              
-                              AccountInformationCard(
-                                afiaId: viewModel.afiaId.isEmpty ? '#-' : viewModel.afiaId,
-                                sahhaId: viewModel.sahhaId,
-                                name: viewModel.name,
-                                memberSince: viewModel.getMemberSince(context),
+                              FutureBuilder<Map<String, dynamic>?>(
+                                future: profileFuture,
+                                builder: (ctx, snap) {
+                                  final profile = snap.data ?? {};
+                                  final afiaId =
+                                      profile['afia_id']?.toString() ?? '';
+                                  final sahhaId = profile['sahha_profile_id']
+                                      ?.toString();
+                                  final name =
+                                      (settingsProvider.loaded &&
+                                          settingsProvider.userName
+                                              .trim()
+                                              .isNotEmpty)
+                                      ? settingsProvider.userName
+                                      : (profile['full_name']?.toString() ??
+                                            userName);
+                                  final emailVal =
+                                      (settingsProvider.loaded &&
+                                          settingsProvider.userEmail
+                                              .trim()
+                                              .isNotEmpty)
+                                      ? settingsProvider.userEmail
+                                      : (profile['email']?.toString() ??
+                                            userEmail);
+                                  final avatar =
+                                      profile['avatar_url']?.toString() ??
+                                      user?.userMetadata?['avatar_url']
+                                          ?.toString() ??
+                                      user?.userMetadata?['picture']
+                                          ?.toString();
+
+                                  // Calculate progress
+                                  final providerAge = settingsProvider.age?.trim();
+                                  final providerWeight = settingsProvider.weight?.trim();
+
+                                  final checks = <String, bool>{
+                                    AppStrings.name.tr():
+                                        (name != null &&
+                                        name.toString().trim().isNotEmpty),
+                                    AppStrings.email.tr(): (emailVal
+                                        .toString()
+                                        .trim()
+                                        .isNotEmpty),
+                                    AppStrings.avatar.tr():
+                                        (avatar != null &&
+                                        avatar.toString().trim().isNotEmpty),
+                                    AppStrings.phone.tr():
+                                        (profile['phone']
+                                            ?.toString()
+                                            .trim()
+                                            .isNotEmpty ==
+                                        true),
+                                    AppStrings.age.tr():
+                                        (providerAge != null &&
+                                        providerAge.isNotEmpty) ||
+                                        (profile['age'] != null &&
+                                        profile['age']
+                                            .toString()
+                                            .trim()
+                                            .isNotEmpty),
+                                    AppStrings.weight.tr():
+                                        (providerWeight != null &&
+                                        providerWeight.isNotEmpty) ||
+                                        (profile['weight'] !=
+                                            null &&
+                                        profile['weight']
+                                            .toString()
+                                            .trim()
+                                            .isNotEmpty),
+                                    AppStrings.afiaId.tr(): (afiaId.isNotEmpty),
+                                  };
+
+                                  final total = checks.length;
+                                  final filled = checks.values
+                                      .where((v) => v)
+                                      .length;
+                                  final progress = total == 0
+                                      ? 0.0
+                                      : (filled / total);
+
+                                  final isComplete = _forceComplete || progress >= 1.0;
+
+                                  final missing = checks.entries
+                                      .where((e) => !e.value)
+                                      .map((e) => e.key)
+                                      .toList();
+                                  
+                                  final subtitle = isComplete
+                                      ? AppStrings.profileCompleteGreatJob.tr()
+                                      : "${AppStrings.completeLabel.tr()}: ${missing.take(3).join(', ')}${missing.length > 3 ? '...' : ''}";
+
+                                  final created = profile['created_at']?.toString();
+                                  String memberSince = AppStrings.unknown.tr();
+                                  if (created != null) {
+                                    try {
+                                      final dt = DateTime.parse(created).toLocal();
+                                      memberSince = DateFormat.yMMMd(context.locale.toString()).format(dt);
+                                    } catch (_) {}
+                                  }
+
+                                  return Column(
+                                    children: [
+                                      if (widget.showHeader)
+                                        ProfileHeader(
+                                          name: name,
+                                          email: emailVal,
+                                          avatarUrl: avatar,
+                                          afiaId: afiaId.isEmpty ? null : afiaId,
+                                          sahhaId:
+                                              (sahhaId != null &&
+                                                  sahhaId.trim().isNotEmpty)
+                                              ? sahhaId
+                                              : null,
+                                          isComplete: isComplete,
+                                          onCompletePressed: () async {
+                                            final updated = await showDialog<bool>(
+                                              context: context,
+                                              builder: (ctx) => HealthDataDialog(
+                                                initialData: profile,
+                                                onSaved: () {
+                                                  settingsProvider.refreshProfile();
+                                                },
+                                              ),
+                                            );
+                                            if (updated == true && mounted) {
+                                              setState(() {
+                                                _forceComplete = true;
+                                              });
+                                            }
+                                          },
+                                          onBack: () => Navigator.maybePop(context),
+                                        ),
+                                      SizedBox(height: 14.h),
+                                      
+                                      if (!isComplete) ...[
+                                        ProfileProgressCard(
+                                          progress: progress,
+                                          subtitle: subtitle,
+                                        ),
+                                        SizedBox(height: 14.h),
+                                      ],
+                                      
+                                      AccountInformationCard(
+                                        afiaId: afiaId.isEmpty ? '#-' : afiaId,
+                                        sahhaId: sahhaId,
+                                        name: name,
+                                        memberSince: memberSince,
+                                      ),
+                                    ],
+                                  );
+                                },
                               ),
-                              SizedBox(height: 10.h),
+                              SizedBox(height: 16.h),
 
                               ProfileOptionTile(
                                 icon: AppIcons.settings,
@@ -139,18 +250,45 @@ class _ProfileScreenContentState extends State<_ProfileScreenContent> {
                                 iconBg: AppColors.lightBlueBackground,
                                 title: AppStrings.accountSettings.tr(),
                                 subtitle: AppStrings.manageInfoSecurity.tr(),
-                                onTap: () => _controller.handleNavigateToSettings(),
+                                onTap: () {
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (_) =>
+                                          const AccountSettingsScreen(),
+                                    ),
+                                  );
+                                },
                               ),
-                              SizedBox(height: 10.h),
+                              SizedBox(height: 12.h),
 
                               ProfileLogoutTile(
                                 title: AppStrings.logout.tr(),
                                 subtitle: AppStrings.logoutSubtitle.tr(),
-                                onTap: () => _controller.handleSignOut(),
+                                onTap: () async {
+                                  showDialog(
+                                    context: context,
+                                    barrierDismissible: true,
+                                    builder: (ctx) => LogoutConfirmDialog(
+                                      onLogout: () async {
+                                        Navigator.of(ctx).pop();
+                                        final auth = context
+                                            .read<AuthProvider>();
+                                        await auth.signOut();
+                                        if (context.mounted) {
+                                          context.go(AppRoutes.signin);
+                                        }
+                                      },
+                                      onCancel: () {
+                                        Navigator.of(ctx).pop();
+                                      },
+                                    ),
+                                  );
+                                },
                               ),
-                              SizedBox(height: 10.h),
+                              SizedBox(height: 12.h),
 
-                              const AfiaMemberCard(),
+                               AfiaMemberCard(),
                             ],
                           ),
                         ),

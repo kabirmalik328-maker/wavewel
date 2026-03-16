@@ -10,11 +10,10 @@ import 'package:flutter_svg/svg.dart';
 import 'package:intl_phone_field/countries.dart' as intl_country_data;
 import 'package:intl_phone_field/intl_phone_field.dart';
 import 'package:provider/provider.dart';
-
 import '../../../core/utils/app_colors.dart';
 import '../../../core/utils/app_images.dart';
 import '../../../core/utils/app_strings.dart';
-import 'language_selection_screen.dart';
+import 'package:afiawellness/features/authentication/view/language_selection_screen.dart' as auth_language;
 import 'widgets/account_settings_app_bar.dart';
 import 'widgets/card_divider.dart';
 import 'widgets/danger_zone_tile.dart';
@@ -152,7 +151,7 @@ class _AccountSettingsScreenContentState extends State<_AccountSettingsScreenCon
         return SafeArea(
           child: Scaffold(
             backgroundColor: AppColors.backgroundColor,
-            appBar: const AccountSettingsAppBar(),
+            appBar: AccountSettingsAppBar(),
             body: viewModel.loading && !viewModel.loaded
                 ? const Center(child: CircularProgressIndicator())
                 : SingleChildScrollView(
@@ -214,6 +213,7 @@ class _AccountSettingsScreenContentState extends State<_AccountSettingsScreenCon
                                   onDecrement: () => _decrementAge(),
                                   focusNode: _ageFocusNode,
                                   keyboardType: TextInputType.number,
+                                  hintText: '1-125',
                                 ),
                                 SizedBox(height: 14.h),
                                 _buildStepperField(
@@ -224,6 +224,7 @@ class _AccountSettingsScreenContentState extends State<_AccountSettingsScreenCon
                                   onDecrement: () => _decrementWeight(),
                                   focusNode: _weightFocusNode,
                                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                                  hintText: '20-300 kg',
                                 ),
                                 SizedBox(height: 16.h),
                                 GradientButton(
@@ -435,6 +436,7 @@ class _AccountSettingsScreenContentState extends State<_AccountSettingsScreenCon
     required VoidCallback onDecrement,
     FocusNode? focusNode,
     TextInputType? keyboardType,
+    String? hintText,
   }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -458,15 +460,27 @@ class _AccountSettingsScreenContentState extends State<_AccountSettingsScreenCon
                   controller: controller,
                   focusNode: focusNode,
                   keyboardType: keyboardType,
-                  decoration: const InputDecoration(border: InputBorder.none),
+                  onTap: () => focusNode?.requestFocus(),
+                  decoration: InputDecoration(
+                    border: InputBorder.none,
+                    hintText: hintText,
+                    hintStyle: TextStyle(fontSize: 14.sp, color: AppColors.textSecondary.withOpacity(0.6)),
+                  ),
                 ),
               ),
-              Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  GestureDetector(onTap: onIncrement, child: const Icon(Icons.keyboard_arrow_up, size: 20)),
-                  GestureDetector(onTap: onDecrement, child: const Icon(Icons.keyboard_arrow_down, size: 20)),
-                ],
+              SizedBox(
+                width: 36.w,
+                child: AnimatedOpacity(
+                  duration: const Duration(milliseconds: 160),
+                  opacity: focusNode?.hasFocus == true ? 1.0 : 0.0,
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      GestureDetector(onTap: onIncrement, child: const Icon(Icons.keyboard_arrow_up, size: 20)),
+                      GestureDetector(onTap: onDecrement, child: const Icon(Icons.keyboard_arrow_down, size: 20)),
+                    ],
+                  ),
+                ),
               ),
             ],
           ),
@@ -517,7 +531,7 @@ class _AccountSettingsScreenContentState extends State<_AccountSettingsScreenCon
     final viewModel = context.read<SettingsViewModel>();
     final selected = await Navigator.push<String>(
       context,
-      MaterialPageRoute(builder: (_) => const LanguageSelectionScreen()),
+      MaterialPageRoute(builder: (_) => const auth_language.LanguageSelectionScreen()),
     );
     if (selected != null) {
       await viewModel.updateLanguage(selected);
