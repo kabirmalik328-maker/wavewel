@@ -73,9 +73,11 @@ class _AiHealthTimelineSectionState extends State<AiHealthTimelineSection> {
                           width: active ? 22.w : 8.w,
                           height: 8.h,
                           decoration: BoxDecoration(
-                            color: active
-                                ? cards[index].accent
-                                : const Color(0xFFD7DFEA),
+                            gradient: active
+                                ? AppColors.signInGradient
+                                : null,
+                            color: active ? null : Color(0xffcad5e2),
+
                             borderRadius: BorderRadius.circular(999.r),
                           ),
                         ),
@@ -160,17 +162,25 @@ class _AiHealthTimelineSectionState extends State<AiHealthTimelineSection> {
         score: null,
         scoreDenominator: null,
         scoreLabel: null,
-        description: AppStrings.timelineHorizonDesc.tr(namedArgs: {'pct': '${improvement.abs()}'}),
+        description: AppStrings.timelineHorizonDesc.tr(
+          namedArgs: {'pct': '${improvement.abs()}'},
+        ),
         insights: [
-          AppStrings.timelineHorizonInsight1.tr(namedArgs: {'pct': '${improvement.abs()}'}),
-          AppStrings.timelineHorizonInsight2.tr(namedArgs: {
-            'value': viewModel.activityMetrics[1].value,
-            'unit': viewModel.activityMetrics[1].unit.replaceFirst('/', ' '),
-          }),
-          AppStrings.timelineHorizonInsight3.tr(namedArgs: {
-            'met': '${trend.isEmpty ? 18 : trend.length}',
-            'total': '${trend.isEmpty ? 30 : 30}'
-          }),
+          AppStrings.timelineHorizonInsight1.tr(
+            namedArgs: {'pct': '${improvement.abs()}'},
+          ),
+          AppStrings.timelineHorizonInsight2.tr(
+            namedArgs: {
+              'value': viewModel.activityMetrics[1].value,
+              'unit': viewModel.activityMetrics[1].unit.replaceFirst('/', ' '),
+            },
+          ),
+          AppStrings.timelineHorizonInsight3.tr(
+            namedArgs: {
+              'met': '${trend.isEmpty ? 18 : trend.length}',
+              'total': '${trend.isEmpty ? 30 : 30}',
+            },
+          ),
         ],
       ),
 

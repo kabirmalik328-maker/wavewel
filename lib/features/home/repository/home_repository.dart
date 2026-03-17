@@ -79,13 +79,11 @@ class HomeRepository {
           .eq('afia_id', afiaNormalized)
           .maybeSingle();
 
-      if (t == null) {
-        t = await SupabaseService.client
+      t ??= await SupabaseService.client
             .from('profiles')
             .select()
             .ilike('afia_id', '%$afiaNormalized%')
             .maybeSingle();
-      }
 
       return t != null ? Map<String, dynamic>.from(t) : null;
     } catch (e) {

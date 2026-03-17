@@ -6,10 +6,8 @@ import 'package:afiawellness/features/home/services/home_service.dart';
 import 'package:afiawellness/core/services/supabase_service.dart';
 import 'package:afiawellness/core/services/notification_service.dart';
 import 'package:afiawellness/core/utils/app_strings.dart';
-import 'package:afiawellness/core/utils/app_colors.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:afiawellness/core/services/sahha_stats_service.dart';
-import 'package:afiawellness/features/home/model/activity_metric.dart';
 
 class HomeController {
   final BuildContext context;

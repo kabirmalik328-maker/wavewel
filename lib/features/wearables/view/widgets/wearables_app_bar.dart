@@ -2,10 +2,10 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import '../../../core/utils/app_colors.dart';
-import '../../../core/utils/app_text_styles.dart';
-import '../../../core/utils/app_images.dart';
-import '../../../core/utils/app_strings.dart';
+import '../../../../core/utils/app_colors.dart';
+import '../../../../core/utils/app_text_styles.dart';
+import '../../../../core/utils/app_images.dart';
+import '../../../../core/utils/app_strings.dart';
 
 class WearablesAppBar extends StatelessWidget implements PreferredSizeWidget {
   final VoidCallback? onBack;

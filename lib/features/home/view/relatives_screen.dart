@@ -610,29 +610,38 @@ Future<void> _showAddRelativeDialogImageLike(BuildContext context) async {
                 child: Container(
                 width: double.infinity,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF7F6F2),
+                  color: Colors.white,
                   borderRadius: BorderRadius.circular(26.r),
                 ),
-                child: Padding(
-                  padding: EdgeInsets.fromLTRB(18.w, 16.h, 18.w, 18.h),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Row(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    // Header (matches the provided image)
+                    Container(
+                      width: double.infinity,
+                      padding: EdgeInsets.symmetric(horizontal: 18.w, vertical: 16.h),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFfefefd),
+                        borderRadius: BorderRadius.only(
+                          topLeft: Radius.circular(26.r),
+                          topRight: Radius.circular(26.r),
+                        ),
+                      ),
+                      child: Row(
                         children: [
                           Container(
                             width: 40.w,
                             height: 40.w,
                             decoration: BoxDecoration(
-                              color: const Color(0xFFDDF6EB),
+                              color: const Color(0xFFcdfbec),
                               borderRadius: BorderRadius.circular(12.r),
                             ),
                             child: Center(
                               child: SvgPicture.asset(
-                                AppImages.pers,
+                                AppImages.twoperson,
                                 width: 22.sp,
                                 height: 22.sp,
-                                color: const Color(0xFF0B9B6B),
+                                color: const Color(0xFF16B86B),
                               ),
                             ),
                           ),
@@ -657,76 +666,96 @@ Future<void> _showAddRelativeDialogImageLike(BuildContext context) async {
                           ),
                         ],
                       ),
+                    ),
 
-                      SizedBox(height: 14.h),
-                      Container(height: 1, color: const Color(0xFFE9E7DF)),
-                      SizedBox(height: 14.h),
+                    // SizedBox(height: 14.h),
+                    // Container(height: 1, color: const Color(0xFFE9E7DF)),
+                    SizedBox(height: 14.h),
 
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        child: Text(
-                          AppStrings.afiaId.tr(),
-                          style: TextStyle(
-                            fontSize: 14.sp,
-                            fontWeight: FontWeight.w800,
-                            color: const Color(0xFF4B4F5C),
+                    // Body container for form content
+                    Container(
+                      width: double.infinity,
+                      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(18.r),
+                        border: Border.all(color: const Color(0xFFE8E8EE)),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.04),
+                            blurRadius: 12,
+                            offset: const Offset(0, 6),
                           ),
-                        ),
+                        ],
                       ),
-                      SizedBox(height: 10.h),
-                      Container(
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(14.r),
-                          border: Border.all(color: const Color(0xFFE8E8EE)),
-                        ),
-                        child: TextFormField(
-                          controller: idController,
-                          keyboardType: TextInputType.text,
-                          textCapitalization: TextCapitalization.characters,
-                          textInputAction: TextInputAction.next,
-                          onChanged: (_) => setDialogState(() {}),
-                          validator: (value) {
-                            if (value == null || value.trim().isEmpty) {
-                              return AppStrings.pleaseEnterAfiaId.tr();
-                            }
-                            if (value.trim().length < 3) {
-                              return AppStrings.afiaIdMinThreeCharacters.tr();
-                            }
-                            return null;
-                          },
-                          decoration: InputDecoration(
-                            prefixIcon: Icon(
-                              Icons.search,
-                              color: const Color(0xFF8B91A1),
-                              size: 20.sp,
-                            ),
-                              hintText: AppStrings.enterAfiaIdExactly.tr(),
-                              hintStyle: TextStyle(
-                                color: const Color(0xFFA0A6B6),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Align(
+                            alignment: Alignment.centerLeft,
+                            child: Text(
+                              AppStrings.afiaId.tr(),
+                              style: TextStyle(
                                 fontSize: 14.sp,
+                                fontWeight: FontWeight.w800,
+                                color: const Color(0xFF4B4F5C),
+                              ),
+                            ),
+                          ),
+                          SizedBox(height: 10.h),
+                          Container(
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(14.r),
+                              border: Border.all(color: const Color(0xFFE8E8EE)),
+                            ),
+                            child: TextFormField(
+                              controller: idController,
+                              keyboardType: TextInputType.text,
+                              textCapitalization: TextCapitalization.characters,
+                              textInputAction: TextInputAction.next,
+                              onChanged: (_) => setDialogState(() {}),
+                              validator: (value) {
+                                if (value == null || value.trim().isEmpty) {
+                                  return AppStrings.pleaseEnterAfiaId.tr();
+                                }
+                                if (value.trim().length < 3) {
+                                  return AppStrings.afiaIdMinThreeCharacters.tr();
+                                }
+                                return null;
+                              },
+                              decoration: InputDecoration(
+                                prefixIcon: Icon(
+                                  Icons.search,
+                                  color: const Color(0xFF8B91A1),
+                                  size: 20.sp,
+                                ),
+                                hintText: AppStrings.enterAfiaIdExactly.tr(),
+                                hintStyle: TextStyle(
+                                  color: const Color(0xFFA0A6B6),
+                                  fontSize: 14.sp,
+                                  fontWeight: FontWeight.w400,
+                                ),
+                                border: InputBorder.none,
+                                contentPadding: EdgeInsets.symmetric(
+                                  horizontal: 14.w,
+                                  vertical: 14.h,
+                                ),
+                              ),
+                            ),
+                          ),
+                          SizedBox(height: 4.h),
+                          Align(
+                            alignment: Alignment.centerLeft,
+                            child: Text(
+                              AppStrings.askRelativeForAfiaId.tr(),
+                              style: TextStyle(
+                                fontSize: 12.sp,
+                                color: const Color(0xFF8B91A1),
                                 fontWeight: FontWeight.w400,
                               ),
-                            border: InputBorder.none,
-                            contentPadding: EdgeInsets.symmetric(
-                              horizontal: 14.w,
-                              vertical: 14.h,
                             ),
                           ),
-                        ),
-                      ),
-                      SizedBox(height: 4.h),
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        child: Text(
-                          AppStrings.askRelativeForAfiaId.tr(),
-                          style: TextStyle(
-                            fontSize: 12.sp,
-                            color: const Color(0xFF8B91A1),
-                            fontWeight: FontWeight.w400,
-                          ),
-                        ),
-                      ),
 
                       SizedBox(height: 16.h),
 
@@ -804,9 +833,9 @@ Future<void> _showAddRelativeDialogImageLike(BuildContext context) async {
                         width: double.infinity,
                         padding: EdgeInsets.all(14.w),
                         decoration: BoxDecoration(
-                          color: AppColors.lightGreenBackground,
+                          color: Color(0xfff4f7fa),
                           borderRadius: BorderRadius.circular(14.r),
-                          border: Border.all(color: AppColors.statusGreenBorder),
+                          border: Border.all(color: const Color(0xFFE8E8EE)),
                         ),
                         child: Column(
                           children: [
@@ -818,7 +847,7 @@ Future<void> _showAddRelativeDialogImageLike(BuildContext context) async {
                                         style: TextStyle(
                                           fontSize: 14.sp,
                                           fontWeight: FontWeight.w800,
-                                          color: AppColors.primary,
+                                         
                                         )),
                                 SizedBox(width: 6.w),
                                 Expanded(
@@ -829,7 +858,7 @@ Future<void> _showAddRelativeDialogImageLike(BuildContext context) async {
                                     style: TextStyle(
                                       fontSize: 14.sp,
                                       height: 1.35,
-                                      color: AppColors.primary,
+                                      
                                       fontWeight: FontWeight.w400,
                                     ),
                                   ),
@@ -1199,9 +1228,8 @@ final myProfile = await SupabaseService.getProfile();
                     ],
                   ),
                 ),
-              ),
-            ),
-            );
+                  ]))),);
+              
           },
         );
       },

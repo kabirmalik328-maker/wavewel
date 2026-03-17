@@ -40,12 +40,6 @@ class _LanguageSelectionScreenState extends State<LanguageSelectionScreen> {
               onChanged: (v) => setState(() => _selected = v!),
             ),
             RadioListTile<String>(
-              value: 'ur',
-              groupValue: _selected,
-              title: Text(AppStrings.urdu.tr()),
-              onChanged: (v) => setState(() => _selected = v!),
-            ),
-            RadioListTile<String>(
               value: 'ar',
               groupValue: _selected,
               title: Text(AppStrings.arabic.tr()),

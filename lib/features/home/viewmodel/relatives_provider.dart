@@ -1,6 +1,5 @@
 import 'dart:convert';
 import 'package:afiawellness/core/utils/app_strings.dart';
-import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
 import 'package:afiawellness/core/services/supabase_service.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';

@@ -1,12 +1,11 @@
 import 'package:afiawellness/core/components/afia_button.dart';
-import 'package:afiawellness/core/components/afia_text_field.dart';
 import 'package:afiawellness/core/utils/app_colors.dart';
 import 'package:afiawellness/core/utils/app_images.dart';
 import 'package:afiawellness/core/utils/app_strings.dart';
 import 'package:afiawellness/core/utils/app_text_styles.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter/services.dart';import 'package:flutter/services.dart';import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../../../../core/services/notification_service.dart';
 
@@ -383,23 +382,29 @@ class _HealthDataDialogState extends State<HealthDataDialog> {
                     borderRadius: BorderRadius.circular(999.r),
                     child: Container(
                       height: 8.h,
-                      color: const Color(0xFFE8F6ED),
+                      decoration: BoxDecoration(
+              color: AppColors.backgroundLight,
+                        
+                       
+                        borderRadius: BorderRadius.circular(999.r),
+                      ),
                       child: Stack(
                         children: [
-                          FractionallySizedBox(
-                            alignment: Alignment.centerLeft,
-                            widthFactor: _progress.clamp(0.0, 1.0),
-                            child: Container(
-                              decoration: BoxDecoration(
-                                gradient: LinearGradient(
-                                  begin: Alignment.centerLeft,
-                                  end: Alignment.centerRight,
-                                  colors: [AppColors.primaryGreen, AppColors.primaryBlue],
+                          if (_progress > 0)
+                            FractionallySizedBox(
+                              alignment: Alignment.centerLeft,
+                              widthFactor: _progress.clamp(0.0, 1.0),
+                              child: Container(
+                                decoration: BoxDecoration(
+                                  gradient: LinearGradient(
+                                    begin: Alignment.centerLeft,
+                                    end: Alignment.centerRight,
+                                    colors: [AppColors.primaryGreen, AppColors.primaryBlue],
+                                  ),
+                                  borderRadius: BorderRadius.circular(999.r),
                                 ),
-                                borderRadius: BorderRadius.circular(999.r),
                               ),
                             ),
-                          ),
                         ],
                       ),
                     ),
@@ -517,14 +522,29 @@ class _HealthDataDialogState extends State<HealthDataDialog> {
                                 controller: _ageController,
                                 focusNode: _ageFocusNode,
                                 keyboardType: TextInputType.number,
+                                inputFormatters: [
+                                  FilteringTextInputFormatter.digitsOnly,
+                                ],
                                 onTap: () => _ageFocusNode.requestFocus(),
                                 onChanged: (v) {
+                                  const int minAge = 1;
+                                  const int maxAge = 125;
+                                  final age = int.tryParse(v);
+                                  if (age != null) {
+                                    final clamped = age.clamp(minAge, maxAge);
+                                    if (clamped != age) {
+                                      _ageController.text = clamped.toString();
+                                      _ageController.selection = TextSelection.fromPosition(
+                                        TextPosition(offset: _ageController.text.length),
+                                      );
+                                    }
+                                  }
                                   _ageError = null;
                                   _updateProgress();
                                 },
                                 decoration: InputDecoration(
                                   border: InputBorder.none,
-                                  hintText: AppStrings.enterYourAge.tr(),
+                                  hintText: '${AppStrings.enterYourAge.tr()} (1-125)',
                                   hintStyle: AppTextStyles.inputHint,
                                   isDense: true,
                                 ),
@@ -611,12 +631,24 @@ class _HealthDataDialogState extends State<HealthDataDialog> {
                                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
                                 onTap: () => _weightFocusNode.requestFocus(),
                                 onChanged: (v) {
+                                  const double minWeightKg = 20.0;
+                                  const double maxWeightKg = 300.0;
+                                  final weight = double.tryParse(v);
+                                  if (weight != null) {
+                                    final clamped = weight.clamp(minWeightKg, maxWeightKg);
+                                    if (clamped != weight) {
+                                      _weightController.text = clamped.toStringAsFixed((clamped % 1 == 0) ? 0 : 1);
+                                      _weightController.selection = TextSelection.fromPosition(
+                                        TextPosition(offset: _weightController.text.length),
+                                      );
+                                    }
+                                  }
                                   _weightError = null;
                                   _updateProgress();
                                 },
                                 decoration: InputDecoration(
                                   border: InputBorder.none,
-                                  hintText: AppStrings.enterYourWeight.tr(),
+                                  hintText: '${AppStrings.enterYourWeight.tr()} (20-300 kg)',
                                   hintStyle: AppTextStyles.inputHint,
                                   isDense: true,
                                 ),

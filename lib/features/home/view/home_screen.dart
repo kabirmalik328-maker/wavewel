@@ -1,4 +1,3 @@
-import 'package:afiawellness/features/authentication/viewmodel/auth_provider.dart';
 import 'package:afiawellness/features/home/controllers/home_controller.dart';
 import 'package:afiawellness/features/home/repository/home_repository.dart';
 import 'package:afiawellness/features/home/services/home_service.dart';

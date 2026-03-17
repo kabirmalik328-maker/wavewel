@@ -29,6 +29,9 @@ class SettingsViewModel with ChangeNotifier {
   bool _loading = false;
   bool _loaded = false;
 
+  bool _savingPersonalInfo = false;
+  bool _savingPreferences = false;
+
   String get userName => _userName;
   String get userEmail => _userEmail;
   String get userPhone => _userPhone;
@@ -36,6 +39,8 @@ class SettingsViewModel with ChangeNotifier {
   String? get weight => _weight;
   bool get loading => _loading;
   bool get loaded => _loaded;
+  bool get savingPersonalInfo => _savingPersonalInfo;
+  bool get savingPreferences => _savingPreferences;
   bool get twoFactorEnabled => _twoFactorEnabled;
   bool get notificationsEnabled => _notificationsEnabled;
   bool get notificationSound => _notificationSound;
@@ -45,16 +50,13 @@ class SettingsViewModel with ChangeNotifier {
 
   String _languageLabelFromCode(String? code) {
     final normalized = (code ?? '').trim().toLowerCase();
-    if (normalized == 'ur' || normalized == 'urdu') return AppStrings.urdu.tr();
     if (normalized == 'ar' || normalized == 'arabic') return AppStrings.arabic.tr();
     return AppStrings.english.tr();
   }
 
   String _languageCodeFromLabel(String value) {
     final lower = value.trim().toLowerCase();
-    final urduLabel = AppStrings.urdu.tr().toLowerCase();
     final arabicLabel = AppStrings.arabic.tr().toLowerCase();
-    if (lower == 'ur' || lower == 'urdu' || lower == urduLabel) return 'ur';
     if (lower == 'ar' || lower == 'arabic' || lower == arabicLabel) return 'ar';
     return 'en';
   }
@@ -130,7 +132,7 @@ class SettingsViewModel with ChangeNotifier {
   Future<bool> savePersonalInfo({required String name, required String phone}) async {
     final user = SupabaseService.currentUser;
     if (user == null) return false;
-    _loading = true;
+    _savingPersonalInfo = true;
     notifyListeners();
     try {
       final row = <String, dynamic>{
@@ -157,7 +159,7 @@ class SettingsViewModel with ChangeNotifier {
       if (kDebugMode) debugPrint('Failed to save personal info: $e');
       return false;
     } finally {
-      _loading = false;
+      _savingPersonalInfo = false;
       notifyListeners();
     }
   }
@@ -165,7 +167,7 @@ class SettingsViewModel with ChangeNotifier {
   Future<bool> savePreferences({String? age, String? weight}) async {
     final user = SupabaseService.currentUser;
     if (user == null) return false;
-    _loading = true;
+    _savingPreferences = true;
     notifyListeners();
     try {
       final row = <String, dynamic>{
@@ -190,7 +192,7 @@ class SettingsViewModel with ChangeNotifier {
       if (kDebugMode) debugPrint('Failed to save preferences: $e');
       return false;
     } finally {
-      _loading = false;
+      _savingPreferences = false;
       notifyListeners();
     }
   }

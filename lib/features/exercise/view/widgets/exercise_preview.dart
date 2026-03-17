@@ -12,7 +12,9 @@ import 'package:afiawellness/core/utils/app_text_styles.dart';
 import 'package:afiawellness/core/utils/app_strings.dart';
 
 class ExercisePreview extends StatefulWidget {
-  const ExercisePreview({super.key});
+  final String? subtitle;
+
+  const ExercisePreview({super.key, this.subtitle});
 
   @override
   State<ExercisePreview> createState() => _ExercisePreviewState();
@@ -164,6 +166,17 @@ class _ExercisePreviewState extends State<ExercisePreview>
                         fontWeight: FontWeight.w900,
                       ),
                     ),
+                    if (widget.subtitle != null) ...[
+                      SizedBox(height: 10.h),
+                      Text(
+                        widget.subtitle!,
+                        textAlign: TextAlign.center,
+                        style: AppTextStyles.bodySmall.copyWith(
+                          color: AppColors.white.withOpacity(0.72),
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
                   ],
                 );
               },

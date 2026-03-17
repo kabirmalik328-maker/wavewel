@@ -75,7 +75,7 @@ class _WellnessPastDaysSectionState extends State<WellnessPastDaysSection> {
                             Text(
                               AppStrings.wellnessPast15Days.tr(),
                               style: AppTextStyles.heading4.copyWith(
-                                fontWeight: FontWeight.w700,
+                                fontWeight: FontWeight.w600,
                               ),
                             ),
                             SizedBox(height: 2.h),

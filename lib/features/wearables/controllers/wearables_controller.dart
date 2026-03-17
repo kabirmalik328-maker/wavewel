@@ -3,7 +3,7 @@ import 'package:afiawellness/core/services/notification_service.dart';
 import 'package:afiawellness/core/services/supabase_service.dart';
 import 'package:afiawellness/core/utils/app_strings.dart';
 import 'package:afiawellness/features/wearables/viewmodel/wearables_viewmodel.dart';
-import 'package:afiawellness/features/wearables/widgets/wearables_consent_dialog.dart';
+import 'package:afiawellness/features/wearables/view/widgets/wearables_consent_dialog.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';

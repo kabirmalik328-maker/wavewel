@@ -12,10 +12,10 @@ class AppStrings {
   static const String openEmailApp = 'open_email_app';
     static const String Wearables = 'wearables';
     static const String AfiaStore = 'afia_store';
+  static const String afiaStorePreviewText = 'afia_store_preview_text';
   static const String linkNewWearable = 'link_new_wearable';
   static const String healthPermissionsRequired = 'health_permissions_required';
   static const String databaseSaveFailed = 'database_save_failed';
-  static const String urdu = 'urdu';
   // demographics key already defined later in file; do not redeclare
   static const String aiHealthTimeline = 'ai_health_timeline';
   static const String possibleMatches = 'possible_matches';
@@ -366,9 +366,11 @@ class AppStrings {
   static const String familyPlanDesc = 'family_plan_desc';
   static const String premiumPlanDesc = 'premium_plan_desc';
   static const String free = 'free';
-  static const String comingSoon = 'coming_soon';
+  static const String comingSoon = 'coming_soon...';
     static const String wearablesConsentTitle = 'wearables_consent_title';
-    static const String wearablesConsentScope = 'wearables_consent_scope';
+    static const String wearablesConsentScopes = 'Scope of Consent';
+    static const String wearablesConsentScope = 'I acknowledge and consent to linking my wearable devices to the Afia application and transferring the generated data for collection and processing within Afia services, in accordance with the Personal Data Protection Law (PDPL) and NDMO regulations.';
+
     static const String wearablesConsentControllerTitle = 'wearables_consent_controller_title';
     static const String wearablesConsentControllerPara = 'wearables_consent_controller_para';
     static const String wearablesConsentCrossBorderTitle = 'wearables_consent_cross_border_title';

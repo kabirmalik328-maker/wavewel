@@ -6,7 +6,7 @@ import '../../../../core/utils/app_colors.dart';
 
 class GradientButton extends StatelessWidget {
   final String text;
-  final IconData? icon;
+  final Widget? icon;
   final VoidCallback? onPressed;
   final bool isLoading;
 
@@ -16,7 +16,6 @@ class GradientButton extends StatelessWidget {
     this.onPressed,
     this.icon,
     this.isLoading = false,
-    String? svgAsset,
   });
 
   @override
@@ -60,7 +59,7 @@ class GradientButton extends StatelessWidget {
                 SizedBox(width: 10.w),
               ],
               if (icon != null) ...[
-                Icon(icon, color: AppColors.white, size: 20.sp),
+                icon!,
                 SizedBox(width: 10.w),
               ],
               Text(

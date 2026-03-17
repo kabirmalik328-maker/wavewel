@@ -1,13 +1,13 @@
 import 'package:afiawellness/features/menu/view/menu_drawer_screen.dart';
 import 'package:afiawellness/features/wearables/controllers/wearables_controller.dart';
 import 'package:afiawellness/features/wearables/viewmodel/wearables_viewmodel.dart';
-import 'package:afiawellness/features/wearables/widgets/animated_wearable_list.dart';
+import 'package:afiawellness/features/wearables/view/widgets/animated_wearable_list.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:afiawellness/core/utils/app_colors.dart';
 import 'package:afiawellness/core/utils/app_strings.dart';
-import '../widgets/link_wearable_button.dart';
-import '../widgets/wearables_app_bar.dart';
+import 'widgets/link_wearable_button.dart';
+import 'widgets/wearables_app_bar.dart';
 import '../../home/view/widgets/home_bottom_nav_bar.dart';
 import 'package:go_router/go_router.dart';
 import 'package:afiawellness/core/config/app_routes.dart';

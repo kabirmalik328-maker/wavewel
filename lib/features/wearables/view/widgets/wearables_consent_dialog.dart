@@ -67,82 +67,30 @@ class _WearablesConsentDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final maxDialogHeight = MediaQuery.of(context).size.height * 0.7;
+
     return Dialog(
       insetPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 24),
       backgroundColor: Colors.transparent,
-      child: Container(
-        decoration: BoxDecoration(
-          color: AppColors.wearableDialogBg,
-          borderRadius: BorderRadius.circular(28),
-        ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(28),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                padding: const EdgeInsets.fromLTRB(18, 18, 10, 14),
-                color: AppColors.wearableDialogBg,
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _ShieldIcon(),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: Text(
-                        AppStrings.wearablesConsentTitle.tr(),
-                        style: const TextStyle(
-                          fontSize: 20,
-                          height: 1.15,
-                          fontWeight: FontWeight.w800,
-                          color: AppColors.wearableTitle,
-                        ),
-                      ),
-                    ),
-                    IconButton(
-                      onPressed: () => Navigator.pop(context, false),
-                      icon: const Icon(
-                        Icons.close,
-                        color: AppColors.textSecondary,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-
-              Container(
-                color: AppColors.white,
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxHeight: 420),
-                  child: SingleChildScrollView(
-                    padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
-                    child: const _ConsentBody(),
-                  ),
-                ),
-              ),
-
-              Container(
-                color: AppColors.white,
-                padding: const EdgeInsets.fromLTRB(18, 12, 18, 18),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: _OutlinedPillButton(
-                        text: AppStrings.cancel.tr(),
-                        onPressed: () => Navigator.pop(context, false),
-                      ),
-                    ),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: _GradientPillButton(
-                        text: AppStrings.agree.tr(),
-                        onPressed: () => Navigator.pop(context, true),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
+      child: SizedBox(
+        height: maxDialogHeight,
+        child: Container(
+          decoration: BoxDecoration(
+            color: AppColors.wearableDialogBg,
+            borderRadius: BorderRadius.circular(28),
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(28),
+            child: Column(
+              children: [
+                const _WearablesConsentHeader(),
+                const Expanded(child: _WearablesConsentContent()),
+                const SizedBox(height: 14),
+                const _ConsentExplicitBlock(),
+                const SizedBox(height: 14),
+                const _WearablesConsentActions(),
+              ],
+            ),
           ),
         ),
       ),
@@ -150,7 +98,131 @@ class _WearablesConsentDialog extends StatelessWidget {
   }
 }
 
+class _WearablesConsentHeader extends StatelessWidget {
+  const _WearablesConsentHeader();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(18, 18, 10, 14),
+      color: AppColors.wearableDialogBg,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const _ShieldIcon(),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Text(
+              AppStrings.wearablesConsentTitle.tr(),
+              style: const TextStyle(
+                fontSize: 20,
+                height: 1.15,
+                fontWeight: FontWeight.w800,
+                color: AppColors.wearableTitle,
+              ),
+            ),
+          ),
+          IconButton(
+            onPressed: () => Navigator.pop(context, false),
+            icon: const Icon(
+              Icons.close,
+              color: AppColors.textSecondary,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _WearablesConsentContent extends StatelessWidget {
+  const _WearablesConsentContent();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      color: AppColors.white,
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
+        child: const _ConsentBody(),
+      ),
+    );
+  }
+}
+
+class _WearablesConsentActions extends StatelessWidget {
+  const _WearablesConsentActions();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      color: AppColors.white,
+      padding: const EdgeInsets.fromLTRB(18, 12, 18, 18),
+      child: Row(
+        children: [
+          Expanded(
+            child: _OutlinedPillButton(
+              text: AppStrings.cancel.tr(),
+              onPressed: () => Navigator.pop(context, false),
+            ),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: _GradientPillButton(
+              text: AppStrings.agree.tr(),
+              onPressed: () => Navigator.pop(context, true),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ConsentExplicitBlock extends StatelessWidget {
+  const _ConsentExplicitBlock();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+      decoration: BoxDecoration(
+        color: AppColors.wearableHighlightBg,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(
+          color: AppColors.wearableHighlightBorder,
+          width: 1.2,
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            AppStrings.wearablesConsentExplicitTitle.tr(),
+            style: TextStyle(
+              fontWeight: FontWeight.w800,
+              color: AppColors.wearableTitle,
+              fontSize: 15,
+            ),
+          ),
+          const SizedBox(height: 10),
+          Text(
+            AppStrings.wearablesConsentExplicitPara.tr(),
+            style: TextStyle(
+              color: AppColors.wearableParaDark,
+              fontSize: 14,
+              height: 1.35,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _ShieldIcon extends StatelessWidget {
+  const _ShieldIcon();
+
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -185,7 +257,7 @@ class _ConsentBody extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _sectionTitle(AppStrings.wearablesConsentScope.tr()),
+        _sectionTitle(AppStrings.wearablesConsentScopes.tr()),
         const SizedBox(height: 8),
         _para(AppStrings.wearablesConsentScope.tr()),
         const SizedBox(height: 14),
@@ -205,45 +277,43 @@ class _ConsentBody extends StatelessWidget {
         _para(AppStrings.wearablesConsentProcessorPara.tr()),
         const SizedBox(height: 14),
 
-        _sectionTitle(AppStrings.wearablesConsentExplicitTitle.tr()),
-        const SizedBox(height: 8),
-        _para(AppStrings.wearablesConsentExplicitPara.tr()),
-        const SizedBox(height: 16),
+      ],
+    );
+  }
 
-        Container(
-          padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
-          decoration: BoxDecoration(
-            color: AppColors.wearableHighlightBg,
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(
-              color: AppColors.wearableHighlightBorder,
-              width: 1.2,
+  Widget _consentExplicitBlock() {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+      decoration: BoxDecoration(
+        color: AppColors.wearableHighlightBg,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(
+          color: AppColors.wearableHighlightBorder,
+          width: 1.2,
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            AppStrings.wearablesConsentExplicitTitle.tr(),
+            style: TextStyle(
+              fontWeight: FontWeight.w800,
+              color: AppColors.wearableTitle,
+              fontSize: 15,
             ),
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                AppStrings.wearablesConsentExplicitTitle.tr(),
-                style: TextStyle(
-                  fontWeight: FontWeight.w800,
-                  color: AppColors.wearableTitle,
-                  fontSize: 15,
-                ),
-              ),
-              const SizedBox(height: 10),
-              Text(
-                AppStrings.wearablesConsentExplicitPara.tr(),
-                style: TextStyle(
-                  color: AppColors.wearableParaDark,
-                  fontSize: 14,
-                  height: 1.35,
-                ),
-              ),
-            ],
+          const SizedBox(height: 10),
+          Text(
+            AppStrings.wearablesConsentExplicitPara.tr(),
+            style: TextStyle(
+              color: AppColors.wearableParaDark,
+              fontSize: 14,
+              height: 1.35,
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 
@@ -264,6 +334,7 @@ class _ConsentBody extends StatelessWidget {
       style: const TextStyle(
         fontSize: 14,
         height: 1.5,
+        fontWeight: FontWeight.w400,
         color: AppColors.textSecondary,
       ),
     );

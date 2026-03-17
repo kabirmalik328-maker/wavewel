@@ -1,3 +1,4 @@
+import 'package:afiawellness/features/exercise/view/widgets/exercise_preview.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -8,6 +9,7 @@ import '../../../core/services/supabase_service.dart';
 import '../../../core/utils/app_colors.dart';
 import '../../../core/utils/app_strings.dart';
 import '../../authentication/viewmodel/auth_provider.dart';
+import '../../exercise/view/exercise_screen.dart';
 import '../viewmodel/menu_viewmodel.dart';
 import '../controllers/menu_controller.dart' as menu_ctrl;
 
@@ -136,7 +138,20 @@ class _MenuDrawerState extends State<MenuDrawer> {
                 DrawerMenuItem(
                   svgAsset: 'assets/images/market.svg',
                   label: AppStrings.AfiaStore.tr(),
-                  onTap: () => Navigator.pop(context),
+                  onTap: () {
+                    Navigator.pop(context);
+                    // Show the same “Coming Soon” preview used on the Exercise tab
+                    Future.microtask(() {
+                      showDialog(
+                        context: context,
+                        barrierDismissible: true,
+                        barrierColor: AppColors.black.withOpacity(0.55),
+                        builder: (_) => ExercisePreview(
+                          subtitle: AppStrings.afiaStorePreviewText.tr(),
+                        ),
+                      );
+                    });
+                  },
                 ),
 
                 DrawerBiometricSwitchRow(

@@ -1,4 +1,5 @@
 import 'package:afiawellness/core/services/local_notification_service.dart';
+import 'package:afiawellness/core/utils/app_text_styles.dart';
 import 'package:afiawellness/features/notifications/viewmodel/notification_viewmodel.dart';
 import 'package:afiawellness/features/settings/controllers/settings_controller.dart';
 import 'package:afiawellness/features/settings/viewmodel/settings_viewmodel.dart';
@@ -176,16 +177,21 @@ class _AccountSettingsScreenContentState extends State<_AccountSettingsScreenCon
                                 _buildPhoneField(),
                                 SizedBox(height: 12.h),
                                 _buildReadOnlyField(
-                                  label: AppStrings.email.tr(),
+                                  label: AppStrings.emailAddress.tr(),
                                   value: _emailController.text,
                                   svgAsset: AppImages.email,
                                 ),
                                 SizedBox(height: 16.h),
                                 GradientButton(
-                                  text: viewModel.loading ? AppStrings.saving.tr() : AppStrings.save.tr(),
-                                  isLoading: viewModel.loading,
-                                  svgAsset: AppImages.saved,
-                                  onPressed: viewModel.loading
+                                  text: viewModel.savingPersonalInfo ? AppStrings.saving.tr() : AppStrings.save.tr(),
+                                  isLoading: viewModel.savingPersonalInfo,
+                                  icon: SvgPicture.asset(
+                                    AppImages.saved,
+                                    width: 18.w,
+                                    height: 18.h,
+                                    colorFilter: const ColorFilter.mode(Colors.white, BlendMode.srcIn),
+                                  ),
+                                  onPressed: viewModel.savingPersonalInfo
                                       ? null
                                       : () => _controller.handleSavePersonalInfo(
                                             formKey: _personalInfoFormKey,
@@ -228,10 +234,15 @@ class _AccountSettingsScreenContentState extends State<_AccountSettingsScreenCon
                                 ),
                                 SizedBox(height: 16.h),
                                 GradientButton(
-                                  text: viewModel.loading ? AppStrings.saving.tr() : AppStrings.save.tr(),
-                                  isLoading: viewModel.loading,
-                                  svgAsset: AppImages.saved,
-                                  onPressed: viewModel.loading
+                                  text: viewModel.savingPreferences ? AppStrings.saving.tr() : AppStrings.save.tr(),
+                                  isLoading: viewModel.savingPreferences,
+                                  icon: SvgPicture.asset(
+                                    AppImages.saved,
+                                    width: 18.w,
+                                    height: 18.h,
+                                    colorFilter: const ColorFilter.mode(Colors.white, BlendMode.srcIn),
+                                  ),
+                                  onPressed: viewModel.savingPreferences
                                       ? null
                                       : () => _controller.handleSavePreferences(
                                             formKey: _preferencesFormKey,
@@ -272,7 +283,12 @@ class _AccountSettingsScreenContentState extends State<_AccountSettingsScreenCon
                                 GradientButton(
                                   text: viewModel.loading ? AppStrings.changing.tr() : AppStrings.changePassword.tr(),
                                   isLoading: viewModel.loading,
-                                  svgAsset: AppImages.saved,
+                                  icon: SvgPicture.asset(
+                                    AppImages.saved,
+                                    width: 18.w,
+                                    height: 18.h,
+                                    colorFilter: const ColorFilter.mode(Colors.white, BlendMode.srcIn),
+                                  ),
                                   onPressed: viewModel.loading
                                       ? null
                                       : () => _controller.handleChangePassword(
@@ -344,7 +360,13 @@ class _AccountSettingsScreenContentState extends State<_AccountSettingsScreenCon
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+        Text(
+          label,
+          style: AppTextStyles.bodySmall.copyWith(
+            fontWeight: FontWeight.w700,
+            color: AppColors.textPrimary,
+          ),
+        ),
         SizedBox(height: 10.h),
         Container(
           height: 52.h,
@@ -376,7 +398,13 @@ class _AccountSettingsScreenContentState extends State<_AccountSettingsScreenCon
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+        Text(
+          label,
+          style: AppTextStyles.bodySmall.copyWith(
+            fontWeight: FontWeight.w700,
+            color: AppColors.textPrimary,
+          ),
+        ),
         SizedBox(height: 10.h),
         Container(
           height: 52.h,
@@ -402,7 +430,13 @@ class _AccountSettingsScreenContentState extends State<_AccountSettingsScreenCon
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(AppStrings.phone.tr(), style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+        Text(
+          AppStrings.phoneNumber.tr(),
+          style: AppTextStyles.bodySmall.copyWith(
+            fontWeight: FontWeight.w700,
+            color: AppColors.textPrimary,
+          ),
+        ),
         SizedBox(height: 10.h),
         Container(
           height: 52.h,
@@ -441,7 +475,13 @@ class _AccountSettingsScreenContentState extends State<_AccountSettingsScreenCon
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+        Text(
+          label,
+          style: AppTextStyles.bodySmall.copyWith(
+            fontWeight: FontWeight.w700,
+            color: AppColors.textPrimary,
+          ),
+        ),
         SizedBox(height: 10.h),
         Container(
           height: 52.h,

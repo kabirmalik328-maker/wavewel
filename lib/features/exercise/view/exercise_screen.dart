@@ -37,7 +37,9 @@ class ExerciseScreen extends StatelessWidget {
 
                 Text(
                   AppStrings.comingSoon.tr(),
-                    style: AppTextStyles.bodySmall.copyWith(
+                  style: AppTextStyles.bodyMedium.copyWith(
+                    fontSize: 16.sp,
+                    fontWeight: FontWeight.w400,
                     color: AppColors.activityCardTextGray,
                   ),
                 ),

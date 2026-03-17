@@ -16,6 +16,7 @@ class HomeProvider extends HomeViewModelBase {
 
   bool _isDisposed = false;
 
+  @override
   bool get isDisposed => _isDisposed;
 
   @override
@@ -28,6 +29,7 @@ class HomeProvider extends HomeViewModelBase {
   StreamSubscription<void>? _acceptRequestSub;
 
   int _dataVersion = 0;
+  @override
   int get dataVersion => _dataVersion;
 
   void _incrementDataVersion() {
@@ -68,8 +70,10 @@ try {
   }
 
   int _selectedBottomNavIndex = 1;
+  @override
   int get selectedBottomNavIndex => _selectedBottomNavIndex;
 
+  @override
   void updateBottomNavIndex(int index) {
     _selectedBottomNavIndex = index;
     notifyListeners();

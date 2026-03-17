@@ -40,7 +40,7 @@ class _PasswordFieldTileState extends State<PasswordFieldTile> {
       children: [
         Text(
           widget.label,
-          style: AppTextStyles.bodyMedium.copyWith(
+          style: AppTextStyles.bodySmall.copyWith(
             fontWeight: FontWeight.w700,
             color: AppColors.textPrimary,
           ),

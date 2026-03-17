@@ -21,6 +21,7 @@ class HomeViewModel extends HomeViewModelBase {
   HomeViewModel({required HomeRepository repository}) : _repository = repository;
 
   bool _isDisposed = false;
+  @override
   bool get isDisposed => _isDisposed;
 
   @override
@@ -30,6 +31,7 @@ class HomeViewModel extends HomeViewModelBase {
   }
 
   int _dataVersion = 0;
+  @override
   int get dataVersion => _dataVersion;
 
   void incrementDataVersion() {
@@ -38,8 +40,10 @@ class HomeViewModel extends HomeViewModelBase {
   }
 
   int _selectedBottomNavIndex = 1;
+  @override
   int get selectedBottomNavIndex => _selectedBottomNavIndex;
 
+  @override
   void updateBottomNavIndex(int index) {
     _selectedBottomNavIndex = index;
     notifyListeners();

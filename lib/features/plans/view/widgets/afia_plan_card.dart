@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:afiawellness/core/utils/app_images.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -99,22 +101,7 @@ if (!isComingSoon)
                 height: 22.h,
               ),
 
-Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  PlanFeatureList(accent: theme.accent, features: features),
-
-if (isComingSoon)
-                    Positioned(
-                      top: 46.h,
-                      left: 0,
-                      right: 0,
-                      child: Center(
-                        child: ComingSoonFloatingPill(accent: theme.accent),
-                      ),
-                    ),
-                ],
-              ),
+              PlanFeatureList(accent: theme.accent, features: features),
 
               SizedBox(height: 8.h),
 
@@ -129,9 +116,29 @@ if (isComingSoon)
           ),
         ),
 
+        if (!isCurrent)
+          Positioned.fill(
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(22.r),
+              child: BackdropFilter(
+                filter: ImageFilter.blur(sigmaX: 0.8, sigmaY: 0.8),
+                child: Container(
+                  color: Colors.white.withOpacity(0.08),
+                ),
+              ),
+            ),
+          ),
+
+        if (isComingSoon)
+          Positioned.fill(
+            child: Center(
+              child: ComingSoonFloatingPill(accent: theme.accent),
+            ),
+          ),
+
         if (isCurrent) CurrentPlanBadge(accent: theme.accent),
 
-],
+      ],
     );
   }
 
