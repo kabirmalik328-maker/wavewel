@@ -1252,9 +1252,16 @@ Widget _gradientButton({
         ),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF7CC6E6).withOpacity(0.22),
-            blurRadius: 16,
-            offset: const Offset(0, 8),
+            color: AppColors.signInShadow.withOpacity(0.20),
+            offset: Offset(0, 4.h),
+            blurRadius: 6.r,
+            spreadRadius: -4.r,
+          ),
+          BoxShadow(
+            color: AppColors.signInShadow.withOpacity(0.20),
+            offset: Offset(0, 10.h),
+            blurRadius: 15.r,
+            spreadRadius: -3.r,
           ),
         ],
       ),

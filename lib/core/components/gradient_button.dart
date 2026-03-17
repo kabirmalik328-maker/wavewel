@@ -31,7 +31,20 @@ class GradientButton extends StatelessWidget {
       decoration: BoxDecoration(
         gradient: gradient ?? AppColors.primaryGradient,
         borderRadius: BorderRadius.circular(12.r),
-        boxShadow: boxShadow,
+        boxShadow: boxShadow ?? [
+          BoxShadow(
+            color: AppColors.signInShadow.withOpacity(0.20),
+            offset: Offset(0, 4.h),
+            blurRadius: 6.r,
+            spreadRadius: -4.r,
+          ),
+          BoxShadow(
+            color: AppColors.signInShadow.withOpacity(0.20),
+            offset: Offset(0, 10.h),
+            blurRadius: 15.r,
+            spreadRadius: -3.r,
+          ),
+        ],
       ),
       child: ElevatedButton(
         onPressed: isLoading ? null : onPressed,

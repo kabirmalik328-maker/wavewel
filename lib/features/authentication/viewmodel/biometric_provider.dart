@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:math';
 import 'package:afiawellness/core/services/supabase_service.dart';
 import 'package:flutter/foundation.dart';
@@ -5,11 +6,17 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 class BiometricProvider extends ChangeNotifier {
   
-  static const _keyEnabled      = 'biometric_enabled';
-  static const _keySavedEmail   = 'saved_email';
-  static const _keySavedAccess  = 'saved_access_token';
-  static const _keySavedRefresh = 'saved_refresh_token';
-  static const _keyDeviceId     = 'biometric_device_id';
+  static const _keyEnabled             = 'biometric_enabled';
+  static const _keyPersistedSession     = 'biometric_persisted_session';
+  static const _keySavedEmail          = 'biometric_saved_email';
+  static const _keySavedAccess         = 'biometric_saved_access_token';
+  static const _keySavedRefresh        = 'biometric_saved_refresh_token';
+  static const _keyDeviceId            = 'biometric_device_id';
+
+  // Legacy keys (used by earlier versions and by auth repository clearTokens)
+  static const _legacyKeySavedEmail    = 'saved_email';
+  static const _legacyKeySavedAccess   = 'saved_access_token';
+  static const _legacyKeySavedRefresh  = 'saved_refresh_token';
 
   final FlutterSecureStorage _storage = const FlutterSecureStorage();
 
@@ -142,7 +149,7 @@ Future<void> saveCredentials({
     final rt = refreshToken?.trim();
     final at = accessToken?.trim();
 
-String? tokenToSave;
+    String? tokenToSave;
     if (rt != null && rt.length >= 20 && !_isJwt(rt)) {
       tokenToSave = rt;
       if (kDebugMode) debugPrint('Using real refreshToken');
@@ -159,7 +166,15 @@ String? tokenToSave;
       return;
     }
 
-    await _storage.write(key: _keySavedEmail,   value: e);
+    // Persist the full Supabase session string so restoration can be reliable
+    // across app restarts and sign-outs.
+    final session = SupabaseService.auth.currentSession;
+    final persisted = session != null ? jsonEncode(session.toJson()) : null;
+    if (persisted != null && persisted.isNotEmpty) {
+      await _storage.write(key: _keyPersistedSession, value: persisted);
+    }
+
+    await _storage.write(key: _keySavedEmail, value: e);
     await _storage.write(key: _keySavedRefresh, value: tokenToSave);
 
     if (at != null && at.isNotEmpty) {
@@ -170,76 +185,95 @@ String? tokenToSave;
 
     if (kDebugMode) {
       debugPrint('✅ Credentials saved. Token length: ${tokenToSave.length}');
+      if (persisted != null) debugPrint('✅ Persisted session saved');
     }
-
-    _hasStoredCredentials = await hasSavedCredentials();
-    notifyListeners();
-
-    if (kDebugMode) await debugPrintStored();
   }
 
+  /// Save credentials if biometrics is enabled.
+  /// This is a convenience method that wraps saveCredentials.
   Future<void> saveIfAvailable({
-    required String? email,
+    required String email,
     String? accessToken,
     String? refreshToken,
   }) async {
-    final e = (email ?? '').trim();
-    if (e.isEmpty) return;
+    if (!_enabled) return;
     await saveCredentials(
-      email:        e,
-      accessToken:  accessToken,
+      email: email,
+      accessToken: accessToken,
       refreshToken: refreshToken,
     );
   }
 
   Future<String?> getSavedEmail() async {
-    final e = await _storage.read(key: _keySavedEmail);
+    var e = await _storage.read(key: _keySavedEmail);
+    if (e == null || e.trim().isEmpty) {
+      // Migrate from legacy key if present.
+      e = await _storage.read(key: _legacyKeySavedEmail);
+    }
     if (e == null || e.trim().isEmpty) return null;
     return e.trim();
   }
 
   Future<String?> getSavedAccessToken() async {
-    final t = await _storage.read(key: _keySavedAccess);
+    var t = await _storage.read(key: _keySavedAccess);
+    if (t == null || t.trim().isEmpty) {
+      // Migrate from legacy key if present.
+      t = await _storage.read(key: _legacyKeySavedAccess);
+    }
     if (t == null || t.trim().isEmpty) return null;
     return t.trim();
   }
 
   Future<String?> getSavedRefreshToken() async {
-    final t = await _storage.read(key: _keySavedRefresh);
+    var t = await _storage.read(key: _keySavedRefresh);
+    if (t == null || t.trim().isEmpty) {
+      // Migrate from legacy key if present.
+      t = await _storage.read(key: _legacyKeySavedRefresh);
+    }
     if (t == null || t.trim().isEmpty) return null;
     return t.trim();
   }
 
   Future<bool> validateStoredCredentials() async {
     final email = await getSavedEmail();
-    final rt    = await getSavedRefreshToken();
+    final persisted = await getPersistedSessionString();
 
     if (kDebugMode) {
       debugPrint('Validating stored credentials:');
       debugPrint('  - Email: ${email ?? 'null'}');
-      debugPrint('  - Token len: ${rt?.length ?? 'null'}');
-      debugPrint('  - Valid: ${isValidToken(rt)}');
+      debugPrint('  - Persisted session: ${persisted != null ? 'present' : 'missing'}');
     }
 
-    return email != null && isValidToken(rt);
+    return email != null && persisted != null && persisted.isNotEmpty;
+  }
+
+  Future<String?> getPersistedSessionString() async {
+    final s = await _storage.read(key: _keyPersistedSession);
+    if (s == null || s.trim().isEmpty) return null;
+    return s.trim();
   }
 
   Future<bool> hasSavedCredentials() async {
-    final rt       = await getSavedRefreshToken();
-    final hasValid = isValidToken(rt);
+    final persisted = await getPersistedSessionString();
+    final hasValid = persisted != null && persisted.isNotEmpty;
     if (kDebugMode) {
-      debugPrint(
-        'hasSavedCredentials:hasValid (token length:${rt?.length ?? 'null'})',
-      );
+      debugPrint('hasSavedCredentials: $hasValid');
     }
     return hasValid;
   }
 
   Future<void> clearSavedCredentials() async {
     if (kDebugMode) debugPrint('Clearing all saved credentials');
+    await _storage.delete(key: _keyPersistedSession);
     await _storage.delete(key: _keySavedEmail);
     await _storage.delete(key: _keySavedAccess);
     await _storage.delete(key: _keySavedRefresh);
+
+    // Also clear legacy keys that may have been used in older versions.
+    await _storage.delete(key: _legacyKeySavedEmail);
+    await _storage.delete(key: _legacyKeySavedAccess);
+    await _storage.delete(key: _legacyKeySavedRefresh);
+
     _hasStoredCredentials = false;
     notifyListeners();
   }

@@ -54,6 +54,7 @@ class ProfileController {
       ),
     );
     if (updated == true) {
+      context.read<SettingsViewModel>().setProfileCompleted(true);
       viewModel.setForceComplete(true);
     }
   }

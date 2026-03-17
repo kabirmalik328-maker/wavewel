@@ -1,12 +1,9 @@
 import 'package:flutter/foundation.dart';
 import 'package:afiawellness/core/services/supabase_service.dart';
-import 'package:afiawellness/core/services/notification_service.dart';
 import '../../../../core/services/sahha_service.dart';
 import 'package:afiawellness/features/home/model/family_member.dart';
-import 'package:afiawellness/features/home/model/activity_metric.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:afiawellness/core/utils/app_strings.dart';
-import 'package:flutter/material.dart';
 
 class HomeRepository {
   Future<List<FamilyMember>> fetchFamilyMembers() async {

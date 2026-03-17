@@ -16,6 +16,7 @@ import '../../../core/utils/app_colors.dart';
 import '../../../core/utils/app_text_styles.dart';
 import '../../../core/utils/app_strings.dart';
 import '../../../core/utils/app_responsive.dart';
+import '../../../core/utils/validation_utils.dart';
 import '../../../core/config/app_routes.dart';
 import '../../../core/components/afia_text_field.dart';
 import '../../../core/components/afia_button.dart';
@@ -105,76 +106,74 @@ class _SignInScreenState extends State<SignInScreen> {
                             SizedBox(height: 10.h),
 
                             Consumer<BiometricProvider>(
-                              builder: (context, bio, _) => FutureBuilder<bool>(
-                                future: viewModel.canShowBiometricButton(),
-                                builder: (context, snapshot) {
-                                  if (snapshot.data != true) {
-                                    return const SizedBox.shrink();
-                                  }
-                                  return GestureDetector(
-                                    onTap: bio.isLoading
-                                        ? null
-                                        : () async {
-                                            final result =
-                                                await viewModel.handleBiometricSignIn();
-                                            _handleResult(result);
-                                          },
-                                    child: Container(
-                                      height: 52.h,
-                                      width: double.infinity,
-                                      decoration: BoxDecoration(
-                                        gradient: AppColors.biometricGradient,
-                                        borderRadius: BorderRadius.circular(12.r),
-                                        boxShadow: [
-                                          BoxShadow(
-                                            color: AppColors.biometricGradientStart,
-                                            offset: Offset(0, 4.h),
-                                            blurRadius: 6.r,
-                                            spreadRadius: -4.r,
-                                          ),
-                                          BoxShadow(
-                                            color: AppColors.biometricGradientStart
-                                                .withOpacity(0.20),
-                                            offset: Offset(0, 10.h),
-                                            blurRadius: 15.r,
-                                            spreadRadius: -3.r,
-                                          ),
-                                        ],
-                                      ),
-                                      child: Center(
-                                        child: bio.isLoading
-                                            ? const CircularProgressIndicator(
-                                                color: Colors.white,
-                                              )
-                                            : Row(
-                                                mainAxisSize: MainAxisSize.min,
-                                                children: [
-                                                  SvgPicture.asset(
-                                                    AppImages.bio,
-                                                    width: 18.w,
-                                                    height: 18.h,
-                                                    colorFilter:
-                                                        const ColorFilter.mode(
-                                                      Colors.white,
-                                                      BlendMode.srcIn,
-                                                    ),
-                                                  ),
-                                                  SizedBox(width: 10.w),
-                                                  Text(
-                                                    AppStrings.signInWithBiometrics
-                                                        .tr(),
-                                                    style:
-                                                        AppTextStyles.button.copyWith(
-                                                      fontSize: 15.sp,
-                                                    ),
-                                                  ),
-                                                ],
-                                              ),
-                                      ),
+                              builder: (context, bio, _) {
+                                final canShowBiometric =
+                                    bio.enabled && bio.hasStoredCredentials;
+                                if (!canShowBiometric) return const SizedBox.shrink();
+
+                                return GestureDetector(
+                                  onTap: bio.isLoading
+                                      ? null
+                                      : () async {
+                                          final result =
+                                              await viewModel.handleBiometricSignIn();
+                                          _handleResult(result);
+                                        },
+                                  child: Container(
+                                    height: 52.h,
+                                    width: double.infinity,
+                                    decoration: BoxDecoration(
+                                      gradient: AppColors.biometricGradient,
+                                      borderRadius: BorderRadius.circular(12.r),
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: AppColors.biometricGradientStart,
+                                          offset: Offset(0, 4.h),
+                                          blurRadius: 6.r,
+                                          spreadRadius: -4.r,
+                                        ),
+                                        BoxShadow(
+                                          color: AppColors.biometricGradientStart
+                                              .withOpacity(0.20),
+                                          offset: Offset(0, 10.h),
+                                          blurRadius: 15.r,
+                                          spreadRadius: -3.r,
+                                        ),
+                                      ],
                                     ),
-                                  );
-                                },
-                              ),
+                                    child: Center(
+                                      child: bio.isLoading
+                                          ? const CircularProgressIndicator(
+                                              color: Colors.white,
+                                            )
+                                          : Row(
+                                              mainAxisSize: MainAxisSize.min,
+                                              children: [
+                                                SvgPicture.asset(
+                                                  AppImages.bio,
+                                                  width: 18.w,
+                                                  height: 18.h,
+                                                  colorFilter:
+                                                      const ColorFilter.mode(
+                                                    Colors.white,
+                                                    BlendMode.srcIn,
+                                                  ),
+                                                ),
+                                                SizedBox(width: 10.w),
+                                                Text(
+                                                  AppStrings.signInWithBiometrics
+                                                      .tr(),
+                                                  style:
+                                                      AppTextStyles.button.copyWith(
+                                                    fontSize: 15.sp,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                    ),
+                                  ),
+                                );
+                              },
                             ),
 
                             SizedBox(height: 14.h),
@@ -209,6 +208,7 @@ class _SignInScreenState extends State<SignInScreen> {
                               hint: AppStrings.enterYourEmail.tr(),
                               controller: _emailController,
                               keyboardType: TextInputType.emailAddress,
+                              validator: ValidationUtils.validateEmail,
                               prefixIcon: Padding(
                                 padding: EdgeInsets.all(12.w),
                                 child: SvgPicture.asset(

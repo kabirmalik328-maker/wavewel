@@ -6,6 +6,7 @@ import 'package:afiawellness/core/utils/app_colors.dart';
 import 'package:afiawellness/core/utils/app_images.dart';
 import 'package:afiawellness/core/utils/app_strings.dart';
 import 'package:afiawellness/core/utils/app_text_styles.dart';
+import 'package:afiawellness/core/utils/validation_utils.dart';
 import 'package:afiawellness/features/authentication/controllers/forgot_password_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -117,19 +118,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                                       ),
                                     ),
                                   ),
-                                  validator: (value) {
-                                    if (value == null || value.trim().isEmpty) {
-                                      return AppStrings.pleaseEnterEmail.tr();
-                                    }
-                                    final pattern =
-                                        r"^[\w\.+\-]+@[A-Za-z0-9\.-]+\.[A-Za-z]{2,}";
-                                    final regExp = RegExp(pattern);
-                                    if (!regExp.hasMatch(value)) {
-                                      return AppStrings.pleaseEnterValidEmail
-                                          .tr();
-                                    }
-                                    return null;
-                                  },
+                                  validator: ValidationUtils.validateEmail,
                                 ),
 
                                 SizedBox(height: 24.h),

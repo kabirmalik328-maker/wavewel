@@ -13,6 +13,7 @@ import '../../../core/utils/app_text_styles.dart';
 import '../../../core/utils/app_strings.dart';
 import '../../../core/utils/app_icons.dart';
 import '../../../core/utils/app_responsive.dart';
+import '../../../core/utils/validation_utils.dart';
 import '../../../core/config/app_routes.dart';
 import '../../../core/components/afia_text_field.dart';
 import '../../../core/components/afia_button.dart';
@@ -332,6 +333,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                       hint: AppStrings.enterYourEmail.tr(),
                       controller: _emailController,
                       keyboardType: TextInputType.emailAddress,
+                      validator: ValidationUtils.validateEmail,
                       prefixIcon: Padding(
                         padding: EdgeInsets.all(14.w),
                         child: SvgPicture.asset(

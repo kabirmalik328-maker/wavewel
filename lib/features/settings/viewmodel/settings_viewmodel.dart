@@ -16,6 +16,7 @@ class SettingsViewModel with ChangeNotifier {
   static const String _kCachedAge = 'settings_cached_age';
   static const String _kCachedWeight = 'settings_cached_weight';
   static const String _kCachedLang = 'settings_cached_language';
+  static const String _kProfileCompletion = 'settings_profile_completion';
 
   String _userName = '';
   String _userEmail = '';
@@ -26,6 +27,7 @@ class SettingsViewModel with ChangeNotifier {
   bool _notificationsEnabled = true;
   bool _notificationSound = true;
   String _selectedLanguage = 'en';
+  bool _profileComplete = false;
   bool _loading = false;
   bool _loaded = false;
 
@@ -37,6 +39,7 @@ class SettingsViewModel with ChangeNotifier {
   String get userPhone => _userPhone;
   String? get age => _age;
   String? get weight => _weight;
+  bool get profileComplete => _profileComplete;
   bool get loading => _loading;
   bool get loaded => _loaded;
   bool get savingPersonalInfo => _savingPersonalInfo;
@@ -67,6 +70,7 @@ class SettingsViewModel with ChangeNotifier {
     await prefs.setString(_kCachedEmail, _userEmail);
     await prefs.setString(_kCachedPhone, _userPhone);
     await prefs.setString(_kCachedLang, _selectedLanguage);
+    await prefs.setBool(_kProfileCompletion, _profileComplete);
     if (_age != null && _age!.isNotEmpty) await prefs.setString(_kCachedAge, _age!);
     if (_weight != null && _weight!.isNotEmpty) await prefs.setString(_kCachedWeight, _weight!);
   }
@@ -79,6 +83,7 @@ class SettingsViewModel with ChangeNotifier {
     _age = prefs.getString(_kCachedAge) ?? _age;
     _weight = prefs.getString(_kCachedWeight) ?? _weight;
     _selectedLanguage = prefs.getString(_kCachedLang) ?? _selectedLanguage;
+    _profileComplete = prefs.getBool(_kProfileCompletion) ?? _profileComplete;
   }
 
   void _applyProfileToState(Map<String, dynamic> profile) {
@@ -195,6 +200,12 @@ class SettingsViewModel with ChangeNotifier {
       _savingPreferences = false;
       notifyListeners();
     }
+  }
+
+  Future<void> setProfileCompleted(bool value) async {
+    _profileComplete = value;
+    notifyListeners();
+    await _cacheProfileLocally();
   }
 
   Future<bool> updatePassword(String oldPassword, String newPassword) async {

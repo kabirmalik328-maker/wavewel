@@ -3,6 +3,7 @@
 
 import 'dart:math';
 import 'package:flutter/foundation.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../core/services/supabase_service.dart';
 import '../model/auth_models.dart';
@@ -72,6 +73,25 @@ class AuthService {
   Future<bool> restoreSessionFromBiometric() async {
     try {
       if (kDebugMode) debugPrint('=== restoreSessionFromBiometric START ===');
+
+      // First, try to restore from the persisted Supabase session string that
+      // is stored by the biometric provider.
+      final storage = const FlutterSecureStorage();
+      const persistedKey = 'biometric_persisted_session';
+      final persisted = await storage.read(key: persistedKey);
+      if (persisted != null && persisted.isNotEmpty) {
+        if (kDebugMode) debugPrint('✅ Found persisted session string for biometric restore');
+        try {
+          await SupabaseService.auth.recoverSession(persisted);
+          final session = SupabaseService.auth.currentSession;
+          if (session != null) {
+            await saveSessionTokens(session);
+            return true;
+          }
+        } catch (e) {
+          if (kDebugMode) debugPrint('❌ Failed to recover session from persisted string: $e');
+        }
+      }
 
       final tokenData = await _repository.getStoredTokens();
 

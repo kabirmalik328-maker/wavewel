@@ -234,6 +234,11 @@ class AppStrings {
   static const String dad = 'dad';
   static const String sister = 'sister';
   static const String brother = 'brother';
+  static const String son = 'son';
+  static const String daughter = 'daughter';
+  static const String grandfather = 'grandfather';
+  static const String grandmother = 'grandmother';
+  static const String critical = 'critical';
   static const String todaysActivity = 'todays_activity';
   static const String connected = 'connected';
   static const String disconnected = 'disconnected';
@@ -371,14 +376,27 @@ class AppStrings {
     static const String wearablesConsentScopes = 'Scope of Consent';
     static const String wearablesConsentScope = 'I acknowledge and consent to linking my wearable devices to the Afia application and transferring the generated data for collection and processing within Afia services, in accordance with the Personal Data Protection Law (PDPL) and NDMO regulations.';
 
-    static const String wearablesConsentControllerTitle = 'wearables_consent_controller_title';
-    static const String wearablesConsentControllerPara = 'wearables_consent_controller_para';
-    static const String wearablesConsentCrossBorderTitle = 'wearables_consent_cross_border_title';
-    static const String wearablesConsentCrossBorderPara = 'wearables_consent_cross_border_para';
-    static const String wearablesConsentProcessorTitle = 'wearables_consent_processor_title';
-    static const String wearablesConsentProcessorPara = 'wearables_consent_processor_para';
-    static const String wearablesConsentExplicitTitle = 'wearables_consent_explicit_title';
-    static const String wearablesConsentExplicitPara = 'wearables_consent_explicit_para';
+    
+    static const String wearablesConsentControllerTitle = 'Controller & Processor';
+    static const String wearablesConsentControllerPara = 'I understand that:';
+    static const String wearablesConsentControllerBullet1 = 'Afia acts as the Data Controller, determining the purposes and means of processing.';
+    static const String wearablesConsentControllerBullet2 = 'Data transfer is conducted through a Data Processor acting solely on behalf of Afia and under its instructions, with no independent authority over the data.';
+    static const String wearablesConsentCrossBorderTitle = 'Cross-Border Data Transfer';
+    static const String wearablesConsentCrossBorderPara = 'I acknowledge and consent that any cross-border data transfer, if applicable, is conducted:';
+    static const String wearablesConsentCrossBorderBullet1 = 'In compliance with PDPL and NDMO-approved controls.';
+    static const String wearablesConsentCrossBorderBullet2 = 'Limited strictly to the minimum necessary to deliver Afia services.';
+    static const String wearablesConsentCrossBorderBullet3 = 'Without compromising data sovereignty or data subject rights.';
+    static const String wearablesConsentProcessorTitle = 'Processor Restrictions';
+    static const String wearablesConsentProcessorPara = 'I understand that the Data Processor:';
+    static const String wearablesConsentProcessorBullet1 = 'Is not permitted to retain data beyond the legal purpose of transfer.';
+    static const String wearablesConsentProcessorBullet2 = 'Must delete the data immediately after completing the required transfer or temporary processing.';
+    static const String wearablesConsentProcessorBullet3 = 'Is prohibited from using, retaining, or sharing the data for any other purpose.';
+    static const String wearablesConsentProcessingWithinAfiaTitle = 'Processing Within Afia';
+    static const String wearablesConsentProcessingWithinAfiaPara = 'Data processing is conducted exclusively within Afia systems, using appropriate technical and organizational safeguards, in full compliance with data protection requirements and Afia\'s non-diagnostic preventive service scope.';
+    static const String wearablesConsentLegalBasisTitle = 'Legal Basis';
+    static const String wearablesConsentLegalBasisPara = 'This consent constitutes explicit authorization under PDPL for data transfer and processing, without prejudice to the data subject\'s right to withdraw consent at any time and the resulting impact on related services.';
+    static const String wearablesConsentExplicitTitle = 'Explicit Consent:';
+    static const String wearablesConsentExplicitPara = 'I agree to connect my wearable devices and transfer their data as described above.';
     static const String makeSureBluetoothEnabled = 'make_sure_bluetooth_enabled';
     static const String noNearbyDevices = 'no_nearby_devices';
     static const String scanAgain = 'scan_again';
@@ -575,6 +593,7 @@ class AppStrings {
   static const String enterAfiaIdExactly = 'enter_afia_id_exactly';
   static const String pleaseEnterAfiaId = 'please_enter_afia_id';
   static const String afiaIdMinThreeCharacters = 'afia_id_min_three_characters';
+  static const String invalidAfiaId = 'invalid_afia_id';
   static const String askRelativeForAfiaId = 'ask_relative_for_afia_id';
   static const String selectRelationship = 'select_relationship';
   static const String relativeNotificationNote = 'relative_notification_note';

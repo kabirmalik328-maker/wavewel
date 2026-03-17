@@ -3,6 +3,7 @@ import 'package:afiawellness/core/utils/app_colors.dart';
 import 'package:afiawellness/core/utils/app_text_styles.dart';
 import '../../../core/utils/app_strings.dart';
 import 'package:easy_localization/easy_localization.dart';
+import 'package:afiawellness/core/services/sahha_sensors_service.dart';
 
 Future<bool?> showSahhaAuthRequiredDialog(BuildContext context) {
   return showDialog<bool>(
@@ -76,7 +77,9 @@ class _SahhaAuthRequiredDialog extends StatelessWidget {
                 Expanded(
                   child: ElevatedButton(
                     onPressed: () async {
-                      Navigator.pop(context, true);
+                      // Open platform settings for health/sensor permissions
+                      await SahhaSensorsService.openAppSettings();
+                      if (context.mounted) Navigator.pop(context);
                     },
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.primaryGreen,

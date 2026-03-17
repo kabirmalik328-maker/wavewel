@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:easy_localization/easy_localization.dart';
 import '../../../../core/utils/app_text_styles.dart';
+import '../../../../core/utils/app_strings.dart';
 
 class CurrentPlanBadge extends StatelessWidget {
   final Color accent;
@@ -25,7 +27,7 @@ class CurrentPlanBadge extends StatelessWidget {
               Icon(Icons.check, color: Colors.white, size: 16.sp),
               SizedBox(width: 8.w),
               Text(
-                'CURRENT PLAN',
+                AppStrings.currentPlan.tr(),
                 style: AppTextStyles.bodySmall.copyWith(
                   color: Colors.white,
                   fontWeight: FontWeight.w900,

@@ -26,11 +26,11 @@ enum HealthStatus {
       case HealthStatus.stable:
         return AppStrings.stable.tr();
       case HealthStatus.needsAttention:
-        return 'Needs Attention';
+        return AppStrings.attention.tr();
       case HealthStatus.critical:
-        return 'Critical';
+        return AppStrings.critical.tr();
       case HealthStatus.unknown:
-        return 'Unknown';
+        return AppStrings.unknown.tr();
     }
   }
 }
@@ -57,7 +57,7 @@ class FamilyMember {
   String get relation {
     switch (relationship.toLowerCase()) {
       case 'father':
-        return 'Father';
+        return AppStrings.father.tr();
       case 'mother':
         return AppStrings.mother.tr();
       case 'brother':
@@ -65,13 +65,13 @@ class FamilyMember {
       case 'sister':
         return AppStrings.sister.tr();
       case 'son':
-        return 'Son';
+        return AppStrings.son.tr();
       case 'daughter':
-        return 'Daughter';
+        return AppStrings.daughter.tr();
       case 'grandfather':
-        return 'Grandpa';
+        return AppStrings.grandfather.tr();
       case 'grandmother':
-        return 'Grandma';
+        return AppStrings.grandmother.tr();
       default:
         return relationship;
     }

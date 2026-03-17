@@ -8,6 +8,9 @@ import 'package:afiawellness/core/services/notification_service.dart';
 import 'package:afiawellness/core/utils/app_strings.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:afiawellness/core/services/sahha_stats_service.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:afiawellness/features/sensors/widgets/sahha_auth_required_dialog.dart';
+import 'package:afiawellness/core/services/sahha_sensors_service.dart';
 
 class HomeController {
   final BuildContext context;
@@ -24,7 +27,25 @@ class HomeController {
 
   Future<void> initialize() async {
     await checkSahhaTables();
+    await _maybeShowSahhaPermissionDialog();
     await loadData();
+  }
+
+  Future<void> _maybeShowSahhaPermissionDialog() async {
+    final prefs = await SharedPreferences.getInstance();
+    const key = 'sahha_permission_dialog_shown';
+    if (prefs.getBool(key) == true) return;
+
+    final needsSetup = await SahhaSensorsService.needsHealthConnectSetup(
+      SahhaSensorsService.trackedSensors,
+    );
+
+    if (!needsSetup) return;
+
+    if (context.mounted) {
+      await showSahhaAuthRequiredDialog(context);
+      await prefs.setBool(key, true);
+    }
   }
 
   Future<void> checkSahhaTables() async {
@@ -43,7 +64,7 @@ class HomeController {
   }
 
   Future<void> _loadSahhaData(String userId) async {
-    final scores = await repository.fetchSahhaScores(userId);
+    await repository.fetchSahhaScores(userId);
     // Logic to process scores and update viewModel...
     // Simplified for brevity in this example, normally you'd map these to the ViewModel state
     
@@ -57,7 +78,7 @@ class HomeController {
   }
 
   Future<void> _loadLocalStats() async {
-    final statsMap = await SahhaStatsService.getTodaysStats();
+    await SahhaStatsService.getTodaysStats();
     // Logic to update viewModel with local stats
   }
 

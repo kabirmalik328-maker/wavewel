@@ -28,6 +28,18 @@ class LanguageSelectionScreen extends StatefulWidget {
 }
 
 class _LanguageSelectionScreenState extends State<LanguageSelectionScreen> {
+  // Language names in their native form
+  static const Map<String, Map<String, String>> _languageNames = {
+    'en': {
+      'title': 'English',
+      'subtitle': 'International',
+    },
+    'ar': {
+      'title': 'العربية',
+      'subtitle': 'Arabic',
+    },
+  };
+
   @override
   Widget build(BuildContext context) {
     return OrientationBuilder(
@@ -65,10 +77,8 @@ class _LanguageSelectionScreenState extends State<LanguageSelectionScreen> {
                         builder: (context, languageProvider, child) {
                           return _LanguageOption(
                             code: 'GB',
-                            title: AppStrings.english
-                                .tr(), 
-                            subtitle: 'english_in_english'
-                                .tr(), 
+                            title: _languageNames['en']!['title']!,
+                            subtitle: _languageNames['en']!['subtitle']!,
                             isSelected:
                                 languageProvider.selectedLanguage == 'en',
                             onTap: () async {
@@ -85,9 +95,8 @@ SizedBox(height: 16.h),
                         builder: (context, languageProvider, child) {
                           return _LanguageOption(
                             code: 'SA',
-                            title: AppStrings.arabic
-                                .tr(), 
-                            subtitle: 'arabic_in_english'.tr(), 
+                            title: _languageNames['ar']!['title']!,
+                            subtitle: _languageNames['ar']!['subtitle']!,
                             isSelected:
                                 languageProvider.selectedLanguage == 'ar',
                             onTap: () async {

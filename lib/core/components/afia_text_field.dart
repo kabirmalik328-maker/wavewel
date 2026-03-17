@@ -19,6 +19,7 @@ class AfiaTextField extends StatelessWidget {
   final BoxConstraints? prefixIconConstraints;
   final EdgeInsetsGeometry? contentPadding;
   final TextStyle? inputTextStyle;
+  final String? Function(String?)? validator;
   final Function(String)? onChanged;
 
   const AfiaTextField({
@@ -38,6 +39,7 @@ class AfiaTextField extends StatelessWidget {
     this.prefixIconConstraints,
     this.contentPadding,
     this.inputTextStyle,
+    this.validator,
     this.onChanged,
   });
 
@@ -56,6 +58,7 @@ class AfiaTextField extends StatelessWidget {
           obscureText: obscureText,
           keyboardType: keyboardType,
           onChanged: onChanged,
+          validator: validator,
           style: inputTextStyle ?? AppTextStyles.inputText,
           decoration: InputDecoration(
             hintText: hint,

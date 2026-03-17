@@ -9,7 +9,6 @@ import '../../../core/services/supabase_service.dart';
 import '../../../core/utils/app_colors.dart';
 import '../../../core/utils/app_strings.dart';
 import '../../authentication/viewmodel/auth_provider.dart';
-import '../../exercise/view/exercise_screen.dart';
 import '../viewmodel/menu_viewmodel.dart';
 import '../controllers/menu_controller.dart' as menu_ctrl;
 

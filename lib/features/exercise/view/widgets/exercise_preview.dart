@@ -137,9 +137,10 @@ class _ExercisePreviewState extends State<ExercisePreview>
                       style: AppTextStyles.heading3.copyWith(
                         color: AppColors.white.withOpacity(0.85),
                         fontWeight: FontWeight.w800,
+                        fontSize: 26.sp,
                       ),
                     ),
-                    SizedBox(height: 4.h),
+                    // SizedBox(height: 4.h),
 
                     Text(
                       AppStrings.beWell.tr(),
@@ -154,10 +155,12 @@ class _ExercisePreviewState extends State<ExercisePreview>
                       AppStrings.yourWellnessCompanion.tr(),
                       style: AppTextStyles.bodySmall.copyWith(
                         color: AppColors.white.withOpacity(0.65),
+                        fontWeight: FontWeight.w600,
+                        fontSize: 12.sp,
                       ),
                     ),
 
-                    SizedBox(height: 38.h),
+                    SizedBox(height: 28.h),
 
                     Text(
                       AppStrings.comingSoon.tr(),
@@ -168,12 +171,16 @@ class _ExercisePreviewState extends State<ExercisePreview>
                     ),
                     if (widget.subtitle != null) ...[
                       SizedBox(height: 10.h),
-                      Text(
-                        widget.subtitle!,
-                        textAlign: TextAlign.center,
-                        style: AppTextStyles.bodySmall.copyWith(
-                          color: AppColors.white.withOpacity(0.72),
-                          fontWeight: FontWeight.w600,
+                      Padding(
+                        padding:  EdgeInsets.only(left: 40, right: 40),
+                        child: Text(
+                          widget.subtitle!,
+                          textAlign: TextAlign.center,
+                          style: AppTextStyles.bodySmall.copyWith(
+                            color: AppColors.white.withOpacity(0.72),
+                            fontWeight: FontWeight.w400,
+                            fontSize: 14.sp,
+                          ),
                         ),
                       ),
                     ],
