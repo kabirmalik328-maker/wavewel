@@ -35,7 +35,8 @@ class RelativesScreen extends StatefulWidget {
   State<RelativesScreen> createState() => _RelativesScreenState();
 }
 
-class _RelativesScreenState extends State<RelativesScreen> {
+class _RelativesScreenState extends State<RelativesScreen>
+    with WidgetsBindingObserver {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
 
   List<Map<String, dynamic>> _members = [];
@@ -45,14 +46,24 @@ class _RelativesScreenState extends State<RelativesScreen> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _loadMembers();
     _setupRealtimeSubscription();
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _cleanupChannel();
     super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // Refresh when app comes back to foreground
+    if (state == AppLifecycleState.resumed) {
+      _loadMembers();
+    }
   }
 
   void _setupRealtimeSubscription() {
@@ -147,28 +158,97 @@ class _RelativesScreenState extends State<RelativesScreen> {
         if (raw != null && raw.isNotEmpty) {
           final decoded = jsonDecode(raw);
           if (decoded is List) {
+            bool changed = false;
+            final toKeep = <dynamic>[];
             for (final p in decoded) {
-              if (p is Map<String, dynamic>) {
-                final pendingMemberUserId = (p['member_user_id'] ?? '')
-                    .toString();
-                final pendingMemberName = (p['member_name'] ?? '').toString();
+              try {
+                if (p is Map<String, dynamic>) {
+                  final fm = FamilyMember.fromJson(p);
+                  final memberUserId = (p['member_user_id'] ?? '').toString();
 
-                final exists = list.any((m) {
-                  final dbMemberUserId = (m['member_user_id'] ?? '').toString();
-                  final dbName = (m['member_name'] ?? '').toString();
+                  // Check if the other user has already created a 'stable' entry pointing back
+                  // This is the same logic as HomeProvider.loadFamilyMembers
+                  bool otherUserAccepted = false;
+                  if (memberUserId.isNotEmpty) {
+                    try {
+                      final verifyRes = await SupabaseService.client
+                          .from('family_members')
+                          .select('health_status, is_active')
+                          .eq('user_id', memberUserId)
+                          .eq('member_user_id', user.id)
+                          .maybeSingle();
 
-                  if (pendingMemberUserId.isNotEmpty &&
-                      dbMemberUserId == pendingMemberUserId) {
-                    return true;
+                      if (verifyRes != null &&
+                          verifyRes['health_status'] == 'stable') {
+                        otherUserAccepted = true;
+                      }
+                    } catch (_) {}
                   }
 
-                  return pendingMemberName.isNotEmpty &&
-                      dbName == pendingMemberName;
-                });
+                  final alreadyInDbIndex = list.indexWhere(
+                    (m) =>
+                        m['member_name'] == fm.name ||
+                        (memberUserId.isNotEmpty &&
+                            (m['member_user_id'] ?? '').toString() ==
+                                memberUserId),
+                  );
 
-                if (!exists) {
-                  list.insert(0, Map<String, dynamic>.from(p));
+                  if (otherUserAccepted) {
+                    // Other user accepted! Forcibly update this member to stable
+                    // 1. Update the database entry
+                    try {
+                      await SupabaseService.client
+                          .from('family_members')
+                          .upsert({
+                            'user_id': user.id,
+                            'member_user_id': memberUserId,
+                            'member_name': fm.name,
+                            'relationship': fm.relationship,
+                            if (fm.avatarUrl != null)
+                              'member_avatar_url': fm.avatarUrl,
+                            'health_status': 'stable',
+                            'is_active': true,
+                            'updated_at': DateTime.now().toIso8601String(),
+                          });
+                    } catch (_) {}
+
+                    // 2. Update the in-memory entry to stable
+                    final stableEntry = Map<String, dynamic>.from(
+                      alreadyInDbIndex >= 0 ? list[alreadyInDbIndex] : p,
+                    );
+                    stableEntry['health_status'] = 'stable';
+                    stableEntry['is_active'] = true;
+
+                    if (alreadyInDbIndex >= 0) {
+                      list[alreadyInDbIndex] = stableEntry;
+                    } else {
+                      list.insert(0, stableEntry);
+                    }
+                    // Mark as changed so we know to update state
+                    changed = true;
+                  } else {
+                    // Not accepted yet - keep the pending entry only if no DB entry exists
+                    if (alreadyInDbIndex < 0) {
+                      toKeep.add(p);
+                    } else {
+                      // DB entry exists - mark as changed to drop stale SharedPrefs entry
+                      changed = true;
+                    }
+                  }
                 }
+              } catch (e) {
+                if (kDebugMode)
+                  debugPrint('Error processing pending relative: $e');
+                toKeep.add(p);
+              }
+            }
+
+            // Update SharedPreferences with only the pending entries that should remain
+            if (changed || toKeep.length != (decoded as List).length) {
+              if (toKeep.isEmpty) {
+                await prefs.remove(key);
+              } else {
+                await prefs.setString(key, jsonEncode(toKeep));
               }
             }
           }

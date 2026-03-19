@@ -26,6 +26,7 @@ class SupabaseService {
     final u = currentUser;
     if (u == null) return null;
 
+    // Use user.id as the unique externalId - this ensures each user gets a unique profile
     final extId = u.id;
 
     try {
@@ -160,7 +161,9 @@ class SupabaseService {
               'Backend returned ${resp.statusCode}, falling back to direct Sahha API',
             );
           }
-          final direct = await SahhaDataService.registerProfile(externalId: extId);
+          final direct = await SahhaDataService.registerProfile(
+            externalId: extId,
+          );
           final profileToken = direct['profileToken']?.toString();
           final refreshToken = direct['refreshToken']?.toString();
           await upsertProfile(
@@ -226,7 +229,9 @@ class SupabaseService {
           if (kDebugMode) {
             debugPrint('Backend call failed, trying direct Sahha API: $e');
           }
-          final direct = await SahhaDataService.registerProfile(externalId: extId);
+          final direct = await SahhaDataService.registerProfile(
+            externalId: extId,
+          );
           final profileToken = direct['profileToken']?.toString();
           final refreshToken = direct['refreshToken']?.toString();
           await upsertProfile(

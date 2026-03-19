@@ -197,7 +197,13 @@ void _ensureSahhaProfileOnSignIn() {
         debugPrint('🔄 Creating new Sahha profile for: ${user.id}');
       }
 
-      final externalId = user.id;
+      // Generate a unique externalId for each user using their Supabase user ID
+      // This ensures each user gets their own unique Sahha profile
+      final externalId = 'user_${user.id}';
+
+      if (kDebugMode) {
+        debugPrint('📋 External ID being used: $externalId');
+      }
 
       final tokens = await SahhaDataService.registerProfile(
         externalId: externalId,
@@ -211,12 +217,24 @@ void _ensureSahhaProfileOnSignIn() {
         return;
       }
 
+      // First ensure the profile row exists, then update with Sahha info
+      await SupabaseService.upsertProfile(
+        id: user.id,
+        fullName: '',
+        email: user.email ?? '',
+      );
+
+      // Then update with Sahha profile info
       await SupabaseService.upsertProfile(
         id: user.id,
         sahhaProfileId: externalId,
         sahhaProfileToken: profileToken,
         sahhaRefreshToken: refreshToken,
       );
+
+      if (kDebugMode) {
+        debugPrint('✅ Sahha profile saved: $externalId for user ${user.id}');
+      }
 
       SahhaDataService.sahhaProfileId = externalId;
 
