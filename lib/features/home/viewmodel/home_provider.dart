@@ -260,7 +260,7 @@ class HomeProvider extends HomeViewModel {
         if (kDebugMode) debugPrint('Failed to load pending notifs: $e');
       }
 
-      // Merge from SharedPreferences ONLY if DB doesn't already have that member 
+      // Merge from SharedPreferences ONLY if DB doesn't already have that member
       // OR if we can verify User B accepted it!
       try {
         final prefs = await SharedPreferences.getInstance();
@@ -276,63 +276,67 @@ class HomeProvider extends HomeViewModel {
                 if (p is Map<String, dynamic>) {
                   final fm = FamilyMember.fromJson(p);
                   final memberUserId = (p['member_user_id'] ?? '').toString();
-                  
+
                   // Check if User B has already created a 'stable' row pointing back to User A
                   // This completely bypasses the notification RLS block.
                   bool userBAccepted = false;
                   if (memberUserId.isNotEmpty) {
-                     try {
-                        final verifyRes = await SupabaseService.client
+                    try {
+                      final verifyRes = await SupabaseService.client
                           .from('family_members')
                           .select('health_status, is_active')
                           .eq('user_id', memberUserId)
                           .eq('member_user_id', user.id)
                           .maybeSingle();
-                          
-                        if (verifyRes != null && verifyRes['health_status'] == 'stable') {
-                           userBAccepted = true;
-                        }
-                     } catch (_) {}
+
+                      if (verifyRes != null &&
+                          verifyRes['health_status'] == 'stable') {
+                        userBAccepted = true;
+                      }
+                    } catch (_) {}
                   }
 
                   final alreadyInDbIndex = resolvedMembers.indexWhere(
-                    (m) => m.name == fm.name ||
-                           (memberUserId.isNotEmpty && m.memberUserId == memberUserId),
+                    (m) =>
+                        m.name == fm.name ||
+                        (memberUserId.isNotEmpty &&
+                            m.memberUserId == memberUserId),
                   );
 
                   if (userBAccepted) {
-                     // User B accepted! Forcibly turn this member GREEN for User A.
-                     // 1. Insert/Update User A's database to stable
-                     try {
-                        await repository.upsertFamilyMember({
-                          'user_id': user.id,
-                          'member_user_id': memberUserId,
-                          'member_name': fm.name,
-                          'relationship': fm.relationship,
-                          if (fm.avatarUrl != null) 'avatar_url': fm.avatarUrl,
-                          'health_status': 'stable',
-                          'is_active': true,
-                          'updated_at': DateTime.now().toIso8601String(),
-                        });
-                     } catch(_) {}
-                     
-                     final stableFm = FamilyMember(
-                       id: fm.id,
-                       name: fm.name,
-                       relationship: fm.relationship,
-                       avatarUrl: fm.avatarUrl,
-                       isActive: true,
-                       status: HealthStatus.stable,
-                       memberUserId: memberUserId,
-                     );
+                    // User B accepted! Forcibly turn this member GREEN for User A.
+                    // 1. Insert/Update User A's database to stable
+                    try {
+                      await repository.upsertFamilyMember({
+                        'user_id': user.id,
+                        'member_user_id': memberUserId,
+                        'member_name': fm.name,
+                        'relationship': fm.relationship,
+                        if (fm.avatarUrl != null)
+                          'member_avatar_url': fm.avatarUrl,
+                        'health_status': 'stable',
+                        'is_active': true,
+                        'updated_at': DateTime.now().toIso8601String(),
+                      });
+                    } catch (_) {}
 
-                     if (alreadyInDbIndex >= 0) {
-                       resolvedMembers[alreadyInDbIndex] = stableFm;
-                     } else {
-                       resolvedMembers.insert(0, stableFm);
-                     }
-                     // Remove from SharedPreferences (so changed = true)
-                     changed = true;
+                    final stableFm = FamilyMember(
+                      id: fm.id,
+                      name: fm.name,
+                      relationship: fm.relationship,
+                      avatarUrl: fm.avatarUrl,
+                      isActive: true,
+                      status: HealthStatus.stable,
+                      memberUserId: memberUserId,
+                    );
+
+                    if (alreadyInDbIndex >= 0) {
+                      resolvedMembers[alreadyInDbIndex] = stableFm;
+                    } else {
+                      resolvedMembers.insert(0, stableFm);
+                    }
+                    // Remove from SharedPreferences (so changed = true)
+                    changed = true;
                   } else {
                     if (alreadyInDbIndex >= 0) {
                       // Drop the stale SharedPrefs entry – DB row wins

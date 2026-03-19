@@ -133,11 +133,14 @@ class RelativesController {
 
     final fullName = target['full_name'] ?? target['afia_id'] ?? '';
     final avatarUrl = target['avatar_url'];
+    final targetUserId = target['id']?.toString() ?? '';
 
     final sentTemp = {
       'id': tempId,
+      'member_user_id': targetUserId,
       'member_name': fullName,
       'relationship': relationship,
+      'member_avatar_url': avatarUrl,
       'avatar_url': avatarUrl,
       'is_active': false,
       'health_status': 'warning',

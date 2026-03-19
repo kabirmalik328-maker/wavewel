@@ -113,7 +113,8 @@ class _RelativesScreenState extends State<RelativesScreen> {
       await Future.wait(
         list.map((m) async {
           try {
-            final av = m['avatar_url'] ??
+            final av =
+                m['avatar_url'] ??
                 m['avatarUrl'] ??
                 m['profile_image'] ??
                 m['photo_url'] ??
@@ -124,8 +125,9 @@ class _RelativesScreenState extends State<RelativesScreen> {
               if (avStr.startsWith('http://') || avStr.startsWith('https://')) {
                 m['avatar_url'] = avStr;
               } else {
-                final resolved =
-                    await SupabaseService.getPublicUrlForPath(avStr);
+                final resolved = await SupabaseService.getPublicUrlForPath(
+                  avStr,
+                );
                 if (resolved != null && resolved.isNotEmpty) {
                   m['avatar_url'] = resolved;
                 }
@@ -147,14 +149,12 @@ class _RelativesScreenState extends State<RelativesScreen> {
           if (decoded is List) {
             for (final p in decoded) {
               if (p is Map<String, dynamic>) {
-                final pendingMemberUserId =
-                    (p['member_user_id'] ?? '').toString();
-                final pendingMemberName =
-                    (p['member_name'] ?? '').toString();
+                final pendingMemberUserId = (p['member_user_id'] ?? '')
+                    .toString();
+                final pendingMemberName = (p['member_name'] ?? '').toString();
 
                 final exists = list.any((m) {
-                  final dbMemberUserId =
-                      (m['member_user_id'] ?? '').toString();
+                  final dbMemberUserId = (m['member_user_id'] ?? '').toString();
                   final dbName = (m['member_name'] ?? '').toString();
 
                   if (pendingMemberUserId.isNotEmpty &&
@@ -236,12 +236,13 @@ class _RelativesScreenState extends State<RelativesScreen> {
   }
 
   String _getHealthStatus(Map<String, dynamic> member) {
-    final statusStr = (
-      member['health_status'] ??
-      member['status'] ??
-      member['healthStatus'] ??
-      ''
-    ).toString().toLowerCase();
+    final statusStr =
+        (member['health_status'] ??
+                member['status'] ??
+                member['healthStatus'] ??
+                '')
+            .toString()
+            .toLowerCase();
 
     if (statusStr == 'stable' ||
         statusStr == 'accepted' ||
@@ -300,9 +301,9 @@ class _RelativesScreenState extends State<RelativesScreen> {
             builder: (ctx) => TopBar(
               onMenuTap: () => _scaffoldKey.currentState?.openDrawer(),
               onNotificationTap: () {
-                Navigator.of(ctx).push(
-                  MaterialPageRoute(builder: (_) => NotificationScreen()),
-                );
+                Navigator.of(
+                  ctx,
+                ).push(MaterialPageRoute(builder: (_) => NotificationScreen()));
               },
             ),
           ),
@@ -352,7 +353,11 @@ class _RelativesScreenState extends State<RelativesScreen> {
                           _groupCard(
                             child: Column(
                               children: [
-                                for (int i = 0; i < stableMembers.length; i++) ...[
+                                for (
+                                  int i = 0;
+                                  i < stableMembers.length;
+                                  i++
+                                ) ...[
                                   _buildMemberRow(stableMembers[i]),
                                   if (i != stableMembers.length - 1)
                                     Divider(
@@ -379,8 +384,15 @@ class _RelativesScreenState extends State<RelativesScreen> {
                           _groupCard(
                             child: Column(
                               children: [
-                                for (int i = 0; i < declinedMembers.length; i++) ...[
-                                  _buildMemberRow(declinedMembers[i], isDeclined: true),
+                                for (
+                                  int i = 0;
+                                  i < declinedMembers.length;
+                                  i++
+                                ) ...[
+                                  _buildMemberRow(
+                                    declinedMembers[i],
+                                    isDeclined: true,
+                                  ),
                                   if (i != declinedMembers.length - 1)
                                     Divider(
                                       height: 18.h,
@@ -576,13 +588,15 @@ class _RelativesScreenState extends State<RelativesScreen> {
     );
   }
 
-  Widget _buildMemberRow(Map<String, dynamic> member, {bool isDeclined = false}) {
-    final name =
-        (member['member_name'] ?? AppStrings.unknown.tr()).toString();
-    final relationship =
-        (member['relationship'] ?? AppStrings.family.tr()).toString();
-    final lastActive =
-        (member['updated_at'] ?? member['created_at'])?.toString();
+  Widget _buildMemberRow(
+    Map<String, dynamic> member, {
+    bool isDeclined = false,
+  }) {
+    final name = (member['member_name'] ?? AppStrings.unknown.tr()).toString();
+    final relationship = (member['relationship'] ?? AppStrings.family.tr())
+        .toString();
+    final lastActive = (member['updated_at'] ?? member['created_at'])
+        ?.toString();
 
     final status = _getHealthStatus(member);
     final isStable = status == 'stable';
@@ -591,20 +605,20 @@ class _RelativesScreenState extends State<RelativesScreen> {
     final avatarBg = isDeclined
         ? const Color(0xFFFFE6EA)
         : isStable
-            ? const Color(0xFFDDF6EB)
-            : const Color(0xFFFBE8C9);
+        ? const Color(0xFFDDF6EB)
+        : const Color(0xFFFBE8C9);
 
     final avatarText = isDeclined
         ? const Color(0xFFE23B56)
         : isStable
-            ? const Color(0xFF0B9B6B)
-            : const Color(0xFFC77700);
+        ? const Color(0xFF0B9B6B)
+        : const Color(0xFFC77700);
 
     final statusDotColor = isDeclined
         ? const Color(0xFFE23B56)
         : isStable
-            ? const Color(0xFF13B66B)
-            : const Color(0xFFFF8A00);
+        ? const Color(0xFF13B66B)
+        : const Color(0xFFFF8A00);
 
     return Row(
       children: [
@@ -702,8 +716,8 @@ class _RelativesScreenState extends State<RelativesScreen> {
                 isDeclined
                     ? AppStrings.declined.tr()
                     : isPending
-                        ? AppStrings.pending.tr()
-                        : AppStrings.stable.tr(),
+                    ? AppStrings.pending.tr()
+                    : AppStrings.stable.tr(),
                 style: TextStyle(
                   fontSize: 13.sp,
                   fontWeight: FontWeight.w700,
@@ -930,7 +944,8 @@ class _RelativesScreenState extends State<RelativesScreen> {
                                         color: const Color(0xFF8B91A1),
                                         size: 20.sp,
                                       ),
-                                      hintText: AppStrings.enterAfiaIdExactly.tr(),
+                                      hintText: AppStrings.enterAfiaIdExactly
+                                          .tr(),
                                       hintStyle: TextStyle(
                                         color: const Color(0xFFA0A6B6),
                                         fontSize: 14.sp,
@@ -1051,7 +1066,8 @@ class _RelativesScreenState extends State<RelativesScreen> {
                                     ),
                                   ),
                                   child: Row(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
                                       Text(
                                         AppStrings.note.tr(),
@@ -1063,7 +1079,8 @@ class _RelativesScreenState extends State<RelativesScreen> {
                                       SizedBox(width: 6.w),
                                       Expanded(
                                         child: Text(
-                                          AppStrings.relativeNotificationNote.tr(),
+                                          AppStrings.relativeNotificationNote
+                                              .tr(),
                                           softWrap: true,
                                           style: TextStyle(
                                             fontSize: 14.sp,
@@ -1083,7 +1100,9 @@ class _RelativesScreenState extends State<RelativesScreen> {
                                         height: 52.h,
                                         decoration: BoxDecoration(
                                           color: const Color(0xFFF1F2F6),
-                                          borderRadius: BorderRadius.circular(16.r),
+                                          borderRadius: BorderRadius.circular(
+                                            16.r,
+                                          ),
                                           border: Border.all(
                                             color: AppColors.borderLight,
                                           ),
@@ -1110,8 +1129,8 @@ class _RelativesScreenState extends State<RelativesScreen> {
                                         onPressed: () async {
                                           final idError =
                                               ValidationUtils.validateAfiaId(
-                                            idController.text,
-                                          );
+                                                idController.text,
+                                              );
                                           if (idError != null) {
                                             setDialogState(() {
                                               showIdError = true;
@@ -1121,7 +1140,8 @@ class _RelativesScreenState extends State<RelativesScreen> {
 
                                           final afia = idController.text.trim();
                                           final relationship =
-                                              (selectedRelationship ?? '').trim();
+                                              (selectedRelationship ?? '')
+                                                  .trim();
 
                                           final user = SupabaseService
                                               .client
@@ -1148,14 +1168,17 @@ class _RelativesScreenState extends State<RelativesScreen> {
                                           Navigator.pop(dialogCtx);
 
                                           if (!mounted) return;
-                                          setState(() => _members.insert(0, tempRow));
+                                          setState(
+                                            () => _members.insert(0, tempRow),
+                                          );
 
                                           try {
                                             final afiaNormalized = afia.trim();
                                             Map<String, dynamic>? target;
 
                                             try {
-                                              var t = await SupabaseService.client
+                                              var t = await SupabaseService
+                                                  .client
                                                   .from('profiles')
                                                   .select()
                                                   .eq('afia_id', afiaNormalized)
@@ -1164,13 +1187,19 @@ class _RelativesScreenState extends State<RelativesScreen> {
                                               t ??= await SupabaseService.client
                                                   .from('profiles')
                                                   .select()
-                                                  .ilike('afia_id', '%$afiaNormalized%')
+                                                  .ilike(
+                                                    'afia_id',
+                                                    '%$afiaNormalized%',
+                                                  )
                                                   .maybeSingle();
 
                                               t ??= await SupabaseService.client
                                                   .from('profiles')
                                                   .select()
-                                                  .eq('local_afia_id', afiaNormalized)
+                                                  .eq(
+                                                    'local_afia_id',
+                                                    afiaNormalized,
+                                                  )
                                                   .maybeSingle();
 
                                               t ??= await SupabaseService.client
@@ -1178,27 +1207,38 @@ class _RelativesScreenState extends State<RelativesScreen> {
                                                   .select()
                                                   .eq(
                                                     'afia_id',
-                                                    afiaNormalized.toUpperCase(),
+                                                    afiaNormalized
+                                                        .toUpperCase(),
                                                   )
                                                   .maybeSingle();
 
                                               if (t == null) {
-                                                final noDash = afiaNormalized.replaceAll('-', '');
+                                                final noDash = afiaNormalized
+                                                    .replaceAll('-', '');
                                                 if (noDash.isNotEmpty) {
-                                                  t = await SupabaseService.client
+                                                  t = await SupabaseService
+                                                      .client
                                                       .from('profiles')
                                                       .select()
-                                                      .ilike('afia_id', '%$noDash%')
+                                                      .ilike(
+                                                        'afia_id',
+                                                        '%$noDash%',
+                                                      )
                                                       .maybeSingle();
                                                 }
                                               }
 
                                               if (t is Map<String, dynamic>) {
-                                                target = Map<String, dynamic>.from(t);
+                                                target =
+                                                    Map<String, dynamic>.from(
+                                                      t,
+                                                    );
                                               }
                                             } catch (e) {
                                               if (kDebugMode) {
-                                                debugPrint('Afia lookup attempts failed: $e');
+                                                debugPrint(
+                                                  'Afia lookup attempts failed: $e',
+                                                );
                                               }
                                             }
 
@@ -1211,7 +1251,8 @@ class _RelativesScreenState extends State<RelativesScreen> {
                                                 });
                                                 NotificationService.show(
                                                   context,
-                                                  AppStrings.userNotFoundAfia.tr(),
+                                                  AppStrings.userNotFoundAfia
+                                                      .tr(),
                                                 );
                                               }
                                               return;
@@ -1226,7 +1267,8 @@ class _RelativesScreenState extends State<RelativesScreen> {
                                                 });
                                                 NotificationService.show(
                                                   context,
-                                                  AppStrings.cannotRequestSelf.tr(),
+                                                  AppStrings.cannotRequestSelf
+                                                      .tr(),
                                                 );
                                               }
                                               return;
@@ -1238,7 +1280,10 @@ class _RelativesScreenState extends State<RelativesScreen> {
                                                       .from('family_members')
                                                       .select()
                                                       .eq('user_id', user.id)
-                                                      .eq('member_user_id', target['id'])
+                                                      .eq(
+                                                        'member_user_id',
+                                                        target['id'],
+                                                      )
                                                       .maybeSingle();
 
                                               if (existingFamily != null) {
@@ -1250,7 +1295,9 @@ class _RelativesScreenState extends State<RelativesScreen> {
                                                   });
                                                   NotificationService.show(
                                                     context,
-                                                    AppStrings.requestAlreadySent.tr(),
+                                                    AppStrings
+                                                        .requestAlreadySent
+                                                        .tr(),
                                                   );
                                                 }
                                                 return;
@@ -1262,8 +1309,14 @@ class _RelativesScreenState extends State<RelativesScreen> {
                                                   await SupabaseService.client
                                                       .from('notifications')
                                                       .select()
-                                                      .eq('user_id', target['id'])
-                                                      .eq('type', 'healthSharingRequest')
+                                                      .eq(
+                                                        'user_id',
+                                                        target['id'],
+                                                      )
+                                                      .eq(
+                                                        'type',
+                                                        'healthSharingRequest',
+                                                      )
                                                       .filter(
                                                         'data->>requesterId',
                                                         'eq',
@@ -1280,7 +1333,9 @@ class _RelativesScreenState extends State<RelativesScreen> {
                                                   });
                                                   NotificationService.show(
                                                     context,
-                                                    AppStrings.requestAlreadySent.tr(),
+                                                    AppStrings
+                                                        .requestAlreadySent
+                                                        .tr(),
                                                   );
                                                 }
                                                 return;
@@ -1303,8 +1358,8 @@ class _RelativesScreenState extends State<RelativesScreen> {
                                             try {
                                               resolvedAvatar =
                                                   await SupabaseService.getPublicUrlForPath(
-                                                avatarUrl?.toString(),
-                                              );
+                                                    avatarUrl?.toString(),
+                                                  );
                                             } catch (e) {
                                               if (kDebugMode) {
                                                 debugPrint(
@@ -1319,14 +1374,17 @@ class _RelativesScreenState extends State<RelativesScreen> {
                                                   (m) => m['id'] == tempId,
                                                 );
                                                 if (idx != -1) {
-                                                  _members[idx]['member_name'] = fullName;
+                                                  _members[idx]['member_name'] =
+                                                      fullName;
                                                   _members[idx]['member_user_id'] =
                                                       target!['id'];
                                                   if (resolvedAvatar != null &&
-                                                      resolvedAvatar.isNotEmpty) {
+                                                      resolvedAvatar
+                                                          .isNotEmpty) {
                                                     _members[idx]['avatar_url'] =
                                                         resolvedAvatar;
-                                                  } else if (avatarUrl != null) {
+                                                  } else if (avatarUrl !=
+                                                      null) {
                                                     _members[idx]['avatar_url'] =
                                                         avatarUrl;
                                                   }
@@ -1354,8 +1412,8 @@ class _RelativesScreenState extends State<RelativesScreen> {
 
                                               final resolved =
                                                   await SupabaseService.getPublicUrlForPath(
-                                                requesterAvatar?.toString(),
-                                              );
+                                                    requesterAvatar?.toString(),
+                                                  );
                                               if (resolved != null &&
                                                   resolved.isNotEmpty) {
                                                 requesterAvatar = resolved;
@@ -1376,23 +1434,28 @@ class _RelativesScreenState extends State<RelativesScreen> {
                                               await SupabaseService.client
                                                   .from('notifications')
                                                   .insert({
-                                                'user_id': target['id'],
-                                                'title': AppStrings
-                                                    .healthSharingRequest
-                                                    .tr(),
-                                                'body':
-                                                    '$requesterName ${AppStrings.wantsToMonitorHealth.tr()}',
-                                                'is_read': false,
-                                                'type': 'healthSharingRequest',
-                                                'data': {
-                                                  'requestId': notifId,
-                                                  'requesterId': user.id,
-                                                  'requesterAvatar': requesterAvatar,
-                                                  'requesterName': requesterName,
-                                                  'requesterAfiaId': requesterAfia,
-                                                  'relationship': relationship,
-                                                },
-                                              });
+                                                    'user_id': target['id'],
+                                                    'title': AppStrings
+                                                        .healthSharingRequest
+                                                        .tr(),
+                                                    'body':
+                                                        '$requesterName ${AppStrings.wantsToMonitorHealth.tr()}',
+                                                    'is_read': false,
+                                                    'type':
+                                                        'healthSharingRequest',
+                                                    'data': {
+                                                      'requestId': notifId,
+                                                      'requesterId': user.id,
+                                                      'requesterAvatar':
+                                                          requesterAvatar,
+                                                      'requesterName':
+                                                          requesterName,
+                                                      'requesterAfiaId':
+                                                          requesterAfia,
+                                                      'relationship':
+                                                          relationship,
+                                                    },
+                                                  });
                                             } catch (e) {
                                               if (kDebugMode) {
                                                 debugPrint(
@@ -1405,20 +1468,26 @@ class _RelativesScreenState extends State<RelativesScreen> {
                                               await SupabaseService.client
                                                   .from('family_members')
                                                   .upsert(
-                                                {
-                                                  'user_id': user.id,
-                                                  'member_user_id': target['id'],
-                                                  'member_name': fullName,
-                                                  'relationship': relationship,
-                                                  'avatar_url':
-                                                      resolvedAvatar ?? avatarUrl,
-                                                  'health_status': 'pending',
-                                                  'is_active': false,
-                                                  'updated_at': DateTime.now()
-                                                      .toIso8601String(),
-                                                },
-                                                onConflict: 'user_id,member_user_id',
-                                              );
+                                                    {
+                                                      'user_id': user.id,
+                                                      'member_user_id':
+                                                          target['id'],
+                                                      'member_name': fullName,
+                                                      'relationship':
+                                                          relationship,
+                                                      'member_avatar_url':
+                                                          resolvedAvatar ??
+                                                          avatarUrl,
+                                                      'health_status':
+                                                          'pending',
+                                                      'is_active': false,
+                                                      'updated_at':
+                                                          DateTime.now()
+                                                              .toIso8601String(),
+                                                    },
+                                                    onConflict:
+                                                        'user_id,member_user_id',
+                                                  );
                                             } catch (e) {
                                               if (kDebugMode) {
                                                 debugPrint(
@@ -1440,7 +1509,8 @@ class _RelativesScreenState extends State<RelativesScreen> {
                                               final raw = prefs.getString(key);
                                               List pending = [];
 
-                                              if (raw != null && raw.isNotEmpty) {
+                                              if (raw != null &&
+                                                  raw.isNotEmpty) {
                                                 final dec = jsonDecode(raw);
                                                 if (dec is List) pending = dec;
                                               }
@@ -1450,6 +1520,8 @@ class _RelativesScreenState extends State<RelativesScreen> {
                                                 'member_user_id': target['id'],
                                                 'member_name': fullName,
                                                 'relationship': relationship,
+                                                'member_avatar_url':
+                                                    resolvedAvatar ?? avatarUrl,
                                                 'avatar_url':
                                                     resolvedAvatar ?? avatarUrl,
                                                 'is_active': false,
@@ -1463,7 +1535,8 @@ class _RelativesScreenState extends State<RelativesScreen> {
                                               final exists = pending.any(
                                                 (p) =>
                                                     p is Map &&
-                                                    ((p['member_user_id'] != null &&
+                                                    ((p['member_user_id'] !=
+                                                                null &&
                                                             p['member_user_id']
                                                                     .toString() ==
                                                                 target?['id']
@@ -1480,11 +1553,10 @@ class _RelativesScreenState extends State<RelativesScreen> {
                                                 );
 
                                                 try {
-                                                  final relProv = Provider.of<
-                                                      RelativesProvider>(
-                                                    context,
-                                                    listen: false,
-                                                  );
+                                                  final relProv =
+                                                      Provider.of<
+                                                        RelativesProvider
+                                                      >(context, listen: false);
                                                   relProv.insertTemp(
                                                     Map<String, dynamic>.from(
                                                       sentTemp,
@@ -1495,16 +1567,17 @@ class _RelativesScreenState extends State<RelativesScreen> {
                                                 try {
                                                   final homeProv =
                                                       Provider.of<HomeProvider>(
-                                                    context,
-                                                    listen: false,
-                                                  );
+                                                        context,
+                                                        listen: false,
+                                                      );
                                                   final fam =
                                                       FamilyMember.fromJson(
-                                                    sentTemp,
-                                                  );
-                                                  homeProv.insertTempFamilyMember(
-                                                    fam,
-                                                  );
+                                                        sentTemp,
+                                                      );
+                                                  homeProv
+                                                      .insertTempFamilyMember(
+                                                        fam,
+                                                      );
                                                 } catch (_) {}
                                               }
                                             } catch (_) {}
@@ -1659,209 +1732,227 @@ class _RelativesScreenState extends State<RelativesScreen> {
         return StatefulBuilder(
           builder: (ctx, setDialogState) {
             return Dialog(
-          backgroundColor: Colors.transparent,
-          insetPadding: EdgeInsets.symmetric(horizontal: 16.w),
-          child: Container(
-            width: double.infinity,
-            padding: EdgeInsets.fromLTRB(18.w, 18.h, 18.w, 18.h),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(26.r),
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  width: 64.w,
-                  height: 64.w,
-                  decoration: const BoxDecoration(
-                    color: Color(0xFFFFE7EC),
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(
-                    Icons.warning_rounded,
-                    color: Color(0xFFE23B56),
-                    size: 30.sp,
-                  ),
+              backgroundColor: Colors.transparent,
+              insetPadding: EdgeInsets.symmetric(horizontal: 16.w),
+              child: Container(
+                width: double.infinity,
+                padding: EdgeInsets.fromLTRB(18.w, 18.h, 18.w, 18.h),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(26.r),
                 ),
-                SizedBox(height: 16.h),
-                Text(
-                  AppStrings.disconnectConfirmation.tr(args: [name]),
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 16.sp,
-                    fontWeight: FontWeight.w500,
-                    color: const Color(0xFF1C1D22),
-                  ),
-                ),
-                SizedBox(height: 24.h),
-                Row(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    Expanded(
-                      child: Container(
-                        height: 50.h,
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFF1F2F6),
-                          borderRadius: BorderRadius.circular(16.r),
-                        ),
-                        child: TextButton(
-                          onPressed: () => Navigator.pop(ctx),
-                          child: Text(
-                            AppStrings.cancel.tr(),
-                            style: TextStyle(
-                              fontWeight: FontWeight.w900,
-                              color: const Color(0xFF1C1D22),
-                              fontSize: 14.sp,
-                            ),
-                          ),
-                        ),
+                    Container(
+                      width: 64.w,
+                      height: 64.w,
+                      decoration: const BoxDecoration(
+                        color: Color(0xFFFFE7EC),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        Icons.warning_rounded,
+                        color: Color(0xFFE23B56),
+                        size: 30.sp,
                       ),
                     ),
-                    SizedBox(width: 12.w),
-                    Expanded(
-                      child: Container(
-                        height: 50.h,
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFE80B3A),
-                          borderRadius: BorderRadius.circular(16.r),
-                        ),
-                        child: ElevatedButton(
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.transparent,
-                            shadowColor: Colors.transparent,
-                            shape: RoundedRectangleBorder(
+                    SizedBox(height: 16.h),
+                    Text(
+                      AppStrings.disconnectConfirmation.tr(args: [name]),
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 16.sp,
+                        fontWeight: FontWeight.w500,
+                        color: const Color(0xFF1C1D22),
+                      ),
+                    ),
+                    SizedBox(height: 24.h),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Container(
+                            height: 50.h,
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFF1F2F6),
                               borderRadius: BorderRadius.circular(16.r),
                             ),
-                          ),
-                          onPressed: isDisconnecting
-                              ? null
-                              : () async {
-                                  setDialogState(() {
-                                    isDisconnecting = true;
-                                  });
-                                  try {
-                              final user =
-                                  SupabaseService.client.auth.currentUser;
-
-                              if (id.toString().startsWith('temp_')) {
-                                try {
-                                  final prefs =
-                                      await SharedPreferences.getInstance();
-                                  final key = 'pending_relatives_${user?.id}';
-                                  final raw = prefs.getString(key);
-                                  if (raw != null && raw.isNotEmpty) {
-                                    final decoded = jsonDecode(raw);
-                                    if (decoded is List) {
-                                      decoded.removeWhere((p) {
-                                        if (p is Map) {
-                                          return p['id']?.toString() == id;
-                                        }
-                                        return false;
-                                      });
-                                      await prefs.setString(
-                                        key,
-                                        jsonEncode(decoded),
-                                      );
-                                    }
-                                  }
-                                } catch (_) {}
-
-                                if (mounted) {
-                                  setState(() {
-                                    _members.removeWhere((m) => m['id'] == id);
-                                  });
-                                }
-
-                                Navigator.pop(ctx);
-                                return;
-                              }
-
-                              if (user == null) return;
-
-                              await SupabaseService.client
-                                  .from('family_members')
-                                  .delete()
-                                  .eq('id', id)
-                                  .eq('user_id', user.id);
-
-                              if (memberUserId != null &&
-                                  memberUserId.isNotEmpty) {
-                                try {
-                                  await SupabaseService.client
-                                      .from('family_members')
-                                      .delete()
-                                      .eq('user_id', memberUserId)
-                                      .eq('member_user_id', user.id);
-                                } catch (_) {}
-                              }
-
-                              try {
-                                final prefs = await SharedPreferences.getInstance();
-                                final key = 'pending_relatives_${user.id}';
-                                final raw = prefs.getString(key);
-                                if (raw != null && raw.isNotEmpty) {
-                                  final decoded = jsonDecode(raw);
-                                  if (decoded is List) {
-                                    final before = decoded.length;
-                                    decoded.removeWhere((p) =>
-                                        p is Map &&
-                                        (p['id']?.toString() == id ||
-                                            p['member_user_id']?.toString() ==
-                                                memberUserId));
-                                    if (decoded.length < before) {
-                                      await prefs.setString(
-                                          key, jsonEncode(decoded));
-                                    }
-                                  }
-                                }
-                              } catch (_) {}
-
-                              if (mounted) {
-                                setState(() {
-                                  _members.removeWhere((m) => m['id'] == id);
-                                });
-                              }
-
-                              if (!mounted) return;
-                              Navigator.pop(ctx);
-                            } catch (e) {
-                              if (!mounted) return;
-                              Navigator.pop(ctx);
-                              NotificationService.show(
-                                context,
-                                '${AppStrings.failedToDisconnect.tr()}: $e',
-                                backgroundColor: Colors.red,
-                              );
-                            }
-                          },
-                          child: isDisconnecting
-                              ? SizedBox(
-                                  width: 20.w,
-                                  height: 20.w,
-                                  child: const CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                    valueColor: AlwaysStoppedAnimation<Color>(
-                                      Colors.white,
-                                    ),
-                                  ),
-                                )
-                              : Text(
-                                  AppStrings.disconnect.tr(),
-                                  style: TextStyle(
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.w900,
-                                    fontSize: 14.sp,
-                                  ),
+                            child: TextButton(
+                              onPressed: () => Navigator.pop(ctx),
+                              child: Text(
+                                AppStrings.cancel.tr(),
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w900,
+                                  color: const Color(0xFF1C1D22),
+                                  fontSize: 14.sp,
                                 ),
+                              ),
+                            ),
+                          ),
                         ),
-                      ),
+                        SizedBox(width: 12.w),
+                        Expanded(
+                          child: Container(
+                            height: 50.h,
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFE80B3A),
+                              borderRadius: BorderRadius.circular(16.r),
+                            ),
+                            child: ElevatedButton(
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: Colors.transparent,
+                                shadowColor: Colors.transparent,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(16.r),
+                                ),
+                              ),
+                              onPressed: isDisconnecting
+                                  ? null
+                                  : () async {
+                                      setDialogState(() {
+                                        isDisconnecting = true;
+                                      });
+                                      try {
+                                        final user = SupabaseService
+                                            .client
+                                            .auth
+                                            .currentUser;
+
+                                        if (id.toString().startsWith('temp_')) {
+                                          try {
+                                            final prefs =
+                                                await SharedPreferences.getInstance();
+                                            final key =
+                                                'pending_relatives_${user?.id}';
+                                            final raw = prefs.getString(key);
+                                            if (raw != null && raw.isNotEmpty) {
+                                              final decoded = jsonDecode(raw);
+                                              if (decoded is List) {
+                                                decoded.removeWhere((p) {
+                                                  if (p is Map) {
+                                                    return p['id']
+                                                            ?.toString() ==
+                                                        id;
+                                                  }
+                                                  return false;
+                                                });
+                                                await prefs.setString(
+                                                  key,
+                                                  jsonEncode(decoded),
+                                                );
+                                              }
+                                            }
+                                          } catch (_) {}
+
+                                          if (mounted) {
+                                            setState(() {
+                                              _members.removeWhere(
+                                                (m) => m['id'] == id,
+                                              );
+                                            });
+                                          }
+
+                                          Navigator.pop(ctx);
+                                          return;
+                                        }
+
+                                        if (user == null) return;
+
+                                        await SupabaseService.client
+                                            .from('family_members')
+                                            .delete()
+                                            .eq('id', id)
+                                            .eq('user_id', user.id);
+
+                                        if (memberUserId != null &&
+                                            memberUserId.isNotEmpty) {
+                                          try {
+                                            await SupabaseService.client
+                                                .from('family_members')
+                                                .delete()
+                                                .eq('user_id', memberUserId)
+                                                .eq('member_user_id', user.id);
+                                          } catch (_) {}
+                                        }
+
+                                        try {
+                                          final prefs =
+                                              await SharedPreferences.getInstance();
+                                          final key =
+                                              'pending_relatives_${user.id}';
+                                          final raw = prefs.getString(key);
+                                          if (raw != null && raw.isNotEmpty) {
+                                            final decoded = jsonDecode(raw);
+                                            if (decoded is List) {
+                                              final before = decoded.length;
+                                              decoded.removeWhere(
+                                                (p) =>
+                                                    p is Map &&
+                                                    (p['id']?.toString() ==
+                                                            id ||
+                                                        p['member_user_id']
+                                                                ?.toString() ==
+                                                            memberUserId),
+                                              );
+                                              if (decoded.length < before) {
+                                                await prefs.setString(
+                                                  key,
+                                                  jsonEncode(decoded),
+                                                );
+                                              }
+                                            }
+                                          }
+                                        } catch (_) {}
+
+                                        if (mounted) {
+                                          setState(() {
+                                            _members.removeWhere(
+                                              (m) => m['id'] == id,
+                                            );
+                                          });
+                                        }
+
+                                        if (!mounted) return;
+                                        Navigator.pop(ctx);
+                                      } catch (e) {
+                                        if (!mounted) return;
+                                        Navigator.pop(ctx);
+                                        NotificationService.show(
+                                          context,
+                                          '${AppStrings.failedToDisconnect.tr()}: $e',
+                                          backgroundColor: Colors.red,
+                                        );
+                                      }
+                                    },
+                              child: isDisconnecting
+                                  ? SizedBox(
+                                      width: 20.w,
+                                      height: 20.w,
+                                      child: const CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                        valueColor:
+                                            AlwaysStoppedAnimation<Color>(
+                                              Colors.white,
+                                            ),
+                                      ),
+                                    )
+                                  : Text(
+                                      AppStrings.disconnect.tr(),
+                                      style: TextStyle(
+                                        color: Colors.white,
+                                        fontWeight: FontWeight.w900,
+                                        fontSize: 14.sp,
+                                      ),
+                                    ),
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
-              ],
-            ),
-          ),
-        );
+              ),
+            );
           },
         );
       },

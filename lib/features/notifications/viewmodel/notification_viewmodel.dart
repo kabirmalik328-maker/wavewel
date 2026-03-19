@@ -161,7 +161,7 @@ class NotificationViewModel with ChangeNotifier {
                 'member_name': finalAcceptorName,
                 'relationship': 'Other',
                 if (acceptorAvatar != null && acceptorAvatar.isNotEmpty)
-                  'avatar_url': acceptorAvatar,
+                  'member_avatar_url': acceptorAvatar,
                 'health_status': 'stable',
                 'is_active': true,
                 'updated_at': DateTime.now().toIso8601String(),
@@ -572,7 +572,7 @@ class NotificationViewModel with ChangeNotifier {
           'member_name': requesterName,
           'relationship': relationship,
           if (requesterAvatar != null && requesterAvatar.isNotEmpty)
-            'avatar_url': requesterAvatar,
+            'member_avatar_url': requesterAvatar,
           'health_status': 'stable',
           'is_active': true,
           'updated_at': DateTime.now().toIso8601String(),
@@ -668,7 +668,7 @@ class NotificationViewModel with ChangeNotifier {
         'member_name': requesterName,
         'relationship': relationship,
         if (requesterAvatar != null && requesterAvatar.isNotEmpty)
-          'avatar_url': requesterAvatar,
+          'member_avatar_url': requesterAvatar,
         'health_status': 'stable',
         'is_active': true,
         'updated_at': DateTime.now().toIso8601String(),
@@ -801,7 +801,7 @@ class NotificationViewModel with ChangeNotifier {
           'member_name': requesterName,
           'relationship': relationship,
           if (requesterAvatar != null && requesterAvatar.isNotEmpty)
-            'avatar_url': requesterAvatar,
+            'member_avatar_url': requesterAvatar,
           'health_status': 'declined',
           'is_active': false,
           'updated_at': DateTime.now().toIso8601String(),
