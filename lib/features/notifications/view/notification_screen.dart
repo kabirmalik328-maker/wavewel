@@ -25,8 +25,11 @@ class _NotificationScreenState extends State<NotificationScreen> {
   void initState() {
     super.initState();
     final viewModel = context.read<NotificationViewModel>();
-    _controller = NotificationController(context: context, viewModel: viewModel);
-    
+    _controller = NotificationController(
+      context: context,
+      viewModel: viewModel,
+    );
+
     WidgetsBinding.instance.addPostFrameCallback((_) {
       viewModel.loadNotifications();
     });
@@ -59,7 +62,8 @@ class _NotificationScreenState extends State<NotificationScreen> {
                           padding: EdgeInsets.symmetric(horizontal: 12.w),
                           child: _NotificationItemTile(
                             notification: notification,
-                            onTap: () => _controller.handleNotificationTap(notification),
+                            onTap: () =>
+                                _controller.handleNotificationTap(notification),
                           ),
                         );
                       }
@@ -78,7 +82,10 @@ class _NotificationScreenState extends State<NotificationScreen> {
   Widget _buildAppBar() {
     return Container(
       decoration: BoxDecoration(
-        border: Border.all(color: AppColors.cardBorderGray.withOpacity(0.5), width: 0.6),
+        border: Border.all(
+          color: AppColors.cardBorderGray.withOpacity(0.5),
+          width: 0.6,
+        ),
         color: AppColors.white,
         boxShadow: [
           BoxShadow(
@@ -110,11 +117,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
             const Spacer(),
             GestureDetector(
               onTap: () => _controller.handleClose(),
-              child: Icon(
-                Icons.close,
-                size: 22.sp,
-                color: Colors.black,
-              ),
+              child: Icon(Icons.close, size: 22.sp, color: Colors.black),
             ),
           ],
         ),
@@ -183,7 +186,10 @@ class _NotificationItemTile extends StatelessWidget {
   final NotificationItem notification;
   final VoidCallback onTap;
 
-  const _NotificationItemTile({required this.notification, required this.onTap});
+  const _NotificationItemTile({
+    required this.notification,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -221,6 +227,11 @@ class _NotificationItemTile extends StatelessWidget {
         svgAsset = AppImages.device;
         iconColor = const Color(0xFFEC003F);
         iconBg = const Color(0xFFFFE4E6);
+        break;
+      case NotificationType.healthSharingDeclined:
+        svgAsset = AppImages.invalid;
+        iconColor = const Color(0xFFDC2626);
+        iconBg = const Color(0xFFFEE2E2);
         break;
     }
 
@@ -277,7 +288,7 @@ class _NotificationItemTile extends StatelessWidget {
                     children: [
                       Expanded(
                         child: Text(
-                          notification.title.tr(),
+                          notification.title,
                           style: TextStyle(
                             fontWeight: FontWeight.w700,
                             fontSize: 15.sp,
@@ -298,14 +309,15 @@ class _NotificationItemTile extends StatelessWidget {
                   ),
                   SizedBox(height: 4.h),
                   Text(
-                    notification.subtitle.tr(),
+                    notification.subtitle,
                     style: TextStyle(
                       fontWeight: FontWeight.w400,
                       fontSize: 14.sp,
                       color: AppColors.textSecondary,
                     ),
                   ),
-                  if (notification.type == NotificationType.healthSharingRequest) ...[
+                  if (notification.type ==
+                      NotificationType.healthSharingRequest) ...[
                     SizedBox(height: 6.h),
                     Row(
                       children: [
@@ -335,3 +347,4 @@ class _NotificationItemTile extends StatelessWidget {
     );
   }
 }
+

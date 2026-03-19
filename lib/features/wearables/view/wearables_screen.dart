@@ -1,3 +1,4 @@
+import 'package:afiawellness/features/home/viewmodel/home_provider.dart';
 import 'package:afiawellness/features/menu/view/menu_drawer_screen.dart';
 import 'package:afiawellness/features/wearables/controllers/wearables_controller.dart';
 import 'package:afiawellness/features/wearables/viewmodel/wearables_viewmodel.dart';
@@ -11,7 +12,7 @@ import 'widgets/wearables_app_bar.dart';
 import '../../home/view/widgets/home_bottom_nav_bar.dart';
 import 'package:go_router/go_router.dart';
 import 'package:afiawellness/core/config/app_routes.dart';
-import '../../home/viewmodel/home_viewmodel.dart';
+// import '../../home/viewmodel/home_provider.dart';
 import 'package:provider/provider.dart';
 
 class WearablesScreen extends StatelessWidget {
@@ -27,7 +28,8 @@ class _WearablesScreenContent extends StatefulWidget {
   const _WearablesScreenContent();
 
   @override
-  State<_WearablesScreenContent> createState() => _WearablesScreenContentState();
+  State<_WearablesScreenContent> createState() =>
+      _WearablesScreenContentState();
 }
 
 class _WearablesScreenContentState extends State<_WearablesScreenContent> {
@@ -38,7 +40,7 @@ class _WearablesScreenContentState extends State<_WearablesScreenContent> {
     super.initState();
     final viewModel = context.read<WearablesViewModel>();
     _controller = WearablesController(context: context, viewModel: viewModel);
-    
+
     WidgetsBinding.instance.addPostFrameCallback((_) {
       viewModel.loadDevices();
     });
@@ -46,7 +48,7 @@ class _WearablesScreenContentState extends State<_WearablesScreenContent> {
 
   @override
   Widget build(BuildContext context) {
-    final homeViewModel = Provider.of<HomeViewModel>(context);
+    final HomeProvider homeProvider = Provider.of<HomeProvider>(context, listen: false);
     return Consumer<WearablesViewModel>(
       builder: (context, viewModel, child) {
         return SafeArea(
@@ -86,7 +88,7 @@ class _WearablesScreenContentState extends State<_WearablesScreenContent> {
               ],
             ),
             bottomNavigationBar: HomeBottomNavBar(
-              provider: homeViewModel,
+              provider: homeProvider,
               onIndexChanged: (index) {
                 if (index == 0) {
                   context.push(AppRoutes.profile);

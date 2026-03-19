@@ -18,7 +18,11 @@ abstract class HomeViewModelBase extends ChangeNotifier {
 class HomeViewModel extends HomeViewModelBase {
   final HomeRepository _repository;
 
-  HomeViewModel({required HomeRepository repository}) : _repository = repository;
+  @protected
+  HomeRepository get repository => _repository;
+
+  HomeViewModel({required HomeRepository repository})
+    : _repository = repository;
 
   bool _isDisposed = false;
   @override
@@ -49,30 +53,54 @@ class HomeViewModel extends HomeViewModelBase {
     notifyListeners();
   }
 
-  double _healthScore = 0;
-  // Store the localization key; view will translate on demand so locale changes update automatically.
-  String _healthScoreLabelKey = AppStrings.loading;
-  double get healthScore => _healthScore;
-  String get healthScoreLabel => _healthScoreLabelKey.tr();
+  @protected
+  double healthScoreInternal = 0;
+  @protected
+  String healthScoreLabelKeyInternal = AppStrings.loading;
+  double get healthScore => healthScoreInternal;
+  String get healthScoreLabel => healthScoreLabelKeyInternal.tr();
 
-  final List<double> _wellnessChartData = [];
-  List<double> get wellnessChartData => _wellnessChartData;
+  @protected
+  final List<double> wellnessChartDataInternal = [];
+  List<double> get wellnessChartData => wellnessChartDataInternal;
 
   String get wellnessTrend {
-    if (_wellnessChartData.isEmpty) return '--';
-    return '${_wellnessChartData.last.toStringAsFixed(0)}%';
+    if (wellnessChartDataInternal.isEmpty) return '--';
+    return '${wellnessChartDataInternal.last.toStringAsFixed(0)}%';
   }
 
-  final List<ActivityMetric> _activityMetrics = [
-    ActivityMetric(label: AppStrings.steps, value: '--', unit: '/10k', iconType: 'steps'),
-    ActivityMetric(label: AppStrings.sleep, value: '--', unit: '/8h', iconType: 'sleep'),
-    ActivityMetric(label: AppStrings.heartRate, value: '--', unit: 'bpm', iconType: 'heart_rate'),
-    ActivityMetric(label: AppStrings.calories, value: '--', unit: '/2.2k', iconType: 'calories'),
+  @protected
+  final List<ActivityMetric> activityMetricsInternal = [
+    ActivityMetric(
+      label: AppStrings.steps,
+      value: '--',
+      unit: '/10k',
+      iconType: 'steps',
+    ),
+    ActivityMetric(
+      label: AppStrings.sleep,
+      value: '--',
+      unit: '/8h',
+      iconType: 'sleep',
+    ),
+    ActivityMetric(
+      label: AppStrings.heartRate,
+      value: '--',
+      unit: 'bpm',
+      iconType: 'heart_rate',
+    ),
+    ActivityMetric(
+      label: AppStrings.calories,
+      value: '--',
+      unit: '/2.2k',
+      iconType: 'calories',
+    ),
   ];
-  List<ActivityMetric> get activityMetrics => _activityMetrics;
+  List<ActivityMetric> get activityMetrics => activityMetricsInternal;
 
-  final List<FamilyMember> _familyMembers = [];
-  List<FamilyMember> get familyMembers => _familyMembers;
+  @protected
+  final List<FamilyMember> familyMembersInternal = [];
+  List<FamilyMember> get familyMembers => familyMembersInternal;
 
   bool _sahhaTablesMissing = false;
   List<String> _missingSahhaTables = [];
@@ -99,24 +127,24 @@ class HomeViewModel extends HomeViewModelBase {
     required List<double> chartData,
     required List<ActivityMetric> metrics,
   }) {
-    _healthScore = score;
-    _healthScoreLabelKey = label;
-    _wellnessChartData.clear();
-    _wellnessChartData.addAll(chartData);
-    _activityMetrics.clear();
-    _activityMetrics.addAll(metrics);
+    healthScoreInternal = score;
+    healthScoreLabelKeyInternal = label;
+    wellnessChartDataInternal.clear();
+    wellnessChartDataInternal.addAll(chartData);
+    activityMetricsInternal.clear();
+    activityMetricsInternal.addAll(metrics);
     incrementDataVersion();
   }
 
   void updateFamilyMembers(List<FamilyMember> members) {
-    _familyMembers.clear();
-    _familyMembers.addAll(members);
+    familyMembersInternal.clear();
+    familyMembersInternal.addAll(members);
     incrementDataVersion();
   }
 
   void insertTempFamilyMember(FamilyMember member) {
-    if (!_familyMembers.any((m) => m.id == member.id)) {
-      _familyMembers.insert(0, member);
+    if (!familyMembersInternal.any((m) => m.id == member.id)) {
+      familyMembersInternal.insert(0, member);
       notifyListeners();
     }
   }

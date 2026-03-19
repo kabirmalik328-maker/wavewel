@@ -1,4 +1,6 @@
 import 'package:afiawellness/core/config/app_routes.dart';
+import 'package:afiawellness/features/home/viewmodel/home_provider.dart';
+import 'package:afiawellness/features/home/viewmodel/home_provider.dart';
 import 'package:afiawellness/features/profile/view/profile_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -8,7 +10,7 @@ import '../../../../core/utils/app_colors.dart';
 import '../../../../core/utils/app_images.dart';
 import '../../../authentication/viewmodel/auth_provider.dart';
 import '../../../notifications/viewmodel/notification_viewmodel.dart';
-import '../../viewmodel/home_viewmodel.dart';
+// import '../../viewmodel/home_provider.dart';
 import 'package:go_router/go_router.dart';
 
 class TopBar extends StatelessWidget {
@@ -108,7 +110,7 @@ class TopBar extends StatelessWidget {
                               GestureDetector(
                                 onTap: () {
                                   try {
-                                    final homeViewModel = Provider.of<HomeViewModel>(context, listen: false);
+                                    final homeViewModel = Provider.of<HomeProvider>(context, listen: false);
                                     homeViewModel.updateBottomNavIndex(0);
                                   } catch (_) {}
                                   try {

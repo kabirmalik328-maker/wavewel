@@ -36,8 +36,8 @@ class _FamilyMemberCardState extends State<FamilyMemberCard> {
     final member = widget.member;
     final Color statusColor = member.status == HealthStatus.stable
         ? AppColors.stableGreen
-        : member.status == HealthStatus.needsAttention
-            ? AppColors.needsAttentionOrange
+        : (member.status == HealthStatus.needsAttention || member.status == HealthStatus.pending)
+            ? (member.status == HealthStatus.pending ? AppColors.error : AppColors.needsAttentionOrange)
             : AppColors.error;
 
     Widget avatarWidget() {

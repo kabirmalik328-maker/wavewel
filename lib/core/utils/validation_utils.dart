@@ -30,8 +30,9 @@ class ValidationUtils {
     // Some Afia IDs are generated as pure digits; others may include an "AFIA" prefix.
     final withoutPrefix = cleaned.startsWith('AFIA') ? cleaned.substring(4) : cleaned;
 
-    // Afia IDs are expected to be numeric and of a plausible length (6-10 digits).
-    return RegExp(r'^\d{6,10}$').hasMatch(withoutPrefix);
+    // Afia IDs can contain letters (e.g. hex-style) or digits, and should be a plausible length.
+    // Allow 5–10 alphanumeric characters after stripping prefix and non-alphanumerics.
+    return RegExp(r'^[A-Z0-9]{5,10}$').hasMatch(withoutPrefix);
   }
 
   static String? validateAfiaId(String? value) {

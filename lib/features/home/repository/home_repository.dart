@@ -15,7 +15,6 @@ class HomeRepository {
           .from('family_members')
           .select()
           .eq('user_id', user.id)
-          .eq('is_active', true)
           .order('created_at', ascending: false);
 
       final rows = response
@@ -29,13 +28,16 @@ class HomeRepository {
     }
   }
 
-  Future<List<Map<String, dynamic>>> fetchSahhaScores(String userId, {List<String>? types}) async {
+  Future<List<Map<String, dynamic>>> fetchSahhaScores(
+    String userId, {
+    List<String>? types,
+  }) async {
     try {
       var query = SupabaseService.client
           .from('sahha_score')
           .select('score_value, score_type, fetched_at')
           .eq('user_id', userId);
-      
+
       if (types != null && types.isNotEmpty) {
         query = query.inFilter('score_type', types);
       }
@@ -48,7 +50,10 @@ class HomeRepository {
     }
   }
 
-  Future<List<Map<String, dynamic>>> fetchSahhaBiomarkers(String userId, {int limit = 300}) async {
+  Future<List<Map<String, dynamic>>> fetchSahhaBiomarkers(
+    String userId, {
+    int limit = 300,
+  }) async {
     try {
       final response = await SupabaseService.client
           .from('sahha_biomarkers')
@@ -77,10 +82,10 @@ class HomeRepository {
           .maybeSingle();
 
       t ??= await SupabaseService.client
-            .from('profiles')
-            .select()
-            .ilike('afia_id', '%$afiaNormalized%')
-            .maybeSingle();
+          .from('profiles')
+          .select()
+          .ilike('afia_id', '%$afiaNormalized%')
+          .maybeSingle();
 
       return t != null ? Map<String, dynamic>.from(t) : null;
     } catch (e) {
@@ -105,7 +110,11 @@ class HomeRepository {
         .eq('id', user.id)
         .maybeSingle();
 
-    final requesterName = myProfile?['full_name'] ?? myProfile?['afia_id'] ?? user.email ?? 'Someone';
+    final requesterName =
+        myProfile?['full_name'] ??
+        myProfile?['afia_id'] ??
+        user.email ??
+        'Someone';
     final requesterAfia = myProfile?['afia_id'] ?? '';
     final requesterAvatar = myProfile?['avatar_url'];
 
@@ -125,14 +134,60 @@ class HomeRepository {
       },
     });
 
-    // 2. Create family_member entry as pending
+    // 2. Create family_member entry as attention for the current user (so they see the target in their circle as pending)
     await SupabaseService.client.from('family_members').upsert({
       'user_id': user.id,
+      'member_user_id':
+          targetUserId, // Store the target's user ID for proper matching
       'member_name': targetFullName,
       'relationship': relationship,
-      'avatar_url': targetAvatarUrl,
-      'health_status': 'pending',
-      'is_active': false,
+      'member_avatar_url': targetAvatarUrl,
+      'health_status': 'attention',
+      'is_active': true,
     }, onConflict: 'user_id, member_name');
+
+    // 3. Also create a pending/attention entry for the target so the requestor appears in their circle.
+    await SupabaseService.client.from('family_members').upsert({
+      'user_id': targetUserId,
+      'member_user_id':
+          user.id, // Store the requester's user ID for proper matching
+      'member_name': requesterName,
+      'relationship': relationship,
+      'member_avatar_url': requesterAvatar,
+      'health_status': 'attention',
+      'is_active': true,
+    }, onConflict: 'user_id, member_name');
+  }
+
+  Future<void> upsertFamilyMember(Map<String, dynamic> data) async {
+    final payload = Map<String, dynamic>.from(data);
+    payload['updated_at'] ??= DateTime.now().toIso8601String();
+
+    final hasMemberUserId =
+        payload['member_user_id'] != null &&
+        payload['member_user_id'].toString().trim().isNotEmpty;
+
+    try {
+      if (hasMemberUserId) {
+        final existing = await SupabaseService.client
+            .from('family_members')
+            .select()
+            .eq('user_id', payload['user_id'])
+            .eq('member_user_id', payload['member_user_id'])
+            .limit(1);
+
+        if (existing.isNotEmpty) {
+          await SupabaseService.client
+              .from('family_members')
+              .update(payload)
+              .eq('id', existing.first['id']);
+          return;
+        }
+      }
+
+      await SupabaseService.client.from('family_members').insert(payload);
+    } catch (e) {
+      if (kDebugMode) debugPrint('Failed to upsert family member: $e');
+    }
   }
 }

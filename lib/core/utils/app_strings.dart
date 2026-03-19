@@ -211,6 +211,7 @@ class AppStrings {
 
   static const String currentStatus = 'current_status';
   static const String stable = 'stable';
+  static const String pending = 'pending';
   static const String noConcerningChanges = 'no_concerning_changes';
   static const String futureOutlook = 'future_outlook';
   static const String attention = 'attention';
@@ -279,6 +280,8 @@ class AppStrings {
   static const String wantsToMonitorHealth = 'wants_to_monitor_health';
   static const String tapToRespond = 'tap_to_respond';
   static const String healthSharingAccepted = 'health_sharing_request_accepted';
+  static const String acceptedYourRequest = 'accepted_your_request';
+  static const String declinedYourRequest = 'declined_your_request';
   static const String dailyGoalAchieved = 'daily_goal_achieved';
     static const String tapToPreview = 'tap_to_preview';
     static const String preview = 'preview';
@@ -311,6 +314,9 @@ class AppStrings {
   static const String monitorDevices = 'monitor_devices';
   static const String revokeAccessAnytime = 'revoke_access_anytime';
   static const String decline = 'decline';
+  static const String declined = 'declined';
+  static const String requestDeclined = 'request_declined';
+  static const String awaitingResponse = 'awaiting_response';
   static const String accept = 'accept';
 
   static const String signOut = 'sign_out';
@@ -477,6 +483,7 @@ class AppStrings {
   static const String child = 'child';
   static const String other = 'other';
   static const String requestSent = 'request_sent';
+  static const String pendingApproval = 'pending_approval';
   static const String failedToSendRequest = 'failed_to_send_request';
   static const String failedToDisconnect = 'failed_to_disconnect';
   static const String healthIdCopied = 'health_id_copied';

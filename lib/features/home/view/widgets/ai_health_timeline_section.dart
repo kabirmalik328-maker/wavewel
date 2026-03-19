@@ -1,4 +1,6 @@
 import 'package:afiawellness/core/utils/app_images.dart';
+import 'package:afiawellness/features/home/viewmodel/home_provider.dart';
+import 'package:afiawellness/features/home/viewmodel/home_provider.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import '../../../../core/utils/app_strings.dart';
@@ -8,7 +10,7 @@ import 'package:provider/provider.dart';
 
 import '../../../../core/utils/app_colors.dart';
 import '../../../../core/utils/app_text_styles.dart';
-import '../../viewmodel/home_viewmodel.dart';
+// import '../../viewmodel/home_provider.dart';
 
 class AiHealthTimelineSection extends StatefulWidget {
   const AiHealthTimelineSection({super.key});
@@ -36,7 +38,7 @@ class _AiHealthTimelineSectionState extends State<AiHealthTimelineSection> {
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<HomeViewModel>(
+    return Consumer<HomeProvider>(
       builder: (context, viewModel, _) {
         final cards = _buildCards(viewModel);
 
@@ -73,9 +75,7 @@ class _AiHealthTimelineSectionState extends State<AiHealthTimelineSection> {
                           width: active ? 22.w : 8.w,
                           height: 8.h,
                           decoration: BoxDecoration(
-                            gradient: active
-                                ? AppColors.signInGradient
-                                : null,
+                            gradient: active ? AppColors.signInGradient : null,
                             color: active ? null : Color(0xffcad5e2),
 
                             borderRadius: BorderRadius.circular(999.r),
@@ -133,7 +133,7 @@ class _AiHealthTimelineSectionState extends State<AiHealthTimelineSection> {
     );
   }
 
-  List<_TimelineCardData> _buildCards(HomeViewModel viewModel) {
+  List<_TimelineCardData> _buildCards(HomeProvider viewModel) {
     final score = viewModel.healthScore.round();
     final label = viewModel.healthScoreLabel;
     final trend = viewModel.wellnessChartData;
@@ -338,7 +338,7 @@ class _TimelineCard extends StatelessWidget {
                       fontWeight: FontWeight.w400,
                     ),
                   ),
-                  SizedBox(height: 10.h),
+                  SizedBox(height: 34.h),
 
                   if (data.score != null) ...[
                     _ScorePanel(data: data),

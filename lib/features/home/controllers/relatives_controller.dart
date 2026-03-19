@@ -1,3 +1,5 @@
+import 'package:afiawellness/features/home/viewmodel/home_provider.dart';
+import 'package:afiawellness/features/home/viewmodel/home_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:afiawellness/features/home/viewmodel/relatives_viewmodel.dart';
 import 'package:afiawellness/features/home/repository/home_repository.dart';
@@ -9,7 +11,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:afiawellness/features/home/model/family_member.dart';
-import 'package:afiawellness/features/home/viewmodel/home_viewmodel.dart';
+// import 'package:afiawellness/features/home/viewmodel/home_provider.dart';
 import 'package:provider/provider.dart';
 
 class RelativesController {
@@ -35,7 +37,10 @@ class RelativesController {
     }
   }
 
-  Future<void> handleDisconnectMember(String memberId, String memberName) async {
+  Future<void> handleDisconnectMember(
+    String memberId,
+    String memberName,
+  ) async {
     try {
       final user = SupabaseService.client.auth.currentUser;
       if (user == null) return;
@@ -59,11 +64,14 @@ class RelativesController {
         // Notify other user if possible (omitting complex lookup for brevity, or we can keep it)
         // For now, simple delete is enough for the core requirement.
       }
-      
+
       await loadMembers();
       NotificationService.show(context, AppStrings.disconnected.tr());
     } catch (e) {
-      NotificationService.showError(context, '${AppStrings.failedToDisconnect.tr()}: $e');
+      NotificationService.showError(
+        context,
+        '${AppStrings.failedToDisconnect.tr()}: $e',
+      );
     }
   }
 
@@ -72,11 +80,11 @@ class RelativesController {
     if (user == null) return;
 
     final tempId = 'temp_${DateTime.now().millisecondsSinceEpoch}';
-    
+
     try {
       // 1. Lookup profile by afiaId
       final target = await repository.lookupProfileByAfiaId(afiaId);
-      
+
       if (target == null) {
         NotificationService.show(context, AppStrings.userNotFoundAfia.tr());
         return;
@@ -103,11 +111,18 @@ class RelativesController {
       NotificationService.show(context, AppStrings.requestSent.tr());
     } catch (e) {
       if (kDebugMode) debugPrint('Add relative failed: $e');
-      NotificationService.showError(context, '${AppStrings.failedToSendRequest.tr()}: $e');
+      NotificationService.showError(
+        context,
+        '${AppStrings.failedToSendRequest.tr()}: $e',
+      );
     }
   }
 
-  Future<void> _saveToLocalPending(String tempId, Map<String, dynamic> target, String relationship) async {
+  Future<void> _saveToLocalPending(
+    String tempId,
+    Map<String, dynamic> target,
+    String relationship,
+  ) async {
     final user = SupabaseService.client.auth.currentUser;
     if (user == null) return;
 
@@ -132,9 +147,9 @@ class RelativesController {
     pending.insert(0, sentTemp);
     await prefs.setString(key, jsonEncode(pending));
 
-    // Update HomeViewModel if needed
+    // Update HomeProvider if needed
     try {
-      final homeVM = Provider.of<HomeViewModel>(context, listen: false);
+      final homeVM = Provider.of<HomeProvider>(context, listen: false);
       homeVM.insertTempFamilyMember(FamilyMember.fromJson(sentTemp));
     } catch (_) {}
   }

@@ -5,13 +5,13 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/utils/app_colors.dart';
 import '../../../../core/utils/app_text_styles.dart';
 import '../../../../core/utils/app_strings.dart';
-import '../../viewmodel/home_viewmodel.dart';
+import 'package:afiawellness/features/home/viewmodel/home_provider.dart';
 import '../../model/family_member.dart';
 import 'family_member_card.dart';
 import 'legend_item.dart';
 
 class FamilyCircleSection extends StatefulWidget {
-  final HomeViewModel provider;
+  final HomeProvider provider;
   const FamilyCircleSection({super.key, required this.provider});
 
   @override
@@ -52,15 +52,33 @@ class _FamilyCircleSectionState extends State<FamilyCircleSection> {
   @override
   Widget build(BuildContext context) {
     final viewModel = widget.provider;
-    final stableCount = viewModel.familyMembers.where((m) => m.status == HealthStatus.stable).length;
-    final attentionCount = viewModel.familyMembers.where((m) => m.status == HealthStatus.needsAttention).length;
+
+    // Only show active members (excluding declined)
+    final activeMembers = viewModel.familyMembers
+        .where((m) => m.status != HealthStatus.declined)
+        .toList();
+
+    final stableCount = activeMembers
+        .where((m) => m.status == HealthStatus.stable)
+        .length;
+
+    final attentionCount = activeMembers
+        .where(
+          (m) =>
+              m.status == HealthStatus.needsAttention ||
+              m.status == HealthStatus.pending,
+        )
+        .length;
 
     return Container(
       padding: EdgeInsets.fromLTRB(18.w, 18.h, 18.w, 18.h),
       decoration: BoxDecoration(
         color: AppColors.white,
         borderRadius: BorderRadius.circular(24.r),
-        border: Border.all(color: AppColors.cardBorderGray.withValues(alpha: 0.65), width: 1),
+        border: Border.all(
+          color: AppColors.cardBorderGray.withValues(alpha: 0.65),
+          width: 1,
+        ),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.06),
@@ -72,25 +90,43 @@ class _FamilyCircleSectionState extends State<FamilyCircleSection> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-            Text(AppStrings.familyCircle.tr(), style: AppTextStyles.sectionTitle),
-            if (viewModel.familyMembers.isNotEmpty)
-              InkWell(
-                borderRadius: BorderRadius.circular(999.r),
-                onTap: () => context.push('/relatives'),
-                child: Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 2.h),
-                  child: Text(AppStrings.viewAll.tr(), style: AppTextStyles.viewAllLink),
-                ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                AppStrings.familyCircle.tr(),
+                style: AppTextStyles.sectionTitle,
               ),
-          ]),
+              if (activeMembers.isNotEmpty)
+                InkWell(
+                  borderRadius: BorderRadius.circular(999.r),
+                  onTap: () => context.push('/relatives'),
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 4.w,
+                      vertical: 2.h,
+                    ),
+                    child: Text(
+                      AppStrings.viewAll.tr(),
+                      style: AppTextStyles.viewAllLink,
+                    ),
+                  ),
+                ),
+            ],
+          ),
           SizedBox(height: 12.h),
-          if (viewModel.familyMembers.isNotEmpty) ...[
+          if (activeMembers.isNotEmpty) ...[
             Row(
               children: [
-                LegendItem(color: AppColors.stableGreen, label: '$stableCount ${AppStrings.stable.tr()}'),
+                LegendItem(
+                  color: AppColors.stableGreen,
+                  label: '$stableCount ${AppStrings.stable.tr()}',
+                ),
                 SizedBox(width: 16.w),
-                LegendItem(color: AppColors.needsAttentionOrange, label: '$attentionCount ${AppStrings.needAttention.tr()}'),
+                LegendItem(
+                  color: AppColors.needsAttentionOrange,
+                  label: '$attentionCount ${AppStrings.needAttention.tr()}',
+                ),
               ],
             ),
             SizedBox(height: 16.h),
@@ -104,11 +140,13 @@ class _FamilyCircleSectionState extends State<FamilyCircleSection> {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.start,
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  children: viewModel.familyMembers
-                      .map((member) => Padding(
-                            padding: EdgeInsets.only(right: 12.w),
-                            child: FamilyMemberCard(member: member),
-                          ))
+                  children: activeMembers
+                      .map(
+                        (member) => Padding(
+                          padding: EdgeInsets.only(right: 12.w),
+                          child: FamilyMemberCard(member: member),
+                        ),
+                      )
                       .toList(),
                 ),
               ),
@@ -120,7 +158,10 @@ class _FamilyCircleSectionState extends State<FamilyCircleSection> {
                 onTap: () => context.push('/relatives'),
                 borderRadius: BorderRadius.circular(18.r),
                 child: Container(
-                  padding: EdgeInsets.symmetric(vertical: 18.h, horizontal: 16.w),
+                  padding: EdgeInsets.symmetric(
+                    vertical: 18.h,
+                    horizontal: 16.w,
+                  ),
                   decoration: BoxDecoration(
                     color: const Color(0xFFF1FBF5),
                     borderRadius: BorderRadius.circular(18.r),

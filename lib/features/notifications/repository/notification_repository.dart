@@ -11,6 +11,7 @@ class NotificationRepository {
         .eq('user_id', userId)
         .eq('is_read', false)
         .order('created_at', ascending: false);
+
     return List<Map<String, dynamic>>.from(res);
   }
 
@@ -21,15 +22,31 @@ class NotificationRepository {
         .eq('user_id', userId)
         .eq('accepted', false)
         .order('created_at', ascending: false);
+
+    return List<Map<String, dynamic>>.from(res);
+  }
+
+  Future<List<Map<String, dynamic>>> fetchRecentlyAcceptedAgreements(String userId) async {
+    final res = await _client
+        .from('user_agreements')
+        .select()
+        .eq('requester_id', userId)
+        .eq('accepted', true)
+        .order('accepted_at', ascending: false)
+        .limit(10); // only need recent ones to sync state
+
     return List<Map<String, dynamic>>.from(res);
   }
 
   Future<Map<String, dynamic>?> fetchProfile(String userId) async {
-    return await _client
+    final res = await _client
         .from('profiles')
         .select()
         .eq('id', userId)
         .maybeSingle();
+
+    if (res == null) return null;
+    return Map<String, dynamic>.from(res);
   }
 
   Future<void> markAsRead(String notificationId) async {
@@ -56,8 +73,12 @@ class NotificationRepository {
         .eq('user_id', userId);
   }
 
-  RealtimeChannel createNotificationChannel(String userId, Function(PostgresChangePayload payload) callback) {
+  RealtimeChannel createNotificationChannel(
+    String userId,
+    Function(PostgresChangePayload payload) callback,
+  ) {
     final channel = _client.channel('public:notifications_user_$userId');
+
     channel.onPostgresChanges(
       event: PostgresChangeEvent.all,
       schema: 'public',
@@ -69,11 +90,16 @@ class NotificationRepository {
       ),
       callback: (payload) => callback(payload),
     );
+
     return channel;
   }
 
-  RealtimeChannel createAgreementsChannel(String userId, Function(PostgresChangePayload payload) callback) {
+  RealtimeChannel createAgreementsChannel(
+    String userId,
+    Function(PostgresChangePayload payload) callback,
+  ) {
     final channel = _client.channel('public:user_agreements_$userId');
+
     channel.onPostgresChanges(
       event: PostgresChangeEvent.all,
       schema: 'public',
@@ -85,14 +111,91 @@ class NotificationRepository {
       ),
       callback: (payload) => callback(payload),
     );
+
     return channel;
   }
 
-  Future<Map<String, dynamic>?> upsertFamilyMember(Map<String, dynamic> data) async {
-     final res = await _client.from('family_members').upsert(data).select().maybeSingle();
-     return res;
+  Future<Map<String, dynamic>?> upsertFamilyMember(
+    Map<String, dynamic> data,
+  ) async {
+    final payload = Map<String, dynamic>.from(data);
+
+    payload['updated_at'] ??= DateTime.now().toIso8601String();
+    payload['health_status'] ??= 'pending';
+    payload['is_active'] ??= false;
+
+    final hasMemberUserId =
+        payload['member_user_id'] != null &&
+        payload['member_user_id'].toString().trim().isNotEmpty;
+
+    try {
+      if (hasMemberUserId) {
+        final existing = await _client
+            .from('family_members')
+            .select()
+            .eq('user_id', payload['user_id'])
+            .eq('member_user_id', payload['member_user_id'])
+            .limit(1);
+
+        if (existing.isNotEmpty) {
+          final res = await _client
+              .from('family_members')
+              .update(payload)
+              .eq('id', existing.first['id'])
+              .select()
+              .maybeSingle();
+          if (res != null) return Map<String, dynamic>.from(res);
+          return null;
+        }
+      } else {
+        final existing = await _client
+            .from('family_members')
+            .select()
+            .eq('user_id', payload['user_id'])
+            .eq('member_name', payload['member_name'])
+            .limit(1);
+
+        if (existing.isNotEmpty) {
+          final res = await _client
+              .from('family_members')
+              .update(payload)
+              .eq('id', existing.first['id'])
+              .select()
+              .maybeSingle();
+          if (res != null) return Map<String, dynamic>.from(res);
+          return null;
+        }
+      }
+
+      final res = await _client
+          .from('family_members')
+          .insert(payload)
+          .select()
+          .maybeSingle();
+      if (res != null) return Map<String, dynamic>.from(res);
+      return null;
+    } catch (e) {
+      return null;
+    }
   }
-  
+
+  Future<void> updateFamilyMemberStatus(
+    String userId,
+    String memberUserId,
+    String status,
+    bool isActive,
+  ) async {
+    await _client
+        .from('family_members')
+        .update({
+          'health_status': status,
+          'is_active': isActive,
+          'updated_at': DateTime.now().toIso8601String(),
+        })
+        .eq('user_id', userId)
+        .eq('member_user_id', memberUserId);
+  }
+
   Future<void> sendNotification(Map<String, dynamic> data) async {
     await _client.from('notifications').insert(data);
   }

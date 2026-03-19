@@ -4,18 +4,35 @@ import 'package:easy_localization/easy_localization.dart';
 enum HealthStatus {
   stable,
   needsAttention,
+  pending,
   critical,
+  declined,
   unknown;
 
   static HealthStatus fromString(String? status) {
     switch (status?.toLowerCase()) {
       case 'stable':
+      case 'accepted':
+      case 'approved':
+      case 'active':
         return HealthStatus.stable;
+
       case 'needs_attention':
       case 'needs attention':
+      case 'attention':
+      case 'warning':
         return HealthStatus.needsAttention;
+
+      case 'pending':
+        return HealthStatus.pending;
+
       case 'critical':
         return HealthStatus.critical;
+
+      case 'declined':
+      case 'rejected':
+        return HealthStatus.declined;
+
       default:
         return HealthStatus.unknown;
     }
@@ -27,8 +44,12 @@ enum HealthStatus {
         return AppStrings.stable.tr();
       case HealthStatus.needsAttention:
         return AppStrings.attention.tr();
+      case HealthStatus.pending:
+        return AppStrings.pending.tr();
       case HealthStatus.critical:
         return AppStrings.critical.tr();
+      case HealthStatus.declined:
+        return AppStrings.declined.tr();
       case HealthStatus.unknown:
         return AppStrings.unknown.tr();
     }
@@ -39,19 +60,20 @@ class FamilyMember {
   final String id;
   final String name;
   final String relationship;
-  final String? avatarUrl; 
+  final String? avatarUrl;
   final bool isActive;
   final String? lastActive;
   final double? healthScore;
   final HealthStatus status;
+  final String? memberUserId;
 
   String get initial {
-    if (name.isEmpty) return '?';
+    if (name.trim().isEmpty) return '?';
     final parts = name.trim().split(RegExp(r'\s+'));
     if (parts.length > 1 && parts[0].isNotEmpty && parts[1].isNotEmpty) {
       return '${parts[0][0]}${parts[1][0]}'.toUpperCase();
     }
-    return name.trim().isEmpty ? '?' : name.trim()[0].toUpperCase();
+    return name.trim()[0].toUpperCase();
   }
 
   String get relation {
@@ -72,6 +94,12 @@ class FamilyMember {
         return AppStrings.grandfather.tr();
       case 'grandmother':
         return AppStrings.grandmother.tr();
+      case 'spouse':
+        return AppStrings.spouse.tr();
+      case 'child':
+        return AppStrings.child.tr();
+      case 'other':
+        return AppStrings.other.tr();
       default:
         return relationship;
     }
@@ -86,21 +114,35 @@ class FamilyMember {
     this.lastActive,
     this.healthScore,
     this.status = HealthStatus.unknown,
+    this.memberUserId,
   });
 
   factory FamilyMember.fromJson(Map<String, dynamic> json) {
     final id = (json['id'] ?? '').toString();
 
-final name = (json['member_name'] ?? json['full_name'] ?? json['name'] ?? '').toString();
+    final name =
+        (json['member_name'] ?? json['full_name'] ?? json['name'] ?? '')
+            .toString();
 
-    final relationship = (json['relationship'] ?? json['relation'] ?? '').toString();
+    final relationship = (json['relationship'] ?? json['relation'] ?? '')
+        .toString();
 
-final avatar = (json['avatar_url'] ?? json['avatarUrl'] ?? json['profile_image'] ?? json['photo_url'])?.toString();
+    final avatar =
+        (json['member_avatar_url'] ??
+                json['avatar_url'] ??
+                json['avatarUrl'] ??
+                json['profile_image'] ??
+                json['photo_url'])
+            ?.toString();
 
     final isActive = (json['is_active'] ?? json['isActive'] ?? false) == true;
 
     final lastActive =
-        (json['updated_at'] ?? json['last_active'] ?? json['lastActive'])?.toString();
+        (json['updated_at'] ?? json['last_active'] ?? json['lastActive'])
+            ?.toString();
+
+    final memberUserId =
+        (json['member_user_id'] ?? json['relative_user_id'])?.toString();
 
     double? healthScore;
     final hs = json['health_score'] ?? json['healthScore'];
@@ -112,16 +154,23 @@ final avatar = (json['avatar_url'] ?? json['avatarUrl'] ?? json['profile_image']
       }
     }
 
-HealthStatus status;
-    if (healthScore != null) {
-      status = healthScore >= 70 ? HealthStatus.stable : HealthStatus.needsAttention;
+    HealthStatus status;
+    final rawStatus =
+        json['status'] ?? json['health_status'] ?? json['healthStatus'];
+
+    if (rawStatus != null) {
+      status = HealthStatus.fromString(rawStatus.toString());
+    } else if (healthScore != null) {
+      status = healthScore >= 70
+          ? HealthStatus.stable
+          : HealthStatus.needsAttention;
     } else {
-      final raw = json['status'] ?? json['health_status'] ?? json['healthStatus'];
-      status = HealthStatus.fromString(raw?.toString());
+      status = HealthStatus.unknown;
     }
 
-    final cleanedAvatar =
-        (avatar != null && avatar.trim().isNotEmpty) ? avatar.trim() : null;
+    final cleanedAvatar = (avatar != null && avatar.trim().isNotEmpty)
+        ? avatar.trim()
+        : null;
 
     return FamilyMember(
       id: id,
@@ -132,6 +181,7 @@ HealthStatus status;
       lastActive: lastActive,
       healthScore: healthScore,
       status: status,
+      memberUserId: memberUserId,
     );
   }
 
@@ -141,10 +191,13 @@ HealthStatus status;
       'member_name': name,
       'relationship': relationship,
       'avatar_url': avatarUrl,
+      'member_avatar_url': avatarUrl,
       'is_active': isActive,
       'last_active': lastActive,
       'health_score': healthScore,
       'status': status.toString().split('.').last,
+      'health_status': status.toString().split('.').last,
+      'member_user_id': memberUserId,
     };
   }
 
@@ -157,6 +210,7 @@ HealthStatus status;
     String? lastActive,
     double? healthScore,
     HealthStatus? status,
+    String? memberUserId,
   }) {
     return FamilyMember(
       id: id ?? this.id,
@@ -167,11 +221,12 @@ HealthStatus status;
       lastActive: lastActive ?? this.lastActive,
       healthScore: healthScore ?? this.healthScore,
       status: status ?? this.status,
+      memberUserId: memberUserId ?? this.memberUserId,
     );
   }
 
   @override
   String toString() {
-    return 'FamilyMember(id=$id, name=$name, avatarUrl=$avatarUrl, status=$status)';
+    return 'FamilyMember(id=$id, name=$name, avatarUrl=$avatarUrl, status=$status, memberUserId=$memberUserId)';
   }
 }

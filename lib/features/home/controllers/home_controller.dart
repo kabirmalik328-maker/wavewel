@@ -1,6 +1,7 @@
+import 'package:afiawellness/features/home/viewmodel/home_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:afiawellness/features/home/viewmodel/home_viewmodel.dart';
+import 'package:afiawellness/features/home/viewmodel/home_provider.dart';
 import 'package:afiawellness/features/home/repository/home_repository.dart';
 import 'package:afiawellness/features/home/services/home_service.dart';
 import 'package:afiawellness/core/services/supabase_service.dart';
@@ -14,7 +15,7 @@ import 'package:afiawellness/core/services/sahha_sensors_service.dart';
 
 class HomeController {
   final BuildContext context;
-  final HomeViewModel viewModel;
+  final HomeProvider viewModel;
   final HomeRepository repository;
   final HomeService service;
 
@@ -67,7 +68,7 @@ class HomeController {
     await repository.fetchSahhaScores(userId);
     // Logic to process scores and update viewModel...
     // Simplified for brevity in this example, normally you'd map these to the ViewModel state
-    
+
     final biomarkers = await repository.fetchSahhaBiomarkers(userId);
     // Logic to process biomarkers and update viewModel...
 
@@ -102,11 +103,17 @@ class HomeController {
       await loadData();
 
       if (context.mounted) {
-        NotificationService.show(context, AppStrings.healthDataFetchedLoaded.tr());
+        NotificationService.show(
+          context,
+          AppStrings.healthDataFetchedLoaded.tr(),
+        );
       }
     } catch (e) {
       if (context.mounted) {
-        NotificationService.show(context, AppStrings.failedToFetchData.tr(args: [e.toString()]));
+        NotificationService.show(
+          context,
+          AppStrings.failedToFetchData.tr(args: [e.toString()]),
+        );
       }
     } finally {
       viewModel.setFetchingSahha(false);

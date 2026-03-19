@@ -1,3 +1,5 @@
+import 'package:afiawellness/features/home/viewmodel/home_provider.dart';
+import 'package:afiawellness/features/home/viewmodel/home_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -5,7 +7,7 @@ import 'package:provider/provider.dart';
 import '../../../../core/utils/app_colors.dart';
 import '../../../../core/utils/app_text_styles.dart';
 import '../../../../core/utils/app_strings.dart';
-import '../../viewmodel/home_viewmodel.dart';
+// import '../../viewmodel/home_provider.dart';
 import 'line_chart_painter.dart';
 
 class WellnessTrendCard extends StatelessWidget {
@@ -56,7 +58,7 @@ class WellnessTrendCard extends StatelessWidget {
               ),
               SizedBox(height: 4.h),
               
-              Consumer<HomeViewModel>(builder: (context, viewModel, _) {
+              Consumer<HomeProvider>(builder: (context, viewModel, _) {
                 return Text(
                   viewModel.wellnessTrend,
                   style: AppTextStyles.cardValue,
@@ -64,7 +66,7 @@ class WellnessTrendCard extends StatelessWidget {
               }),
               SizedBox(height: 10.h),
               Expanded(
-                child: Consumer<HomeViewModel>(builder: (context, viewModel, _) {
+                child: Consumer<HomeProvider>(builder: (context, viewModel, _) {
                   return CustomPaint(
                     painter: LineChartPainter(List<double>.from(viewModel.wellnessChartData)),
                     size: Size(double.infinity, double.infinity),

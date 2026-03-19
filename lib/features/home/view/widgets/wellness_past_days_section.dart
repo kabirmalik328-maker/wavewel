@@ -1,4 +1,6 @@
 import 'package:afiawellness/core/utils/app_strings.dart';
+import 'package:afiawellness/features/home/viewmodel/home_provider.dart';
+import 'package:afiawellness/features/home/viewmodel/home_provider.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -6,7 +8,7 @@ import 'package:provider/provider.dart';
 
 import '../../../../core/utils/app_colors.dart';
 import '../../../../core/utils/app_text_styles.dart';
-import '../../viewmodel/home_viewmodel.dart';
+// import '../../viewmodel/home_provider.dart';
 
 class WellnessPastDaysSection extends StatefulWidget {
   const WellnessPastDaysSection({super.key});
@@ -21,7 +23,7 @@ class _WellnessPastDaysSectionState extends State<WellnessPastDaysSection> {
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<HomeViewModel>(
+    return Consumer<HomeProvider>(
       builder: (context, viewModel, _) {
         final entries = _buildEntries(viewModel);
 
@@ -260,7 +262,7 @@ class _WellnessPastDaysSectionState extends State<WellnessPastDaysSection> {
 class _CollapsedWellnessBars extends StatelessWidget {
   const _CollapsedWellnessBars({required this.viewModel});
 
-  final HomeViewModel viewModel;
+  final HomeProvider viewModel;
 
   @override
   Widget build(BuildContext context) {
@@ -313,7 +315,7 @@ extension on _WellnessPastDaysSectionState {
     return AppStrings.insightUnstable.tr();
   }
 
-  List<_WellnessEntry> _buildEntries(HomeViewModel viewModel) {
+  List<_WellnessEntry> _buildEntries(HomeProvider viewModel) {
     final values = viewModel.wellnessChartData.isEmpty
         ? <double>[91, 84, 87, 82]
         : viewModel.wellnessChartData.reversed.take(4).toList();
@@ -338,7 +340,7 @@ extension on _WellnessPastDaysSectionState {
     });
   }
 
-  String _buildMeta(HomeViewModel viewModel, int index) {
+  String _buildMeta(HomeProvider viewModel, int index) {
     final metrics = viewModel.activityMetrics;
 
     final stepsRaw = metrics.isNotEmpty ? metrics[0].value : '8.0k';

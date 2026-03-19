@@ -16,7 +16,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:provider/provider.dart';
 import '../../../core/utils/app_colors.dart';
 import '../../../core/utils/app_strings.dart';
-import '../viewmodel/home_viewmodel.dart';
+import 'package:afiawellness/features/home/viewmodel/home_provider.dart';
 import '../../menu/view/menu_drawer_screen.dart';
 
 class HomeScreen extends StatelessWidget {
@@ -41,7 +41,7 @@ class _HomeScreenContentState extends State<_HomeScreenContent> {
   @override
   void initState() {
     super.initState();
-    final viewModel = context.read<HomeViewModel>();
+    final viewModel = context.read<HomeProvider>();
     _controller = HomeController(
       context: context,
       viewModel: viewModel,
@@ -53,7 +53,7 @@ class _HomeScreenContentState extends State<_HomeScreenContent> {
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<HomeViewModel>(
+    return Consumer<HomeProvider>(
       builder: (context, viewModel, child) {
         return SafeArea(
           child: Scaffold(
@@ -107,7 +107,7 @@ class _HomeScreenContentState extends State<_HomeScreenContent> {
     );
   }
 
-  Widget _buildSahhaMissingBanner(HomeViewModel viewModel) {
+  Widget _buildSahhaMissingBanner(HomeProvider viewModel) {
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
       child: MaterialBanner(
@@ -172,7 +172,7 @@ class _HomeScreenContentState extends State<_HomeScreenContent> {
     );
   }
 
-  Widget _buildTabContent(HomeViewModel viewModel) {
+  Widget _buildTabContent(HomeProvider viewModel) {
     switch (viewModel.selectedBottomNavIndex) {
       case 0:
         return ProfileScreen(

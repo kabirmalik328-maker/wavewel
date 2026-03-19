@@ -6,7 +6,7 @@ enum NotificationType {
   goalAchieved,
   healthAlert,
   weeklyReport,
-  deviceConnected,
+  deviceConnected, healthSharingDeclined,
 }
 
 class NotificationItem {

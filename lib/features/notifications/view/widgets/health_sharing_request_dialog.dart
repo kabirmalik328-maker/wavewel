@@ -1,4 +1,6 @@
 import 'package:afiawellness/core/services/notification_service.dart';
+import 'package:afiawellness/features/home/viewmodel/home_provider.dart';
+import 'package:afiawellness/features/home/viewmodel/home_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -9,10 +11,19 @@ import '../../../../core/utils/app_text_styles.dart';
 import '../../../../core/utils/app_strings.dart';
 import '../../../../core/utils/app_icons.dart';
 import '../../viewmodel/notification_viewmodel.dart';
-import '../../../../features/home/viewmodel/home_viewmodel.dart';
+// import '../../../../features/home/viewmodel/home_provider.dart';
 
-class HealthSharingRequestDialog extends StatelessWidget {
+class HealthSharingRequestDialog extends StatefulWidget {
   const HealthSharingRequestDialog({super.key});
+
+  @override
+  State<HealthSharingRequestDialog> createState() =>
+      _HealthSharingRequestDialogState();
+}
+
+class _HealthSharingRequestDialogState
+    extends State<HealthSharingRequestDialog> {
+  bool _isAccepting = false;
 
   @override
   Widget build(BuildContext context) {
@@ -32,14 +43,13 @@ class HealthSharingRequestDialog extends StatelessWidget {
               color: AppColors.white,
               child: Stack(
                 children: [
-                  
                   Container(
                     height: 190.h,
                     width: double.infinity,
                     color: AppColors.statusGreenGradientStart,
                   ),
 
-SingleChildScrollView(
+                  SingleChildScrollView(
                     child: Padding(
                       padding: EdgeInsets.fromLTRB(18.w, 18.h, 18.w, 18.h),
                       child: Column(
@@ -47,24 +57,24 @@ SingleChildScrollView(
                         children: [
                           SizedBox(height: 26.h),
 
-Container(
+                          Container(
                             width: 64.w,
                             height: 52.w,
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(30.w),
 
-border: Border.all(
+                              border: Border.all(
                                 color: AppColors.white,
                                 width: 3.59,
                               ),
 
-gradient: const LinearGradient(
+                              gradient: const LinearGradient(
                                 begin: Alignment.topCenter,
                                 end: Alignment.bottomCenter,
                                 colors: [Color(0xffed0fae5), Color(0xFFCBFBF1)],
                               ),
 
-boxShadow: [
+                              boxShadow: [
                                 BoxShadow(
                                   color: AppColors.black.withOpacity(0.10),
                                   blurRadius: 16,
@@ -75,7 +85,7 @@ boxShadow: [
                             child: Center(
                               child: Icon(
                                 AppIcons.shieldIcon,
-                                color: const Color(0xFF009966), 
+                                color: const Color(0xFF009966),
                                 size: 34.sp,
                               ),
                             ),
@@ -83,7 +93,7 @@ boxShadow: [
 
                           SizedBox(height: 18.h),
 
-Text(
+                          Text(
                             AppStrings.healthDataSharingRequest.tr(),
                             textAlign: TextAlign.center,
                             style: AppTextStyles.heading2.copyWith(
@@ -96,7 +106,7 @@ Text(
 
                           SizedBox(height: 8.h),
 
-Text(
+                          Text(
                             AppStrings.reviewAndRespond.tr(),
                             textAlign: TextAlign.center,
                             style: AppTextStyles.bodyMedium.copyWith(
@@ -109,13 +119,15 @@ Text(
 
                           SizedBox(height: 30.h),
 
-Container(
+                          Container(
                             padding: EdgeInsets.all(14.w),
                             decoration: BoxDecoration(
                               color: AppColors.backgroundLight,
                               borderRadius: BorderRadius.circular(16.r),
                               border: Border.all(
-                                color: AppColors.cardBorderGray.withOpacity(0.5),
+                                color: AppColors.cardBorderGray.withOpacity(
+                                  0.5,
+                                ),
                                 width: 1,
                               ),
                             ),
@@ -123,17 +135,14 @@ Container(
                               children: [
                                 Row(
                                   children: [
-                                    
                                     Container(
                                       width: 56.w,
                                       height: 56.w,
                                       decoration: BoxDecoration(
                                         shape: BoxShape.circle,
-                                        color: const Color(
-                                          0xFFDCE9FF,
-                                        ), 
+                                        color: const Color(0xFFDCE9FF),
                                         border: Border.all(
-                                          color: Colors.white, 
+                                          color: Colors.white,
                                           width: 1.8,
                                         ),
                                         boxShadow: [
@@ -156,35 +165,51 @@ Container(
                                         ],
                                       ),
                                       child: Center(
-                                        child: Builder(builder: (_) {
-                                          final avatar = request.requesterAvatar;
-                                          if (avatar != null && avatar.trim().isNotEmpty && (avatar.startsWith('http://') || avatar.startsWith('https://'))) {
-                                            return ClipOval(
-                                              child: Image.network(
-                                                avatar,
-                                                width: double.infinity,
-                                                height: double.infinity,
-                                                fit: BoxFit.cover,
-                                                errorBuilder: (_, __, ___) => Text(
-                                                  request.requesterName.substring(0, 1).toUpperCase(),
-                                                  style: TextStyle(
-                                                    color: const Color(0xFF1D4ED8),
-                                                    fontSize: 22.sp,
-                                                    fontWeight: FontWeight.w800,
-                                                  ),
+                                        child: Builder(
+                                          builder: (_) {
+                                            final avatar =
+                                                request.requesterAvatar;
+                                            if (avatar != null &&
+                                                avatar.trim().isNotEmpty &&
+                                                (avatar.startsWith('http://') ||
+                                                    avatar.startsWith(
+                                                      'https://',
+                                                    ))) {
+                                              return ClipOval(
+                                                child: Image.network(
+                                                  avatar,
+                                                  width: double.infinity,
+                                                  height: double.infinity,
+                                                  fit: BoxFit.cover,
+                                                  errorBuilder: (_, __, ___) =>
+                                                      Text(
+                                                        request.requesterName
+                                                            .substring(0, 1)
+                                                            .toUpperCase(),
+                                                        style: TextStyle(
+                                                          color: const Color(
+                                                            0xFF1D4ED8,
+                                                          ),
+                                                          fontSize: 22.sp,
+                                                          fontWeight:
+                                                              FontWeight.w800,
+                                                        ),
+                                                      ),
                                                 ),
+                                              );
+                                            }
+                                            return Text(
+                                              request.requesterName
+                                                  .substring(0, 1)
+                                                  .toUpperCase(),
+                                              style: TextStyle(
+                                                color: const Color(0xFF1D4ED8),
+                                                fontSize: 22.sp,
+                                                fontWeight: FontWeight.w800,
                                               ),
                                             );
-                                          }
-                                          return Text(
-                                            request.requesterName.substring(0, 1).toUpperCase(),
-                                            style: TextStyle(
-                                              color: const Color(0xFF1D4ED8),
-                                              fontSize: 22.sp,
-                                              fontWeight: FontWeight.w800,
-                                            ),
-                                          );
-                                        }),
+                                          },
+                                        ),
                                       ),
                                     ),
 
@@ -210,7 +235,7 @@ Container(
                                           ),
                                           SizedBox(height: 2.h),
                                           Text(
-                                            '${AppStrings.afiaId.tr()}{request.requesterAfiaId}',
+                                            '${AppStrings.afiaId.tr()} ${request.requesterAfiaId}',
                                             style: AppTextStyles.bodySmall
                                                 .copyWith(
                                                   fontSize: 14.sp,
@@ -238,7 +263,7 @@ Container(
 
                                 SizedBox(height: 12.h),
 
-Row(
+                                Row(
                                   children: [
                                     Text(
                                       AppStrings.relationship.tr(),
@@ -267,7 +292,7 @@ Row(
 
                           SizedBox(height: 18.h),
 
-Align(
+                          Align(
                             alignment: Alignment.centerLeft,
                             child: Text(
                               AppStrings.byAcceptingCanDo.tr(),
@@ -320,13 +345,16 @@ Align(
 
                           SizedBox(height: 14.h),
 
-Container(
+                          Container(
                             padding: EdgeInsets.all(12.w),
                             decoration: BoxDecoration(
-                              color: AppColors.statusOrangeGradientStart.withOpacity(0.5),
+                              color: AppColors.statusOrangeGradientStart
+                                  .withOpacity(0.5),
                               borderRadius: BorderRadius.circular(12.r),
                               border: Border.all(
-                                color: AppColors.statusOrangeBorder.withOpacity(0.5),
+                                color: AppColors.statusOrangeBorder.withOpacity(
+                                  0.5,
+                                ),
                                 width: 1,
                               ),
                             ),
@@ -357,17 +385,17 @@ Container(
 
                           SizedBox(height: 18.h),
 
-Row(
+                          Row(
                             children: [
                               Expanded(
                                 child: OutlinedButton(
-                                    onPressed: () {
-                                      notificationViewModel.declineSharingRequest(
-                                        request.id,
-                                      );
-                                      Navigator.pop(context);
-                                    },
-                                    style: OutlinedButton.styleFrom(
+                                  onPressed: () {
+                                    notificationViewModel.declineSharingRequest(
+                                      request.id,
+                                    );
+                                    Navigator.pop(context);
+                                  },
+                                  style: OutlinedButton.styleFrom(
                                     side: BorderSide(
                                       color: AppColors.cardBorderGray,
                                       width: 1,
@@ -403,26 +431,51 @@ Row(
                               ),
                               SizedBox(width: 12.w),
 
-Expanded(
+                              Expanded(
                                 child: GestureDetector(
-                                  onTap: () async {
-                                      await notificationViewModel.acceptSharingRequest(
-                                        request.id,
-                                      );
+                                   onTap: _isAccepting
+                                      ? null
+                                      : () async {
+                                          setState(() => _isAccepting = true);
+                                          try {
+                                            await notificationViewModel
+                                                .directAcceptRequest(
+                                              requesterId:
+                                                  request.requesterId ?? '',
+                                              requesterName:
+                                                  request.requesterName,
+                                              relationship: request.relationship,
+                                              requesterAvatar:
+                                                  request.requesterAvatar,
+                                              agreementId: request.agreementId,
+                                              requestId: request.id,
+                                            );
 
-                                      try {
-                                        final homeVM = Provider.of<HomeViewModel>(parentContext, listen: false);
-                                        await homeVM.loadFamilyMembers();
-                                      } catch (_) {}
+                                            try {
+                                              final homeVM =
+                                                  Provider.of<HomeProvider>(
+                                                parentContext,
+                                                listen: false,
+                                              );
+                                              await homeVM.loadFamilyMembers();
+                                            } catch (_) {}
 
-                                      Navigator.pop(context);
+                                            if (mounted) Navigator.pop(context);
 
-                                      NotificationService.show(
-                                        parentContext,
-                                        AppStrings.healthSharingAccepted.tr(),
-                                        backgroundColor: AppColors.stableGreen,
-                                      );
-                                    },
+                                            NotificationService.show(
+                                              parentContext,
+                                              AppStrings.healthSharingAccepted
+                                                  .tr(),
+                                              backgroundColor:
+                                                  AppColors.stableGreen,
+                                            );
+                                          } finally {
+                                            if (mounted) {
+                                              setState(
+                                                  () => _isAccepting = false);
+                                            }
+                                          }
+                                        },
                                   child: Container(
                                     padding: EdgeInsets.symmetric(
                                       vertical: 14.h,
@@ -441,15 +494,29 @@ Expanded(
                                           size: 18.sp,
                                         ),
                                         SizedBox(width: 8.w),
-                                        Text(
-                                          AppStrings.accept.tr(),
-                                          style: AppTextStyles.bodyLarge
-                                              .copyWith(
-                                                color: AppColors.white,
-                                                fontWeight: FontWeight.w800,
-                                                fontSize: 14.sp,
+                                        if (_isAccepting)
+                                          SizedBox(
+                                            width: 18.w,
+                                            height: 18.w,
+                                            child:
+                                                const CircularProgressIndicator(
+                                              strokeWidth: 2,
+                                              valueColor:
+                                                  AlwaysStoppedAnimation<Color>(
+                                                Colors.white,
                                               ),
-                                        ),
+                                            ),
+                                          )
+                                        else
+                                          Text(
+                                            AppStrings.accept.tr(),
+                                            style: AppTextStyles.bodyLarge
+                                                .copyWith(
+                                                  color: AppColors.white,
+                                                  fontWeight: FontWeight.w800,
+                                                  fontSize: 14.sp,
+                                                ),
+                                          ),
                                       ],
                                     ),
                                   ),
@@ -464,7 +531,7 @@ Expanded(
                     ),
                   ),
 
-Positioned(
+                  Positioned(
                     top: 8.h,
                     right: 8.w,
                     child: IconButton(

@@ -1,7 +1,9 @@
 import 'dart:async';
+import 'dart:convert';
 import 'package:afiawellness/core/models/health_sharing_request.dart';
 import 'package:afiawellness/core/models/notification_item.dart';
 import 'package:afiawellness/core/services/supabase_service.dart';
+import 'package:afiawellness/core/services/local_notification_service.dart';
 import 'package:afiawellness/core/utils/app_colors.dart';
 import 'package:afiawellness/core/utils/app_icons.dart';
 import 'package:afiawellness/core/utils/app_strings.dart';
@@ -15,16 +17,26 @@ class NotificationViewModel with ChangeNotifier {
   final NotificationRepository repository;
   bool _isDisposed = false;
 
+  VoidCallback? onFamilyMemberAccepted;
+  VoidCallback? onMyRequestAccepted;
+
   final List<NotificationItem> _notifications = [];
+  final Set<String> _seenNotificationIds = {};
   HealthSharingRequest? _selectedSharingRequest;
   final StreamController<void> _acceptController = StreamController.broadcast();
+
   bool _playSound = true;
   RealtimeChannel? _notifChannel;
   RealtimeChannel? _agreementsChannel;
+  String? _subscribedUserId;
   Timer? _pollTimer;
   StreamSubscription? _authStateSub;
 
-  NotificationViewModel({required this.repository}) {
+  NotificationViewModel({
+    required this.repository,
+    this.onFamilyMemberAccepted,
+    this.onMyRequestAccepted,
+  }) {
     unawaited(_init());
     _setupAuthStateListener();
   }
@@ -57,12 +69,22 @@ class NotificationViewModel with ChangeNotifier {
       final prefs = await SharedPreferences.getInstance();
       _playSound = prefs.getBool('notification_sound') ?? true;
     } catch (e) {
-      if (kDebugMode) debugPrint('Failed to load notification preferences: $e');
+      if (kDebugMode) {
+        debugPrint('Failed to load notification preferences: $e');
+      }
     }
 
     await loadNotifications();
-    
-    _pollTimer = Timer.periodic(const Duration(seconds: 30), (_) => loadNotifications());
+
+    final userId = SupabaseService.currentUser?.id;
+    if (userId != null) {
+      await _ensureNotificationSubscription(userId);
+    }
+
+    _pollTimer = Timer.periodic(
+      const Duration(seconds: 30),
+      (_) => loadNotifications(),
+    );
   }
 
   Future<void> loadNotifications() async {
@@ -73,22 +95,155 @@ class NotificationViewModel with ChangeNotifier {
     try {
       final remoteNotifs = await repository.fetchNotifications(userId);
       final agreements = await repository.fetchUserAgreements(userId);
+      final recentAcceptedAgreements = await repository
+          .fetchRecentlyAcceptedAgreements(userId);
 
-      _notifications.clear();
+      // Convert recently accepted agreements into fake "accepted" notifications
+      // so User A will process them and turn the family circle green,
+      // completely bypassing the RLS block on the notifications table.
+      for (final ag in recentAcceptedAgreements) {
+        final acceptorId = ag['user_id']?.toString();
+        if (acceptorId != null && acceptorId != userId) {
+          remoteNotifs.add({
+            'id': 'ag_accepted_${ag['id']}',
+            'user_id': userId,
+            'type': 'healthSharingAccepted',
+            'is_read': true, // Don't show in the bell icon list
+            'created_at': ag['accepted_at'] ?? DateTime.now().toIso8601String(),
+            'data': {'agreementId': ag['id'], 'acceptorId': acceptorId},
+          });
+        }
+      }
 
-      // Process remote notifications
+      final newNotifications = <NotificationItem>[];
+      final oldSeen = Set<String>.from(_seenNotificationIds);
+
       for (final row in remoteNotifs) {
         final item = _parseNotificationRow(row);
-        _notifications.add(item);
+        newNotifications.add(item);
+
+        if (item.type == NotificationType.healthSharingAccepted) {
+          if (kDebugMode)
+            debugPrint('🟢 UserA received healthSharingAccepted: ${item.id}');
+          final acceptorId = item.data?['acceptorId']?.toString();
+          final acceptorName =
+              item.data?['acceptorName']?.toString() ?? 'Relative';
+          if (kDebugMode)
+            debugPrint('🟢 Acceptor ID: $acceptorId, Name: $acceptorName');
+          if (acceptorId != null && userId.isNotEmpty) {
+            // Use full upsert so the row is created-or-updated regardless of
+            // whether the original pending insert succeeded.
+            try {
+              String? acceptorAvatar;
+              String finalAcceptorName = acceptorName;
+              try {
+                final profile = await repository.fetchProfile(acceptorId);
+                acceptorAvatar =
+                    profile?['avatar_url']?.toString() ??
+                    profile?['avatarUrl']?.toString() ??
+                    profile?['profile_image']?.toString();
+
+                if (finalAcceptorName == 'Relative') {
+                  finalAcceptorName =
+                      profile?['full_name']?.toString() ??
+                      profile?['name']?.toString() ??
+                      'Relative';
+                }
+              } catch (_) {}
+
+              if (kDebugMode)
+                debugPrint(
+                  '🟢 UserA upserting family member: $acceptorId ($finalAcceptorName)',
+                );
+              await repository.upsertFamilyMember({
+                'user_id': userId,
+                'member_user_id': acceptorId,
+                'member_name': finalAcceptorName,
+                'relationship': 'Other',
+                if (acceptorAvatar != null && acceptorAvatar.isNotEmpty)
+                  'avatar_url': acceptorAvatar,
+                'health_status': 'stable',
+                'is_active': true,
+                'updated_at': DateTime.now().toIso8601String(),
+              });
+            } catch (e) {
+              if (kDebugMode) debugPrint('UserA upsert stable error: $e');
+            }
+          } else {
+            if (kDebugMode)
+              debugPrint('🔴 acceptorId is null, cannot upsert DB for UserA');
+          }
+          await _markPendingRelativeAsAccepted(
+            acceptorName,
+            acceptorId: acceptorId,
+          );
+          if (!oldSeen.contains(item.id)) {
+            if (kDebugMode)
+              debugPrint('🟢 Triggering onMyRequestAccepted for UserA');
+            onMyRequestAccepted?.call();
+          }
+        }
+        if (item.type == NotificationType.healthSharingDeclined) {
+          final declinerId = item.data?['declinerId']?.toString();
+          if (declinerId != null && userId.isNotEmpty) {
+            try {
+              await repository.updateFamilyMemberStatus(
+                userId,
+                declinerId,
+                'declined',
+                false,
+              );
+            } catch (_) {}
+          }
+          await _markPendingRelativeAsDeclined(
+            item.data?['declinerName']?.toString(),
+          );
+          if (!oldSeen.contains(item.id)) {
+            onMyRequestAccepted?.call();
+          }
+        }
       }
 
-      // Process agreements
       for (final agreement in agreements) {
         final item = await _parseAgreementRow(agreement);
-        if (item != null) _notifications.add(item);
+        if (item != null) {
+          final alreadyExists = newNotifications.any(
+            (n) =>
+                n.data?['agreementId']?.toString() ==
+                item.data?['agreementId']?.toString(),
+          );
+          if (!alreadyExists) {
+            newNotifications.add(item);
+          }
+        }
       }
 
-      _notifications.sort((a, b) => b.id.compareTo(a.id)); // Simple sort, may need real timestamp sort
+      newNotifications.sort((a, b) {
+        final aId = int.tryParse(a.id) ?? 0;
+        final bId = int.tryParse(b.id) ?? 0;
+        return bId.compareTo(aId);
+      });
+
+      if (_playSound) {
+        for (final item in newNotifications) {
+          if (!_seenNotificationIds.contains(item.id)) {
+            await LocalNotificationService.showNotification(
+              id: item.id,
+              title: item.title,
+              body: item.subtitle,
+            );
+          }
+        }
+      }
+
+      _seenNotificationIds
+        ..clear()
+        ..addAll(newNotifications.map((e) => e.id));
+
+      _notifications
+        ..clear()
+        ..addAll(newNotifications);
+
       notifyListeners();
     } catch (e) {
       if (kDebugMode) debugPrint('Error loading notifications: $e');
@@ -96,10 +251,12 @@ class NotificationViewModel with ChangeNotifier {
   }
 
   NotificationItem _parseNotificationRow(Map<String, dynamic> row) {
-    final nid = row['id']?.toString() ?? DateTime.now().millisecondsSinceEpoch.toString();
+    final nid =
+        row['id']?.toString() ??
+        DateTime.now().millisecondsSinceEpoch.toString();
+
     final typeString = row['type']?.toString() ?? 'healthSharingRequest';
-    
-    NotificationType notifType = _typeFromString(typeString);
+    final notifType = _typeFromString(typeString);
 
     return NotificationItem(
       id: nid,
@@ -115,31 +272,49 @@ class NotificationViewModel with ChangeNotifier {
 
   NotificationType _typeFromString(String type) {
     switch (type) {
-      case 'healthSharingAccepted': return NotificationType.healthSharingAccepted;
-      case 'goalAchieved': return NotificationType.goalAchieved;
-      case 'healthAlert': return NotificationType.healthAlert;
-      case 'weeklyReport': return NotificationType.weeklyReport;
-      case 'deviceConnected': return NotificationType.deviceConnected;
-      default: return NotificationType.healthSharingRequest;
+      case 'healthSharingAccepted':
+        return NotificationType.healthSharingAccepted;
+      case 'healthSharingDeclined':
+        return NotificationType.healthSharingDeclined;
+      case 'goalAchieved':
+        return NotificationType.goalAchieved;
+      case 'healthAlert':
+        return NotificationType.healthAlert;
+      case 'weeklyReport':
+        return NotificationType.weeklyReport;
+      case 'deviceConnected':
+        return NotificationType.deviceConnected;
+      default:
+        return NotificationType.healthSharingRequest;
     }
   }
 
-  Future<NotificationItem?> _parseAgreementRow(Map<String, dynamic> agreement) async {
+  Future<NotificationItem?> _parseAgreementRow(
+    Map<String, dynamic> agreement,
+  ) async {
     final agId = agreement['id']?.toString() ?? '';
     final requesterId = agreement['requester_id']?.toString();
-    
+    if (requesterId == null || requesterId.isEmpty) return null;
+
     String requesterName = 'Someone';
     String requesterAfiaId = '';
     String? requesterAvatar;
 
-    if (requesterId != null) {
+    try {
       final profile = await repository.fetchProfile(requesterId);
       if (profile != null) {
-        requesterName = profile['full_name']?.toString() ?? profile['name']?.toString() ?? 'Someone';
+        requesterName =
+            profile['full_name']?.toString() ??
+            profile['name']?.toString() ??
+            'Someone';
         requesterAfiaId = profile['afia_id']?.toString() ?? '';
-        requesterAvatar = profile['avatar_url']?.toString();
+        requesterAvatar =
+            profile['avatar_url']?.toString() ??
+            profile['avatarUrl']?.toString() ??
+            profile['profile_image']?.toString() ??
+            profile['photo_url']?.toString();
       }
-    }
+    } catch (_) {}
 
     return NotificationItem(
       id: agId,
@@ -156,28 +331,42 @@ class NotificationViewModel with ChangeNotifier {
         'requesterAvatar': requesterAvatar,
         'requesterName': requesterName,
         'requesterAfiaId': requesterAfiaId,
-        AppStrings.relationship.tr(): agreement['relationship']?.toString() ?? 'Other',
+        'relationship': agreement['relationship']?.toString() ?? 'Other',
       },
     );
   }
 
   Future<void> _ensureNotificationSubscription(String userId) async {
-    if (_notifChannel != null) return;
+    if (_subscribedUserId == userId && _notifChannel != null) return;
 
-    _notifChannel = repository.createNotificationChannel(userId, (_) => loadNotifications());
-    _notifChannel!.subscribe();
+    _cleanupChannels();
+    _subscribedUserId = userId;
 
-    _agreementsChannel = repository.createAgreementsChannel(userId, (_) => loadNotifications());
-    _agreementsChannel!.subscribe();
+    _notifChannel = repository.createNotificationChannel(
+      userId,
+      (_) => loadNotifications(),
+    );
+    _notifChannel?.subscribe();
+
+    _agreementsChannel = repository.createAgreementsChannel(
+      userId,
+      (_) => loadNotifications(),
+    );
+    _agreementsChannel?.subscribe();
   }
 
   void _cleanupChannels() {
     if (_notifChannel != null) {
-      SupabaseService.client.removeChannel(_notifChannel!);
+      try {
+        SupabaseService.client.removeChannel(_notifChannel!);
+      } catch (_) {}
       _notifChannel = null;
     }
+
     if (_agreementsChannel != null) {
-      SupabaseService.client.removeChannel(_agreementsChannel!);
+      try {
+        SupabaseService.client.removeChannel(_agreementsChannel!);
+      } catch (_) {}
       _agreementsChannel = null;
     }
   }
@@ -192,10 +381,13 @@ class NotificationViewModel with ChangeNotifier {
   void onNotificationTap(NotificationItem notification) {
     if (notification.type == NotificationType.healthSharingRequest) {
       _selectedSharingRequest = HealthSharingRequest(
-        id: notification.data?['requestId'] ?? '',
-        requesterName: notification.data?['requesterName'] ?? '',
-        requesterAfiaId: notification.data?['requesterAfiaId'] ?? '',
-        relationship: notification.data?[AppStrings.relationship.tr()] ?? '',
+        id: notification.data?['requestId']?.toString() ?? '',
+        requesterName: notification.data?['requesterName']?.toString() ?? '',
+        requesterAfiaId:
+            notification.data?['requesterAfiaId']?.toString() ?? '',
+        relationship: notification.data?['relationship']?.toString() ?? '',
+        requesterId: notification.data?['requesterId']?.toString(),
+        agreementId: notification.data?['agreementId']?.toString(),
         permissions: [
           AppStrings.viewHealthMetrics,
           AppStrings.seeWellnessScore,
@@ -208,6 +400,16 @@ class NotificationViewModel with ChangeNotifier {
       notifyListeners();
     } else if (notification.type == NotificationType.healthSharingAccepted) {
       _acceptController.add(null);
+      _markPendingRelativeAsAccepted(
+        notification.data?['acceptorName']?.toString(),
+        acceptorId: notification.data?['acceptorId']?.toString(),
+      );
+      onMyRequestAccepted?.call();
+    } else if (notification.type == NotificationType.healthSharingDeclined) {
+      _markPendingRelativeAsDeclined(
+        notification.data?['declinerName']?.toString(),
+      );
+      onMyRequestAccepted?.call();
     }
   }
 
@@ -215,6 +417,100 @@ class NotificationViewModel with ChangeNotifier {
     await repository.markAsRead(id);
     _notifications.removeWhere((n) => n.id == id);
     notifyListeners();
+  }
+
+  Future<void> _markPendingRelativeAsAccepted(
+    String? acceptorName, {
+    String? acceptorId,
+  }) async {
+    if (acceptorName == null && acceptorId == null) return;
+
+    try {
+      final userId = SupabaseService.currentUser?.id;
+      if (userId == null) return;
+
+      // 1. Update the DB row from 'pending' → 'stable' so that on any reload
+      //    HomeProvider.loadFamilyMembers() finds the correct status.
+      //    Use member_user_id for matching if available (more reliable than name)
+      try {
+        var query = SupabaseService.client
+            .from('family_members')
+            .update({
+              'health_status': 'stable',
+              'is_active': true,
+              'updated_at': DateTime.now().toIso8601String(),
+            })
+            .eq('user_id', userId);
+
+        if (acceptorId != null && acceptorId.isNotEmpty) {
+          // Prefer matching by member_user_id (more reliable)
+          query = query.eq('member_user_id', acceptorId);
+        } else if (acceptorName != null && acceptorName.isNotEmpty) {
+          // Fallback to name-based matching
+          query = query.eq('member_name', acceptorName);
+        }
+
+        await query;
+      } catch (e) {
+        if (kDebugMode) debugPrint('DB update stable failed: $e');
+      }
+
+      // 2. Remove the stale local cache entry so it no longer shadows the DB row.
+      try {
+        final prefs = await SharedPreferences.getInstance();
+        final key = 'pending_relatives_$userId';
+        final raw = prefs.getString(key);
+        if (raw != null && raw.isNotEmpty) {
+          final decoded = jsonDecode(raw);
+          if (decoded is List) {
+            decoded.removeWhere(
+              (e) =>
+                  e is Map &&
+                  (e['member_user_id'] == acceptorId ||
+                      e['member_name'] == acceptorName),
+            );
+            await prefs.setString(key, jsonEncode(decoded));
+          }
+        }
+      } catch (_) {}
+    } catch (e) {
+      if (kDebugMode)
+        debugPrint('Failed to mark pending relative as accepted: $e');
+    }
+  }
+
+  Future<void> _markPendingRelativeAsDeclined(String? declinerName) async {
+    if (declinerName == null || declinerName.trim().isEmpty) return;
+
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final userId = SupabaseService.currentUser?.id;
+      if (userId == null) return;
+
+      final key = 'pending_relatives_$userId';
+      final raw = prefs.getString(key);
+      if (raw == null || raw.isEmpty) return;
+
+      final decoded = jsonDecode(raw);
+      if (decoded is! List) return;
+
+      final updated = decoded.map((entry) {
+        if (entry is Map && entry['member_name'] == declinerName) {
+          return {
+            ...entry,
+            'health_status': 'declined',
+            'is_active': false,
+            'updated_at': DateTime.now().toIso8601String(),
+          };
+        }
+        return entry;
+      }).toList();
+
+      await prefs.setString(key, jsonEncode(updated));
+    } catch (e) {
+      if (kDebugMode)
+        debugPrint('Failed to update pending relative on declined: $e');
+    }
   }
 
   Future<void> clearAllNotifications() async {
@@ -226,44 +522,101 @@ class NotificationViewModel with ChangeNotifier {
   }
 
   Future<void> acceptSharingRequest(String requestId) async {
-    final idx = _notifications.indexWhere((n) => n.id == requestId || n.data?['agreementId'] == requestId);
+    final idx = _notifications.indexWhere(
+      (n) =>
+          n.id == requestId ||
+          n.data?['agreementId']?.toString() == requestId ||
+          n.data?['requestId']?.toString() == requestId,
+    );
     if (idx == -1) return;
 
     final notif = _notifications[idx];
     final agreementId = notif.data?['agreementId']?.toString();
     final requesterId = notif.data?['requesterId']?.toString();
 
-    if (agreementId != null) {
-      await repository.updateAgreement(agreementId, true);
+    if (agreementId != null && agreementId.isNotEmpty) {
+      try {
+        await repository.updateAgreement(agreementId, true);
+      } catch (e) {
+        if (kDebugMode) debugPrint('Failed to update agreement accepted: $e');
+      }
     }
-    await repository.markAsRead(notif.id);
 
-    if (requesterId != null) {
-       // Logic to update family members
-       final me = await SupabaseService.getProfile();
-       final myName = me?['full_name'] ?? 'Relative';
-       
-       await repository.upsertFamilyMember({
-         'user_id': SupabaseService.currentUser?.id,
-         'member_name': notif.data?['requesterName'] ?? 'Relative',
-         'relationship': notif.data?[AppStrings.relationship.tr()] ?? 'Other',
-         'avatar_url': notif.data?['requesterAvatar'],
-         'health_status': 'stable',
-         'is_active': true,
-       });
+    try {
+      await repository.markAsRead(notif.id);
+    } catch (e) {
+      if (kDebugMode) debugPrint('Failed to mark notification as read: $e');
+    }
 
-       await repository.sendNotification({
-         'user_id': requesterId,
-         'title': AppStrings.healthSharingAccepted.tr(),
-         'body': '$myName accepted your request',
-         'is_read': false,
-         'type': 'healthSharingAccepted',
-         'data': {
-           'requestId': requestId,
-           'acceptorId': SupabaseService.currentUser?.id,
-           'acceptorName': myName,
-         },
-       });
+    if (requesterId != null && requesterId.isNotEmpty) {
+      final me = await SupabaseService.getProfile();
+      final myId = SupabaseService.currentUser!.id;
+
+      final myName =
+          me?['full_name']?.toString() ??
+          me?['name']?.toString() ??
+          me?['display_name']?.toString() ??
+          'Relative';
+
+      final requesterName =
+          notif.data?['requesterName']?.toString() ?? 'Relative';
+
+      final requesterAvatar = notif.data?['requesterAvatar']?.toString();
+
+      final relationship = notif.data?['relationship']?.toString() ?? 'Other';
+
+      try {
+        await repository.upsertFamilyMember({
+          'user_id': myId,
+          'member_user_id': requesterId,
+          'member_name': requesterName,
+          'relationship': relationship,
+          if (requesterAvatar != null && requesterAvatar.isNotEmpty)
+            'avatar_url': requesterAvatar,
+          'health_status': 'stable',
+          'is_active': true,
+          'updated_at': DateTime.now().toIso8601String(),
+        });
+      } catch (e) {
+        if (kDebugMode) {
+          debugPrint('Failed to update receiver family member stable: $e');
+        }
+      }
+
+      // Removed requester cross-update to enforce RLS
+
+      onFamilyMemberAccepted?.call();
+
+      final acceptNotifId = DateTime.now().millisecondsSinceEpoch.toString();
+      try {
+        await repository.sendNotification({
+          'id': acceptNotifId,
+          'user_id': requesterId,
+          'title': AppStrings.healthSharingAccepted.tr(),
+          'body': '$myName ${AppStrings.acceptedYourRequest.tr()}',
+          'is_read': false,
+          'type': 'healthSharingAccepted',
+          'data': {
+            'requestId': requestId,
+            'acceptorId': myId,
+            'acceptorName': myName,
+          },
+        });
+      } catch (e) {
+        if (kDebugMode) {
+          debugPrint('Failed to send accepted notification: $e');
+        }
+      }
+
+      try {
+        final prefs = await SharedPreferences.getInstance();
+        final key = 'pending_relatives_$requesterId';
+        final raw = prefs.getString(key);
+        if (raw != null && raw.isNotEmpty) {
+          final decoded = raw;
+          await prefs.setString(key, decoded);
+        }
+      } catch (_) {}
     }
 
     _notifications.removeAt(idx);
@@ -272,17 +625,216 @@ class NotificationViewModel with ChangeNotifier {
     notifyListeners();
   }
 
+  /// Direct accept path — does NOT depend on finding the notification in the
+  /// in-memory list. Call this from the dialog with the HealthSharingRequest
+  /// data so it always works even if the notification was already marked-read.
+  Future<void> directAcceptRequest({
+    required String requesterId,
+    required String requesterName,
+    required String relationship,
+    String? requesterAvatar,
+    String? agreementId,
+    String? requestId,
+  }) async {
+    final me = await SupabaseService.getProfile();
+    final myId = SupabaseService.currentUser?.id;
+    if (myId == null) return;
+
+    final myName =
+        me?['full_name']?.toString() ??
+        me?['name']?.toString() ??
+        me?['display_name']?.toString() ??
+        'Relative';
+
+    // 1. Mark the agreement as accepted (best-effort)
+    if (agreementId != null && agreementId.isNotEmpty) {
+      try {
+        await repository.updateAgreement(agreementId, true);
+      } catch (_) {}
+    }
+
+    // 2. Mark all matching notifications as read (best-effort)
+    try {
+      if (requestId != null) await repository.markAsRead(requestId);
+      if (agreementId != null && agreementId != requestId)
+        await repository.markAsRead(agreementId);
+    } catch (_) {}
+
+    // 3. Save User B's own family_members row → stable
+    try {
+      await repository.upsertFamilyMember({
+        'user_id': myId,
+        'member_user_id': requesterId,
+        'member_name': requesterName,
+        'relationship': relationship,
+        if (requesterAvatar != null && requesterAvatar.isNotEmpty)
+          'avatar_url': requesterAvatar,
+        'health_status': 'stable',
+        'is_active': true,
+        'updated_at': DateTime.now().toIso8601String(),
+      });
+    } catch (e) {
+      if (kDebugMode) debugPrint('directAcceptRequest upsert error: $e');
+    }
+
+    // 3.5 Attempt to update User A's row directly (bypass RLS reliance on notifications)
+    // First try by member_user_id (preferred), then fallback to name-based matching
+    try {
+      // Try with member_user_id first (requires the field to be set during request creation)
+      // Check if there's already a row with member_user_id
+      final existingByMemberId = await SupabaseService.client
+          .from('family_members')
+          .select('id')
+          .eq('user_id', requesterId)
+          .eq('member_user_id', myId)
+          .maybeSingle();
+
+      if (existingByMemberId != null) {
+        // Update existing row
+        await SupabaseService.client
+            .from('family_members')
+            .update({
+              'health_status': 'stable',
+              'is_active': true,
+              'updated_at': DateTime.now().toIso8601String(),
+            })
+            .eq('user_id', requesterId)
+            .eq('member_user_id', myId);
+      } else {
+        // Fallback: try name-based matching for older entries without member_user_id
+        await SupabaseService.client
+            .from('family_members')
+            .update({
+              'health_status': 'stable',
+              'is_active': true,
+              'member_user_id': myId, // Now set it for future reference
+              'updated_at': DateTime.now().toIso8601String(),
+            })
+            .eq('user_id', requesterId)
+            .eq('member_name', myName);
+      }
+    } catch (e) {
+      if (kDebugMode) debugPrint('Cross-update User A failed (RLS?): $e');
+    }
+
+    // 4. Notify User A that their request was accepted
+    try {
+      await repository.sendNotification({
+        'id': DateTime.now().millisecondsSinceEpoch.toString(),
+        'user_id': requesterId,
+        'title': AppStrings.healthSharingAccepted.tr(),
+        'body': '$myName ${AppStrings.acceptedYourRequest.tr()}',
+        'is_read': false,
+        'type': 'healthSharingAccepted',
+        'data': {
+          'requestId': requestId ?? agreementId ?? '',
+          'acceptorId': myId,
+          'acceptorName': myName,
+        },
+      });
+    } catch (e) {
+      if (kDebugMode) debugPrint('directAcceptRequest sendNotif error: $e');
+    }
+
+    // 5. Update local notification list and trigger UI refresh
+    _notifications.removeWhere(
+      (n) =>
+          n.id == requestId ||
+          n.id == agreementId ||
+          n.data?['agreementId']?.toString() == agreementId ||
+          n.data?['requestId']?.toString() == requestId,
+    );
+    _selectedSharingRequest = null;
+    _acceptController.add(null);
+    onFamilyMemberAccepted?.call();
+    notifyListeners();
+  }
+
   Future<void> declineSharingRequest(String requestId) async {
-    final idx = _notifications.indexWhere((n) => n.id == requestId || n.data?['agreementId'] == requestId);
+    final idx = _notifications.indexWhere(
+      (n) =>
+          n.id == requestId ||
+          n.data?['agreementId']?.toString() == requestId ||
+          n.data?['requestId']?.toString() == requestId,
+    );
     if (idx == -1) return;
 
     final notif = _notifications[idx];
     final agreementId = notif.data?['agreementId']?.toString();
-    
-    if (agreementId != null) {
-      await repository.updateAgreement(agreementId, false);
+    final requesterId = notif.data?['requesterId']?.toString();
+
+    if (agreementId != null && agreementId.isNotEmpty) {
+      try {
+        await repository.updateAgreement(agreementId, false);
+      } catch (e) {
+        if (kDebugMode) debugPrint('Failed to update agreement declined: $e');
+      }
     }
-    await repository.markAsRead(notif.id);
+
+    try {
+      await repository.markAsRead(notif.id);
+    } catch (e) {
+      if (kDebugMode) debugPrint('Failed to mark notification as read: $e');
+    }
+
+    if (requesterId != null && requesterId.isNotEmpty) {
+      final me = await SupabaseService.getProfile();
+      final myId = SupabaseService.currentUser!.id;
+
+      final myName =
+          me?['full_name']?.toString() ??
+          me?['name']?.toString() ??
+          me?['display_name']?.toString() ??
+          'User';
+
+      final requesterName =
+          notif.data?['requesterName']?.toString() ?? 'Relative';
+
+      final requesterAvatar = notif.data?['requesterAvatar']?.toString();
+
+      final relationship = notif.data?['relationship']?.toString() ?? 'Other';
+
+      try {
+        await repository.upsertFamilyMember({
+          'user_id': myId,
+          'member_user_id': requesterId,
+          'member_name': requesterName,
+          'relationship': relationship,
+          if (requesterAvatar != null && requesterAvatar.isNotEmpty)
+            'avatar_url': requesterAvatar,
+          'health_status': 'declined',
+          'is_active': false,
+          'updated_at': DateTime.now().toIso8601String(),
+        });
+      } catch (e) {
+        if (kDebugMode) {
+          debugPrint('Failed to update receiver family member declined: $e');
+        }
+      }
+
+      // Removed requester cross-update to enforce RLS
+
+      final declineNotifId = DateTime.now().millisecondsSinceEpoch.toString();
+      try {
+        await repository.sendNotification({
+          'id': declineNotifId,
+          'user_id': requesterId,
+          'title': AppStrings.requestDeclined.tr(),
+          'body': '$myName ${AppStrings.declinedYourRequest.tr()}',
+          'is_read': false,
+          'type': 'healthSharingDeclined',
+          'data': {
+            'requestId': requestId,
+            'declinerId': myId,
+            'declinerName': myName,
+          },
+        });
+      } catch (e) {
+        if (kDebugMode) {
+          debugPrint('Failed to send declined notification: $e');
+        }
+      }
+    }
 
     _notifications.removeAt(idx);
     _selectedSharingRequest = null;

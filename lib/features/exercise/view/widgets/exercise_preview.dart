@@ -47,10 +47,8 @@ class _ExercisePreviewState extends State<ExercisePreview>
         children: [
           Positioned.fill(
             child: BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-              child: Container(
-                color: AppColors.black.withOpacity(0.55),
-              ),
+              filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+              child: Container(color: AppColors.black.withOpacity(0.40)),
             ),
           ),
 
@@ -76,8 +74,9 @@ class _ExercisePreviewState extends State<ExercisePreview>
                               shape: BoxShape.circle,
                               gradient: RadialGradient(
                                 colors: [
-                                  AppColors.primaryGreen.withOpacity(0.12),
-                                  AppColors.primaryBlue.withOpacity(0.08),
+                                  AppColors.primaryGreen,
+
+                                  AppColors.primaryBlue.withOpacity(0.05),
                                   Colors.transparent,
                                 ],
                                 stops: const [0.0, 0.60, 1.0],
@@ -107,8 +106,9 @@ class _ExercisePreviewState extends State<ExercisePreview>
                                   offset: const Offset(0, 22),
                                 ),
                                 BoxShadow(
-                                  color:
-                                      AppColors.primaryGreen.withOpacity(0.06),
+                                  color: AppColors.primaryGreen.withOpacity(
+                                    0.06,
+                                  ),
                                   blurRadius: 18,
                                   spreadRadius: 2,
                                 ),
@@ -140,8 +140,8 @@ class _ExercisePreviewState extends State<ExercisePreview>
                         fontSize: 26.sp,
                       ),
                     ),
-                    // SizedBox(height: 4.h),
 
+                    // SizedBox(height: 4.h),
                     Text(
                       AppStrings.beWell.tr(),
                       style: AppTextStyles.bodySmall.copyWith(
@@ -162,17 +162,28 @@ class _ExercisePreviewState extends State<ExercisePreview>
 
                     SizedBox(height: 28.h),
 
-                    Text(
-                      AppStrings.comingSoon.tr(),
-                      style: AppTextStyles.heading1.copyWith(
-                        color: AppColors.white.withOpacity(0.95),
-                        fontWeight: FontWeight.w900,
-                      ),
+                    AnimatedBuilder(
+                      animation: _ctrl,
+                      builder: (context, _) {
+                        final t = _ctrl.value;
+
+                        // Smooth light animation (opacity pulse)
+                        final opacity = 0.85 + 0.15 * math.sin(2 * math.pi * t);
+
+                        return Text(
+                          AppStrings.comingSoon.tr(),
+                          style: AppTextStyles.heading1.copyWith(
+                            color: AppColors.white.withOpacity(opacity),
+                            fontWeight: FontWeight.w900,
+                            fontSize: 44.sp,
+                          ),
+                        );
+                      },
                     ),
                     if (widget.subtitle != null) ...[
                       SizedBox(height: 10.h),
                       Padding(
-                        padding:  EdgeInsets.only(left: 40, right: 40),
+                        padding: EdgeInsets.only(left: 40, right: 40),
                         child: Text(
                           widget.subtitle!,
                           textAlign: TextAlign.center,
@@ -242,10 +253,13 @@ class _Ring extends StatelessWidget {
     final baseMin = 160.w;
     final baseMax = 280.w;
 
-    final size =
-        lerpDouble(baseMin * scaleFactor, baseMax * scaleFactor, eased)!;
+    final size = lerpDouble(
+      baseMin * scaleFactor,
+      baseMax * scaleFactor,
+      eased,
+    )!;
 
-    final opacity = lerpDouble(0.22, 0.0, eased)!;
+    final opacity = lerpDouble(0.16, 0.0, eased)!;
 
     return IgnorePointer(
       child: Container(
@@ -256,8 +270,8 @@ class _Ring extends StatelessWidget {
           gradient: RadialGradient(
             radius: 0.95,
             colors: [
-              AppColors.primaryGreen.withOpacity(opacity * 0.70),
-              AppColors.primaryBlue.withOpacity(opacity * 0.55),
+              AppColors.primaryGreen.withOpacity(opacity * 0.60),
+              AppColors.primaryBlue.withOpacity(opacity * 0.45),
               Colors.transparent,
             ],
             stops: const [0.0, 0.62, 1.0],
@@ -283,22 +297,22 @@ class _Particle extends StatelessWidget {
     final dx = math.cos(angle) * radius;
     final dy = math.sin(angle) * (radius * 0.65);
 
-    final opacity = 0.10 + 0.08 * math.sin(2 * math.pi * (t + index * 0.2));
+    final opacity = 0.08 + 0.06 * math.sin(2 * math.pi * (t + index * 0.2));
 
     return IgnorePointer(
       child: Transform.translate(
         offset: Offset(dx, dy),
         child: Opacity(
-          opacity: opacity.clamp(0.0, 0.22),
+          opacity: opacity.clamp(0.0, 0.18),
           child: Container(
             width: (7 + index * 2).w,
             height: (7 + index * 2).w,
             decoration: BoxDecoration(
-              color: AppColors.white.withOpacity(0.9),
+              color: AppColors.white.withOpacity(0.75),
               shape: BoxShape.circle,
               boxShadow: [
                 BoxShadow(
-                  color: AppColors.white.withOpacity(0.18),
+                  color: AppColors.white.withOpacity(0.12),
                   blurRadius: 8,
                   spreadRadius: 0.5,
                 ),

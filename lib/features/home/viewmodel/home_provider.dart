@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:convert';
-import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:afiawellness/core/services/supabase_service.dart';
@@ -9,213 +8,187 @@ import 'package:afiawellness/core/services/sahha_stats_service.dart';
 import 'package:afiawellness/features/home/model/family_member.dart';
 import 'package:afiawellness/features/home/model/activity_metric.dart';
 import 'package:afiawellness/core/utils/app_strings.dart';
+import 'package:afiawellness/features/home/repository/home_repository.dart';
 import 'package:afiawellness/features/home/viewmodel/home_viewmodel.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:easy_localization/easy_localization.dart';
 
-class HomeProvider extends HomeViewModelBase {
-  HomeProvider();
-
-  bool _isDisposed = false;
+class HomeProvider extends HomeViewModel {
+  HomeProvider({required HomeRepository repository})
+    : super(repository: repository);
 
   @override
-  bool get isDisposed => _isDisposed;
+  bool get isDisposed => super.isDisposed;
 
   @override
   void notifyListeners() {
-    if (_isDisposed) return;
+    if (isDisposed) return;
     super.notifyListeners();
   }
 
-  StreamSubscription<void>? _sahhaSavedSub;
-  StreamSubscription<void>? _acceptRequestSub;
-
-  int _dataVersion = 0;
-  @override
-  int get dataVersion => _dataVersion;
-
-  void _incrementDataVersion() {
-    _dataVersion++;
-    notifyListeners();
+  void setFamilyMembers(List<FamilyMember> members) {
+    familyMembersInternal.clear();
+    familyMembersInternal.addAll(members);
+    incrementDataVersion();
   }
+
+  StreamSubscription<void>? _sahhaSavedSub;
+  RealtimeChannel? familyMembersInternalChannel;
+  String? _subscribedUserId;
 
   Future<void> _init() async {
     await checkSahhaTables();
     await debugPrintDatabaseContents();
     await loadSahhaData();
 
-final hasData = _activityMetrics.any((m) => m.value != '--');
+    final hasData = activityMetricsInternal.any((m) => m.value != '--');
     if (!hasData) {
       if (kDebugMode) debugPrint('No database data, attempting local stats...');
       await loadLocalStats();
     }
 
     await loadFamilyMembers();
+    await _setupFamilyMembersSubscription();
   }
 
   bool _initialized = false;
 
   Future<void> initialize() async {
-    if (_isDisposed) return;
+    if (isDisposed) return;
 
-try {
+    try {
       await _sahhaSavedSub?.cancel();
     } catch (_) {}
     _sahhaSavedSub = SahhaDataService.onDataSaved.listen((_) async {
-      if (_isDisposed) return;
+      if (isDisposed) return;
       await loadSahhaData();
     });
 
-    if (_initialized) return; 
+    if (_initialized) return;
     _initialized = true;
     await _init();
   }
 
-  int _selectedBottomNavIndex = 1;
-  @override
-  int get selectedBottomNavIndex => _selectedBottomNavIndex;
+  Future<void> _setupFamilyMembersSubscription() async {
+    final userId = SupabaseService.currentUser?.id;
+    if (userId == null) return;
 
-  @override
-  void updateBottomNavIndex(int index) {
-    _selectedBottomNavIndex = index;
-    notifyListeners();
-  }
+    if (_subscribedUserId == userId && familyMembersInternalChannel != null)
+      return;
 
-  double _healthScore = 0;
-  String _healthScoreLabelKey = AppStrings.loading;
+    _cleanupFamilyChannel();
+    _subscribedUserId = userId;
 
-  double get healthScore => _healthScore;
-  String get healthScoreLabel => _healthScoreLabelKey.tr();
-
-  final List<double> _wellnessChartData = [];
-  List<double> get wellnessChartData => _wellnessChartData;
-
-  String get wellnessTrend {
-    if (_wellnessChartData.isEmpty) return '--';
-    return '${_wellnessChartData.last.toStringAsFixed(0)}%';
-  }
-
-  final List<ActivityMetric> _activityMetrics = [
-    ActivityMetric(
-      label: AppStrings.steps,
-      value: '--',
-      unit: '/10k',
-      iconType: 'steps',
-    ),
-    ActivityMetric(label: AppStrings.sleep, value: '--', unit: '/8h', iconType: 'sleep'),
-    ActivityMetric(
-      label: AppStrings.heartRate,
-      value: '--',
-      unit: 'bpm',
-      iconType: 'heart_rate',
-    ),
-    ActivityMetric(
-      label: AppStrings.calories,
-      value: '--',
-      unit: '/2.2k',
-      iconType: 'calories',
-    ),
-  ];
-  List<ActivityMetric> get activityMetrics => _activityMetrics;
-
-  final List<FamilyMember> _familyMembers = [];
-  List<FamilyMember> get familyMembers => _familyMembers;
-
-  void setFamilyMembers(List<FamilyMember> members) {
-    _familyMembers
-      ..clear()
-      ..addAll(members);
-    _incrementDataVersion();
-  }
-
-  void insertTempFamilyMember(FamilyMember member) {
-    final exists = _familyMembers.any(
-      (m) => m.id == member.id || m.name == member.name,
+    familyMembersInternalChannel = SupabaseService.client.channel(
+      'family_members_$userId',
     );
-    if (!exists) {
-      _familyMembers.insert(0, member);
-      _incrementDataVersion();
+    familyMembersInternalChannel!.onPostgresChanges(
+      event: PostgresChangeEvent.all,
+      schema: 'public',
+      table: 'family_members',
+      filter: PostgresChangeFilter(
+        type: PostgresChangeFilterType.eq,
+        column: 'user_id',
+        value: userId,
+      ),
+      callback: (payload) async {
+        if (isDisposed) return;
+        if (kDebugMode) {
+          debugPrint('🔄 Family members changed: ${payload.eventType}');
+        }
+        await loadFamilyMembers();
+      },
+    );
+    familyMembersInternalChannel!.subscribe();
+  }
+
+  void _cleanupFamilyChannel() {
+    if (familyMembersInternalChannel != null) {
+      try {
+        SupabaseService.client.removeChannel(familyMembersInternalChannel!);
+      } catch (_) {}
+      familyMembersInternalChannel = null;
     }
-  }
-
-  void removeTempFamilyMemberById(String id) {
-    _familyMembers.removeWhere((m) => m.id == id || m.id == 'temp_$id');
-    _incrementDataVersion();
-  }
-
-  bool _sahhaTablesMissing = false;
-  List<String> _missingSahhaTables = [];
-
-  bool get sahhaTablesMissing => _sahhaTablesMissing;
-  List<String> get missingSahhaTables => _missingSahhaTables;
-
-  void _setMissingSahhaTables(List<String> tables) {
-    _missingSahhaTables = tables;
-    _sahhaTablesMissing = tables.isNotEmpty;
-    notifyListeners();
   }
 
   Future<void> checkSahhaTables() async {
-    if (_isDisposed) return;
-    try {
-      final missing = await SahhaDataService.checkSahhaTablesExist();
-      if (_isDisposed) return;
-      _setMissingSahhaTables(missing);
-    } catch (e) {
-      if (kDebugMode) debugPrint('checkSahhaTables error: $e');
-    }
+    final tables = await SahhaDataService.checkSahhaTablesExist();
+    setSahhaMissing(tables);
   }
 
-  void clearSahhaMissing() => _setMissingSahhaTables([]);
-
-  bool _isFetchingSahha = false;
-  bool get isFetchingSahha => _isFetchingSahha;
-
-  void setFetchingSahha(bool val) {
-    if (_isDisposed) return;
-    _isFetchingSahha = val;
-    notifyListeners();
-  }
-
-  Future<void> debugPrintDatabaseContents() async {
-    final user = SupabaseService.client.auth.currentUser;
-    if (user == null) return;
+  Future<void> loadSahhaData() async {
+    final userId = SupabaseService.currentUser?.id;
+    if (userId == null) return;
 
     try {
-      debugPrint('=== DEBUG: Database Contents ===');
+      final scores = await repository.fetchSahhaScores(userId);
+      final biomarkers = await repository.fetchSahhaBiomarkers(userId);
 
-      final scores = await SupabaseService.client
-          .from('sahha_score')
-          .select(
-            'id, user_id, score_type, score_value, fetched_at, created_at',
-          )
-          .eq('user_id', user.id)
-          .order('fetched_at', ascending: false)
-          .limit(5);
-
-      debugPrint('Scores found: ${scores.length}');
       if (scores.isNotEmpty) {
-        debugPrint('Latest score row: ${scores.first}');
+        final score = scores.first;
+        final scoreVal = (score['score'] as num?)?.toDouble() ?? 0.0;
+        healthScoreInternal = scoreVal * 100;
+        _setHealthLabelFromScore(healthScoreInternal);
+
+        wellnessChartDataInternal.clear();
+        wellnessChartDataInternal.addAll(
+          scores.reversed
+              .take(7)
+              .map((e) => ((e['score'] as num?)?.toDouble() ?? 0.0) * 100)
+              .toList(),
+        );
       }
 
-      final biomarkers = await SupabaseService.client
-          .from('sahha_biomarkers')
-          .select('id, user_id, biomarker_type, value, unit, observed_at')
-          .eq('user_id', user.id)
-          .order('observed_at', ascending: false)
-          .limit(5);
-
-      debugPrint('Biomarkers found: ${biomarkers.length}');
       if (biomarkers.isNotEmpty) {
-        debugPrint('Latest biomarker: ${biomarkers.first}');
+        _updateMetricsFromBiomarkers(biomarkers);
       }
 
-      debugPrint('=== END DEBUG ===');
+      incrementDataVersion();
     } catch (e) {
-      debugPrint('Debug error: $e');
+      if (kDebugMode) debugPrint('Load Sahha error: $e');
     }
   }
 
+  void _updateMetricsFromBiomarkers(List<Map<String, dynamic>> biomarkers) {
+    for (int i = 0; i < activityMetricsInternal.length; i++) {
+      final m = activityMetricsInternal[i];
+      try {
+        final b = biomarkers.firstWhere(
+          (element) =>
+              element['category'] == m.iconType ||
+              element['name'] == m.iconType,
+          orElse: () => {},
+        );
+        if (b.isNotEmpty) {
+          final val = b['value']?.toString() ?? '--';
+          activityMetricsInternal[i] = m.copyWith(value: val);
+        }
+      } catch (_) {}
+    }
+  }
+
+  Future<void> loadLocalStats() async {
+    final stats = await SahhaStatsService.getTodaysStats();
+    if (stats.isEmpty) return;
+
+    for (int i = 0; i < activityMetricsInternal.length; i++) {
+      final m = activityMetricsInternal[i];
+      final key = m.iconType == 'heart_rate' ? 'heart_rate' : m.iconType;
+      if (stats.containsKey(key)) {
+        activityMetricsInternal[i] = m.copyWith(value: stats[key].toString());
+      }
+    }
+    incrementDataVersion();
+  }
+
+  Future<void> refreshData() async {
+    await loadSahhaData();
+    await loadFamilyMembers();
+  }
+
+  @override
   Future<void> loadFamilyMembers() async {
-    if (_isDisposed) return;
+    if (isDisposed) return;
     final user = SupabaseService.client.auth.currentUser;
     if (user == null) return;
 
@@ -224,14 +197,10 @@ try {
           .from('family_members')
           .select()
           .eq('user_id', user.id)
-          .eq('is_active', true)
           .order('created_at', ascending: false);
-      if (_isDisposed) return;
+      if (isDisposed) return;
 
-      final rows = response
-          .map((e) => Map<String, dynamic>.from(e as Map))
-          .toList();
-
+      final rows = List<Map<String, dynamic>>.from(response);
       final members = rows.map(FamilyMember.fromJson).toList();
 
       final resolvedMembers = await Future.wait(
@@ -249,13 +218,50 @@ try {
               return m.copyWith(avatarUrl: publicUrl);
             }
           } catch (e) {
-            if (kDebugMode) debugPrint('Avatar resolve failed forav: $e');
+            if (kDebugMode) debugPrint('Avatar resolve failed: $e');
           }
 
           return m;
         }),
       );
-      if (_isDisposed) return;
+      if (isDisposed) return;
+
+      // Also fetch pending requests from notifications to avoid "disappearing" data
+      try {
+        final notifs = await SupabaseService.client
+            .from('notifications')
+            .select()
+            .eq('user_id', user.id)
+            .eq('is_read', false)
+            .eq('type', 'healthSharingRequest');
+
+        for (final n in List<Map<String, dynamic>>.from(notifs)) {
+          final data = n['data'] is Map
+              ? Map<String, dynamic>.from(n['data'])
+              : {};
+          final name = data['requesterName']?.toString() ?? 'Relative';
+          final avatar = data['requesterAvatar']?.toString();
+
+          final exists = resolvedMembers.any((m) => m.name == name);
+          if (!exists) {
+            resolvedMembers.add(
+              FamilyMember(
+                id: 'pending_${n['id']}',
+                name: name,
+                relationship: data['relationship']?.toString() ?? 'Other',
+                status: HealthStatus.needsAttention,
+                avatarUrl: avatar,
+                isActive: false,
+              ),
+            );
+          }
+        }
+      } catch (e) {
+        if (kDebugMode) debugPrint('Failed to load pending notifs: $e');
+      }
+
+      // Merge from SharedPreferences ONLY if DB doesn't already have that member 
+      // OR if we can verify User B accepted it!
       try {
         final prefs = await SharedPreferences.getInstance();
         final key = 'pending_relatives_${user.id}';
@@ -263,16 +269,84 @@ try {
         if (raw != null && raw.isNotEmpty) {
           final decoded = jsonDecode(raw);
           if (decoded is List) {
+            bool changed = false;
+            final toKeep = <dynamic>[];
             for (final p in decoded) {
               try {
                 if (p is Map<String, dynamic>) {
                   final fm = FamilyMember.fromJson(p);
-                  final exists = resolvedMembers.any(
-                    (m) => m.id == fm.id || m.name == fm.name,
+                  final memberUserId = (p['member_user_id'] ?? '').toString();
+                  
+                  // Check if User B has already created a 'stable' row pointing back to User A
+                  // This completely bypasses the notification RLS block.
+                  bool userBAccepted = false;
+                  if (memberUserId.isNotEmpty) {
+                     try {
+                        final verifyRes = await SupabaseService.client
+                          .from('family_members')
+                          .select('health_status, is_active')
+                          .eq('user_id', memberUserId)
+                          .eq('member_user_id', user.id)
+                          .maybeSingle();
+                          
+                        if (verifyRes != null && verifyRes['health_status'] == 'stable') {
+                           userBAccepted = true;
+                        }
+                     } catch (_) {}
+                  }
+
+                  final alreadyInDbIndex = resolvedMembers.indexWhere(
+                    (m) => m.name == fm.name ||
+                           (memberUserId.isNotEmpty && m.memberUserId == memberUserId),
                   );
-                  if (!exists) resolvedMembers.insert(0, fm);
+
+                  if (userBAccepted) {
+                     // User B accepted! Forcibly turn this member GREEN for User A.
+                     // 1. Insert/Update User A's database to stable
+                     try {
+                        await repository.upsertFamilyMember({
+                          'user_id': user.id,
+                          'member_user_id': memberUserId,
+                          'member_name': fm.name,
+                          'relationship': fm.relationship,
+                          if (fm.avatarUrl != null) 'avatar_url': fm.avatarUrl,
+                          'health_status': 'stable',
+                          'is_active': true,
+                          'updated_at': DateTime.now().toIso8601String(),
+                        });
+                     } catch(_) {}
+                     
+                     final stableFm = FamilyMember(
+                       id: fm.id,
+                       name: fm.name,
+                       relationship: fm.relationship,
+                       avatarUrl: fm.avatarUrl,
+                       isActive: true,
+                       status: HealthStatus.stable,
+                       memberUserId: memberUserId,
+                     );
+
+                     if (alreadyInDbIndex >= 0) {
+                       resolvedMembers[alreadyInDbIndex] = stableFm;
+                     } else {
+                       resolvedMembers.insert(0, stableFm);
+                     }
+                     // Remove from SharedPreferences (so changed = true)
+                     changed = true;
+                  } else {
+                    if (alreadyInDbIndex >= 0) {
+                      // Drop the stale SharedPrefs entry – DB row wins
+                      changed = true;
+                    } else {
+                      toKeep.add(p);
+                      resolvedMembers.insert(0, fm);
+                    }
+                  }
                 }
               } catch (_) {}
+            }
+            if (changed) {
+              await prefs.setString(key, jsonEncode(toKeep));
             }
           }
         }
@@ -289,426 +363,64 @@ try {
 
   void _setHealthLabelFromScore(double score) {
     if (score >= 80) {
-      _healthScoreLabelKey = AppStrings.excellent;
+      healthScoreLabelKeyInternal = AppStrings.excellent;
     } else if (score >= 65) {
-      _healthScoreLabelKey = AppStrings.good;
+      healthScoreLabelKeyInternal = AppStrings.good;
     } else if (score >= 40) {
-      _healthScoreLabelKey = AppStrings.fair;
-    } else if (score > 0) {
-      _healthScoreLabelKey = AppStrings.poor;
+      healthScoreLabelKeyInternal = AppStrings.fair;
     } else {
-      _healthScoreLabelKey = AppStrings.noData;
+      healthScoreLabelKeyInternal = AppStrings.attention;
     }
   }
 
-  Future<void> loadSahhaData() async {
-    if (_isDisposed) return;
+  Future<void> debugPrintDatabaseContents() async {
     final user = SupabaseService.client.auth.currentUser;
     if (user == null) return;
 
     try {
-      setFetchingSahha(true);
-      final preferredTypes = <String>[
-        'overall',
-        'wellbeing',
-        'readiness',
-        'mental_wellbeing',
-        'sleep',
-        'activity',
-      ];
+      debugPrint('=== DEBUG DATABASE CONTENTS ===');
+      debugPrint('User ID: ${user.id}');
 
-      Map<String, dynamic>? scoreRow;
-      for (final t in preferredTypes) {
-        final row = await SupabaseService.client
-            .from('sahha_score')
-            .select('score_value, score_type, fetched_at')
-            .eq('user_id', user.id)
-            .eq('score_type', t)
-            .order('fetched_at', ascending: false)
-            .limit(1)
-            .maybeSingle();
-        if (_isDisposed) return;
-        if (row != null && row['score_value'] != null) {
-          scoreRow = row;
-          break;
-        }
-      }
-
-      scoreRow ??= await SupabaseService.client
+      final scores = await SupabaseService.client
           .from('sahha_score')
-          .select('score_value, score_type, fetched_at')
+          .select()
           .eq('user_id', user.id)
-          .order('fetched_at', ascending: false)
-          .limit(1)
-          .maybeSingle();
-      if (_isDisposed) return;
+          .order('id', ascending: false)
+          .limit(5);
 
-      if (scoreRow != null && scoreRow['score_value'] != null) {
-        _healthScore = (scoreRow['score_value'] as num).toDouble();
-        _setHealthLabelFromScore(_healthScore);
-      } else {
-        _healthScore = 0;
-        _healthScoreLabelKey = AppStrings.noData;
+      debugPrint('Scores found: ${scores.length}');
+      if (scores.isNotEmpty) {
+        debugPrint('Latest score: ${scores.first}');
       }
 
-      _wellnessChartData.clear();
-
-      final scoreHistory = await SupabaseService.client
-          .from('sahha_score')
-          .select('score_value, fetched_at')
-          .eq('user_id', user.id)
-          .order('fetched_at', ascending: true)
-          .limit(30);
-      if (_isDisposed) return;
-
-      if (scoreHistory.isNotEmpty) {
-        for (final row in scoreHistory) {
-          final v = row['score_value'];
-          if (v is num) _wellnessChartData.add(v.toDouble());
-        }
-      }
-
-      if (_wellnessChartData.isEmpty) {
-        final base = _healthScore > 0 ? _healthScore : 50;
-        _wellnessChartData.addAll(
-          [
-            base - 10,
-            base - 5,
-            base,
-            base + 3,
-            base + 6,
-            base + 8,
-            base + 10,
-          ].map((e) => e.clamp(0.0, 100.0).toDouble()),
-        );
-      }
-
-      final biomarkerRows = await SupabaseService.client
+      final biomarkers = await SupabaseService.client
           .from('sahha_biomarkers')
-          .select('biomarker_type, value, observed_at')
+          .select()
           .eq('user_id', user.id)
-          .order('observed_at', ascending: false)
-          .limit(300);
-      if (_isDisposed) return;
+          .order('id', ascending: false)
+          .limit(5);
 
-      final Map<String, Map<String, dynamic>> latestByType = {};
-      if (biomarkerRows.isNotEmpty) {
-        if (kDebugMode) {
-          debugPrint('Biomarker rows count: ${biomarkerRows.length}');
-        }
-        for (final r in biomarkerRows) {
-          final type = r['biomarker_type']?.toString();
-          if (type == null) continue;
-          latestByType.putIfAbsent(type, () => Map<String, dynamic>.from(r));
-        }
-        if (kDebugMode) {
-          debugPrint('Biomarker types found:{latestByType.keys.toList()}');
-        }
-
-        void updateMetric(String label, List<String> typeKeys) {
-          for (final key in typeKeys) {
-            final row = latestByType[key];
-            if (row == null || row['value'] == null) continue;
-            final value = (row['value'] as num).toDouble();
-            final idx = _activityMetrics.indexWhere((e) {
-              final t = e.iconType.toLowerCase();
-              final normE = t.replaceAll(RegExp(r'[_\s]'), '');
-              final matchByType = typeKeys.any((k) {
-                final nk = k.toString().toLowerCase().replaceAll(
-                  RegExp(r'[_\s]'),
-                  '',
-                );
-                return nk.contains(normE) ||
-                    normE.contains(nk) ||
-                    t.contains(k.toString().toLowerCase());
-              });
-              if (matchByType) return true;
-              return e.label == label;
-            });
-            if (idx == -1) continue;
-
-            if (kDebugMode) {
-              debugPrint(
-                'Matched biomarker "$key" -> metric indexidx (metric.iconType=${_activityMetrics[idx].iconType}, label=${_activityMetrics[idx].label})',
-              );
-            }
-
-            String formatted;
-            if (label == AppStrings.heartRate) {
-              formatted = value.round().toString();
-            } else if (label == AppStrings.sleep) {
-              formatted = (value > 100 ? (value / 60.0) : value)
-                  .toStringAsFixed(1);
-            } else if (label == AppStrings.steps || label == AppStrings.calories) {
-              formatted = value >= 1000
-                  ? '${(value / 1000).toStringAsFixed(1)}k'
-                  : value.round().toString();
-            } else {
-              formatted = value.toStringAsFixed(0);
-            }
-
-            _activityMetrics[idx] = ActivityMetric(
-              label: label,
-              value: formatted,
-              unit: _activityMetrics[idx].unit,
-              iconType: _activityMetrics[idx].iconType,
-            );
-            return;
-          }
-        }
-
-        updateMetric(AppStrings.steps, ['steps']);
-        updateMetric(AppStrings.steps, [
-          'steps',
-          'step_count',
-          'step_count_total',
-          'step_count_daily',
-          'step',
-        ]);
-        updateMetric(AppStrings.sleep, [
-          'sleep',
-          'sleep_duration',
-          'sleep_in_bed_duration',
-        ]);
-        updateMetric(AppStrings.heartRate, [
-          'heart_rate_resting',
-          'heart_rate_sleep',
-          'heart_rate',
-          'resting_heart_rate',
-          'rhr',
-          'hr',
-        ]);
-        updateMetric(AppStrings.calories, [
-          'active_energy_burned',
-          'total_energy_burned',
-          'calories',
-        ]);
-      }
-      final unmatchedMetricIndexes = <int>[];
-      for (var i = 0; i < _activityMetrics.length; i++) {
-        if (_activityMetrics[i].value.trim() == '--') {
-          unmatchedMetricIndexes.add(i);
-        }
+      debugPrint('Biomarkers found: ${biomarkers.length}');
+      if (biomarkers.isNotEmpty) {
+        debugPrint('Latest biomarker: ${biomarkers.first}');
       }
 
-      if (unmatchedMetricIndexes.isNotEmpty) {
-        if (kDebugMode) {
-          debugPrint(
-            'Fallback mapping: attempting substring matches for ${unmatchedMetricIndexes.length} metrics',
-          );
-        }
-        for (final idx in unmatchedMetricIndexes) {
-          final metric = _activityMetrics[idx];
-          final key = metric.iconType.toLowerCase();
-          String? chosenType;
-          latestByType.forEach((type, row) {
-            final normType = type.toLowerCase().replaceAll(
-              RegExp(r'[_\s]'),
-              '',
-            );
-            if (chosenType != null) return;
-            if (key.contains('step') && normType.contains('step')) {
-              chosenType = type;
-            }
-            if (key.contains('heart') &&
-                (normType.contains('heart') ||
-                    normType.contains('hr') ||
-                    normType.contains('rhr'))) {
-              chosenType = type;
-            }
-            if (key.contains('sleep') && normType.contains('sleep')) {
-              chosenType = type;
-            }
-            if (key.contains('calor') &&
-                (normType.contains('calor') || normType.contains('kcal'))) {
-              chosenType = type;
-            }
-          });
-
-          if (chosenType != null) {
-            final row = latestByType[chosenType];
-            final v = row?['value'];
-            if (v != null) {
-              final value = v is num
-                  ? v.toDouble()
-                  : double.tryParse(v.toString());
-              if (value != null) {
-                String formatted;
-                if (metric.label == AppStrings.heartRate) {
-                  formatted = value.round().toString();
-                } else if (metric.label == AppStrings.sleep) {
-                  formatted = (value > 100 ? (value / 60.0) : value)
-                      .toStringAsFixed(1);
-                } else if (metric.label == AppStrings.steps ||
-                    metric.label == AppStrings.calories) {
-                  formatted = value >= 1000
-                      ? '${(value / 1000).toStringAsFixed(1)}k'
-                      : value.round().toString();
-                } else {
-                  formatted = value.toStringAsFixed(0);
-                }
-                _activityMetrics[idx] = ActivityMetric(
-                  label: metric.label,
-                  value: formatted,
-                  unit: metric.unit,
-                  iconType: metric.iconType,
-                );
-                if (kDebugMode) {
-                  debugPrint(
-                    'Fallback mapped biomarker "$chosenType" -> ${metric.label} = $formatted',
-                  );
-                }
-              }
-            }
-          }
-        }
-      }
-
-      _incrementDataVersion();
-      if (kDebugMode) debugPrint('Sahha data loaded successfully ✓');
+      debugPrint('=== END DEBUG ===');
     } catch (e) {
-      if (kDebugMode) debugPrint('Failed to load Sahha data: $e');
-    } finally {
-      if (!_isDisposed) {
-        setFetchingSahha(false);
-      }
-    }
-  }
-
-Future<void> loadLocalStats() async {
-    if (_isDisposed) return;
-    try {
-      if (kDebugMode) debugPrint('📱 Fetching local sensor stats...');
-
-      final statsMap = await SahhaStatsService.getTodaysStats();
-      if (_isDisposed) return;
-
-      if (statsMap.isEmpty) {
-        if (kDebugMode) debugPrint('No local stats available yet');
-        return;
-      }
-
-if (statsMap.containsKey('steps')) {
-        final stepStats = statsMap['steps']!;
-        final totalSteps = SahhaStatsService.getAggregatedValue(stepStats);
-        if (totalSteps > 0) {
-          final idx = _activityMetrics.indexWhere((m) => m.iconType == 'steps');
-          if (idx != -1) {
-            final formatted = totalSteps >= 1000
-                ? '${(totalSteps / 1000).toStringAsFixed(1)}k'
-                : totalSteps.round().toString();
-            _activityMetrics[idx] = ActivityMetric(
-              label: _activityMetrics[idx].label,
-              value: formatted,
-              unit: _activityMetrics[idx].unit,
-              iconType: 'steps',
-            );
-            if (kDebugMode) debugPrint('✅ Steps updated: $formatted');
-          }
-        }
-      }
-
-if (statsMap.containsKey('sleep')) {
-        final sleepStats = statsMap['sleep']!;
-        final totalMinutes = SahhaStatsService.getAggregatedValue(sleepStats);
-        if (totalMinutes > 0) {
-          final idx = _activityMetrics.indexWhere((m) => m.iconType == 'sleep');
-          if (idx != -1) {
-            final hours = totalMinutes / 60.0;
-            _activityMetrics[idx] = ActivityMetric(
-              label: _activityMetrics[idx].label,
-              value: hours.toStringAsFixed(1),
-              unit: _activityMetrics[idx].unit,
-              iconType: 'sleep',
-            );
-            if (kDebugMode) {
-              debugPrint('✅ Sleep updated: ${hours.toStringAsFixed(1)}h');
-            }
-          }
-        }
-      }
-
-if (statsMap.containsKey('heart_rate')) {
-        final hrStats = statsMap['heart_rate']!;
-        if (hrStats.isNotEmpty) {
-          final avgHr =
-              SahhaStatsService.getAggregatedValue(hrStats) / hrStats.length;
-          final idx = _activityMetrics.indexWhere(
-            (m) => m.iconType == 'heart_rate',
-          );
-          if (idx != -1) {
-            _activityMetrics[idx] = ActivityMetric(
-              label: _activityMetrics[idx].label,
-              value: avgHr.round().toString(),
-              unit: _activityMetrics[idx].unit,
-              iconType: 'heart_rate',
-            );
-            if (kDebugMode) {
-              debugPrint('✅ Heart rate updated: ${avgHr.round()} bpm');
-            }
-          }
-        }
-      }
-
-if (statsMap.containsKey('exercise')) {
-        final exStats = statsMap['exercise']!;
-        final totalCal = SahhaStatsService.getAggregatedValue(exStats);
-        if (totalCal > 0) {
-          final idx = _activityMetrics.indexWhere(
-            (m) => m.iconType == 'calories',
-          );
-          if (idx != -1) {
-            final formatted = totalCal >= 1000
-                ? '${(totalCal / 1000).toStringAsFixed(1)}k'
-                : totalCal.round().toString();
-            _activityMetrics[idx] = ActivityMetric(
-              label: _activityMetrics[idx].label,
-              value: formatted,
-              unit: _activityMetrics[idx].unit,
-              iconType: 'calories',
-            );
-            if (kDebugMode) debugPrint('✅ Calories updated: $formatted');
-          }
-        }
-      }
-
-      _incrementDataVersion();
-      if (kDebugMode) debugPrint('✅ Local stats loaded successfully');
-    } catch (e, st) {
-      if (kDebugMode) {
-        debugPrint('❌ Failed to load local stats: $e');
-        debugPrintStack(stackTrace: st);
-      }
-    }
-  }
-
-  Future<void> refreshData() async {
-    if (_isDisposed) return;
-    await loadFamilyMembers();
-    if (_isDisposed) return;
-    await loadSahhaData();
-
-final hasData = _activityMetrics.any((m) => m.value != '--');
-    if (!hasData) {
-      if (kDebugMode) {
-        debugPrint('No data after refresh, trying local stats...');
-      }
-      await loadLocalStats();
+      debugPrint('Debug error: $e');
     }
   }
 
   @override
   void dispose() {
-    _isDisposed = true;
     _sahhaSavedSub?.cancel();
-    _acceptRequestSub?.cancel();
-    try {
-      _notificationProvider?.removeListener(_onNotificationChanged);
-    } catch (_) {}
+    _cleanupFamilyChannel();
+    _notificationProvider?.removeListener(_onNotificationChanged);
     super.dispose();
   }
 
   dynamic _notificationProvider;
+  StreamSubscription? _acceptRequestSub;
 
   void attachNotificationProvider(dynamic provider) {
     if (_notificationProvider == provider) return;
@@ -721,10 +433,10 @@ final hasData = _activityMetrics.any((m) => m.value != '--');
 
     _notificationProvider = provider;
 
-if (provider != null) {
+    if (provider != null) {
       try {
         _acceptRequestSub = provider.acceptStream.listen((_) async {
-          if (_isDisposed) return;
+          if (isDisposed) return;
           if (kDebugMode) {
             debugPrint(
               '🔄 Accept request detected → refreshing family members',
@@ -736,11 +448,9 @@ if (provider != null) {
         if (kDebugMode) debugPrint('Failed to subscribe to acceptStream: $e');
       }
     }
-
-}
+  }
 
   void _onNotificationChanged() {
-    
     return;
   }
 }

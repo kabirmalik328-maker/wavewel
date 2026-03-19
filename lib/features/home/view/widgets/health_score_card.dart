@@ -1,3 +1,5 @@
+import 'package:afiawellness/features/home/viewmodel/home_provider.dart';
+import 'package:afiawellness/features/home/viewmodel/home_provider.dart';
 import 'package:flutter/material.dart';
 import 'dart:math' as math;
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -7,14 +9,14 @@ import 'package:provider/provider.dart';
 import '../../../../core/utils/app_colors.dart';
 import '../../../../core/utils/app_text_styles.dart';
 import '../../../../core/utils/app_strings.dart';
-import '../../viewmodel/home_viewmodel.dart';
+// import '../../viewmodel/home_provider.dart';
 
 class HealthScoreCard extends StatelessWidget {
   const HealthScoreCard({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<HomeViewModel>(builder: (context, viewModel, _) {
+    return Consumer<HomeProvider>(builder: (context, viewModel, _) {
       return OrientationBuilder(
         builder: (context, orientation) {
           return Container(

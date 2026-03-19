@@ -1,3 +1,5 @@
+import 'package:afiawellness/features/home/viewmodel/home_provider.dart';
+import 'package:afiawellness/features/home/viewmodel/home_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -5,7 +7,7 @@ import 'package:provider/provider.dart';
 import '../../../../core/utils/app_colors.dart';
 import '../../../../core/utils/app_text_styles.dart';
 import '../../../../core/utils/app_strings.dart';
-import '../../viewmodel/home_viewmodel.dart';
+// import '../../viewmodel/home_provider.dart';
 import 'activity_card.dart';
 import 'package:afiawellness/core/services/sahha_service.dart';
 import 'package:afiawellness/core/services/supabase_service.dart';
@@ -117,7 +119,7 @@ final profile = await SupabaseService.client
             ),
             SizedBox(height: 8.h),
 
-            Consumer<HomeViewModel>(builder: (context, viewModel, _) {
+            Consumer<HomeProvider>(builder: (context, viewModel, _) {
               return Column(
                 children: [
                   

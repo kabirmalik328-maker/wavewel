@@ -5,6 +5,7 @@ import 'package:afiawellness/core/services/sahha_service.dart';
 import 'package:afiawellness/core/services/sahha_sensors_service.dart';
 
 import 'package:afiawellness/core/services/session_refresh_service.dart';
+import 'package:afiawellness/features/home/viewmodel/home_provider.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -22,8 +23,6 @@ import 'package:afiawellness/features/authentication/viewmodel/biometric_provide
 import 'package:afiawellness/features/authentication/viewmodel/splash_provider.dart';
 import 'package:afiawellness/features/authentication/viewmodel/loading_provider.dart';
 import 'package:afiawellness/features/home/repository/home_repository.dart';
-import 'package:afiawellness/features/home/viewmodel/home_viewmodel.dart';
-import 'package:afiawellness/features/home/viewmodel/home_provider.dart';
 import 'package:afiawellness/features/notifications/repository/notification_repository.dart';
 import 'package:afiawellness/features/notifications/viewmodel/notification_viewmodel.dart';
 import 'package:afiawellness/features/menu/repository/menu_repository.dart';
@@ -38,12 +37,11 @@ import 'package:afiawellness/features/sensors/viewmodel/webhook_provider.dart';
 import 'package:afiawellness/core/services/local_notification_service.dart';
 
 void main() async {
-  
   runZonedGuarded(
     () async {
       WidgetsFlutterBinding.ensureInitialized();
 
-FlutterError.onError = (FlutterErrorDetails details) {
+      FlutterError.onError = (FlutterErrorDetails details) {
         FlutterError.presentError(details);
         if (kDebugMode) {
           debugPrint('Flutter Error: ${details.exception}');
@@ -65,7 +63,7 @@ FlutterError.onError = (FlutterErrorDetails details) {
         debugPrint('LocalNotificationService init failed: $e');
       }
 
-if (SupabaseService.auth.currentUser != null) {
+      if (SupabaseService.auth.currentUser != null) {
         unawaited(
           SahhaDataService.refreshAccountToken().catchError((e) {
             if (kDebugMode) debugPrint('Initial token refresh failed: $e');
@@ -87,10 +85,10 @@ if (SupabaseService.auth.currentUser != null) {
           SessionRefreshService.stop();
         }
 
-if (authState.event == AuthChangeEvent.signedIn &&
+        if (authState.event == AuthChangeEvent.signedIn &&
             authState.session != null) {
           final signingUser = authState.session?.user;
-          
+
           if (signingUser?.emailConfirmedAt != null) {
             _ensureSahhaProfileOnSignIn();
           }
@@ -107,7 +105,6 @@ if (authState.event == AuthChangeEvent.signedIn &&
       );
     },
     (error, stack) {
-      
       if (kDebugMode) {
         debugPrint('Uncaught error: $error');
         debugPrint('Stack trace: $stack');
@@ -122,19 +119,19 @@ void _ensureSahhaProfileOnSignIn() {
       final user = SupabaseService.currentUser;
       if (user == null) return;
 
-try {
+      try {
         await SupabaseService.upsertProfile(id: user.id, email: user.email);
       } catch (e) {
         if (kDebugMode) debugPrint('Minimal profile upsert failed: $e');
       }
 
-try {
+      try {
         await SahhaDataService.configure();
       } catch (e) {
         if (kDebugMode) debugPrint('SahhaDataService.configure failed: $e');
       }
 
-final profile = await SupabaseService.client
+      final profile = await SupabaseService.client
           .from('profiles')
           .select('sahha_profile_id, sahha_profile_token, sahha_refresh_token')
           .eq('id', user.id)
@@ -143,7 +140,6 @@ final profile = await SupabaseService.client
       final existingId = profile?['sahha_profile_id']?.toString();
 
       if (existingId != null && existingId.trim().isNotEmpty) {
-        
         SahhaDataService.sahhaProfileId = existingId;
         if (kDebugMode) debugPrint('✅ Sahha profile loaded: $existingId');
 
@@ -158,7 +154,7 @@ final profile = await SupabaseService.client
 
             if (kDebugMode) debugPrint('✅ SDK re-authenticated successfully');
 
-try {
+            try {
               final perSensor = await SahhaSensorsService.getIndividualStatuses(
                 SahhaSensorsService.trackedSensors,
               );
@@ -194,16 +190,18 @@ try {
             }
           }
         }
-        return; 
+        return;
       }
 
-if (kDebugMode) {
+      if (kDebugMode) {
         debugPrint('🔄 Creating new Sahha profile for: ${user.id}');
       }
 
-final externalId = user.id;
+      final externalId = user.id;
 
-final tokens = await SahhaDataService.registerProfile(externalId: externalId);
+      final tokens = await SahhaDataService.registerProfile(
+        externalId: externalId,
+      );
 
       final profileToken = tokens['profileToken']?.toString();
       final refreshToken = tokens['refreshToken']?.toString();
@@ -213,23 +211,23 @@ final tokens = await SahhaDataService.registerProfile(externalId: externalId);
         return;
       }
 
-await SupabaseService.upsertProfile(
+      await SupabaseService.upsertProfile(
         id: user.id,
         sahhaProfileId: externalId,
         sahhaProfileToken: profileToken,
         sahhaRefreshToken: refreshToken,
       );
 
-SahhaDataService.sahhaProfileId = externalId;
+      SahhaDataService.sahhaProfileId = externalId;
 
-try {
+      try {
         await SahhaDataService.authenticateToken(
           profileToken: profileToken,
           refreshToken: refreshToken ?? '',
         );
         if (kDebugMode) debugPrint('✅ Sahha SDK authenticated');
 
-try {
+        try {
           final perSensor = await SahhaSensorsService.getIndividualStatuses(
             SahhaSensorsService.trackedSensors,
           );
@@ -245,7 +243,7 @@ try {
           }
         }
 
-try {
+        try {
           if (kDebugMode) debugPrint('🔄 Triggering initial analyze...');
           await SahhaDataService.triggerAnalyze();
           if (kDebugMode) debugPrint('✅ Initial analyze triggered');
@@ -264,7 +262,7 @@ try {
 
       if (kDebugMode) debugPrint('✅ Sahha profile created: $externalId');
 
-_fetchInitialSahhaData(externalId);
+      _fetchInitialSahhaData(externalId);
     } catch (e) {
       if (kDebugMode) debugPrint('_ensureSahhaProfileOnSignIn error: $e');
     }
@@ -330,15 +328,14 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
   void didChangeAppLifecycleState(AppLifecycleState state) {
     super.didChangeAppLifecycleState(state);
     if (state == AppLifecycleState.resumed) {
-
-if (_sensorCheckInProgress) return;
+      if (_sensorCheckInProgress) return;
       _sensorCheckInProgress = true;
       Future(() async {
         try {
           final user = SupabaseService.client.auth.currentUser;
           if (user == null) return;
 
-try {
+          try {
             final status = await SahhaSensorsService.checkSensorStatus(
               SahhaSensorsService.trackedSensors,
             );
@@ -413,7 +410,7 @@ try {
             if (kDebugMode) debugPrint('⚠️ Sensor check on resume failed: $e');
           }
 
-if (_providerContext != null && _providerContext!.mounted) {
+          if (_providerContext != null && _providerContext!.mounted) {
             try {
               final webhookProv = Provider.of<WebhookProvider>(
                 _providerContext!,
@@ -479,23 +476,52 @@ if (_providerContext != null && _providerContext!.mounted) {
             ChangeNotifierProvider(create: (_) => SplashProvider()),
             ChangeNotifierProvider(create: (_) => LoadingProvider()),
             Provider(create: (_) => HomeRepository()),
-            ChangeNotifierProvider(
-              create: (context) => HomeViewModel(
-                repository: context.read<HomeRepository>(),
-              ),
+            ChangeNotifierProvider<HomeProvider>(
+              create: (context) =>
+                  HomeProvider(repository: context.read<HomeRepository>()),
             ),
-            ChangeNotifierProvider(create: (_) => HomeProvider()),
             Provider(create: (_) => NotificationRepository()),
             ChangeNotifierProvider(
-              create: (context) => NotificationViewModel(
-                repository: context.read<NotificationRepository>(),
-              ),
+              create: (context) {
+                final notifVm = NotificationViewModel(
+                  repository: context.read<NotificationRepository>(),
+                );
+                // Set up callback to refresh family members after accepting
+                notifVm.onFamilyMemberAccepted = () {
+                  // Use post frame callback to ensure context is ready
+                  WidgetsBinding.instance.addPostFrameCallback((_) {
+                    try {
+                      Provider.of<HomeProvider>(
+                        context,
+                        listen: false,
+                      ).loadFamilyMembers();
+                    } catch (e) {
+                      debugPrint('Error refreshing family members: $e');
+                    }
+                  });
+                };
+                // Set up callback when someone accepts MY request (to refresh my family circle)
+                notifVm.onMyRequestAccepted = () {
+                  WidgetsBinding.instance.addPostFrameCallback((_) {
+                    try {
+                      Provider.of<HomeProvider>(
+                        context,
+                        listen: false,
+                      ).loadFamilyMembers();
+                    } catch (e) {
+                      debugPrint(
+                        'Error refreshing family members on request accepted: $e',
+                      );
+                    }
+                  });
+                };
+                return notifVm;
+              },
             ),
             Provider(create: (_) => MenuRepository()),
             ChangeNotifierProvider(
-              create: (context) => MenuViewModel(
-                repository: context.read<MenuRepository>(),
-              ),
+              create: (context) =>
+                  MenuViewModel(repository: context.read<MenuRepository>()),
             ),
             Provider(create: (_) => SettingsRepository()),
             ChangeNotifierProvider(
@@ -519,7 +545,6 @@ if (_providerContext != null && _providerContext!.mounted) {
           ],
           child: Builder(
             builder: (ctx) {
-              
               _providerContext = ctx;
 
               if (!_providersBootstrapped) {
@@ -546,8 +571,7 @@ if (_providerContext != null && _providerContext!.mounted) {
                         }
                       }
                     }();
-
-} catch (_) {}
+                  } catch (_) {}
                 });
               }
               return MaterialApp.router(
