@@ -1,0 +1,30 @@
+import 'package:afiawellness/features/home/view/widgets/relatives/relatives_ui.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+
+class RelativesGroupCard extends StatelessWidget {
+  final Widget child;
+
+  const RelativesGroupCard({super.key, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: EdgeInsets.all(12.w),
+      decoration: BoxDecoration(
+        color: RelativesUi.surfaceWhite,
+        borderRadius: BorderRadius.circular(20.r),
+        border: Border.all(color: RelativesUi.borderLight),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.05),
+            blurRadius: 18,
+            offset: const Offset(0, 6),
+          ),
+        ],
+      ),
+      child: child,
+    );
+  }
+}

@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_blue_plus/flutter_blue_plus.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'wearables_ui.dart';
 
 class WearableDeviceTemplate {
   final String titleKey;
@@ -48,7 +49,7 @@ Future<WearableDeviceTemplate?> showAddWearableDeviceDialog(
   return showDialog<WearableDeviceTemplate>(
     context: context,
     barrierDismissible: true,
-    barrierColor: Colors.black.withOpacity(0.55),
+    barrierColor: Colors.black.withOpacity(WearablesUi.dialogBarrierOpacity),
     builder: (_) => const _AddWearableDeviceDialog(),
   );
 }
@@ -57,7 +58,7 @@ Future<bool?> showWearablesConsentDialog(BuildContext context) {
   return showDialog<bool>(
     context: context,
     barrierDismissible: true,
-    barrierColor: AppColors.black.withOpacity(0.55),
+    barrierColor: AppColors.black.withOpacity(WearablesUi.dialogBarrierOpacity),
     builder: (_) => const _WearablesConsentDialog(),
   );
 }
@@ -155,46 +156,46 @@ class _WearablesConsentContent extends StatelessWidget {
 
 //   @override
 //   Widget build(BuildContext context) {
-    // return Padding(
-    //   padding: const EdgeInsets.symmetric(horizontal: 18.0),
-    //   child: Container(
-    //     padding: const EdgeInsets.only(
-    //       left: 18,
-    //       right: 18,
-    //       top: 18,
-    //       bottom: 18,
-    //     ),
-    //     decoration: BoxDecoration(
-    //       color: AppColors.wearableHighlightBg,
-    //       borderRadius: BorderRadius.circular(18),
-    //       border: Border.all(
-    //         color: AppColors.wearableHighlightBorder,
-    //         width: 1.0,
-    //       ),
-    //     ),
-    //     child: Column(
-    //       crossAxisAlignment: CrossAxisAlignment.start,
-    //       children: [
-    //         Text(
-    //           AppStrings.wearablesConsentExplicitTitle.tr(),
-    //           style: TextStyle(
-    //             fontWeight: FontWeight.w800,
-    //             color: AppColors.wearableTitle,
-    //             fontSize: 15,
-    //           ),
-    //         ),
-    //         const SizedBox(height: 10),
-    //         Text(
-    //           AppStrings.wearablesConsentExplicitPara.tr(),
-    //           style: TextStyle(
-    //             color: AppColors.wearableParaDark,
-    //             fontSize: 14,
-    //             height: 1.35,
-    //           ),
-    //         ),
-    //       ],
-    //     ),
-    //   ),
+// return Padding(
+//   padding: const EdgeInsets.symmetric(horizontal: 18.0),
+//   child: Container(
+//     padding: const EdgeInsets.only(
+//       left: 18,
+//       right: 18,
+//       top: 18,
+//       bottom: 18,
+//     ),
+//     decoration: BoxDecoration(
+//       color: AppColors.wearableHighlightBg,
+//       borderRadius: BorderRadius.circular(18),
+//       border: Border.all(
+//         color: AppColors.wearableHighlightBorder,
+//         width: 1.0,
+//       ),
+//     ),
+//     child: Column(
+//       crossAxisAlignment: CrossAxisAlignment.start,
+//       children: [
+//         Text(
+//           AppStrings.wearablesConsentExplicitTitle.tr(),
+//           style: TextStyle(
+//             fontWeight: FontWeight.w800,
+//             color: AppColors.wearableTitle,
+//             fontSize: 15,
+//           ),
+//         ),
+//         const SizedBox(height: 10),
+//         Text(
+//           AppStrings.wearablesConsentExplicitPara.tr(),
+//           style: TextStyle(
+//             color: AppColors.wearableParaDark,
+//             fontSize: 14,
+//             height: 1.35,
+//           ),
+//         ),
+//       ],
+//     ),
+//   ),
 //     );
 //   }
 // }
@@ -213,8 +214,10 @@ class _WearablesConsentActions extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.fromLTRB(18, 12, 18, 18),
       decoration: const BoxDecoration(
-        color: Color(0xffF8FAFC),
-        border: Border(top: BorderSide(color: Color(0xFFE5E7EB), width: 1.2)),
+        color: WearablesUi.actionsBg,
+        border: Border(
+          top: BorderSide(color: WearablesUi.actionsTopBorder, width: 1.2),
+        ),
       ),
       child: Column(
         children: [
@@ -348,7 +351,9 @@ class _ConsentBody extends StatelessWidget {
         _bullet(AppStrings.wearablesConsentProcessorBullet3.tr()),
         const SizedBox(height: 14),
 
-        _sectionTitle(AppStrings.wearablesConsentProcessingWithinAfiaTitle.tr()),
+        _sectionTitle(
+          AppStrings.wearablesConsentProcessingWithinAfiaTitle.tr(),
+        ),
         const SizedBox(height: 8),
         _para(AppStrings.wearablesConsentProcessingWithinAfiaPara.tr()),
         const SizedBox(height: 14),
@@ -382,7 +387,7 @@ class _ConsentBody extends StatelessWidget {
               style: const TextStyle(
                 fontSize: 14,
                 height: 1.45,
-                color: Color(0xFF6B7280),
+                color: WearablesUi.bulletText,
               ),
             ),
           ),
@@ -429,10 +434,10 @@ class _OutlinedPillButton extends StatelessWidget {
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: const Color(0xFFD6DEE6), width: 1.4),
+          border: Border.all(color: WearablesUi.outlinedBorder, width: 1.4),
           boxShadow: [
             BoxShadow(
-              color: const Color(0xFF111827).withOpacity(0.06),
+              color: WearablesUi.darkTitle.withOpacity(0.06),
               blurRadius: 10,
               offset: const Offset(0, 6),
             ),
@@ -452,7 +457,7 @@ class _OutlinedPillButton extends StatelessWidget {
             text,
             style: const TextStyle(
               fontWeight: FontWeight.w700,
-              color: Color(0xFF111827),
+              color: WearablesUi.darkTitle,
             ),
           ),
         ),
@@ -474,9 +479,7 @@ class _GradientPillButton extends StatelessWidget {
       child: DecoratedBox(
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(18),
-          gradient: const LinearGradient(
-            colors: [Color(0xFF20C182), Color(0xFF2A79FF)],
-          ),
+          gradient: WearablesUi.agreeBtnGradient,
           boxShadow: [
             BoxShadow(
               color: Colors.black.withOpacity(0.14),

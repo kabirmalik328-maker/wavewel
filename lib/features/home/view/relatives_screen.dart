@@ -19,7 +19,6 @@ import '../../notifications/viewmodel/notification_viewmodel.dart';
 
 import 'package:afiawellness/features/profile/view/profile_screen.dart';
 
-import 'package:dotted_border/dotted_border.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -30,6 +29,12 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../core/services/notification_service.dart';
+import 'widgets/relatives/relatives_group_card.dart';
+import 'widgets/relatives/relatives_gradient_button.dart';
+import 'widgets/relatives/relatives_link_new_button.dart';
+import 'widgets/relatives/relatives_member_row.dart';
+import 'widgets/relatives/relatives_section_header.dart';
+import 'widgets/relatives/relatives_ui.dart';
 
 class RelativesScreen extends StatefulWidget {
   const RelativesScreen({super.key});
@@ -48,7 +53,6 @@ class _RelativesScreenState extends State<RelativesScreen>
   RealtimeChannel? _agreementsChannel;
   StreamSubscription? _notifSub;
 
-
   @override
   void initState() {
     super.initState();
@@ -57,7 +61,9 @@ class _RelativesScreenState extends State<RelativesScreen>
     // Refresh family members when notifications change (e.g. request accepted)
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
-        _notifSub = context.read<NotificationViewModel>().acceptStream.listen((_) {
+        _notifSub = context.read<NotificationViewModel>().acceptStream.listen((
+          _,
+        ) {
           if (mounted) _loadMembers();
         });
       }
@@ -67,8 +73,6 @@ class _RelativesScreenState extends State<RelativesScreen>
     _setupRealtimeSubscription();
   }
 
-
-
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
@@ -76,7 +80,6 @@ class _RelativesScreenState extends State<RelativesScreen>
     _cleanupChannel();
     super.dispose();
   }
-
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
@@ -103,7 +106,9 @@ class _RelativesScreenState extends State<RelativesScreen>
       ),
       callback: (payload) {
         if (kDebugMode) {
-          debugPrint('🔄 Relatives family_members update: ${payload.eventType}');
+          debugPrint(
+            '🔄 Relatives family_members update: ${payload.eventType}',
+          );
         }
         _loadMembers();
       },
@@ -111,7 +116,9 @@ class _RelativesScreenState extends State<RelativesScreen>
     _familyChannel!.subscribe();
 
     // 2. Listen for when my outgoing requests are accepted (User A side sync)
-    _agreementsChannel = SupabaseService.client.channel('agreements_sync_${user.id}');
+    _agreementsChannel = SupabaseService.client.channel(
+      'agreements_sync_${user.id}',
+    );
     _agreementsChannel!.onPostgresChanges(
       event: PostgresChangeEvent.update,
       schema: 'public',
@@ -123,7 +130,9 @@ class _RelativesScreenState extends State<RelativesScreen>
       ),
       callback: (payload) {
         if (kDebugMode) {
-          debugPrint('🔄 Relatives user_agreements update: ${payload.eventType}');
+          debugPrint(
+            '🔄 Relatives user_agreements update: ${payload.eventType}',
+          );
         }
         // If the agreement was marked as accepted, refresh to turn green
         if (payload.newRecord['accepted'] == true) {
@@ -148,7 +157,6 @@ class _RelativesScreenState extends State<RelativesScreen>
       _agreementsChannel = null;
     }
   }
-
 
   Future<void> _loadMembers() async {
     if (mounted) {
@@ -235,7 +243,6 @@ class _RelativesScreenState extends State<RelativesScreen>
               'member_user_id': rId,
               'requester_afia_id': data['requesterAfiaId']?.toString() ?? '',
             });
-
           }
         }
 
@@ -259,7 +266,7 @@ class _RelativesScreenState extends State<RelativesScreen>
 
           final profilesMap = {
             for (var p in List<Map<String, dynamic>>.from(profilesRes))
-              p['id']: p
+              p['id']: p,
           };
 
           for (final ag in List<Map<String, dynamic>>.from(agreements)) {
@@ -316,16 +323,15 @@ class _RelativesScreenState extends State<RelativesScreen>
             .limit(20);
 
         for (final n in List<Map<String, dynamic>>.from(acceptedNotifs)) {
-          final data =
-              n['data'] is Map ? Map<String, dynamic>.from(n['data']) : {};
+          final data = n['data'] is Map
+              ? Map<String, dynamic>.from(n['data'])
+              : {};
 
           final acceptorId = data['acceptorId']?.toString();
           if (acceptorId == null || acceptorId.isEmpty) continue;
 
-          final acceptorName =
-              data['acceptorName']?.toString() ?? 'Relative';
-          final relationship =
-              data['relationship']?.toString() ?? 'Other';
+          final acceptorName = data['acceptorName']?.toString() ?? 'Relative';
+          final relationship = data['relationship']?.toString() ?? 'Other';
 
           for (int i = 0; i < list.length; i++) {
             final m = list[i];
@@ -439,8 +445,13 @@ class _RelativesScreenState extends State<RelativesScreen>
                       .maybeSingle();
 
                   if (verifyRes != null) {
-                    final s = verifyRes['health_status']?.toString().toLowerCase();
-                    if (s == 'stable' || s == 'active' || s == 'accepted' || s == 'approved') {
+                    final s = verifyRes['health_status']
+                        ?.toString()
+                        .toLowerCase();
+                    if (s == 'stable' ||
+                        s == 'active' ||
+                        s == 'accepted' ||
+                        s == 'approved') {
                       acceptedNow = true;
                     }
                   }
@@ -596,7 +607,7 @@ class _RelativesScreenState extends State<RelativesScreen>
       child: Scaffold(
         key: _scaffoldKey,
         drawer: const MenuDrawer(),
-        backgroundColor: const Color(0xFFF6F5F1),
+        backgroundColor: RelativesUi.screenBg,
         appBar: PreferredSize(
           preferredSize: Size.fromHeight(72.h),
           child: Builder(
@@ -622,15 +633,17 @@ class _RelativesScreenState extends State<RelativesScreen>
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        _linkNewRelativeButton(),
+                        RelativesLinkNewButton(
+                          onTap: () => _showAddRelativeDialogImageLike(context),
+                        ),
                         SizedBox(height: 12.h),
 
                         if (attentionMembers.isNotEmpty) ...[
-                          _sectionHeader(
+                          RelativesSectionHeader(
                             leading: Icon(
                               Icons.error_outline,
                               size: 16.sp,
-                              color: const Color(0xFFFF8A00),
+                              color: RelativesUi.pending,
                             ),
                             title: AppStrings.needAttention.tr(),
                           ),
@@ -640,19 +653,19 @@ class _RelativesScreenState extends State<RelativesScreen>
                         ],
 
                         if (stableMembers.isNotEmpty) ...[
-                          _sectionHeader(
+                          RelativesSectionHeader(
                             leading: Container(
                               width: 10.w,
                               height: 10.w,
                               decoration: const BoxDecoration(
-                                color: Color(0xFF13B66B),
+                                color: RelativesUi.stable,
                                 shape: BoxShape.circle,
                               ),
                             ),
                             title: AppStrings.stable.tr(),
                           ),
                           SizedBox(height: 12.h),
-                          _groupCard(
+                          RelativesGroupCard(
                             child: Column(
                               children: [
                                 for (
@@ -664,7 +677,7 @@ class _RelativesScreenState extends State<RelativesScreen>
                                   if (i != stableMembers.length - 1)
                                     Divider(
                                       height: 18.h,
-                                      color: const Color(0xFFF0F1F4),
+                                      color: RelativesUi.borderLight,
                                     ),
                                 ],
                               ],
@@ -674,16 +687,16 @@ class _RelativesScreenState extends State<RelativesScreen>
                         ],
 
                         if (declinedMembers.isNotEmpty) ...[
-                          _sectionHeader(
+                          RelativesSectionHeader(
                             leading: Icon(
                               Icons.block,
                               size: 16.sp,
-                              color: const Color(0xFFE23B56),
+                              color: RelativesUi.declined,
                             ),
                             title: AppStrings.declined.tr(),
                           ),
                           SizedBox(height: 12.h),
-                          _groupCard(
+                          RelativesGroupCard(
                             child: Column(
                               children: [
                                 for (
@@ -698,7 +711,7 @@ class _RelativesScreenState extends State<RelativesScreen>
                                   if (i != declinedMembers.length - 1)
                                     Divider(
                                       height: 18.h,
-                                      color: const Color(0xFFF0F1F4),
+                                      color: RelativesUi.borderLight,
                                     ),
                                 ],
                               ],
@@ -796,97 +809,15 @@ class _RelativesScreenState extends State<RelativesScreen>
     );
   }
 
-  Widget _sectionHeader({required Widget leading, required String title}) {
-    return Row(
-      children: [
-        leading,
-        SizedBox(width: 10.w),
-        Text(
-          title,
-          style: TextStyle(
-            fontSize: 12.sp,
-            fontWeight: FontWeight.w800,
-            color: const Color(0xFF7B8190),
-            letterSpacing: 1.0,
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _groupCard({required Widget child}) {
-    return Container(
-      width: double.infinity,
-      padding: EdgeInsets.all(12.w),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20.r),
-        border: Border.all(color: const Color(0xFFF0F1F4)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.05),
-            blurRadius: 18,
-            offset: const Offset(0, 6),
-          ),
-        ],
-      ),
-      child: child,
-    );
-  }
-
-  Widget _linkNewRelativeButton() {
-    return InkWell(
-      onTap: () => _showAddRelativeDialogImageLike(context),
-      borderRadius: BorderRadius.circular(18.r),
-      child: DottedBorder(
-        color: const Color(0xFF16B86B),
-        strokeWidth: 1.6,
-        borderType: BorderType.RRect,
-        radius: Radius.circular(18.r),
-        dashPattern: const [7, 6],
-        child: Container(
-          width: double.infinity,
-          padding: EdgeInsets.symmetric(vertical: 14.h),
-          decoration: BoxDecoration(
-            color: const Color(0xFFF6FFFB),
-            borderRadius: BorderRadius.circular(18.r),
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Container(
-                width: 38.w,
-                height: 38.w,
-                decoration: const BoxDecoration(
-                  color: Color(0xFFDDF6EB),
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(
-                  Icons.add,
-                  size: 20.sp,
-                  color: const Color(0xFF16B86B),
-                ),
-              ),
-              SizedBox(width: 12.w),
-              Text(
-                AppStrings.linkNewRelative.tr(),
-                style: TextStyle(
-                  fontSize: 16.sp,
-                  fontWeight: FontWeight.w900,
-                  color: const Color(0xFF16B86B),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
+  // Extracted into reusable widgets:
+  // - RelativesSectionHeader
+  // - RelativesGroupCard
+  // - RelativesLinkNewButton
 
   Widget _buildMemberCardSingle(Map<String, dynamic> member) {
     return Container(
       margin: EdgeInsets.only(bottom: 12.h),
-      child: _groupCard(child: _buildMemberRow(member)),
+      child: RelativesGroupCard(child: _buildMemberRow(member)),
     );
   }
 
@@ -901,271 +832,70 @@ class _RelativesScreenState extends State<RelativesScreen>
         ?.toString();
 
     final status = _getHealthStatus(member);
-    final isStable = status == 'stable';
     final isPending = status == 'pending';
+    final idStr = member['id']?.toString() ?? '';
+    final canAccept =
+        isPending &&
+        (idStr.startsWith('pending_ag_') || idStr.startsWith('pending_notif_'));
 
-    final avatarBg = isDeclined
-        ? const Color(0xFFFFE6EA)
-        : isStable
-        ? const Color(0xFFDDF6EB)
-        : const Color(0xFFFBE8C9);
+    Future<void> accept() async {
+      final requesterId = member['member_user_id']?.toString();
+      final relationship = member['relationship']?.toString() ?? 'Other';
+      final agId = idStr
+          .replaceFirst('pending_ag_', '')
+          .replaceFirst('pending_notif_', '');
 
-    final avatarText = isDeclined
-        ? const Color(0xFFE23B56)
-        : isStable
-        ? const Color(0xFF0B9B6B)
-        : const Color(0xFFC77700);
+      if (requesterId == null) return;
 
-    final statusDotColor = isDeclined
-        ? const Color(0xFFE23B56)
-        : isStable
-        ? const Color(0xFF13B66B)
-        : const Color(0xFFFF8A00);
+      final isNotif = idStr.startsWith('pending_notif_');
+      final isAgreement = idStr.startsWith('pending_ag_');
+      final nav = Navigator.of(context);
+      final scaffold = ScaffoldMessenger.of(context);
 
-    return Row(
-      children: [
-        Stack(
-          children: [
-            Container(
-              width: 54.w,
-              height: 54.w,
-              decoration: BoxDecoration(
-                color: avatarBg,
-                shape: BoxShape.circle,
-                border: Border.all(color: Colors.white, width: 3),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.06),
-                    blurRadius: 10,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
-              ),
-              child: (member['avatar_url'] ?? '').toString().isNotEmpty
-                  ? ClipOval(
-                      child: Image.network(
-                        (member['avatar_url'] ?? '').toString(),
-                        width: double.infinity,
-                        height: double.infinity,
-                        fit: BoxFit.cover,
-                        errorBuilder: (_, __, ___) => Center(
-                          child: Text(
-                            _getInitials(name),
-                            style: TextStyle(
-                              fontSize: 18.sp,
-                              fontWeight: FontWeight.w900,
-                              color: avatarText,
-                            ),
-                          ),
-                        ),
-                      ),
-                    )
-                  : Center(
-                      child: Text(
-                        _getInitials(name),
-                        style: TextStyle(
-                          fontSize: 18.sp,
-                          fontWeight: FontWeight.w900,
-                          color: avatarText,
-                        ),
-                      ),
-                    ),
-            ),
-            Positioned(
-              right: 2,
-              bottom: 2,
-              child: Container(
-                width: 12.w,
-                height: 12.w,
-                decoration: BoxDecoration(
-                  color: statusDotColor,
-                  shape: BoxShape.circle,
-                  border: Border.all(color: Colors.white, width: 2),
-                ),
-              ),
-            ),
-          ],
-        ),
-        SizedBox(width: 14.w),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              RichText(
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                text: TextSpan(
-                  style: TextStyle(
-                    fontSize: 15.sp,
-                    color: const Color(0xFF1C1D22),
-                    fontWeight: FontWeight.w900,
-                  ),
-                  children: [
-                    TextSpan(text: _getDisplayName(name)),
-                    TextSpan(
-                      text: "  ($relationship)",
-                      style: TextStyle(
-                        fontSize: 13.sp,
-                        color: const Color(0xFF6E7483),
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              SizedBox(height: 7.h),
-              Text(
-                isDeclined
-                    ? AppStrings.declined.tr()
-                    : isPending
-                    ? AppStrings.pending.tr()
-                    : AppStrings.stable.tr(),
-                style: TextStyle(
-                  fontSize: 13.sp,
-                  fontWeight: FontWeight.w700,
-                  color: statusDotColor,
-                ),
-              ),
-              SizedBox(height: 4.h),
-              Text(
-                "${AppStrings.lastUpdatedLabel.tr()}\n${_timeAgo(lastActive)}",
-                style: TextStyle(
-                  height: 1.2,
-                  fontSize: 14.sp,
-                  color: const Color(0xFF8B91A1),
-                  fontWeight: FontWeight.w400,
-                ),
-              ),
-            ],
-          ),
-        ),
-        SizedBox(width: 10.w),
-        if (isPending &&
-            (member['id'].toString().startsWith('pending_ag_') ||
-                member['id'].toString().startsWith('pending_notif_')))
-          InkWell(
-            onTap: () async {
-              final requesterId = member['member_user_id']?.toString();
-              final relationship =
-                  member['relationship']?.toString() ?? 'Other';
-              final agId = member['id']
-                  .toString()
-                  .replaceFirst('pending_ag_', '')
-                  .replaceFirst('pending_notif_', '');
+      try {
+        showDialog(
+          context: context,
+          barrierDismissible: false,
+          builder: (_) => const Center(child: CircularProgressIndicator()),
+        );
 
-              if (requesterId != null) {
-                final isNotif = member['id']
-                    .toString()
-                    .startsWith('pending_notif_');
-                final isAgreement = member['id']
-                    .toString()
-                    .startsWith('pending_ag_');
-                final nav = Navigator.of(context);
-                final scaffold = ScaffoldMessenger.of(context);
+        await context.read<NotificationViewModel>().directAcceptRequest(
+          agreementId: isAgreement ? agId : null,
+          requestId: isNotif ? agId : null,
+          requesterId: requesterId,
+          relationship: relationship,
+          requesterName: member['member_name']?.toString() ?? 'Relative',
+        );
 
-                try {
-                  // Show loading
-                  showDialog(
-                    context: context,
-                    barrierDismissible: false,
-                    builder: (_) =>
-                        const Center(child: CircularProgressIndicator()),
-                  );
+        nav.pop();
+        _loadMembers();
 
-                  await context
-                      .read<NotificationViewModel>()
-                      .directAcceptRequest(
-                        agreementId: isAgreement ? agId : null,
-                        requestId: isNotif ? agId : null,
-                        requesterId: requesterId,
-                        relationship: relationship,
-                        requesterName: member['member_name']?.toString() ?? 'Relative',
+        scaffold.showSnackBar(
+          SnackBar(content: Text(AppStrings.healthSharingAccepted.tr())),
+        );
+      } catch (e) {
+        nav.pop();
+        scaffold.showSnackBar(SnackBar(content: Text('Failed to accept: $e')));
+      }
+    }
 
-                      );
-
-                  nav.pop(); // Close loading
-                  _loadMembers(); // Refresh list
-
-                  scaffold.showSnackBar(
-                    SnackBar(
-                      content: Text(AppStrings.healthSharingAccepted.tr()),
-                    ),
-                  );
-                } catch (e) {
-                  nav.pop(); // Close loading
-                  scaffold.showSnackBar(
-                    SnackBar(content: Text('Failed to accept: $e')),
-                  );
-                }
-              }
-            },
-            borderRadius: BorderRadius.circular(22.r),
-            child: Container(
-              padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 9.h),
-              decoration: BoxDecoration(
-                color: const Color(0xFFDDF6EB),
-                borderRadius: BorderRadius.circular(22.r),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    Icons.check_circle_outline,
-                    size: 16.sp,
-                    color: const Color(0xFF13B66B),
-                  ),
-                  SizedBox(width: 8.w),
-                  Text(
-                    AppStrings.accept.tr(),
-                    style: TextStyle(
-                      fontSize: 13.sp,
-                      fontWeight: FontWeight.w900,
-                      color: const Color(0xFF13B66B),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          )
-        else
-          InkWell(
-            onTap: () => _showDisconnectDialogImageLike(
-              context,
-              name,
-              member['id'].toString(),
-              memberUserId: member['member_user_id']?.toString(),
-            ),
-            borderRadius: BorderRadius.circular(22.r),
-            child: Container(
-              padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 9.h),
-              decoration: BoxDecoration(
-                color: const Color(0xFFFFE6EA),
-                borderRadius: BorderRadius.circular(22.r),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    Icons.link_off,
-                    size: 16.sp,
-                    color: const Color(0xFFE23B56),
-                  ),
-                  SizedBox(width: 8.w),
-                  Text(
-                    isPending
-                        ? AppStrings.cancel.tr()
-                        : AppStrings.disconnect.tr(),
-                    style: TextStyle(
-                      fontSize: 13.sp,
-                      fontWeight: FontWeight.w900,
-                      color: const Color(0xFFE23B56),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-      ],
+    return RelativesMemberRow(
+      member: member,
+      isDeclined: isDeclined,
+      status: status,
+      displayName: _getDisplayName(name),
+      relationship: relationship,
+      lastUpdatedText:
+          "${AppStrings.lastUpdatedLabel.tr()}\n${_timeAgo(lastActive)}",
+      initials: _getInitials(name),
+      avatarUrl: (member['avatar_url'] ?? '').toString(),
+      onAccept: canAccept ? accept : null,
+      onDisconnect: () => _showDisconnectDialogImageLike(
+        context,
+        name,
+        idStr,
+        memberUserId: member['member_user_id']?.toString(),
+      ),
     );
   }
 
@@ -1515,7 +1245,7 @@ class _RelativesScreenState extends State<RelativesScreen>
                                     ),
                                     SizedBox(width: 12.w),
                                     Expanded(
-                                      child: _gradientButton(
+                                      child: RelativesGradientButton(
                                         enabled: enabled,
                                         text: AppStrings.sendRequest.tr(),
                                         onPressed: () async {
@@ -1837,7 +1567,10 @@ class _RelativesScreenState extends State<RelativesScreen>
                                                       'requesterId': user.id,
                                                       'requesterName':
                                                           requesterName,
-                                                      'requesterAfiaId': myProfile?['afia_id']?.toString() ?? '',
+                                                      'requesterAfiaId':
+                                                          myProfile?['afia_id']
+                                                              ?.toString() ??
+                                                          '',
                                                       'relationship':
                                                           relationship,
                                                       'requesterAvatar':
@@ -2031,92 +1764,7 @@ class _RelativesScreenState extends State<RelativesScreen>
     );
   }
 
-  Widget _gradientButton({
-    required bool enabled,
-    required String text,
-    required VoidCallback onPressed,
-  }) {
-    return Container(
-      height: 52.h,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(16.r),
-        gradient: const LinearGradient(
-          colors: [Color(0xFF27AE60), Color(0xFF2D9CDB)],
-          begin: Alignment.centerLeft,
-          end: Alignment.centerRight,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.signInShadow.withOpacity(0.20),
-            offset: Offset(0, 4.h),
-            blurRadius: 6.r,
-            spreadRadius: -4.r,
-          ),
-          BoxShadow(
-            color: AppColors.signInShadow.withOpacity(0.20),
-            offset: Offset(0, 10.h),
-            blurRadius: 15.r,
-            spreadRadius: -3.r,
-          ),
-        ],
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(16.r),
-        child: Stack(
-          children: [
-            Positioned.fill(
-              child: ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.transparent,
-                  shadowColor: Colors.transparent,
-                  disabledBackgroundColor: Colors.transparent,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16.r),
-                  ),
-                ),
-                onPressed: enabled ? onPressed : null,
-                child: Center(
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          text,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontWeight: FontWeight.w900,
-                            fontSize: 14.sp,
-                          ),
-                        ),
-                        SizedBox(width: 10.w),
-                        Icon(
-                          Icons.arrow_forward_rounded,
-                          color: Colors.white,
-                          size: 18.sp,
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ),
-            if (!enabled)
-              Positioned.fill(
-                child: IgnorePointer(
-                  child: BackdropFilter(
-                    filter: ImageFilter.blur(sigmaX: 0.6, sigmaY: 0.6),
-                    child: Container(color: Colors.white.withOpacity(0.2)),
-                  ),
-                ),
-              ),
-          ],
-        ),
-      ),
-    );
-  }
+  // Extracted into RelativesGradientButton.
 
   Future<void> _showDisconnectDialogImageLike(
     BuildContext context,
