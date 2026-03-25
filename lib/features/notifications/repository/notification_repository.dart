@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:afiawellness/core/services/supabase_service.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -27,15 +28,23 @@ class NotificationRepository {
   }
 
   Future<List<Map<String, dynamic>>> fetchRecentlyAcceptedAgreements(String userId) async {
-    final res = await _client
-        .from('user_agreements')
-        .select()
-        .eq('requester_id', userId)
-        .eq('accepted', true)
-        .order('accepted_at', ascending: false)
-        .limit(10); // only need recent ones to sync state
+    try {
+      // Fetch agreements where I am the requester and they were accepted in the last 5 minutes
+      final fiveMinutesAgo = DateTime.now().subtract(const Duration(minutes: 5));
 
-    return List<Map<String, dynamic>>.from(res);
+      final result = await _client
+          .from('user_agreements')
+          .select()
+          .eq('requester_id', userId)
+          .eq('accepted', true)
+          .gte('accepted_at', fiveMinutesAgo.toIso8601String())
+          .order('accepted_at', ascending: false);
+
+      return List<Map<String, dynamic>>.from(result);
+    } catch (e) {
+      if (kDebugMode) debugPrint('Failed to fetch recently accepted agreements: $e');
+      return [];
+    }
   }
 
   Future<Map<String, dynamic>?> fetchProfile(String userId) async {
@@ -107,6 +116,27 @@ class NotificationRepository {
       filter: PostgresChangeFilter(
         type: PostgresChangeFilterType.eq,
         column: 'user_id',
+        value: userId,
+      ),
+      callback: (payload) => callback(payload),
+    );
+
+    return channel;
+  }
+
+  RealtimeChannel createRequesterAgreementsChannel(
+    String userId,
+    Function(PostgresChangePayload payload) callback,
+  ) {
+    final channel = _client.channel('public:user_agreements_req_$userId');
+
+    channel.onPostgresChanges(
+      event: PostgresChangeEvent.update,
+      schema: 'public',
+      table: 'user_agreements',
+      filter: PostgresChangeFilter(
+        type: PostgresChangeFilterType.eq,
+        column: 'requester_id',
         value: userId,
       ),
       callback: (payload) => callback(payload),

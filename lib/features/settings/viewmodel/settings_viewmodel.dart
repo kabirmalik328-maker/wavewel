@@ -53,7 +53,9 @@ class SettingsViewModel with ChangeNotifier {
 
   String _languageLabelFromCode(String? code) {
     final normalized = (code ?? '').trim().toLowerCase();
-    if (normalized == 'ar' || normalized == 'arabic') return AppStrings.arabic.tr();
+    if (normalized == 'ar' || normalized == 'arabic') {
+      return AppStrings.arabic.tr();
+    }
     return AppStrings.english.tr();
   }
 
@@ -71,8 +73,12 @@ class SettingsViewModel with ChangeNotifier {
     await prefs.setString(_kCachedPhone, _userPhone);
     await prefs.setString(_kCachedLang, _selectedLanguage);
     await prefs.setBool(_kProfileCompletion, _profileComplete);
-    if (_age != null && _age!.isNotEmpty) await prefs.setString(_kCachedAge, _age!);
-    if (_weight != null && _weight!.isNotEmpty) await prefs.setString(_kCachedWeight, _weight!);
+    if (_age != null && _age!.isNotEmpty) {
+      await prefs.setString(_kCachedAge, _age!);
+    }
+    if (_weight != null && _weight!.isNotEmpty) {
+      await prefs.setString(_kCachedWeight, _weight!);
+    }
   }
 
   Future<void> _hydrateFromLocalCache() async {
@@ -89,11 +95,14 @@ class SettingsViewModel with ChangeNotifier {
   void _applyProfileToState(Map<String, dynamic> profile) {
     _userName = _pickString(profile, const ['full_name']) ?? _userName;
     _userEmail = _pickString(profile, const ['email']) ?? _userEmail;
-    _userPhone = _pickString(profile, const ['phone_number', 'phone']) ?? _userPhone;
+    _userPhone =
+        _pickString(profile, const ['phone_number', 'phone']) ?? _userPhone;
     _age = _pickString(profile, const ['age']) ?? _age;
     _weight = _pickString(profile, const ['weight']) ?? _weight;
     _twoFactorEnabled = (profile['biometric_enabled'] == true);
-    _selectedLanguage = _languageCodeFromLabel(_pickString(profile, const ['language_preference']) ?? 'en');
+    _selectedLanguage = _languageCodeFromLabel(
+      _pickString(profile, const ['language_preference']) ?? 'en',
+    );
   }
 
   String? _pickString(Map<String, dynamic> row, List<String> keys) {
@@ -113,7 +122,9 @@ class SettingsViewModel with ChangeNotifier {
       if (profile != null) {
         await _hydrateFromLocalCache();
         _applyProfileToState(profile);
-        _userEmail = _userEmail.isEmpty ? (SupabaseService.currentUser?.email ?? '') : _userEmail;
+        _userEmail = _userEmail.isEmpty
+            ? (SupabaseService.currentUser?.email ?? '')
+            : _userEmail;
         await _cacheProfileLocally();
       } else {
         _userEmail = SupabaseService.currentUser?.email ?? '';
@@ -134,7 +145,10 @@ class SettingsViewModel with ChangeNotifier {
     await loadProfile();
   }
 
-  Future<bool> savePersonalInfo({required String name, required String phone}) async {
+  Future<bool> savePersonalInfo({
+    required String name,
+    required String phone,
+  }) async {
     final user = SupabaseService.currentUser;
     if (user == null) return false;
     _savingPersonalInfo = true;
@@ -153,7 +167,7 @@ class SettingsViewModel with ChangeNotifier {
 
       final saved = await repository.upsertProfile(withPhoneNumber);
       await repository.updateAuthMetadata({'full_name': name, 'phone': phone});
-      
+
       _userName = name;
       _userPhone = phone;
       _applyProfileToState(saved);
@@ -180,21 +194,43 @@ class SettingsViewModel with ChangeNotifier {
         'email': user.email,
         'language_preference': _selectedLanguage,
       };
-      
-      // Only include name/phone if they are not empty, or keep them if they were already there
-      if (_userName.isNotEmpty) row['full_name'] = _userName;
-      if (_userPhone.isNotEmpty) row['phone'] = _userPhone;
-      
-      if (age != null) row['age'] = age;
-      if (weight != null) row['weight'] = weight;
+
+      if (_userName.trim().isNotEmpty) {
+        row['full_name'] = _userName.trim();
+      }
+      if (_userPhone.trim().isNotEmpty) {
+        row['phone'] = _userPhone.trim();
+      }
+      if (age != null && age.trim().isNotEmpty) {
+        row['age'] = age.trim();
+      }
+      if (weight != null && weight.trim().isNotEmpty) {
+        row['weight'] = weight.trim();
+      }
+
+      if (kDebugMode) {
+        debugPrint('savePreferences upsert row: $row');
+      }
 
       final saved = await repository.upsertProfile(row);
       _applyProfileToState(saved);
+
+      // Update in-memory values so UI bindings are immediate.
+      if (age != null && age.trim().isNotEmpty) {
+        _age = age.trim();
+      }
+      if (weight != null && weight.trim().isNotEmpty) {
+        _weight = weight.trim();
+      }
+
       _loaded = true;
       await _cacheProfileLocally();
       return true;
-    } catch (e) {
-      if (kDebugMode) debugPrint('Failed to save preferences: $e');
+    } catch (e, st) {
+      if (kDebugMode) {
+        debugPrint('Failed to save preferences: $e');
+        debugPrint('$st');
+      }
       return false;
     } finally {
       _savingPreferences = false;
@@ -213,7 +249,8 @@ class SettingsViewModel with ChangeNotifier {
     if (currentUser == null) return false;
 
     final emailCandidates = <String>{
-      if ((currentUser.email ?? '').trim().isNotEmpty) currentUser.email!.trim().toLowerCase(),
+      if ((currentUser.email ?? '').trim().isNotEmpty)
+        currentUser.email!.trim().toLowerCase(),
       if (_userEmail.trim().isNotEmpty) _userEmail.trim().toLowerCase(),
     }.toList();
 
@@ -280,7 +317,9 @@ class SettingsViewModel with ChangeNotifier {
   void setNotificationSound(bool v) {
     _notificationSound = v;
     notifyListeners();
-    SharedPreferences.getInstance().then((prefs) => prefs.setBool('notification_sound', v));
+    SharedPreferences.getInstance().then(
+      (prefs) => prefs.setBool('notification_sound', v),
+    );
   }
 
   Future<void> updateLanguage(String code) async {

@@ -15,7 +15,10 @@ import 'package:afiawellness/features/home/viewmodel/home_provider.dart';
 import 'package:afiawellness/features/home/viewmodel/relatives_provider.dart';
 import 'package:afiawellness/features/menu/view/menu_drawer_screen.dart';
 import 'package:afiawellness/features/notifications/view/notification_screen.dart';
+import '../../notifications/viewmodel/notification_viewmodel.dart';
+
 import 'package:afiawellness/features/profile/view/profile_screen.dart';
+
 import 'package:dotted_border/dotted_border.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
@@ -42,21 +45,38 @@ class _RelativesScreenState extends State<RelativesScreen>
   List<Map<String, dynamic>> _members = [];
   bool _loading = true;
   RealtimeChannel? _familyChannel;
+  RealtimeChannel? _agreementsChannel;
+  StreamSubscription? _notifSub;
+
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+
+    // Refresh family members when notifications change (e.g. request accepted)
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        _notifSub = context.read<NotificationViewModel>().acceptStream.listen((_) {
+          if (mounted) _loadMembers();
+        });
+      }
+    });
+
     _loadMembers();
     _setupRealtimeSubscription();
   }
 
+
+
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _notifSub?.cancel();
     _cleanupChannel();
     super.dispose();
   }
+
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
@@ -70,6 +90,7 @@ class _RelativesScreenState extends State<RelativesScreen>
     final user = SupabaseService.client.auth.currentUser;
     if (user == null) return;
 
+    // 1. Listen for changes in my own family_members list
     _familyChannel = SupabaseService.client.channel('relatives_${user.id}');
     _familyChannel!.onPostgresChanges(
       event: PostgresChangeEvent.all,
@@ -82,12 +103,35 @@ class _RelativesScreenState extends State<RelativesScreen>
       ),
       callback: (payload) {
         if (kDebugMode) {
-          debugPrint('🔄 Relatives real-time update: ${payload.eventType}');
+          debugPrint('🔄 Relatives family_members update: ${payload.eventType}');
         }
         _loadMembers();
       },
     );
     _familyChannel!.subscribe();
+
+    // 2. Listen for when my outgoing requests are accepted (User A side sync)
+    _agreementsChannel = SupabaseService.client.channel('agreements_sync_${user.id}');
+    _agreementsChannel!.onPostgresChanges(
+      event: PostgresChangeEvent.update,
+      schema: 'public',
+      table: 'user_agreements',
+      filter: PostgresChangeFilter(
+        type: PostgresChangeFilterType.eq,
+        column: 'requester_id',
+        value: user.id,
+      ),
+      callback: (payload) {
+        if (kDebugMode) {
+          debugPrint('🔄 Relatives user_agreements update: ${payload.eventType}');
+        }
+        // If the agreement was marked as accepted, refresh to turn green
+        if (payload.newRecord['accepted'] == true) {
+          _loadMembers();
+        }
+      },
+    );
+    _agreementsChannel!.subscribe();
   }
 
   void _cleanupChannel() {
@@ -97,7 +141,14 @@ class _RelativesScreenState extends State<RelativesScreen>
       } catch (_) {}
       _familyChannel = null;
     }
+    if (_agreementsChannel != null) {
+      try {
+        SupabaseService.client.removeChannel(_agreementsChannel!);
+      } catch (_) {}
+      _agreementsChannel = null;
+    }
   }
+
 
   Future<void> _loadMembers() async {
     if (mounted) {
@@ -150,7 +201,207 @@ class _RelativesScreenState extends State<RelativesScreen>
         }),
       );
 
+      // Fetch pending requests from notifications and agreements to avoid "disappearing" data
       try {
+        // 1. Fetch notifications
+        final notifs = await SupabaseService.client
+            .from('notifications')
+            .select()
+            .eq('user_id', user.id)
+            .eq('is_read', false)
+            .eq('type', 'healthSharingRequest');
+
+        for (final n in List<Map<String, dynamic>>.from(notifs)) {
+          final data = n['data'] is Map
+              ? Map<String, dynamic>.from(n['data'])
+              : {};
+          final name = data['requesterName']?.toString() ?? 'Relative';
+          final rId = data['requesterId']?.toString();
+
+          final exists = list.any(
+            (m) =>
+                (rId != null &&
+                    (m['member_user_id'] ?? '').toString() == rId) ||
+                (m['member_name'] == name),
+          );
+          if (!exists) {
+            list.add({
+              'id': 'pending_notif_${n['id']}',
+              'member_name': name,
+              'relationship': data['relationship']?.toString() ?? 'Other',
+              'health_status': 'pending',
+              'member_avatar_url': data['requesterAvatar']?.toString(),
+              'is_active': false,
+              'member_user_id': rId,
+              'requester_afia_id': data['requesterAfiaId']?.toString() ?? '',
+            });
+
+          }
+        }
+
+        // 2. Fetch user_agreements (The reliable path)
+        final agreements = await SupabaseService.client
+            .from('user_agreements')
+            .select()
+            .eq('user_id', user.id)
+            .eq('accepted', false);
+
+        if (agreements.isNotEmpty) {
+          final requesterIds = agreements
+              .map((ag) => ag['requester_id']?.toString())
+              .whereType<String>()
+              .toList();
+
+          final profilesRes = await SupabaseService.client
+              .from('profiles')
+              .select()
+              .inFilter('id', requesterIds);
+
+          final profilesMap = {
+            for (var p in List<Map<String, dynamic>>.from(profilesRes))
+              p['id']: p
+          };
+
+          for (final ag in List<Map<String, dynamic>>.from(agreements)) {
+            final requesterId = ag['requester_id']?.toString();
+            if (requesterId == null) continue;
+
+            final exists = list.any(
+              (m) =>
+                  (m['member_user_id'] ?? '').toString() == requesterId ||
+                  m['id'] == 'pending_notif_${ag['id']}',
+            );
+            if (!exists) {
+              String name = ag['requester_name']?.toString() ?? 'Relative';
+              String? avatar;
+
+              final prof = profilesMap[requesterId];
+              if (prof != null) {
+                name =
+                    prof['full_name']?.toString() ??
+                    prof['name'] ??
+                    prof['display_name'] ??
+                    name;
+                avatar =
+                    prof['avatar_url']?.toString() ??
+                    prof['avatarUrl'] ??
+                    prof['profile_image'];
+              }
+
+              list.add({
+                'id': 'pending_ag_${ag['id']}',
+                'member_name': name,
+                'health_status': 'pending',
+                'member_avatar_url': avatar,
+                'is_active': false,
+                'member_user_id': requesterId,
+                'requester_afia_id': ag['requester_afia_id']?.toString() ?? '',
+              });
+            }
+          }
+        }
+      } catch (e) {
+        if (kDebugMode) debugPrint('Failed to load pending requests: $e');
+      }
+
+      // Sync accepted requests from notifications so User A updates to
+      // stable immediately after User B accepts.
+      try {
+        final acceptedNotifs = await SupabaseService.client
+            .from('notifications')
+            .select()
+            .eq('user_id', user.id)
+            .eq('type', 'healthSharingAccepted')
+            .order('created_at', ascending: false)
+            .limit(20);
+
+        for (final n in List<Map<String, dynamic>>.from(acceptedNotifs)) {
+          final data =
+              n['data'] is Map ? Map<String, dynamic>.from(n['data']) : {};
+
+          final acceptorId = data['acceptorId']?.toString();
+          if (acceptorId == null || acceptorId.isEmpty) continue;
+
+          final acceptorName =
+              data['acceptorName']?.toString() ?? 'Relative';
+          final relationship =
+              data['relationship']?.toString() ?? 'Other';
+
+          for (int i = 0; i < list.length; i++) {
+            final m = list[i];
+            final memberUserId = (m['member_user_id'] ?? '').toString();
+            if (memberUserId != acceptorId) continue;
+
+            list[i] = {
+              ...m,
+              'member_name': (m['member_name'] ?? acceptorName),
+              'relationship': relationship,
+              'health_status': 'stable',
+              'is_active': true,
+              'updated_at': DateTime.now().toIso8601String(),
+            };
+          }
+
+          // Best-effort DB upsert (for consistency with other widgets).
+          try {
+            await SupabaseService.client.from('family_members').upsert({
+              'user_id': user.id,
+              'member_user_id': acceptorId,
+              'member_name': acceptorName,
+              'relationship': relationship,
+              'health_status': 'stable',
+              'is_active': true,
+              'updated_at': DateTime.now().toIso8601String(),
+            }, onConflict: 'user_id,member_user_id');
+          } catch (_) {}
+        }
+      } catch (e) {
+        if (kDebugMode) debugPrint('Accepted notification sync failed: $e');
+      }
+
+      // Robust Sync: Check if User B has already accepted User A's requests
+      try {
+        final acceptedAgreements = await SupabaseService.client
+            .from('user_agreements')
+            .select('user_id')
+            .eq('requester_id', user.id)
+            .eq('accepted', true);
+
+        final acceptedReceiverIds = Set<String>.from(
+          List<Map<String, dynamic>>.from(acceptedAgreements)
+              .map((ag) => ag['user_id']?.toString() ?? '')
+              .where((id) => id.isNotEmpty),
+        );
+
+        for (int i = 0; i < list.length; i++) {
+          final m = list[i];
+          if (_getHealthStatus(m) == 'stable') continue;
+
+          final memberUserId = (m['member_user_id'] ?? '').toString();
+          if (memberUserId.isEmpty) continue;
+
+          if (acceptedReceiverIds.contains(memberUserId)) {
+            final stableEntry = Map<String, dynamic>.from(m);
+            stableEntry['health_status'] = 'stable';
+            stableEntry['is_active'] = true;
+            list[i] = stableEntry;
+
+            // Also best-effort upsert A's own family_members row to stable
+            try {
+              await SupabaseService.client.from('family_members').upsert({
+                'user_id': user.id,
+                'member_user_id': memberUserId,
+                'member_name': m['member_name'],
+                'relationship': m['relationship'],
+                'health_status': 'stable',
+                'is_active': true,
+                'updated_at': DateTime.now().toIso8601String(),
+              }, onConflict: 'user_id,member_user_id');
+            } catch (_) {}
+          }
+        }
+
+        // Merge from SharedPreferences for pending relatives
         final prefs = await SharedPreferences.getInstance();
         final key = 'pending_relatives_${user.id}';
         final raw = prefs.getString(key);
@@ -158,93 +409,68 @@ class _RelativesScreenState extends State<RelativesScreen>
         if (raw != null && raw.isNotEmpty) {
           final decoded = jsonDecode(raw);
           if (decoded is List) {
-            bool changed = false;
+            bool prefsChanged = false;
             final toKeep = <dynamic>[];
             for (final p in decoded) {
-              try {
-                if (p is Map<String, dynamic>) {
-                  final fm = FamilyMember.fromJson(p);
-                  final memberUserId = (p['member_user_id'] ?? '').toString();
+              if (p is! Map<String, dynamic>) continue;
+              final memberUserId = (p['member_user_id'] ?? '').toString();
 
-                  // Check if the other user has already created a 'stable' entry pointing back
-                  // This is the same logic as HomeProvider.loadFamilyMembers
-                  bool otherUserAccepted = false;
-                  if (memberUserId.isNotEmpty) {
-                    try {
-                      final verifyRes = await SupabaseService.client
-                          .from('family_members')
-                          .select('health_status, is_active')
-                          .eq('user_id', memberUserId)
-                          .eq('member_user_id', user.id)
-                          .maybeSingle();
+              final alreadyInDbIndex = list.indexWhere(
+                (m) =>
+                    (memberUserId.isNotEmpty &&
+                    (m['member_user_id'] ?? '').toString() == memberUserId),
+              );
 
-                      if (verifyRes != null &&
-                          verifyRes['health_status'] == 'stable') {
-                        otherUserAccepted = true;
-                      }
-                    } catch (_) {}
-                  }
+              if (alreadyInDbIndex >= 0) {
+                prefsChanged = true;
+                continue;
+              }
 
-                  final alreadyInDbIndex = list.indexWhere(
-                    (m) =>
-                        m['member_name'] == fm.name ||
-                        (memberUserId.isNotEmpty &&
-                            (m['member_user_id'] ?? '').toString() ==
-                                memberUserId),
-                  );
+              bool acceptedNow = false;
+              if (acceptedReceiverIds.contains(memberUserId)) {
+                acceptedNow = true;
+              } else if (memberUserId.isNotEmpty) {
+                try {
+                  final verifyRes = await SupabaseService.client
+                      .from('family_members')
+                      .select('health_status')
+                      .eq('user_id', memberUserId)
+                      .eq('member_user_id', user.id)
+                      .maybeSingle();
 
-                  if (otherUserAccepted) {
-                    // Other user accepted! Forcibly update this member to stable
-                    // 1. Update the database entry
-                    try {
-                      await SupabaseService.client
-                          .from('family_members')
-                          .upsert({
-                            'user_id': user.id,
-                            'member_user_id': memberUserId,
-                            'member_name': fm.name,
-                            'relationship': fm.relationship,
-                            if (fm.avatarUrl != null)
-                              'member_avatar_url': fm.avatarUrl,
-                            'health_status': 'stable',
-                            'is_active': true,
-                            'updated_at': DateTime.now().toIso8601String(),
-                          });
-                    } catch (_) {}
-
-                    // 2. Update the in-memory entry to stable
-                    final stableEntry = Map<String, dynamic>.from(
-                      alreadyInDbIndex >= 0 ? list[alreadyInDbIndex] : p,
-                    );
-                    stableEntry['health_status'] = 'stable';
-                    stableEntry['is_active'] = true;
-
-                    if (alreadyInDbIndex >= 0) {
-                      list[alreadyInDbIndex] = stableEntry;
-                    } else {
-                      list.insert(0, stableEntry);
-                    }
-                    // Mark as changed so we know to update state
-                    changed = true;
-                  } else {
-                    // Not accepted yet - keep the pending entry only if no DB entry exists
-                    if (alreadyInDbIndex < 0) {
-                      toKeep.add(p);
-                    } else {
-                      // DB entry exists - mark as changed to drop stale SharedPrefs entry
-                      changed = true;
+                  if (verifyRes != null) {
+                    final s = verifyRes['health_status']?.toString().toLowerCase();
+                    if (s == 'stable' || s == 'active' || s == 'accepted' || s == 'approved') {
+                      acceptedNow = true;
                     }
                   }
-                }
-              } catch (e) {
-                if (kDebugMode)
-                  debugPrint('Error processing pending relative: $e');
+                } catch (_) {}
+              }
+
+              if (acceptedNow) {
+                final stableEntry = Map<String, dynamic>.from(p);
+                stableEntry['health_status'] = 'stable';
+                stableEntry['is_active'] = true;
+                list.insert(0, stableEntry);
+                prefsChanged = true;
+
+                try {
+                  await SupabaseService.client.from('family_members').upsert({
+                    'user_id': user.id,
+                    'member_user_id': memberUserId,
+                    'member_name': p['member_name'] ?? p['name'],
+                    'relationship': p['relationship'],
+                    'health_status': 'stable',
+                    'is_active': true,
+                  });
+                } catch (_) {}
+              } else {
                 toKeep.add(p);
+                list.insert(0, p);
               }
             }
 
-            // Update SharedPreferences with only the pending entries that should remain
-            if (changed || toKeep.length != (decoded as List).length) {
+            if (prefsChanged || toKeep.length != decoded.length) {
               if (toKeep.isEmpty) {
                 await prefs.remove(key);
               } else {
@@ -254,23 +480,19 @@ class _RelativesScreenState extends State<RelativesScreen>
           }
         }
       } catch (e) {
-        if (kDebugMode) debugPrint('Failed to merge pending relatives: $e');
+        if (kDebugMode) debugPrint('Failed to sync relatives: $e');
       }
 
-      try {
-        final prev = jsonEncode(_members);
-        final next = jsonEncode(list);
-        if (prev != next) {
-          if (mounted) {
-            setState(() => _members = list);
-          }
-        }
-      } catch (_) {
-        if (mounted) {
-          setState(() => _members = list);
-        }
+      if (mounted) {
+        setState(() {
+          _members = list;
+          _loading = false;
+        });
       }
     } catch (e, st) {
+      if (mounted) {
+        setState(() => _loading = false);
+      }
       if (kDebugMode) {
         debugPrint('Load error: $e');
         debugPrintStack(stackTrace: st);
@@ -530,7 +752,7 @@ class _RelativesScreenState extends State<RelativesScreen>
                                     fontSize: 13.sp,
                                     height: 1.35,
                                     color: const Color(0xFF8B91A1),
-                                    fontWeight: FontWeight.w600,
+                                    fontWeight: FontWeight.w400,
                                   ),
                                 ),
                               ],
@@ -818,41 +1040,131 @@ class _RelativesScreenState extends State<RelativesScreen>
           ),
         ),
         SizedBox(width: 10.w),
-        InkWell(
-          onTap: () => _showDisconnectDialogImageLike(
-            context,
-            name,
-            member['id'].toString(),
-            memberUserId: member['member_user_id']?.toString(),
-          ),
-          borderRadius: BorderRadius.circular(22.r),
-          child: Container(
-            padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 9.h),
-            decoration: BoxDecoration(
-              color: const Color(0xFFFFE6EA),
-              borderRadius: BorderRadius.circular(22.r),
+        if (isPending &&
+            (member['id'].toString().startsWith('pending_ag_') ||
+                member['id'].toString().startsWith('pending_notif_')))
+          InkWell(
+            onTap: () async {
+              final requesterId = member['member_user_id']?.toString();
+              final relationship =
+                  member['relationship']?.toString() ?? 'Other';
+              final agId = member['id']
+                  .toString()
+                  .replaceFirst('pending_ag_', '')
+                  .replaceFirst('pending_notif_', '');
+
+              if (requesterId != null) {
+                final isNotif = member['id']
+                    .toString()
+                    .startsWith('pending_notif_');
+                final isAgreement = member['id']
+                    .toString()
+                    .startsWith('pending_ag_');
+                final nav = Navigator.of(context);
+                final scaffold = ScaffoldMessenger.of(context);
+
+                try {
+                  // Show loading
+                  showDialog(
+                    context: context,
+                    barrierDismissible: false,
+                    builder: (_) =>
+                        const Center(child: CircularProgressIndicator()),
+                  );
+
+                  await context
+                      .read<NotificationViewModel>()
+                      .directAcceptRequest(
+                        agreementId: isAgreement ? agId : null,
+                        requestId: isNotif ? agId : null,
+                        requesterId: requesterId,
+                        relationship: relationship,
+                        requesterName: member['member_name']?.toString() ?? 'Relative',
+
+                      );
+
+                  nav.pop(); // Close loading
+                  _loadMembers(); // Refresh list
+
+                  scaffold.showSnackBar(
+                    SnackBar(
+                      content: Text(AppStrings.healthSharingAccepted.tr()),
+                    ),
+                  );
+                } catch (e) {
+                  nav.pop(); // Close loading
+                  scaffold.showSnackBar(
+                    SnackBar(content: Text('Failed to accept: $e')),
+                  );
+                }
+              }
+            },
+            borderRadius: BorderRadius.circular(22.r),
+            child: Container(
+              padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 9.h),
+              decoration: BoxDecoration(
+                color: const Color(0xFFDDF6EB),
+                borderRadius: BorderRadius.circular(22.r),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    Icons.check_circle_outline,
+                    size: 16.sp,
+                    color: const Color(0xFF13B66B),
+                  ),
+                  SizedBox(width: 8.w),
+                  Text(
+                    AppStrings.accept.tr(),
+                    style: TextStyle(
+                      fontSize: 13.sp,
+                      fontWeight: FontWeight.w900,
+                      color: const Color(0xFF13B66B),
+                    ),
+                  ),
+                ],
+              ),
             ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(
-                  Icons.link_off,
-                  size: 16.sp,
-                  color: const Color(0xFFE23B56),
-                ),
-                SizedBox(width: 8.w),
-                Text(
-                  AppStrings.disconnect.tr(),
-                  style: TextStyle(
-                    fontSize: 13.sp,
-                    fontWeight: FontWeight.w900,
+          )
+        else
+          InkWell(
+            onTap: () => _showDisconnectDialogImageLike(
+              context,
+              name,
+              member['id'].toString(),
+              memberUserId: member['member_user_id']?.toString(),
+            ),
+            borderRadius: BorderRadius.circular(22.r),
+            child: Container(
+              padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 9.h),
+              decoration: BoxDecoration(
+                color: const Color(0xFFFFE6EA),
+                borderRadius: BorderRadius.circular(22.r),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    Icons.link_off,
+                    size: 16.sp,
                     color: const Color(0xFFE23B56),
                   ),
-                ),
-              ],
+                  SizedBox(width: 8.w),
+                  Text(
+                    isPending
+                        ? AppStrings.cancel.tr()
+                        : AppStrings.disconnect.tr(),
+                    style: TextStyle(
+                      fontSize: 13.sp,
+                      fontWeight: FontWeight.w900,
+                      color: const Color(0xFFE23B56),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
-        ),
       ],
     );
   }
@@ -1479,8 +1791,6 @@ class _RelativesScreenState extends State<RelativesScreen>
                                                 myProfile?['afia_id'] ??
                                                 user.email ??
                                                 'Someone';
-                                            final requesterAfia =
-                                                myProfile?['afia_id'] ?? '';
 
                                             String? requesterAvatar;
                                             try {
@@ -1509,7 +1819,6 @@ class _RelativesScreenState extends State<RelativesScreen>
                                             final notifId = DateTime.now()
                                                 .millisecondsSinceEpoch
                                                 .toString();
-
                                             try {
                                               await SupabaseService.client
                                                   .from('notifications')
@@ -1526,20 +1835,32 @@ class _RelativesScreenState extends State<RelativesScreen>
                                                     'data': {
                                                       'requestId': notifId,
                                                       'requesterId': user.id,
-                                                      'requesterAvatar':
-                                                          requesterAvatar,
                                                       'requesterName':
                                                           requesterName,
-                                                      'requesterAfiaId':
-                                                          requesterAfia,
+                                                      'requesterAfiaId': myProfile?['afia_id']?.toString() ?? '',
                                                       'relationship':
                                                           relationship,
+                                                      'requesterAvatar':
+                                                          requesterAvatar,
                                                     },
+                                                  });
+
+                                              // 2. Also insert into user_agreements (Bypasses RLS issues for User B)
+                                              await SupabaseService.client
+                                                  .from('user_agreements')
+                                                  .insert({
+                                                    'user_id': target['id'],
+                                                    'requester_id': user.id,
+                                                    // user_agreements table does NOT have requester_name.
+                                                    // Also: agreement_type is required.
+                                                    'agreement_type':
+                                                        'health_sharing_request',
+                                                    'accepted': false,
                                                   });
                                             } catch (e) {
                                               if (kDebugMode) {
                                                 debugPrint(
-                                                  'Failed to create server notification: $e',
+                                                  'Failed to send health sharing request: $e',
                                                 );
                                               }
                                             }

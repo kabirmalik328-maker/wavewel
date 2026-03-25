@@ -5,11 +5,15 @@ import 'package:afiawellness/core/utils/app_strings.dart';
 import 'package:afiawellness/core/utils/app_text_styles.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:provider/provider.dart';
+
 import '../../../../core/services/notification_service.dart';
 
 import 'package:afiawellness/features/profile/controllers/profile_controller.dart';
+import 'package:afiawellness/features/settings/viewmodel/settings_viewmodel.dart';
 
 class HealthDataDialog extends StatefulWidget {
   final Map<String, dynamic>? initialData;
@@ -66,7 +70,9 @@ class _HealthDataDialogState extends State<HealthDataDialog> {
     const int minAge = 1;
     const int maxAge = 125;
     final current = int.tryParse(_ageController.text.trim()) ?? 0;
-    final next = (current < minAge) ? minAge : (current + 1).clamp(minAge, maxAge);
+    final next = (current < minAge)
+        ? minAge
+        : (current + 1).clamp(minAge, maxAge);
     _ageController.text = next.toString();
     _ageError = null;
     _updateProgress();
@@ -85,7 +91,8 @@ class _HealthDataDialogState extends State<HealthDataDialog> {
   void _incrementWeight() {
     const double minWeightKg = 20.0;
     const double maxWeightKg = 300.0;
-    final current = double.tryParse(_weightController.text.trim()) ?? minWeightKg;
+    final current =
+        double.tryParse(_weightController.text.trim()) ?? minWeightKg;
     final next = (current + 1.0).clamp(minWeightKg, maxWeightKg);
     _weightController.text = next.toStringAsFixed((next % 1 == 0) ? 0 : 1);
     _weightError = null;
@@ -95,7 +102,8 @@ class _HealthDataDialogState extends State<HealthDataDialog> {
   void _decrementWeight() {
     const double minWeightKg = 20.0;
     const double maxWeightKg = 300.0;
-    final current = double.tryParse(_weightController.text.trim()) ?? minWeightKg;
+    final current =
+        double.tryParse(_weightController.text.trim()) ?? minWeightKg;
     final next = (current - 1.0).clamp(minWeightKg, maxWeightKg);
     _weightController.text = next.toStringAsFixed((next % 1 == 0) ? 0 : 1);
     _weightError = null;
@@ -118,34 +126,37 @@ class _HealthDataDialogState extends State<HealthDataDialog> {
     setState(() => _isLoading = true);
 
     try {
-      final controller = widget.controller;
-      if (controller == null) return;
-
-      final ok = await controller.saveHealthData(
-        age: _ageController.text,
-        weight: _weightController.text,
-      );
+      final bool ok;
+      if (widget.controller != null) {
+        ok = await widget.controller!.saveHealthData(
+          age: _ageController.text,
+          weight: _weightController.text,
+        );
+      } else {
+        // Fallback to direct provider usage
+        final settingsViewModel = context.read<SettingsViewModel>();
+        ok = await settingsViewModel.savePreferences(
+          age: _ageController.text.trim().isEmpty ? null : _ageController.text.trim(),
+          weight: _weightController.text.trim().isEmpty ? null : _weightController.text.trim(),
+        );
+      }
 
       if (!mounted) return;
 
       if (!ok) {
-        NotificationService.showError(
-          context,
-          AppStrings.saveFailed.tr(),
-        );
-        setState(() => _isLoading = false);
+        NotificationService.showError(context, AppStrings.saveFailed.tr());
         return;
       }
 
-      setState(() {
-        _isLoading = false;
-        _saved = true;
-        _progress = 1.0;
-      });
-
-      await Future.delayed(const Duration(milliseconds: 450));
-
       if (mounted) {
+        setState(() {
+          _saved = true;
+          _progress = 1.0;
+        });
+
+        await Future.delayed(const Duration(milliseconds: 450));
+
+        context.read<SettingsViewModel>().setProfileCompleted(true);
         widget.onSaved();
         Navigator.of(context).pop(true);
         NotificationService.show(
@@ -156,10 +167,10 @@ class _HealthDataDialogState extends State<HealthDataDialog> {
       }
     } catch (e) {
       if (mounted) {
-        NotificationService.showError(
-          context,
-          AppStrings.saveFailed.tr(),
-        );
+        NotificationService.showError(context, AppStrings.saveFailed.tr());
+      }
+    } finally {
+      if (mounted) {
         setState(() => _isLoading = false);
       }
     }
@@ -241,7 +252,7 @@ class _HealthDataDialogState extends State<HealthDataDialog> {
               padding: EdgeInsets.symmetric(horizontal: 18.w, vertical: 18.h),
               decoration: BoxDecoration(
                 gradient: LinearGradient(
-                  colors: [Color(0xffe9f7f0),Color(0xffeaf5fb)],
+                  colors: [Color(0xffe9f7f0), Color(0xffeaf5fb)],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 ),
@@ -263,17 +274,24 @@ class _HealthDataDialogState extends State<HealthDataDialog> {
                             width: 52.w,
                             padding: EdgeInsets.all(14.w),
                             decoration: BoxDecoration(
-                              gradient: LinearGradient(colors: [
-                                AppColors.primaryGreen,
-                                AppColors.primaryBlue,
-                              ], begin: Alignment.topLeft, end: Alignment.bottomRight),
+                              gradient: LinearGradient(
+                                colors: [
+                                  AppColors.primaryGreen,
+                                  AppColors.primaryBlue,
+                                ],
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                              ),
                               borderRadius: BorderRadius.circular(12.r),
                             ),
                             child: SvgPicture.asset(
                               AppImages.pencil,
                               width: 10.w,
                               height: 10.h,
-                              colorFilter: const ColorFilter.mode(Colors.white, BlendMode.srcIn),
+                              colorFilter: const ColorFilter.mode(
+                                Colors.white,
+                                BlendMode.srcIn,
+                              ),
                             ),
                           ),
                           SizedBox(width: 12.w),
@@ -309,7 +327,7 @@ class _HealthDataDialogState extends State<HealthDataDialog> {
                                       style: AppTextStyles.bodySmall.copyWith(
                                         color: AppColors.slateTextSecondary,
                                         fontSize: 12.sp,
-                                        fontWeight: FontWeight.w700,
+                                        fontWeight: FontWeight.w400,
                                       ),
                                     ),
                                   ],
@@ -358,11 +376,17 @@ class _HealthDataDialogState extends State<HealthDataDialog> {
                         ),
                       ),
                       ShaderMask(
-                        shaderCallback: (bounds) => LinearGradient(
-                          colors: [AppColors.primaryGreen, AppColors.primaryBlue],
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                        ).createShader(Rect.fromLTWH(0, 0, bounds.width, bounds.height)),
+                        shaderCallback: (bounds) =>
+                            LinearGradient(
+                              colors: [
+                                AppColors.primaryGreen,
+                                AppColors.primaryBlue,
+                              ],
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                            ).createShader(
+                              Rect.fromLTWH(0, 0, bounds.width, bounds.height),
+                            ),
                         blendMode: BlendMode.srcIn,
                         child: Text(
                           '${(_progress * 100).toInt()}%',
@@ -383,9 +407,8 @@ class _HealthDataDialogState extends State<HealthDataDialog> {
                     child: Container(
                       height: 8.h,
                       decoration: BoxDecoration(
-              color: AppColors.backgroundLight,
-                        
-                       
+                        color: AppColors.backgroundLight,
+
                         borderRadius: BorderRadius.circular(999.r),
                       ),
                       child: Stack(
@@ -399,7 +422,10 @@ class _HealthDataDialogState extends State<HealthDataDialog> {
                                   gradient: LinearGradient(
                                     begin: Alignment.centerLeft,
                                     end: Alignment.centerRight,
-                                    colors: [AppColors.primaryGreen, AppColors.primaryBlue],
+                                    colors: [
+                                      AppColors.primaryGreen,
+                                      AppColors.primaryBlue,
+                                    ],
                                   ),
                                   borderRadius: BorderRadius.circular(999.r),
                                 ),
@@ -494,7 +520,9 @@ class _HealthDataDialogState extends State<HealthDataDialog> {
                     children: [
                       Text(
                         AppStrings.ageYears.tr(),
-                        style: AppTextStyles.bodySmall.copyWith(color: AppColors.textSecondary),
+                        style: AppTextStyles.bodySmall.copyWith(
+                          color: AppColors.textSecondary,
+                        ),
                       ),
                       SizedBox(height: 8.h),
                       Container(
@@ -503,7 +531,11 @@ class _HealthDataDialogState extends State<HealthDataDialog> {
                         decoration: BoxDecoration(
                           color: AppColors.white,
                           borderRadius: BorderRadius.circular(12.r),
-                          border: Border.all(color: _ageError == null ? AppColors.borderLight : AppColors.error),
+                          border: Border.all(
+                            color: _ageError == null
+                                ? AppColors.borderLight
+                                : AppColors.error,
+                          ),
                         ),
                         child: Row(
                           children: [
@@ -513,7 +545,10 @@ class _HealthDataDialogState extends State<HealthDataDialog> {
                                 AppImages.caln,
                                 width: 20.w,
                                 height: 20.h,
-                                colorFilter: const ColorFilter.mode(AppColors.primaryGreen, BlendMode.srcIn),
+                                colorFilter: const ColorFilter.mode(
+                                  AppColors.primaryGreen,
+                                  BlendMode.srcIn,
+                                ),
                               ),
                             ),
                             SizedBox(width: 12.w),
@@ -534,9 +569,13 @@ class _HealthDataDialogState extends State<HealthDataDialog> {
                                     final clamped = age.clamp(minAge, maxAge);
                                     if (clamped != age) {
                                       _ageController.text = clamped.toString();
-                                      _ageController.selection = TextSelection.fromPosition(
-                                        TextPosition(offset: _ageController.text.length),
-                                      );
+                                      _ageController.selection =
+                                          TextSelection.fromPosition(
+                                            TextPosition(
+                                              offset:
+                                                  _ageController.text.length,
+                                            ),
+                                          );
                                     }
                                   }
                                   _ageError = null;
@@ -544,7 +583,8 @@ class _HealthDataDialogState extends State<HealthDataDialog> {
                                 },
                                 decoration: InputDecoration(
                                   border: InputBorder.none,
-                                  hintText: '${AppStrings.enterYourAge.tr()} (1-125)',
+                                  hintText:
+                                      '${AppStrings.enterYourAge.tr()} (1-125)',
                                   hintStyle: AppTextStyles.inputHint,
                                   isDense: true,
                                 ),
@@ -565,7 +605,11 @@ class _HealthDataDialogState extends State<HealthDataDialog> {
                                         _incrementAge();
                                         _ageFocusNode.requestFocus();
                                       },
-                                      child: Icon(Icons.keyboard_arrow_up, size: 18.sp, color: AppColors.slateText),
+                                      child: Icon(
+                                        Icons.keyboard_arrow_up,
+                                        size: 18.sp,
+                                        color: AppColors.slateText,
+                                      ),
                                     ),
                                     SizedBox(height: 4.h),
                                     GestureDetector(
@@ -573,7 +617,11 @@ class _HealthDataDialogState extends State<HealthDataDialog> {
                                         _decrementAge();
                                         _ageFocusNode.requestFocus();
                                       },
-                                      child: Icon(Icons.keyboard_arrow_down, size: 18.sp, color: AppColors.slateText),
+                                      child: Icon(
+                                        Icons.keyboard_arrow_down,
+                                        size: 18.sp,
+                                        color: AppColors.slateText,
+                                      ),
                                     ),
                                   ],
                                 ),
@@ -587,7 +635,9 @@ class _HealthDataDialogState extends State<HealthDataDialog> {
                           padding: EdgeInsets.only(top: 6.h, left: 6.w),
                           child: Text(
                             _ageError ?? '',
-                            style: AppTextStyles.bodySmall.copyWith(color: AppColors.error),
+                            style: AppTextStyles.bodySmall.copyWith(
+                              color: AppColors.error,
+                            ),
                           ),
                         ),
                     ],
@@ -601,7 +651,9 @@ class _HealthDataDialogState extends State<HealthDataDialog> {
                     children: [
                       Text(
                         AppStrings.weightKg.tr(),
-                        style: AppTextStyles.bodySmall.copyWith(color: AppColors.textSecondary),
+                        style: AppTextStyles.bodySmall.copyWith(
+                          color: AppColors.textSecondary,
+                        ),
                       ),
                       SizedBox(height: 8.h),
                       Container(
@@ -610,7 +662,11 @@ class _HealthDataDialogState extends State<HealthDataDialog> {
                         decoration: BoxDecoration(
                           color: AppColors.white,
                           borderRadius: BorderRadius.circular(12.r),
-                          border: Border.all(color: _weightError == null ? AppColors.borderLight : AppColors.error),
+                          border: Border.all(
+                            color: _weightError == null
+                                ? AppColors.borderLight
+                                : AppColors.error,
+                          ),
                         ),
                         child: Row(
                           children: [
@@ -620,7 +676,10 @@ class _HealthDataDialogState extends State<HealthDataDialog> {
                                 AppImages.weightt,
                                 width: 20.w,
                                 height: 20.h,
-                                colorFilter: const ColorFilter.mode(AppColors.primaryGreen, BlendMode.srcIn),
+                                colorFilter: const ColorFilter.mode(
+                                  AppColors.primaryGreen,
+                                  BlendMode.srcIn,
+                                ),
                               ),
                             ),
                             SizedBox(width: 12.w),
@@ -628,19 +687,32 @@ class _HealthDataDialogState extends State<HealthDataDialog> {
                               child: TextField(
                                 controller: _weightController,
                                 focusNode: _weightFocusNode,
-                                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                                keyboardType:
+                                    const TextInputType.numberWithOptions(
+                                      decimal: true,
+                                    ),
                                 onTap: () => _weightFocusNode.requestFocus(),
                                 onChanged: (v) {
                                   const double minWeightKg = 20.0;
                                   const double maxWeightKg = 300.0;
                                   final weight = double.tryParse(v);
                                   if (weight != null) {
-                                    final clamped = weight.clamp(minWeightKg, maxWeightKg);
+                                    final clamped = weight.clamp(
+                                      minWeightKg,
+                                      maxWeightKg,
+                                    );
                                     if (clamped != weight) {
-                                      _weightController.text = clamped.toStringAsFixed((clamped % 1 == 0) ? 0 : 1);
-                                      _weightController.selection = TextSelection.fromPosition(
-                                        TextPosition(offset: _weightController.text.length),
-                                      );
+                                      _weightController.text = clamped
+                                          .toStringAsFixed(
+                                            (clamped % 1 == 0) ? 0 : 1,
+                                          );
+                                      _weightController.selection =
+                                          TextSelection.fromPosition(
+                                            TextPosition(
+                                              offset:
+                                                  _weightController.text.length,
+                                            ),
+                                          );
                                     }
                                   }
                                   _weightError = null;
@@ -648,7 +720,8 @@ class _HealthDataDialogState extends State<HealthDataDialog> {
                                 },
                                 decoration: InputDecoration(
                                   border: InputBorder.none,
-                                  hintText: '${AppStrings.enterYourWeight.tr()} (20-300 kg)',
+                                  hintText:
+                                      '${AppStrings.enterYourWeight.tr()} (20-300 kg)',
                                   hintStyle: AppTextStyles.inputHint,
                                   isDense: true,
                                 ),
@@ -669,7 +742,11 @@ class _HealthDataDialogState extends State<HealthDataDialog> {
                                         _incrementWeight();
                                         _weightFocusNode.requestFocus();
                                       },
-                                      child: Icon(Icons.keyboard_arrow_up, size: 18.sp, color: AppColors.slateText),
+                                      child: Icon(
+                                        Icons.keyboard_arrow_up,
+                                        size: 18.sp,
+                                        color: AppColors.slateText,
+                                      ),
                                     ),
                                     SizedBox(height: 4.h),
                                     GestureDetector(
@@ -677,7 +754,11 @@ class _HealthDataDialogState extends State<HealthDataDialog> {
                                         _decrementWeight();
                                         _weightFocusNode.requestFocus();
                                       },
-                                      child: Icon(Icons.keyboard_arrow_down, size: 18.sp, color: AppColors.slateText),
+                                      child: Icon(
+                                        Icons.keyboard_arrow_down,
+                                        size: 18.sp,
+                                        color: AppColors.slateText,
+                                      ),
                                     ),
                                   ],
                                 ),
@@ -691,7 +772,9 @@ class _HealthDataDialogState extends State<HealthDataDialog> {
                           padding: EdgeInsets.only(top: 6.h, left: 6.w),
                           child: Text(
                             _weightError ?? '',
-                            style: AppTextStyles.bodySmall.copyWith(color: AppColors.error),
+                            style: AppTextStyles.bodySmall.copyWith(
+                              color: AppColors.error,
+                            ),
                           ),
                         ),
                     ],
@@ -732,7 +815,10 @@ class _HealthDataDialogState extends State<HealthDataDialog> {
                             AppImages.saved,
                             width: 18.w,
                             height: 18.h,
-                            colorFilter: const ColorFilter.mode(Colors.white, BlendMode.srcIn),
+                            colorFilter: const ColorFilter.mode(
+                              Colors.white,
+                              BlendMode.srcIn,
+                            ),
                           ),
                         ),
                       ),

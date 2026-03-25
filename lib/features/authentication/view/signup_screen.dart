@@ -311,6 +311,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                       label: AppStrings.fullName.tr(),
                       hint: AppStrings.enterYourFullName.tr(),
                       controller: _fullNameController,
+                      validator: ValidationUtils.validateFullName,
                       prefixIcon: Padding(
                         padding: EdgeInsets.all(14.w),
                         child: SvgPicture.asset(

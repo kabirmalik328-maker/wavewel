@@ -22,8 +22,21 @@ class AccountInformationCard extends StatelessWidget {
     required this.memberSince,
   });
 
+  String _normalizeId(String value) {
+    final cleaned = value.trim();
+    if (cleaned.isEmpty) return cleaned;
+    final normalized = cleaned.replaceFirst(
+      RegExp(r'^(user[_:\-]*)', caseSensitive: false),
+      '',
+    );
+    return normalized;
+  }
+
   @override
   Widget build(BuildContext context) {
+    final displayAfiaId = _normalizeId(afiaId);
+    final displaySahhaId = sahhaId != null ? _normalizeId(sahhaId!) : null;
+
     return Container(
       margin: EdgeInsets.symmetric(horizontal: 12.w),
       padding: EdgeInsets.all(14.w),
@@ -78,7 +91,7 @@ class AccountInformationCard extends StatelessWidget {
                       ),
                       SizedBox(height: 6.h),
                       Text(
-                        afiaId,
+                        displayAfiaId,
                         style: AppTextStyles.bodyMedium.copyWith(
                           fontWeight: FontWeight.w800,
                           color: AppColors.textPrimary,
@@ -124,12 +137,11 @@ class AccountInformationCard extends StatelessWidget {
           ),
 
           // SizedBox(height: 14.h),
-
           SizedBox(height: 12.h),
           _InfoTile(
             label: AppStrings.profileId.tr(),
-            value: (sahhaId != null && sahhaId!.isNotEmpty)
-                ? sahhaId!
+            value: (displaySahhaId != null && displaySahhaId.isNotEmpty)
+                ? displaySahhaId
                 : AppStrings.notSet.tr(),
           ),
           SizedBox(height: 12.h),

@@ -1,17 +1,19 @@
 class AppStrings {
   static const String chooseLanguage = 'choose_language';
   static const String selectYourLanguage = 'select_your_language';
-    static const String english = 'english';
-    static const String arabic = 'arabic';
+  static const String english = 'english';
+  static const String arabic = 'arabic';
+  static const String arabic_native = 'arabic_native';
   static const String international = 'international';
-
+  static const String english_in_english = 'english_in_english';
+  static const String arabic_in_english = 'arabic_in_english';
   static const String afia = 'afia';
   static const String beWell = 'be_well';
   static const String yourWellnessCompanion = 'your_wellness_companion';
   static const String loading = 'loading';
   static const String openEmailApp = 'open_email_app';
-    static const String Wearables = 'wearables';
-    static const String AfiaStore = 'afia_store';
+  static const String Wearables = 'wearables';
+  static const String AfiaStore = 'afia_store';
   static const String afiaStorePreviewText = 'afia_store_preview_text';
   static const String linkNewWearable = 'link_new_wearable';
   static const String healthPermissionsRequired = 'health_permissions_required';
@@ -48,7 +50,7 @@ class AppStrings {
   static const String welcomeBack = 'welcome_back';
   static const String welcomeToYourWellness = 'welcome_to_your_wellness';
   static const String signInToContinue = 'sign_in_to_continue';
-    static const String signincontinue = 'sign_in_to_continue';
+  static const String signincontinue = 'sign_in_to_continue';
 
   static const String signInToContinueWellness = 'sign_in_to_continue_wellness';
   static const String emailAddress = 'email_address';
@@ -80,11 +82,12 @@ class AppStrings {
   static const String privacyPolicy = 'privacy_policy';
   static const String orSignUpWith = 'or_sign_up_with';
   static const String alreadyHaveAccount = 'already_have_account';
-    static const String backToSignIn = 'back_to_sign_in';
+  static const String backToSignIn = 'back_to_sign_in';
 
   static const String menu = 'menu';
 
-    static const String enterYourEmailToResetPassword = 'enter_your_email_to_reset_password';
+  static const String enterYourEmailToResetPassword =
+      'enter_your_email_to_reset_password';
   static const String sendResetLink = 'send_reset_link';
   static const String resetLinkSent = 'reset_link_sent';
   static const String failed = 'failed';
@@ -102,7 +105,7 @@ class AppStrings {
   static const String updatingPassword = 'updating_password';
 
   static const String checkYourEmail = 'check_your_email';
-    static const String verificationEmailSent = 'verification_email_sent';
+  static const String verificationEmailSent = 'verification_email_sent';
   static const String didntReceiveEmail = 'didnt_receive_email';
   static const String resendEmail = 'resend_email';
   static const String emailVerified = 'email_verified';
@@ -113,6 +116,7 @@ class AppStrings {
   static const String pleaseEnterValidEmail = 'please_enter_valid_email';
   static const String pleaseEnterPassword = 'please_enter_password';
   static const String pleaseEnterFullName = 'please_enter_full_name';
+  static const String pleaseEnterValidFullName = 'please_enter_valid_full_name';
   static const String pleaseAgreeToTerms = 'please_agree_to_terms';
   static const String pleaseSignUpFirst = 'please_sign_up_first';
   static const String invalidLoginCredentials = 'invalid_login_credentials';
@@ -221,13 +225,13 @@ class AppStrings {
   static const String good = 'good';
   static const String wellnessTrend = 'wellness_trend';
   static const String past15Days = 'past_15_days';
-    static const String wellnessPast15Days = 'wellness_past_15_days';
-    static const String avgScoreLabel = 'avg_score_label';
-    static const String avgLabel = 'avg_label';
+  static const String wellnessPast15Days = 'wellness_past_15_days';
+  static const String avgScoreLabel = 'avg_score_label';
+  static const String avgLabel = 'avg_label';
 
-    static const String insightExcellent = 'insight_excellent';
-    static const String insightPositive = 'insight_positive';
-    static const String insightUnstable = 'insight_unstable';
+  static const String insightExcellent = 'insight_excellent';
+  static const String insightPositive = 'insight_positive';
+  static const String insightUnstable = 'insight_unstable';
   static const String generallyStable = 'generally_stable';
   static const String familyCircle = 'family_circle';
   static const String viewAll = 'view_all';
@@ -283,8 +287,8 @@ class AppStrings {
   static const String acceptedYourRequest = 'accepted_your_request';
   static const String declinedYourRequest = 'declined_your_request';
   static const String dailyGoalAchieved = 'daily_goal_achieved';
-    static const String tapToPreview = 'tap_to_preview';
-    static const String preview = 'preview';
+  static const String tapToPreview = 'tap_to_preview';
+  static const String preview = 'preview';
   static const String greatJobSteps = 'great_job_steps';
   static const String healthAlert = 'health_alert';
   static const String brotherNeedsAttention = 'brother_needs_attention';
@@ -333,8 +337,8 @@ class AppStrings {
   static const String memberSince = 'member_since';
 
   static const String logoutSubtitle = 'logout_subtitle';
-    static const String logoutConfirmTitle = 'logout_confirm_title';
-    static const String logoutConfirmMessage = 'logout_confirm_message';
+  static const String logoutConfirmTitle = 'logout_confirm_title';
+  static const String logoutConfirmMessage = 'logout_confirm_message';
   static const String afiaMember = 'afia_member';
   static const String afiaMemberWelcome = 'afia_member_welcome';
   static const String manageInfoSecurity = 'manage_info_security';
@@ -367,7 +371,7 @@ class AppStrings {
 
   static const String afiaPlans = 'afia_plans';
   static const String choosePerfectPlan = 'choose_perfect_plan';
-    static const String planSubtitle = 'plan_subtitle';
+  static const String planSubtitle = 'plan_subtitle';
   static const String afiaBasic = 'afia_basic';
   static const String afiaSport = 'afia_sport';
   static const String afiaFamily = 'afia_family';
@@ -378,34 +382,50 @@ class AppStrings {
   static const String premiumPlanDesc = 'premium_plan_desc';
   static const String free = 'free';
   static const String comingSoon = 'coming_soon...';
-    static const String wearablesConsentTitle = 'wearables_consent_title';
-    static const String wearablesConsentScopes = 'Scope of Consent';
-    static const String wearablesConsentScope = 'I acknowledge and consent to linking my wearable devices to the Afia application and transferring the generated data for collection and processing within Afia services, in accordance with the Personal Data Protection Law (PDPL) and NDMO regulations.';
+  static const String wearablesConsentTitle = 'wearables_consent_title';
+  static const String wearablesConsentScopes = 'Scope of Consent';
+  static const String wearablesConsentScope =
+      'I acknowledge and consent to linking my wearable devices to the Afia application and transferring the generated data for collection and processing within Afia services, in accordance with the Personal Data Protection Law (PDPL) and NDMO regulations.';
 
-    
-    static const String wearablesConsentControllerTitle = 'Controller & Processor';
-    static const String wearablesConsentControllerPara = 'I understand that:';
-    static const String wearablesConsentControllerBullet1 = 'Afia acts as the Data Controller, determining the purposes and means of processing.';
-    static const String wearablesConsentControllerBullet2 = 'Data transfer is conducted through a Data Processor acting solely on behalf of Afia and under its instructions, with no independent authority over the data.';
-    static const String wearablesConsentCrossBorderTitle = 'Cross-Border Data Transfer';
-    static const String wearablesConsentCrossBorderPara = 'I acknowledge and consent that any cross-border data transfer, if applicable, is conducted:';
-    static const String wearablesConsentCrossBorderBullet1 = 'In compliance with PDPL and NDMO-approved controls.';
-    static const String wearablesConsentCrossBorderBullet2 = 'Limited strictly to the minimum necessary to deliver Afia services.';
-    static const String wearablesConsentCrossBorderBullet3 = 'Without compromising data sovereignty or data subject rights.';
-    static const String wearablesConsentProcessorTitle = 'Processor Restrictions';
-    static const String wearablesConsentProcessorPara = 'I understand that the Data Processor:';
-    static const String wearablesConsentProcessorBullet1 = 'Is not permitted to retain data beyond the legal purpose of transfer.';
-    static const String wearablesConsentProcessorBullet2 = 'Must delete the data immediately after completing the required transfer or temporary processing.';
-    static const String wearablesConsentProcessorBullet3 = 'Is prohibited from using, retaining, or sharing the data for any other purpose.';
-    static const String wearablesConsentProcessingWithinAfiaTitle = 'Processing Within Afia';
-    static const String wearablesConsentProcessingWithinAfiaPara = 'Data processing is conducted exclusively within Afia systems, using appropriate technical and organizational safeguards, in full compliance with data protection requirements and Afia\'s non-diagnostic preventive service scope.';
-    static const String wearablesConsentLegalBasisTitle = 'Legal Basis';
-    static const String wearablesConsentLegalBasisPara = 'This consent constitutes explicit authorization under PDPL for data transfer and processing, without prejudice to the data subject\'s right to withdraw consent at any time and the resulting impact on related services.';
-    static const String wearablesConsentExplicitTitle = 'Explicit Consent:';
-    static const String wearablesConsentExplicitPara = 'I agree to connect my wearable devices and transfer their data as described above.';
-    static const String makeSureBluetoothEnabled = 'make_sure_bluetooth_enabled';
-    static const String noNearbyDevices = 'no_nearby_devices';
-    static const String scanAgain = 'scan_again';
+  static const String wearablesConsentControllerTitle =
+      'Controller & Processor';
+  static const String wearablesConsentControllerPara = 'I understand that:';
+  static const String wearablesConsentControllerBullet1 =
+      'Afia acts as the Data Controller, determining the purposes and means of processing.';
+  static const String wearablesConsentControllerBullet2 =
+      'Data transfer is conducted through a Data Processor acting solely on behalf of Afia and under its instructions, with no independent authority over the data.';
+  static const String wearablesConsentCrossBorderTitle =
+      'Cross-Border Data Transfer';
+  static const String wearablesConsentCrossBorderPara =
+      'I acknowledge and consent that any cross-border data transfer, if applicable, is conducted:';
+  static const String wearablesConsentCrossBorderBullet1 =
+      'In compliance with PDPL and NDMO-approved controls.';
+  static const String wearablesConsentCrossBorderBullet2 =
+      'Limited strictly to the minimum necessary to deliver Afia services.';
+  static const String wearablesConsentCrossBorderBullet3 =
+      'Without compromising data sovereignty or data subject rights.';
+  static const String wearablesConsentProcessorTitle = 'Processor Restrictions';
+  static const String wearablesConsentProcessorPara =
+      'I understand that the Data Processor:';
+  static const String wearablesConsentProcessorBullet1 =
+      'Is not permitted to retain data beyond the legal purpose of transfer.';
+  static const String wearablesConsentProcessorBullet2 =
+      'Must delete the data immediately after completing the required transfer or temporary processing.';
+  static const String wearablesConsentProcessorBullet3 =
+      'Is prohibited from using, retaining, or sharing the data for any other purpose.';
+  static const String wearablesConsentProcessingWithinAfiaTitle =
+      'Processing Within Afia';
+  static const String wearablesConsentProcessingWithinAfiaPara =
+      'Data processing is conducted exclusively within Afia systems, using appropriate technical and organizational safeguards, in full compliance with data protection requirements and Afia\'s non-diagnostic preventive service scope.';
+  static const String wearablesConsentLegalBasisTitle = 'Legal Basis';
+  static const String wearablesConsentLegalBasisPara =
+      'This consent constitutes explicit authorization under PDPL for data transfer and processing, without prejudice to the data subject\'s right to withdraw consent at any time and the resulting impact on related services.';
+  static const String wearablesConsentExplicitTitle = 'Explicit Consent:';
+  static const String wearablesConsentExplicitPara =
+      'I agree to connect my wearable devices and transfer their data as described above.';
+  static const String makeSureBluetoothEnabled = 'make_sure_bluetooth_enabled';
+  static const String noNearbyDevices = 'no_nearby_devices';
+  static const String scanAgain = 'scan_again';
   static const String activateNow = 'activate_now';
   static const String currentPlan = 'current_plan';
   static const String whyChooseAfia = 'why_choose_afia';
@@ -417,30 +437,30 @@ class AppStrings {
   static const String advancedTrackingDesc = 'advanced_tracking_desc';
   static const String familyFriendlyDesc = 'family_friendly_desc';
   static const String premiumSupportDesc = 'premium_support_desc';
-    static const String basicPlanFeature1 = 'basic_plan_feature_1';
-    static const String basicPlanFeature2 = 'basic_plan_feature_2';
-    static const String basicPlanFeature3 = 'basic_plan_feature_3';
-    static const String basicPlanFeature4 = 'basic_plan_feature_4';
+  static const String basicPlanFeature1 = 'basic_plan_feature_1';
+  static const String basicPlanFeature2 = 'basic_plan_feature_2';
+  static const String basicPlanFeature3 = 'basic_plan_feature_3';
+  static const String basicPlanFeature4 = 'basic_plan_feature_4';
 
-    static const String sportPlanFeature1 = 'sport_plan_feature_1';
-    static const String sportPlanFeature2 = 'sport_plan_feature_2';
-    static const String sportPlanFeature3 = 'sport_plan_feature_3';
-    static const String sportPlanFeature4 = 'sport_plan_feature_4';
-    static const String sportPlanFeature5 = 'sport_plan_feature_5';
+  static const String sportPlanFeature1 = 'sport_plan_feature_1';
+  static const String sportPlanFeature2 = 'sport_plan_feature_2';
+  static const String sportPlanFeature3 = 'sport_plan_feature_3';
+  static const String sportPlanFeature4 = 'sport_plan_feature_4';
+  static const String sportPlanFeature5 = 'sport_plan_feature_5';
 
-    static const String familyPlanFeature1 = 'family_plan_feature_1';
-    static const String familyPlanFeature2 = 'family_plan_feature_2';
-    static const String familyPlanFeature3 = 'family_plan_feature_3';
-    static const String familyPlanFeature4 = 'family_plan_feature_4';
-    static const String familyPlanFeature5 = 'family_plan_feature_5';
-    static const String familyPlanFeature6 = 'family_plan_feature_6';
+  static const String familyPlanFeature1 = 'family_plan_feature_1';
+  static const String familyPlanFeature2 = 'family_plan_feature_2';
+  static const String familyPlanFeature3 = 'family_plan_feature_3';
+  static const String familyPlanFeature4 = 'family_plan_feature_4';
+  static const String familyPlanFeature5 = 'family_plan_feature_5';
+  static const String familyPlanFeature6 = 'family_plan_feature_6';
 
-    static const String premiumPlanFeature1 = 'premium_plan_feature_1';
-    static const String premiumPlanFeature2 = 'premium_plan_feature_2';
-    static const String premiumPlanFeature3 = 'premium_plan_feature_3';
-    static const String premiumPlanFeature4 = 'premium_plan_feature_4';
-    static const String premiumPlanFeature5 = 'premium_plan_feature_5';
-    static const String premiumPlanFeature6 = 'premium_plan_feature_6';
+  static const String premiumPlanFeature1 = 'premium_plan_feature_1';
+  static const String premiumPlanFeature2 = 'premium_plan_feature_2';
+  static const String premiumPlanFeature3 = 'premium_plan_feature_3';
+  static const String premiumPlanFeature4 = 'premium_plan_feature_4';
+  static const String premiumPlanFeature5 = 'premium_plan_feature_5';
+  static const String premiumPlanFeature6 = 'premium_plan_feature_6';
 
   static const String webhooks = 'webhooks';
   static const String scores = 'scores';
@@ -528,7 +548,7 @@ class AppStrings {
   static const String avatar = 'avatar';
   static const String profileCompleteGreatJob = 'profile_complete_great_job';
   static const String completeLabel = 'complete_label';
-    static const String profileComplete = 'profile_complete';
+  static const String profileComplete = 'profile_complete';
   static const String unknown = 'unknown';
   static const String profileId = 'profile_id';
   static const String notSet = 'not_set';
@@ -630,15 +650,18 @@ class AppStrings {
   static const String timelineHorizon = 'timeline_horizon';
   static const String timelineToday = 'timeline_today';
   static const String timelineForesight = 'timeline_foresight';
-    static const String timelineHorizonDesc = 'timeline_horizon_desc';
-    static const String timelineHorizonInsight1 = 'timeline_horizon_insight_1';
-    static const String timelineHorizonInsight2 = 'timeline_horizon_insight_2';
-    static const String timelineHorizonInsight3 = 'timeline_horizon_insight_3';
-    static const String timelineTodayDesc = 'timeline_today_desc';
-    static const String timelineForesightDesc = 'timeline_foresight_desc';
-    static const String timelineForesightInsight1 = 'timeline_foresight_insight_1';
-    static const String timelineForesightInsight2 = 'timeline_foresight_insight_2';
-    static const String timelineForesightInsight3 = 'timeline_foresight_insight_3';
+  static const String timelineHorizonDesc = 'timeline_horizon_desc';
+  static const String timelineHorizonInsight1 = 'timeline_horizon_insight_1';
+  static const String timelineHorizonInsight2 = 'timeline_horizon_insight_2';
+  static const String timelineHorizonInsight3 = 'timeline_horizon_insight_3';
+  static const String timelineTodayDesc = 'timeline_today_desc';
+  static const String timelineForesightDesc = 'timeline_foresight_desc';
+  static const String timelineForesightInsight1 =
+      'timeline_foresight_insight_1';
+  static const String timelineForesightInsight2 =
+      'timeline_foresight_insight_2';
+  static const String timelineForesightInsight3 =
+      'timeline_foresight_insight_3';
   static const String thirtyDays = 'thirty_days';
   static const String sevenDays = 'seven_days';
   static const String live = 'live';

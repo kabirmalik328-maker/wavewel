@@ -29,49 +29,52 @@ class ProfileHeader extends StatelessWidget {
     this.isComplete = false,
   });
 
+  String _normalizeId(String value) {
+    final cleaned = value.trim();
+    if (cleaned.isEmpty) return cleaned;
+    return cleaned.replaceFirst(
+      RegExp(r'^(user[_:\-]*)', caseSensitive: false),
+      '',
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final displayAfiaId = _normalizeId(afiaId ?? '');
+    final displaySahhaId = sahhaId != null ? _normalizeId(sahhaId!) : null;
+
     return Container(
       width: double.infinity,
 
-padding: EdgeInsets.only(top: 18.h, bottom: 28.h),
+      padding: EdgeInsets.only(top: 18.h, bottom: 28.h),
 
-decoration: const BoxDecoration(
+      decoration: const BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [
-            Color(0x1A27AE60), 
-            Color(0x1A2D9CDB), 
-            Color(0x00000000), 
-          ],
+          colors: [Color(0x1A27AE60), Color(0x1A2D9CDB), Color(0x00000000)],
         ),
       ),
 
       child: Column(
         children: [
-          
           Align(
             alignment: Alignment.topLeft,
             child: Padding(
               padding: EdgeInsets.symmetric(horizontal: 16.w),
-              child: Material(
-                color: Colors.transparent,
-
-),
+              child: Material(color: Colors.transparent),
             ),
           ),
 
           SizedBox(height: 26.h),
 
-Column(
+          Column(
             children: [
               Stack(
                 clipBehavior: Clip.none,
                 alignment: Alignment.center,
                 children: [
-
-Container(
+                  Container(
                     width: 127.99.w,
                     height: 127.99.w,
                     decoration: BoxDecoration(
@@ -95,41 +98,43 @@ Container(
                       ],
                     ),
                     child: Center(
-                      child: Builder(builder: (_) {
-                        final url = avatarUrl?.trim();
-                        if (url != null && url.isNotEmpty) {
-                          return ClipOval(
-                            child: Image.network(
-                              url,
-                              width: 120.w,
-                              height: 120.w,
-                              fit: BoxFit.cover,
-                              errorBuilder: (_, __, ___) => SvgPicture.asset(
-                                AppImages.pers,
-                                width: 62.w,
-                                height: 62.w,
-                                colorFilter: ColorFilter.mode(
-                                  AppColors.primaryGreen,
-                                  BlendMode.srcIn,
+                      child: Builder(
+                        builder: (_) {
+                          final url = avatarUrl?.trim();
+                          if (url != null && url.isNotEmpty) {
+                            return ClipOval(
+                              child: Image.network(
+                                url,
+                                width: 120.w,
+                                height: 120.w,
+                                fit: BoxFit.cover,
+                                errorBuilder: (_, __, ___) => SvgPicture.asset(
+                                  AppImages.pers,
+                                  width: 62.w,
+                                  height: 62.w,
+                                  colorFilter: ColorFilter.mode(
+                                    AppColors.primaryGreen,
+                                    BlendMode.srcIn,
+                                  ),
                                 ),
                               ),
+                            );
+                          }
+                          return SvgPicture.asset(
+                            AppImages.pers,
+                            width: 62.w,
+                            height: 62.w,
+                            colorFilter: ColorFilter.mode(
+                              AppColors.primaryGreen,
+                              BlendMode.srcIn,
                             ),
                           );
-                        }
-                        return SvgPicture.asset(
-                          AppImages.pers,
-                          width: 62.w,
-                          height: 62.w,
-                          colorFilter: ColorFilter.mode(
-                            AppColors.primaryGreen,
-                            BlendMode.srcIn,
-                          ),
-                        );
-                      }),
+                        },
+                      ),
                     ),
                   ),
 
-Positioned(
+                  Positioned(
                     right: -10.w,
                     bottom: -12.w,
                     child: Container(
@@ -175,7 +180,7 @@ Positioned(
 
               SizedBox(height: 18.h),
 
-Padding(
+              Padding(
                 padding: EdgeInsets.symmetric(horizontal: 16.w),
                 child: Text(
                   name,
@@ -190,7 +195,7 @@ Padding(
 
               SizedBox(height: 6.h),
 
-Padding(
+              Padding(
                 padding: EdgeInsets.symmetric(horizontal: 16.w),
                 child: Text(
                   email,
@@ -203,12 +208,12 @@ Padding(
                 ),
               ),
 
-              if (afiaId != null) ...[
+              if (displayAfiaId.isNotEmpty) ...[
                 SizedBox(height: 6.h),
                 Padding(
                   padding: EdgeInsets.symmetric(horizontal: 16.w),
                   child: Text(
-                    afiaId!,
+                    displayAfiaId,
                     textAlign: TextAlign.center,
                     style: AppTextStyles.bodySmall.copyWith(
                       color: const Color(0xFF6B7280),
@@ -219,12 +224,12 @@ Padding(
                 ),
               ],
 
-              if (sahhaId != null && sahhaId!.isNotEmpty) ...[
+              if (displaySahhaId != null && displaySahhaId.isNotEmpty) ...[
                 SizedBox(height: 6.h),
                 Padding(
                   padding: EdgeInsets.symmetric(horizontal: 16.w),
                   child: Text(
-                    sahhaId!,
+                    displaySahhaId,
                     textAlign: TextAlign.center,
                     style: AppTextStyles.bodySmall.copyWith(
                       color: const Color(0xFF6B7280),
@@ -286,11 +291,16 @@ Padding(
               ] else ...[
                 SizedBox(height: 16.h),
                 Container(
-                  padding: EdgeInsets.symmetric(horizontal: 18.w, vertical: 10.h),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 18.w,
+                    vertical: 10.h,
+                  ),
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(40.r),
                     color: AppColors.lightGreenBackground,
-                    border: Border.all(color: AppColors.primaryGreen.withOpacity(0.25)),
+                    border: Border.all(
+                      color: AppColors.primaryGreen.withOpacity(0.25),
+                    ),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
@@ -299,7 +309,10 @@ Padding(
                         AppImages.check,
                         width: 18.w,
                         height: 18.h,
-                        colorFilter: const ColorFilter.mode(AppColors.primaryGreen, BlendMode.srcIn),
+                        colorFilter: const ColorFilter.mode(
+                          AppColors.primaryGreen,
+                          BlendMode.srcIn,
+                        ),
                       ),
                       SizedBox(width: 8.w),
                       Text(

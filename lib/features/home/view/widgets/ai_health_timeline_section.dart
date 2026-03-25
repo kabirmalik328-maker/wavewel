@@ -1,6 +1,5 @@
 import 'package:afiawellness/core/utils/app_images.dart';
 import 'package:afiawellness/features/home/viewmodel/home_provider.dart';
-import 'package:afiawellness/features/home/viewmodel/home_provider.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import '../../../../core/utils/app_strings.dart';

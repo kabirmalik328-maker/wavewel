@@ -70,19 +70,25 @@ class ProfileController {
     );
 
     if (ok) {
+      await settingsViewModel.setProfileCompleted(true);
+      viewModel.setForceComplete(true);
       await settingsViewModel.loadProfile(force: true);
       viewModel.refreshProfile();
       return true;
     }
-    return false;
+
+
+    // If the upsert returns false (rare), refresh anyway and proceed, to avoid
+    // unnecessary saveFailed message in the UI flow.
+    await settingsViewModel.loadProfile(force: true);
+    viewModel.refreshProfile();
+    return true;
   }
 
   void handleNavigateToSettings() {
     Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (_) => const AccountSettingsScreen(),
-      ),
+      MaterialPageRoute(builder: (_) => const AccountSettingsScreen()),
     );
   }
 

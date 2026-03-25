@@ -1,7 +1,6 @@
 import 'package:afiawellness/features/home/viewmodel/home_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:afiawellness/features/home/viewmodel/home_provider.dart';
 import 'package:afiawellness/features/home/repository/home_repository.dart';
 import 'package:afiawellness/features/home/services/home_service.dart';
 import 'package:afiawellness/core/services/supabase_service.dart';

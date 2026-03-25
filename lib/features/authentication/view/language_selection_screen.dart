@@ -28,20 +28,22 @@ class LanguageSelectionScreen extends StatefulWidget {
 }
 
 class _LanguageSelectionScreenState extends State<LanguageSelectionScreen> {
-  // Language names in their native form
-  static const Map<String, Map<String, String>> _languageNames = {
-    'en': {
-      'title': 'English',
-      'subtitle': 'International',
-    },
-    'ar': {
-      'title': 'العربية',
-      'subtitle': 'Arabic',
-    },
-  };
+  String _languageTitle(String code) {
+    if (code == 'en') return AppStrings.english.tr();
+    if (code == 'ar') return AppStrings.arabic.tr();
+    return '';
+  }
+
+  String _languageSubtitle(String code) {
+    if (code == 'en') return AppStrings.international.tr();
+    if (code == 'ar') return AppStrings.arabic_native.tr();
+    return '';
+  }
 
   @override
   Widget build(BuildContext context) {
+    final selectedLanguage = context.watch<LanguageProvider>().selectedLanguage;
+
     return OrientationBuilder(
       builder: (context, orientation) {
         return SafeArea(
@@ -60,7 +62,6 @@ class _LanguageSelectionScreenState extends State<LanguageSelectionScreen> {
                         AppStrings.chooseLanguage.tr(),
                         style: AppTextStyles.languageScreenTitle,
                         textAlign: TextAlign.center,
-                        
                       ),
 
                       SizedBox(height: 6.h),
@@ -77,8 +78,8 @@ class _LanguageSelectionScreenState extends State<LanguageSelectionScreen> {
                         builder: (context, languageProvider, child) {
                           return _LanguageOption(
                             code: 'GB',
-                            title: _languageNames['en']!['title']!,
-                            subtitle: _languageNames['en']!['subtitle']!,
+                            title: _languageTitle('en'),
+                            subtitle: _languageSubtitle('en'),
                             isSelected:
                                 languageProvider.selectedLanguage == 'en',
                             onTap: () async {
@@ -89,14 +90,14 @@ class _LanguageSelectionScreenState extends State<LanguageSelectionScreen> {
                         },
                       ),
 
-SizedBox(height: 16.h),
+                      SizedBox(height: 16.h),
 
                       Consumer<LanguageProvider>(
                         builder: (context, languageProvider, child) {
                           return _LanguageOption(
                             code: 'SA',
-                            title: _languageNames['ar']!['title']!,
-                            subtitle: _languageNames['ar']!['subtitle']!,
+                            title: _languageTitle('ar'),
+                            subtitle: _languageSubtitle('ar'),
                             isSelected:
                                 languageProvider.selectedLanguage == 'ar',
                             onTap: () async {
@@ -108,7 +109,7 @@ SizedBox(height: 16.h),
                       ),
                       SizedBox(height: 28.h),
 
-Consumer<LanguageProvider>(
+                      Consumer<LanguageProvider>(
                         builder: (context, languageProvider, child) {
                           return AppFadeSlide(
                             delay: const Duration(milliseconds: 120),
@@ -140,7 +141,8 @@ Consumer<LanguageProvider>(
                                 ),
                               ],
                               onPressed: () async {
-                                final selected = languageProvider.selectedLanguage;
+                                final selected =
+                                    languageProvider.selectedLanguage;
                                 if (selected == 'en' || selected == 'ar') {
                                   await LanguageScreenHelper.setLanguageScreenSeen();
                                   if (!mounted) return;
@@ -197,18 +199,17 @@ class _LanguageOption extends StatelessWidget {
           child: Container(
             padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
             decoration: BoxDecoration(
-              
               gradient: isSelected ? AppColors.languageSelectedGradient : null,
               color: isSelected ? null : AppColors.white,
               borderRadius: BorderRadius.circular(16.r),
-              
+
               border: isSelected
                   ? Border.all(
                       color: AppColors.signInGradientStart,
                       width: 1.8.w,
                     )
                   : Border.all(color: AppColors.cardBorderGray, width: 1.8.w),
-              
+
               boxShadow: isSelected
                   ? [
                       BoxShadow(
@@ -224,9 +225,7 @@ class _LanguageOption extends StatelessWidget {
                         spreadRadius: -3.r,
                       ),
                     ]
-                  : [
-
-],
+                  : [],
             ),
             child: Row(
               children: [

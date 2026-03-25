@@ -8,7 +8,11 @@ import 'package:afiawellness/features/profile/view/widgets/profile_header.dart';
 import 'package:afiawellness/features/profile/view/widgets/profile_logout_tile.dart';
 import 'package:afiawellness/features/profile/view/widgets/profile_option_tile.dart';
 import 'package:afiawellness/features/profile/view/widgets/profile_progress_card.dart';
+import 'package:afiawellness/features/profile/controllers/profile_controller.dart';
+import 'package:afiawellness/features/profile/viewmodel/profile_viewmodel.dart';
+import 'package:afiawellness/features/profile/repository/profile_repository.dart';
 import 'package:afiawellness/features/settings/view/account_settings_screen.dart';
+
 import 'package:afiawellness/features/settings/viewmodel/settings_viewmodel.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -34,7 +38,6 @@ class ProfileScreen extends StatefulWidget {
 }
 
 class _ProfileScreenState extends State<ProfileScreen> {
-
   @override
   void initState() {
     super.initState();
@@ -44,6 +47,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
         provider.loadProfile();
       }
     });
+  }
+
+  String _normalizeId(String value) {
+    final cleaned = value.trim();
+    if (cleaned.isEmpty) return cleaned;
+    return cleaned.replaceFirst(
+      RegExp(r'^(user[_:\-]*)', caseSensitive: false),
+      '',
+    );
   }
 
   @override
@@ -93,10 +105,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                 future: profileFuture,
                                 builder: (ctx, snap) {
                                   final profile = snap.data ?? {};
-                                  final afiaId =
+                                  final rawAfiaId =
                                       profile['afia_id']?.toString() ?? '';
-                                  final sahhaId = profile['sahha_profile_id']
+                                  final rawSahhaId = profile['sahha_profile_id']
                                       ?.toString();
+                                  final afiaId = _normalizeId(rawAfiaId);
+                                  final sahhaId = rawSahhaId != null
+                                      ? _normalizeId(rawSahhaId)
+                                      : null;
                                   final name =
                                       (settingsProvider.loaded &&
                                           settingsProvider.userName
@@ -121,44 +137,49 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                           ?.toString();
 
                                   // Calculate progress
-                                  final providerAge = settingsProvider.age?.trim();
-                                  final providerWeight = settingsProvider.weight?.trim();
-                                  final providerPhone = settingsProvider.userPhone.trim();
+                                  final providerAge = settingsProvider.age
+                                      ?.trim();
+                                  final providerWeight = settingsProvider.weight
+                                      ?.trim();
+                                  final providerPhone = settingsProvider
+                                      .userPhone
+                                      .trim();
 
                                   final checks = <String, bool>{
                                     AppStrings.name.tr():
                                         (name != null &&
-                                            name.toString().trim().isNotEmpty),
-                                    AppStrings.email.tr():
-                                        (emailVal.toString().trim().isNotEmpty),
+                                        name.toString().trim().isNotEmpty),
+                                    AppStrings.email.tr(): (emailVal
+                                        .toString()
+                                        .trim()
+                                        .isNotEmpty),
                                     AppStrings.avatar.tr():
                                         (avatar != null &&
-                                            avatar.toString().trim().isNotEmpty),
+                                        avatar.toString().trim().isNotEmpty),
                                     AppStrings.phone.tr():
                                         (providerPhone.isNotEmpty) ||
-                                            (profile['phone']
-                                                    ?.toString()
-                                                    .trim()
-                                                    .isNotEmpty ==
-                                                true),
+                                        (profile['phone']
+                                                ?.toString()
+                                                .trim()
+                                                .isNotEmpty ==
+                                            true),
                                     AppStrings.age.tr():
                                         (providerAge != null &&
-                                                providerAge.isNotEmpty) ||
-                                            (profile['age'] != null &&
-                                                profile['age']
-                                                    .toString()
-                                                    .trim()
-                                                    .isNotEmpty),
+                                            providerAge.isNotEmpty) ||
+                                        (profile['age'] != null &&
+                                            profile['age']
+                                                .toString()
+                                                .trim()
+                                                .isNotEmpty),
                                     AppStrings.weight.tr():
                                         (providerWeight != null &&
-                                                providerWeight.isNotEmpty) ||
-                                            (profile['weight'] != null &&
-                                                profile['weight']
-                                                    .toString()
-                                                    .trim()
-                                                    .isNotEmpty),
-                                    AppStrings.afiaId.tr():
-                                        (afiaId.isNotEmpty),
+                                            providerWeight.isNotEmpty) ||
+                                        (profile['weight'] != null &&
+                                            profile['weight']
+                                                .toString()
+                                                .trim()
+                                                .isNotEmpty),
+                                    AppStrings.afiaId.tr(): (afiaId.isNotEmpty),
                                   };
 
                                   final total = checks.length;
@@ -171,25 +192,30 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
                                   final isComplete =
                                       settingsProvider.profileComplete ||
-                                          progress >= 1.0;
+                                      progress >= 1.0;
 
                                   final missing = checks.entries
                                       .where((e) => !e.value)
                                       .map((e) => e.key)
                                       .toList();
-                                  
+
                                   final subtitle = isComplete
                                       ? AppStrings.profileCompleteGreatJob.tr()
                                       : "${AppStrings.completeLabel.tr()}: ${missing.take(3).join(', ')}${missing.length > 3 ? '...' : ''}";
 
-                                  final created = profile['created_at']?.toString();
+                                  final created = profile['created_at']
+                                      ?.toString();
                                   String memberSince = AppStrings.unknown.tr();
                                   if (created != null) {
                                     try {
-                                      final dt = DateTime.parse(created).toLocal();
+                                      final dt = DateTime.parse(
+                                        created,
+                                      ).toLocal();
                                       // Use the locale properly for date formatting
                                       final locale = context.locale;
-                                      memberSince = DateFormat.yMMMd(locale.languageCode).format(dt);
+                                      memberSince = DateFormat.yMMMMd(
+                                        locale.languageCode,
+                                      ).format(dt);
                                     } catch (_) {}
                                   }
 
@@ -200,7 +226,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                           name: name,
                                           email: emailVal,
                                           avatarUrl: avatar,
-                                          afiaId: afiaId.isEmpty ? null : afiaId,
+                                          afiaId: afiaId.isEmpty
+                                              ? null
+                                              : afiaId,
                                           sahhaId:
                                               (sahhaId != null &&
                                                   sahhaId.trim().isNotEmpty)
@@ -208,23 +236,35 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                               : null,
                                           isComplete: isComplete,
                                           onCompletePressed: () async {
-                                            final updated = await showDialog<bool>(
+                                            final profileController = ProfileController(
                                               context: context,
-                                              builder: (ctx) => HealthDataDialog(
-                                                initialData: profile,
-                                                onSaved: () {
-                                                  settingsProvider.refreshProfile();
-                                                },
-                                              ),
+                                              viewModel: Provider.of<ProfileViewModel>(context, listen: false),
+                                              repository: ProfileRepository(),
                                             );
+                                            final updated =
+                                                await showDialog<bool>(
+                                                  context: context,
+                                                  builder: (ctx) =>
+                                                      HealthDataDialog(
+                                                        initialData: profile,
+                                                        controller: profileController,
+                                                        onSaved: () {
+                                                          settingsProvider
+                                                              .refreshProfile();
+                                                        },
+                                                      ),
+                                                );
+
                                             if (updated == true && mounted) {
-                                              settingsProvider.setProfileCompleted(true);
+                                              settingsProvider
+                                                  .setProfileCompleted(true);
                                             }
                                           },
-                                          onBack: () => Navigator.maybePop(context),
+                                          onBack: () =>
+                                              Navigator.maybePop(context),
                                         ),
                                       SizedBox(height: 14.h),
-                                      
+
                                       if (!isComplete) ...[
                                         ProfileProgressCard(
                                           progress: progress,
@@ -232,7 +272,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                         ),
                                         SizedBox(height: 14.h),
                                       ],
-                                      
+
                                       AccountInformationCard(
                                         afiaId: afiaId.isEmpty ? '#-' : afiaId,
                                         sahhaId: sahhaId,
@@ -289,7 +329,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               ),
                               SizedBox(height: 12.h),
 
-                               AfiaMemberCard(),
+                              AfiaMemberCard(),
                             ],
                           ),
                         ),
