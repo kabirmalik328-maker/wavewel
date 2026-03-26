@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:ui';
 import 'package:afiawellness/core/services/supabase_service.dart';
 import 'package:afiawellness/core/utils/app_colors.dart';
 import 'package:afiawellness/core/utils/app_images.dart';
@@ -22,7 +21,7 @@ import 'package:afiawellness/features/profile/view/profile_screen.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+import 'package:flutter/services.dart'; 
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
@@ -211,6 +210,19 @@ class _RelativesScreenState extends State<RelativesScreen>
 
       // Fetch pending requests from notifications and agreements to avoid "disappearing" data
       try {
+        final existingIdSet = <String>{};
+        final existingNameSet = <String>{};
+
+        for (final m in list) {
+          final mid = (m['member_user_id'] ?? '').toString();
+          if (mid.isNotEmpty) existingIdSet.add(mid);
+          final mname = (m['member_name'] ?? '').toString();
+          if (mname.isNotEmpty) existingNameSet.add(mname);
+        }
+
+        final pendingByRequester = <String, Map<String, dynamic>>{};
+        final pendingByName = <String, Map<String, dynamic>>{};
+
         // 1. Fetch notifications
         final notifs = await SupabaseService.client
             .from('notifications')
@@ -226,24 +238,34 @@ class _RelativesScreenState extends State<RelativesScreen>
           final name = data['requesterName']?.toString() ?? 'Relative';
           final rId = data['requesterId']?.toString();
 
-          final exists = list.any(
-            (m) =>
-                (rId != null &&
-                    (m['member_user_id'] ?? '').toString() == rId) ||
-                (m['member_name'] == name),
-          );
-          if (!exists) {
-            list.add({
-              'id': 'pending_notif_${n['id']}',
-              'member_name': name,
-              'relationship': data['relationship']?.toString() ?? 'Other',
-              'health_status': 'pending',
-              'member_avatar_url': data['requesterAvatar']?.toString(),
-              'is_active': false,
-              'member_user_id': rId,
-              'requester_afia_id': data['requesterAfiaId']?.toString() ?? '',
-            });
+          if (rId != null && rId.isNotEmpty && existingIdSet.contains(rId)) {
+            // Existing relationship already known, skip duplication
+            continue;
           }
+
+          if (name.isNotEmpty && existingNameSet.contains(name) &&
+              (rId == null || rId.isEmpty || !pendingByRequester.containsKey(rId))) {
+            continue;
+          }
+
+          final entry = {
+            'id': 'pending_notif_${n['id']}',
+            'member_name': name,
+            'relationship': data['relationship']?.toString() ?? 'Other',
+            'health_status': 'pending',
+            'member_avatar_url': data['requesterAvatar']?.toString(),
+            'is_active': false,
+            'member_user_id': rId,
+            'requester_afia_id': data['requesterAfiaId']?.toString() ?? '',
+          };
+
+          if (rId != null && rId.isNotEmpty) {
+            pendingByRequester[rId] = entry;
+            existingIdSet.add(rId);
+          } else {
+            pendingByName[name] = entry;
+          }
+          existingNameSet.add(name);
         }
 
         // 2. Fetch user_agreements (The reliable path)
@@ -271,41 +293,47 @@ class _RelativesScreenState extends State<RelativesScreen>
 
           for (final ag in List<Map<String, dynamic>>.from(agreements)) {
             final requesterId = ag['requester_id']?.toString();
-            if (requesterId == null) continue;
+            if (requesterId == null || requesterId.isEmpty) continue;
 
-            final exists = list.any(
-              (m) =>
-                  (m['member_user_id'] ?? '').toString() == requesterId ||
-                  m['id'] == 'pending_notif_${ag['id']}',
-            );
-            if (!exists) {
-              String name = ag['requester_name']?.toString() ?? 'Relative';
-              String? avatar;
+            final name = ag['requester_name']?.toString() ?? 'Relative';
+            final prof = profilesMap[requesterId];
+            String? avatar;
+            String effectiveName = name;
 
-              final prof = profilesMap[requesterId];
-              if (prof != null) {
-                name =
-                    prof['full_name']?.toString() ??
-                    prof['name'] ??
-                    prof['display_name'] ??
-                    name;
-                avatar =
-                    prof['avatar_url']?.toString() ??
-                    prof['avatarUrl'] ??
-                    prof['profile_image'];
-              }
-
-              list.add({
-                'id': 'pending_ag_${ag['id']}',
-                'member_name': name,
-                'health_status': 'pending',
-                'member_avatar_url': avatar,
-                'is_active': false,
-                'member_user_id': requesterId,
-                'requester_afia_id': ag['requester_afia_id']?.toString() ?? '',
-              });
+            if (prof != null) {
+              effectiveName =
+                  prof['full_name']?.toString() ??
+                  prof['name']?.toString() ??
+                  prof['display_name']?.toString() ??
+                  name;
+              avatar =
+                  prof['avatar_url']?.toString() ??
+                  prof['avatarUrl']?.toString() ??
+                  prof['profile_image']?.toString();
             }
+
+            final entry = {
+              'id': 'pending_ag_${ag['id']}',
+              'member_name': effectiveName,
+              'health_status': 'pending',
+              'member_avatar_url': avatar,
+              'is_active': false,
+              'member_user_id': requesterId,
+              'requester_afia_id': ag['requester_afia_id']?.toString() ?? '',
+            };
+
+            pendingByRequester[requesterId] = entry;
+            existingIdSet.add(requesterId);
+            existingNameSet.add(effectiveName);
           }
+        }
+
+        list.addAll(pendingByRequester.values);
+
+        for (final entry in pendingByName.values) {
+          final rId = (entry['member_user_id'] ?? '').toString();
+          if (rId.isNotEmpty && pendingByRequester.containsKey(rId)) continue;
+          list.add(entry);
         }
       } catch (e) {
         if (kDebugMode) debugPrint('Failed to load pending requests: $e');
@@ -1922,6 +1950,66 @@ class _RelativesScreenState extends State<RelativesScreen>
                                                 .eq('user_id', memberUserId)
                                                 .eq('member_user_id', user.id);
                                           } catch (_) {}
+
+                                          // Notify the other user to remove this member on their side.
+                                          try {
+                                            await SupabaseService.client
+                                                .from('notifications')
+                                                .insert({
+                                                  'user_id': memberUserId,
+                                                  'title':
+                                                      AppStrings.requestDisconnected.tr(),
+                                                  'body':
+                                                      '${user.email ?? 'Relative'} ${AppStrings.disconnectedYou.tr()}',
+                                                  'is_read': false,
+                                                  'type': 'healthSharingDisconnected',
+                                                  'data': {
+                                                    'memberId': user.id,
+                                                    'memberName':
+                                                        user.email ?? 'Relative',
+                                                  },
+                                                });
+                                          } catch (_) {}
+
+                                          // remove stale agreement records for both sides
+                                          try {
+                                            await SupabaseService.client
+                                                .from('user_agreements')
+                                                .delete()
+                                                .match({
+                                                  'user_id': user.id,
+                                                  'requester_id': memberUserId,
+                                                });
+                                          } catch (_) {}
+                                          try {
+                                            await SupabaseService.client
+                                                .from('user_agreements')
+                                                .delete()
+                                                .match({
+                                                  'user_id': memberUserId,
+                                                  'requester_id': user.id,
+                                                });
+                                          } catch (_) {}
+
+                                          // remove stale notifications for this relation parameters
+                                          try {
+                                            final userIds = <String>[user.id];
+                                            if (memberUserId != null &&
+                                                memberUserId.isNotEmpty &&
+                                                memberUserId != user.id) {
+                                              userIds.add(memberUserId);
+                                            }
+
+                                            await SupabaseService.client
+                                                .from('notifications')
+                                                .delete()
+                                                .filter('user_id', 'in', userIds)
+                                                .filter('type', 'in', [
+                                                  'healthSharingRequest',
+                                                  'healthSharingAccepted',
+                                                  'healthSharingDeclined',
+                                                ]);
+                                          } catch (_) {}
                                         }
 
                                         try {
@@ -1959,6 +2047,10 @@ class _RelativesScreenState extends State<RelativesScreen>
                                               (m) => m['id'] == id,
                                             );
                                           });
+                                        }
+
+                                        if (mounted) {
+                                          await _loadMembers();
                                         }
 
                                         if (!mounted) return;

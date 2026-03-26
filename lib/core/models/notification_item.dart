@@ -3,10 +3,12 @@ import 'package:flutter/material.dart';
 enum NotificationType {
   healthSharingRequest,
   healthSharingAccepted,
+  healthSharingDisconnected,
   goalAchieved,
   healthAlert,
   weeklyReport,
-  deviceConnected, healthSharingDeclined,
+  deviceConnected,
+  healthSharingDeclined,
 }
 
 class NotificationItem {

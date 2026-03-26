@@ -226,6 +226,14 @@ class NotificationRepository {
         .eq('member_user_id', memberUserId);
   }
 
+  Future<void> deleteFamilyMember(String userId, String memberUserId) async {
+    await _client
+        .from('family_members')
+        .delete()
+        .eq('user_id', userId)
+        .eq('member_user_id', memberUserId);
+  }
+
   Future<void> sendNotification(Map<String, dynamic> data) async {
     await _client.from('notifications').insert(data);
   }

@@ -283,6 +283,8 @@
   "cannot_request_self": "لا يمكنك إرسال طلب إلى معرف آفيا الخاص بك.",
   "request_already_sent": "لقد أرسلت بالفعل طلباً إلى هذا المستخدم.",
   "request_already_accepted": "قبل هذا المستخدم طلبك بالفعل.",
+  "request_disconnected": "تم قطع الاتصال",
+  "disconnected_you": "قطع الاتصال بك",
   "webhooks": "الروابط الإلكترونية",
   "scores": "النقاط",
   "biomarkers": "المؤشرات الحيوية",

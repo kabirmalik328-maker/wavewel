@@ -285,6 +285,8 @@ class AppStrings {
   static const String tapToRespond = 'tap_to_respond';
   static const String healthSharingAccepted = 'health_sharing_request_accepted';
   static const String acceptedYourRequest = 'accepted_your_request';
+  static const String requestDisconnected = 'request_disconnected';
+  static const String disconnectedYou = 'disconnected_you';
   static const String declinedYourRequest = 'declined_your_request';
   static const String dailyGoalAchieved = 'daily_goal_achieved';
   static const String tapToPreview = 'tap_to_preview';

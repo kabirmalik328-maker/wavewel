@@ -208,6 +208,11 @@ class _NotificationItemTile extends StatelessWidget {
         iconColor = const Color(0xFF009966);
         iconBg = const Color(0xFFD0FAE5);
         break;
+      case NotificationType.healthSharingDisconnected:
+        svgAsset = AppImages.invalid;
+        iconColor = const Color(0xFFDC2626);
+        iconBg = const Color(0xFFFEE2E2);
+        break;
       case NotificationType.goalAchieved:
         svgAsset = AppImages.check;
         iconColor = const Color(0xFF009966);
