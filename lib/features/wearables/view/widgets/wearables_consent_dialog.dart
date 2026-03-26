@@ -4,6 +4,7 @@ import 'package:afiawellness/core/utils/app_images.dart';
 import 'package:afiawellness/core/utils/app_strings.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:afiawellness/core/utils/app_colors.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_blue_plus/flutter_blue_plus.dart';
 import 'package:flutter/services.dart';
@@ -805,10 +806,25 @@ class _SearchingDialogState extends State<_SearchingDialog> {
           for (final result in results) {
             final id = result.device.remoteId.str;
             final platformName = result.device.platformName.trim();
+            final deviceName = result.device.name.trim();
             final advName = result.advertisementData.advName.trim();
+            final localName = result.advertisementData.localName.trim();
+
             final displayName = platformName.isNotEmpty
                 ? platformName
-                : (advName.isNotEmpty ? advName : 'Unknown Device ($id)');
+                : deviceName.isNotEmpty
+                    ? deviceName
+                    : advName.isNotEmpty
+                        ? advName
+                        : localName.isNotEmpty
+                            ? localName
+                            : 'Unknown Device ($id)';
+
+            if (kDebugMode) {
+              debugPrint(
+                  'BLE scan result: id=$id; platformName=$platformName; deviceName=$deviceName; advName=$advName; localName=$localName; rssi=${result.rssi}');
+            }
+
             _deviceMap[id] = _ScannedBluetoothDevice(
               id: id,
               name: displayName,
@@ -1089,6 +1105,13 @@ class _SearchingDialogState extends State<_SearchingDialog> {
                               navigator.pop();
                             }
 
+                            final isWatch = chosenDevice.name.toLowerCase().contains('watch');
+                            debugPrint('Connect button pressed:\n'
+                                '  selectedDevice.id=${chosenDevice.id}\n'
+                                '  selectedDevice.name=${chosenDevice.name}\n'
+                                '  selectedDevice.rssi=${chosenDevice.rssi}\n'
+                                '  isWatch=$isWatch');
+
                             await Future<void>.delayed(
                               const Duration(milliseconds: 10),
                             );
@@ -1097,6 +1120,7 @@ class _SearchingDialogState extends State<_SearchingDialog> {
                               'id': chosenDevice.id,
                               'name': chosenDevice.name,
                               'rssi': chosenDevice.rssi,
+                              'isWatch': isWatch,
                             });
                           } catch (_) {}
                         },

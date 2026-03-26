@@ -15,11 +15,12 @@ class HealthDataService {
   bool _isConfigured = false;
 
 static final types = [
-    HealthDataType.STEPS,
+    // Exclude STEPS from combined read path because some Health Connect platform versions
+    // may crash with NoSuchMethodError for StepsRecord.getStartZoneOffset().
+    // We will get step count via a safer method if available, else fallback.
     HealthDataType.HEART_RATE,
     HealthDataType.SLEEP_ASLEEP,
     HealthDataType.SLEEP_AWAKE,
-    HealthDataType.SLEEP_IN_BED,
     HealthDataType.ACTIVE_ENERGY_BURNED,
     HealthDataType.BLOOD_OXYGEN,
   ];
@@ -58,27 +59,31 @@ if (defaultTargetPlatform == TargetPlatform.android) {
 Future<Map<String, dynamic>?> fetchLatestData() async {
     await _configure();
     final now = DateTime.now();
-    
     final yesterday = now.subtract(const Duration(hours: 24));
-    
+    final midnight = DateTime(now.year, now.month, now.day);
+
     try {
-      
       final hasPermissions = await _health.hasPermissions(types, permissions: permissions) ?? false;
       if (!hasPermissions) {
         final authorized = await _health.requestAuthorization(types, permissions: permissions);
         if (!authorized) return null;
       }
 
-List<HealthDataPoint> healthData = await _health.getHealthDataFromTypes(
+      final List<HealthDataPoint> healthData = await _health.getHealthDataFromTypes(
         types: types,
         startTime: yesterday,
         endTime: now,
       );
 
-final midnight = DateTime(now.year, now.month, now.day);
-      int totalStepsToday = await _health.getTotalStepsInInterval(midnight, now) ?? 0;
+      int totalStepsToday = 0;
+      try {
+        totalStepsToday = await _health.getTotalStepsInInterval(midnight, now) ?? 0;
+      } catch (e) {
+        debugPrint('Health: failed to get total steps due to platform compatibility issue: $e');
+        totalStepsToday = 0;
+      }
 
-healthData.sort((a, b) => b.dateTo.compareTo(a.dateTo));
+      healthData.sort((a, b) => b.dateTo.compareTo(a.dateTo));
 
       double? latestHeartRate;
       double? latestCalories;
@@ -101,7 +106,7 @@ healthData.sort((a, b) => b.dateTo.compareTo(a.dateTo));
         'steps': totalStepsToday,
         'heart_rate': latestHeartRate,
         'calories': latestCalories,
-        'spo2': latestSpO2 != null ? (latestSpO2 * 100).roundToDouble() : null, 
+        'spo2': latestSpO2 != null ? (latestSpO2 * 100).roundToDouble() : null,
         'sleep_hours': sleepHours > 0 ? sleepHours : null,
       };
     } catch (e) {
