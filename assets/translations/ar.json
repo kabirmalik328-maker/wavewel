@@ -197,7 +197,7 @@
   "notifications": "الإشعارات",
   "no_notifications": "لا توجد إشعارات",
   "clear_all": "مسح الكل",
-  "health_sharing_request": "طلب مشاركة الصحة",
+  "health_sharing_request": "طلب جديد لمشاركة الصحة",
   "wants_to_monitor_health": "يريد مراقبة بيانات صحتك.",
   "tap_to_respond": "انقر للرد →",
   "health_sharing_request_accepted": "تم قبول طلب مشاركة الصحة",
@@ -244,7 +244,7 @@
   "wearables_consent_legal_basis_para": "تشكل هذه الموافقة تفويضًا صريحًا بموجب PDPL لنقل البيانات ومعالجتها، دون المساس بحق صاحب البيانات في سحب الموافقة في أي وقت والتأثير المرتبط بذلك.",
   "make_sure_bluetooth_enabled": "تأكد من تشغيل البلوتوث. اختر جهازًا مقترنًا أدناه.",
   "health_permissions_required": "تتطلب أذونات الصحة للمتابعة.",
-  "device_removed": "تمت إزالة الجهاز."
+  "device_removed": "تمت إزالة الجهاز.",
   "no_nearby_devices": "لم يتم العثور على أجهزة بلوتوث قريبة بعد.",
   "scan_again": "أعد المسح",
   "just_now": "الآن",

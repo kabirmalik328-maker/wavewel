@@ -168,59 +168,69 @@ class RelativesProvider extends ChangeNotifier {
         final prefs = await SharedPreferences.getInstance();
         final key = 'pending_relatives_${user.id}';
         final raw = prefs.getString(key);
-        final hasLocalPending = raw != null && raw.isNotEmpty;
+        final existingMemberIds = list
+          .where((m) => m['member_user_id'] != null)
+          .map((m) => m['member_user_id']?.toString() ?? '')
+          .where((id) => id.isNotEmpty)
+          .toSet();
 
-        if (!hasLocalPending) {
-          try {
-            final notifs = await SupabaseService.client
-                .from('notifications')
-                .select()
-                .eq('user_id', user.id)
-                .eq('is_read', false)
-                .eq('type', 'healthSharingRequest')
-                .order('created_at', ascending: false);
+      final hasLocalPending = raw != null && raw.isNotEmpty;
 
-            final notifList = List<Map<String, dynamic>>.from(notifs);
-            for (final n in notifList) {
-              try {
-                final nid = n['id']?.toString() ?? '';
-                final data = n['data'] is Map
-                    ? Map<String, dynamic>.from(n['data'])
-                    : <String, dynamic>{};
-                final tempId = 'temp_$nid';
-                final requesterId = data['requesterId']?.toString() ?? '';
-                final requesterName = data['requesterName']?.toString() ?? '';
-                final avatar = data['requesterAvatar']?.toString();
-                final relationship =
-                    data[AppStrings.relationship]?.toString() ??
-                    data['relationship']?.toString() ??
-                    'Other';
+      if (!hasLocalPending) {
+        try {
+          final notifs = await SupabaseService.client
+              .from('notifications')
+              .select()
+              .eq('user_id', user.id)
+              .eq('is_read', false)
+              .eq('type', 'healthSharingRequest')
+              .order('created_at', ascending: false);
 
-                final exists = list.any(
-                  (m) =>
-                      (m['id'] ?? '') == tempId ||
-                      (m['member_name'] ?? '') == requesterName,
-                );
+          final notifList = List<Map<String, dynamic>>.from(notifs);
+          for (final n in notifList) {
+            try {
+              final nid = n['id']?.toString() ?? '';
+              final data = n['data'] is Map
+                  ? Map<String, dynamic>.from(n['data'])
+                  : <String, dynamic>{};
+              final tempId = 'temp_$nid';
+              final requesterId = data['requesterId']?.toString() ?? '';
+              final requesterName = data['requesterName']?.toString() ?? '';
+              final avatar = data['requesterAvatar']?.toString();
+              final relationship =
+                  data[AppStrings.relationship]?.toString() ??
+                  data['relationship']?.toString() ??
+                  'Other';
 
-                if (!exists) {
-                  final temp = {
-                    'id': tempId,
-                    'member_user_id': requesterId,
-                    'member_name': requesterName,
-                    'relationship': relationship,
-                    'member_avatar_url': avatar,
-                    'avatar_url': avatar,
-                    'is_active': false,
-                    'health_status': 'pending',
-                    'created_at': DateTime.now().toIso8601String(),
-                  };
-                  list.insert(0, Map<String, dynamic>.from(temp));
-                }
-              } catch (_) {}
-            }
-          } catch (_) {}
-        }
-      } catch (_) {}
+              if (requesterId.isNotEmpty && existingMemberIds.contains(requesterId)) {
+                continue;
+              }
+
+              final exists = list.any(
+                (m) =>
+                    (m['id'] ?? '') == tempId ||
+                    (m['member_name'] ?? '') == requesterName,
+              );
+
+              if (!exists) {
+                final temp = {
+                  'id': tempId,
+                  'member_user_id': requesterId,
+                  'member_name': requesterName,
+                  'relationship': relationship,
+                  'member_avatar_url': avatar,
+                  'avatar_url': avatar,
+                  'is_active': false,
+                  'health_status': 'pending',
+                  'created_at': DateTime.now().toIso8601String(),
+                };
+                list.insert(0, Map<String, dynamic>.from(temp));
+              }
+            } catch (_) {}
+          }
+        } catch (_) {}
+      }
+    } catch (_) {}
 
       // Sync accepted requests from notifications so pending relatives
       // turn stable immediately after another user accepts.

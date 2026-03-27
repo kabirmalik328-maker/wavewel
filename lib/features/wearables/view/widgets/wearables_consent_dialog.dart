@@ -721,8 +721,33 @@ class _SearchingDialogState extends State<_SearchingDialog> {
       <String, _ScannedBluetoothDevice>{};
 
   List<_ScannedBluetoothDevice> get _devices {
-    final values = _deviceMap.values.toList()
+    final filterKey = (widget.deviceName ?? '').toLowerCase();
+    final templateName = (widget.deviceName ?? '').toLowerCase();
+
+    final values = _deviceMap.values.where((device) {
+      final name = device.name.toLowerCase();
+
+      // Do not show the template placeholder name in the scan results.
+      if (name == templateName) {
+        return false;
+      }
+
+      if (filterKey.contains('watch')) {
+        return name.contains('watch') || name.contains('apple watch') || name.contains('galaxy watch');
+      }
+
+      if (filterKey.contains('phone') || filterKey.contains('smartphone')) {
+        return name.contains('phone') || name.contains('pixel') || name.contains('iphone');
+      }
+
+      if (filterKey.contains('fitness') || filterKey.contains('tracker')) {
+        return name.contains('fitness') || name.contains('tracker') || name.contains('band');
+      }
+
+      return true;
+    }).toList()
       ..sort((a, b) => b.rssi.compareTo(a.rssi));
+
     return values;
   }
 
@@ -913,7 +938,9 @@ class _SearchingDialogState extends State<_SearchingDialog> {
                   ),
                   const SizedBox(height: 16),
                   Text(
-                    AppStrings.searchingForDevices.tr(),
+                    widget.deviceName != null
+                        ? '${AppStrings.searchingForDevices.tr()} (${widget.deviceName})'
+                        : AppStrings.searchingForDevices.tr(),
                     style: const TextStyle(
                       fontWeight: FontWeight.w800,
                       fontSize: 18,

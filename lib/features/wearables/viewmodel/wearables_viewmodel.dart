@@ -70,8 +70,16 @@ class WearablesViewModel with ChangeNotifier {
 
     _simulationTimers[dbId] = Timer.periodic(const Duration(seconds: 10), (timer) async {
       try {
+        debugPrint('⏱ [wearables] fetching health data (device $dbId) tick=${timer.tick}');
+
         final realData = await HealthDataService().fetchLatestData();
-        if (realData == null) return;
+
+        if (realData == null) {
+          debugPrint('❌ [wearables] no health data received for device $dbId');
+          return;
+        }
+
+        debugPrint('✅ [wearables] got health data for device $dbId: $realData');
 
         final data = {
           'user_id': user.id,
@@ -87,6 +95,8 @@ class WearablesViewModel with ChangeNotifier {
           'payload': {'source': 'os_health_api', 'tick': timer.tick},
         };
 
+        debugPrint('📦 [wearables] processed payload for device $dbId: $data');
+
         await repository.saveHealthData(data);
 
         final idx = _devices.indexWhere((d) => d['dbId'] == dbId);
@@ -95,7 +105,10 @@ class WearablesViewModel with ChangeNotifier {
           _devices[idx]['connected'] = true;
           notifyListeners();
         }
-      } catch (e) {
+      } catch (e, st) {
+        debugPrint('❌ [wearables] error while fetching/saving data for device $dbId: $e');
+        debugPrintStack(stackTrace: st);
+
         final idx = _devices.indexWhere((d) => d['dbId'] == dbId);
         if (idx != -1) {
           _devices[idx]['connected'] = false;

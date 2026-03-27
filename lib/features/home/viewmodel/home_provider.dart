@@ -223,13 +223,36 @@ class HomeProvider extends HomeViewModel {
 
       // Also fetch pending requests from notifications and agreements to avoid "disappearing" data
       try {
-        // 1. Fetch notifications
+        // Avoid duplicates: build existing member set to skip pending insertions
+        final existingMemberIds = resolvedMembers
+            .where((m) => m.memberUserId != null && m.memberUserId!.isNotEmpty)
+            .map((m) => m.memberUserId!.toString())
+            .toSet();
+
+        // 1. Fetch notifications (only unread ones)
         final notifs = await SupabaseService.client
             .from('notifications')
             .select()
             .eq('user_id', user.id)
             .eq('is_read', false)
             .eq('type', 'healthSharingRequest');
+        
+        // Also fetch notifications where I am the requester and someone accepted my request
+        // These should NOT be shown as pending
+        final acceptedNotifs = await SupabaseService.client
+            .from('notifications')
+            .select('data')
+            .eq('user_id', user.id)
+            .eq('type', 'healthSharingAccepted');
+        
+        final acceptedRequesterIds = <String>{};
+        for (final n in List<Map<String, dynamic>>.from(acceptedNotifs)) {
+          final data = n['data'] is Map ? Map<String, dynamic>.from(n['data']) : {};
+          final acceptorId = data['acceptorId']?.toString();
+          if (acceptorId != null && acceptorId.isNotEmpty) {
+            acceptedRequesterIds.add(acceptorId);
+          }
+        }
 
         for (final n in List<Map<String, dynamic>>.from(notifs)) {
           final data = n['data'] is Map
@@ -238,6 +261,15 @@ class HomeProvider extends HomeViewModel {
           final name = data['requesterName']?.toString() ?? 'Relative';
           final avatar = data['requesterAvatar']?.toString();
           final rId = data['requesterId']?.toString();
+
+          // Skip if this requester has already been accepted
+          if (rId != null && rId.isNotEmpty && acceptedRequesterIds.contains(rId)) {
+            continue;
+          }
+
+          if (rId != null && rId.isNotEmpty && existingMemberIds.contains(rId)) {
+            continue;
+          }
 
           final exists = resolvedMembers.any((m) =>
               (rId != null && m.memberUserId == rId) || (m.name == name));
@@ -256,16 +288,36 @@ class HomeProvider extends HomeViewModel {
           }
         }
 
-        // 2. Fetch user_agreements (The reliable path)
-        final agreements = await SupabaseService.client
-            .from('user_agreements')
-            .select()
-            .eq('user_id', user.id)
-            .eq('accepted', false);
+      // 2. Fetch user_agreements (The reliable path)
+      final agreements = await SupabaseService.client
+          .from('user_agreements')
+          .select()
+          .eq('user_id', user.id)
+          .eq('accepted', false);
+      
+      // Also fetch agreements where I am the requester and someone accepted my request
+      // These should NOT be shown as pending
+      final acceptedAgreements = await SupabaseService.client
+          .from('user_agreements')
+          .select('requester_id')
+          .eq('user_id', user.id)
+          .eq('accepted', true);
+      
+      for (final ag in List<Map<String, dynamic>>.from(acceptedAgreements)) {
+        final reqId = ag['requester_id']?.toString();
+        if (reqId != null && reqId.isNotEmpty) {
+          acceptedRequesterIds.add(reqId);
+        }
+      }
 
         for (final ag in List<Map<String, dynamic>>.from(agreements)) {
           final requesterId = ag['requester_id']?.toString();
-          if (requesterId == null) continue;
+          if (requesterId == null || requesterId.isEmpty) continue;
+          
+          // Skip if this requester has already been accepted
+          if (acceptedRequesterIds.contains(requesterId)) continue;
+          
+          if (existingMemberIds.contains(requesterId)) continue;
 
           final exists = resolvedMembers.any((m) =>
               m.memberUserId == requesterId ||

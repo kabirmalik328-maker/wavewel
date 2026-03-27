@@ -335,6 +335,51 @@ class _RelativesScreenState extends State<RelativesScreen>
           if (rId.isNotEmpty && pendingByRequester.containsKey(rId)) continue;
           list.add(entry);
         }
+
+        // 3. Merge local SharedPreferences pending requests (for instant UI after send)
+        try {
+          final prefs = await SharedPreferences.getInstance();
+          final key = 'pending_relatives_${user.id}';
+          final raw = prefs.getString(key);
+
+          if (raw != null && raw.isNotEmpty) {
+            final decoded = jsonDecode(raw);
+            if (decoded is List) {
+              for (final item in decoded) {
+                if (item is! Map<String, dynamic>) continue;
+
+                final memberUserId = (item['member_user_id'] ?? '').toString();
+                final memberName = (item['member_name'] ?? '').toString();
+
+                if (memberUserId.isNotEmpty && existingIdSet.contains(memberUserId)) {
+                  continue;
+                }
+
+                if (memberName.isNotEmpty && existingNameSet.contains(memberName)) {
+                  continue;
+                }
+
+                final temp = {
+                  'id': item['id'] ?? 'temp_${DateTime.now().millisecondsSinceEpoch}',
+                  'member_name': memberName,
+                  'relationship': item['relationship'] ?? 'Other',
+                  'health_status': item['health_status'] ?? 'pending',
+                  'member_avatar_url': item['member_avatar_url'],
+                  'is_active': false,
+                  'member_user_id': memberUserId,
+                  'requester_afia_id': item['requester_afia_id'] ?? '',
+                };
+
+                if (memberUserId.isNotEmpty) existingIdSet.add(memberUserId);
+                if (memberName.isNotEmpty) existingNameSet.add(memberName);
+
+                list.insert(0, temp);
+              }
+            }
+          }
+        } catch (e) {
+          if (kDebugMode) debugPrint('Failed to merge local pending relatives: $e');
+        }
       } catch (e) {
         if (kDebugMode) debugPrint('Failed to load pending requests: $e');
       }
@@ -624,7 +669,11 @@ class _RelativesScreenState extends State<RelativesScreen>
     }).toList();
 
     final attentionMembers = _members
-        .where((m) => _getHealthStatus(m) == 'pending')
+        .where((m) {
+          // Pending requests should show immediately, even if is_active flag is false
+          // (requester sees own outgoing request as pending)
+          return _getHealthStatus(m) == 'pending';
+        })
         .toList();
 
     final declinedMembers = _members
@@ -894,6 +943,26 @@ class _RelativesScreenState extends State<RelativesScreen>
           relationship: relationship,
           requesterName: member['member_name']?.toString() ?? 'Relative',
         );
+
+        // Remove local pending cache entry so it does not resurrect after refresh.
+        try {
+          final prefs = await SharedPreferences.getInstance();
+          final key = 'pending_relatives_${SupabaseService.client.auth.currentUser?.id ?? ''}';
+          final raw = prefs.getString(key);
+          if (raw != null && raw.isNotEmpty) {
+            final decoded = jsonDecode(raw);
+            if (decoded is List) {
+              decoded.removeWhere((p) {
+                if (p is Map<String, dynamic>) {
+                  return p['member_user_id']?.toString() == requesterId ||
+                      p['id']?.toString() == idStr;
+                }
+                return false;
+              });
+              await prefs.setString(key, jsonEncode(decoded));
+            }
+          }
+        } catch (_) {}
 
         nav.pop();
         _loadMembers();

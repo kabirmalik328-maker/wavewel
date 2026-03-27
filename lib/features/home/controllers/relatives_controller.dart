@@ -54,14 +54,59 @@ class RelativesController {
           await prefs.setString(key, jsonEncode(decoded));
         }
       } else {
+        // Get the member's user_id before deleting
+        final memberData = await SupabaseService.client
+            .from('family_members')
+            .select('member_user_id')
+            .eq('id', memberId)
+            .eq('user_id', user.id)
+            .maybeSingle();
+        
+        final memberUserId = memberData?['member_user_id']?.toString();
+
+        // Delete my family_member entry
         await SupabaseService.client
             .from('family_members')
             .delete()
             .eq('id', memberId)
             .eq('user_id', user.id);
 
-        // Notify other user if possible (omitting complex lookup for brevity, or we can keep it)
-        // For now, simple delete is enough for the core requirement.
+        // Also delete the other user's family_member entry pointing back to me
+        if (memberUserId != null && memberUserId.isNotEmpty) {
+          try {
+            await SupabaseService.client
+                .from('family_members')
+                .delete()
+                .eq('user_id', memberUserId)
+                .eq('member_user_id', user.id);
+          } catch (e) {
+            if (kDebugMode) debugPrint('Failed to delete other user entry: $e');
+          }
+
+          // Send disconnect notification to the other user
+          try {
+            final myProfile = await SupabaseService.getProfile();
+            final myName = myProfile?['full_name']?.toString() ??
+                myProfile?['name']?.toString() ??
+                myProfile?['display_name']?.toString() ??
+                'Relative';
+
+            await repository.sendNotification({
+              'user_id': memberUserId,
+              'title': AppStrings.requestDisconnected.tr(),
+              'body': '$myName ${AppStrings.disconnectedYou.tr()}',
+              'is_read': false,
+              'type': 'healthSharingDisconnected',
+              'data': {
+                'memberId': user.id,
+                'disconnectorId': user.id,
+                'disconnectorName': myName,
+              },
+            });
+          } catch (e) {
+            if (kDebugMode) debugPrint('Failed to send disconnect notification: $e');
+          }
+        }
       }
 
       await loadMembers();
@@ -103,7 +148,8 @@ class RelativesController {
         targetAvatarUrl: target['avatar_url'],
       );
 
-      // 3. Save to local pending list
+      // 3. Save local pending for requesting user A so they see a pending card.
+      //    This matches UX expectation: "request sent, waiting for acceptance".
       await _saveToLocalPending(tempId, target, relationship);
 
       await loadMembers();
@@ -155,4 +201,5 @@ class RelativesController {
       homeVM.insertTempFamilyMember(FamilyMember.fromJson(sentTemp));
     } catch (_) {}
   }
+
 }

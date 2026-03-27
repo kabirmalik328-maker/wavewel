@@ -65,6 +65,39 @@ class NotificationRepository {
         .eq('id', notificationId);
   }
 
+  Future<void> markHealthSharingRequestsRead({
+    required String userId,
+    required String requesterId,
+  }) async {
+    try {
+      final rows = await _client
+          .from('notifications')
+          .select()
+          .eq('user_id', userId)
+          .eq('type', 'healthSharingRequest')
+          .eq('is_read', false);
+
+      for (final row in List<Map<String, dynamic>>.from(rows)) {
+        final data = row['data'] is Map
+            ? Map<String, dynamic>.from(row['data'])
+            : <String, dynamic>{};
+
+        final rqId = data['requesterId']?.toString() ??
+            data['requester_id']?.toString() ??
+            '';
+
+        if (rqId == requesterId) {
+          await _client
+              .from('notifications')
+              .update({'is_read': true})
+              .eq('id', row['id']);
+        }
+      }
+    } catch (e) {
+      if (kDebugMode) debugPrint('markHealthSharingRequestsRead failed: $e');
+    }
+  }
+
   Future<void> updateAgreement(String agreementId, bool accepted) async {
     await _client
         .from('user_agreements')

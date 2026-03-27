@@ -104,6 +104,18 @@ class HomeRepository {
     final user = SupabaseService.client.auth.currentUser;
     if (user == null) return;
 
+    final existingRequest = await SupabaseService.client
+        .from('user_agreements')
+        .select()
+        .eq('user_id', targetUserId)
+        .eq('requester_id', user.id)
+        .maybeSingle();
+
+    if (existingRequest != null) {
+      // Already have request/agree line for this finder, no duplicate push.
+      return;
+    }
+
     final myProfile = await SupabaseService.client
         .from('profiles')
         .select()
@@ -118,14 +130,25 @@ class HomeRepository {
     final requesterAfia = myProfile?['afia_id'] ?? '';
     final requesterAvatar = myProfile?['avatar_url'];
 
-    // 1. Create notification for target
+    final requestId = DateTime.now().millisecondsSinceEpoch.toString();
+
+    // 1. Record the agreement request (source of truth), avoids duplicate re-requests.
+    await SupabaseService.client.from('user_agreements').insert({
+      'user_id': targetUserId,
+      'requester_id': user.id,
+      'agreement_type': 'health_sharing_request',
+      'accepted': false,
+    });
+
+    // 2. Create no-duplicate notification for target
     await SupabaseService.client.from('notifications').insert({
       'user_id': targetUserId,
       'title': AppStrings.healthSharingRequest.tr(),
-      'body': '$requesterName wants to monitor your health',
+      'body': '$requesterName ${AppStrings.wantsToMonitorHealth.tr()}',
       'is_read': false,
       'type': 'healthSharingRequest',
       'data': {
+        'requestId': requestId,
         'requesterId': user.id,
         'requesterAvatar': requesterAvatar,
         'requesterName': requesterName,
@@ -134,29 +157,10 @@ class HomeRepository {
       },
     });
 
-    // 2. Create family_member entry as attention for the current user (so they see the target in their circle as pending)
-    await SupabaseService.client.from('family_members').upsert({
-      'user_id': user.id,
-      'member_user_id':
-          targetUserId, // Store the target's user ID for proper matching
-      'member_name': targetFullName,
-      'relationship': relationship,
-      'member_avatar_url': targetAvatarUrl,
-      'health_status': 'attention',
-      'is_active': true,
-    }, onConflict: 'user_id, member_name');
-
-    // 3. Also create a pending/attention entry for the target so the requestor appears in their circle.
-    await SupabaseService.client.from('family_members').upsert({
-      'user_id': targetUserId,
-      'member_user_id':
-          user.id, // Store the requester's user ID for proper matching
-      'member_name': requesterName,
-      'relationship': relationship,
-      'member_avatar_url': requesterAvatar,
-      'health_status': 'attention',
-      'is_active': true,
-    }, onConflict: 'user_id, member_name');
+    // 3. Keep this request on target side only. Avoid adding pending member entry for the requester.
+    //    The target user will see the request via notification and pending row logic in RelativesProvider.
+    //
+    // (No upsert for requester user_id is done here.)
   }
 
   Future<void> upsertFamilyMember(Map<String, dynamic> data) async {
@@ -189,5 +193,9 @@ class HomeRepository {
     } catch (e) {
       if (kDebugMode) debugPrint('Failed to upsert family member: $e');
     }
+  }
+
+  Future<void> sendNotification(Map<String, dynamic> data) async {
+    await SupabaseService.client.from('notifications').insert(data);
   }
 }
