@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../core/utils/app_colors.dart';
@@ -21,6 +22,7 @@ class _SahhaConnectionCardState extends State<SahhaConnectionCard> {
   String? _profileId;
   bool _reconnecting = false;
   bool _retryingActivation = false;
+  bool _refreshingData = false;
 
   @override
   void initState() {
@@ -43,7 +45,7 @@ class _SahhaConnectionCardState extends State<SahhaConnectionCard> {
         return;
       }
 
-final profile = await SupabaseService.client
+      final profile = await SupabaseService.client
           .from('profiles')
           .select('sahha_profile_id, sahha_profile_token')
           .eq('id', user.id)
@@ -52,15 +54,16 @@ final profile = await SupabaseService.client
       final profileId = profile?['sahha_profile_id']?.toString();
       final profileToken = profile?['sahha_profile_token']?.toString();
 
-final isAuth = await SahhaDataService.isAuthenticated();
+      final isAuth = await SahhaDataService.isAuthenticated();
 
       setState(() {
         _profileId = profileId;
-        _isConnected = profileId != null && 
-                       profileId.trim().isNotEmpty && 
-                       profileToken != null && 
-                       profileToken.trim().isNotEmpty &&
-                       isAuth;
+        _isConnected =
+            profileId != null &&
+            profileId.trim().isNotEmpty &&
+            profileToken != null &&
+            profileToken.trim().isNotEmpty &&
+            isAuth;
         _loading = false;
       });
     } catch (e) {
@@ -82,7 +85,7 @@ final isAuth = await SahhaDataService.isAuthenticated();
       final user = SupabaseService.currentUser;
       if (user == null) return;
 
-final profile = await SupabaseService.client
+      final profile = await SupabaseService.client
           .from('profiles')
           .select('sahha_profile_id, sahha_profile_token, sahha_refresh_token')
           .eq('id', user.id)
@@ -93,40 +96,92 @@ final profile = await SupabaseService.client
       final refreshToken = profile?['sahha_refresh_token']?.toString();
 
       if (profileId == null || profileToken == null) {
-        
         await SupabaseService.ensureSahhaProfile();
       } else {
-        
         await SahhaDataService.authenticateToken(
           profileToken: profileToken,
           refreshToken: refreshToken ?? '',
         );
 
-try {
+        try {
           await SahhaSensorsService.enableSensors([
             SahhaSensor.sleep,
             SahhaSensor.steps,
             SahhaSensor.heart_rate,
             SahhaSensor.exercise,
           ]);
+
+          if (kDebugMode) debugPrint('Sahha sensors enabled after reconnect');
+
+          await SahhaDataService.syncLiveData(profileId: profileId);
         } catch (e) {
-          
+          if (kDebugMode) debugPrint('Sahha reconnect sensor sync issue: $e');
         }
       }
 
       if (mounted) {
-        NotificationService.show(context, 'Successfully reconnected to Sahha', backgroundColor: AppColors.primaryGreen);
+        NotificationService.show(
+          context,
+          'Successfully reconnected to Sahha',
+          backgroundColor: AppColors.primaryGreen,
+        );
       }
 
-await _checkConnection();
+      await _checkConnection();
     } catch (e) {
       if (mounted) {
-        NotificationService.show(context, 'Failed to reconnect: $e', backgroundColor: AppColors.error);
+        NotificationService.show(
+          context,
+          'Failed to reconnect: $e',
+          backgroundColor: AppColors.error,
+        );
       }
     } finally {
       if (mounted) {
         setState(() => _reconnecting = false);
       }
+    }
+  }
+
+  Future<void> _refreshSahhaData() async {
+    if (!mounted || _refreshingData) return;
+    setState(() => _refreshingData = true);
+
+    try {
+      final now = DateTime.now();
+      final start = now.subtract(const Duration(days: 7));
+
+      final triggerOk = await SahhaDataService.triggerAnalyze();
+
+      final fetchCounts = await SahhaDataService.fetchAndSaveAll(
+        profileId: _profileId,
+        startDate:
+            '${start.year.toString().padLeft(4, '0')}-${start.month.toString().padLeft(2, '0')}-${start.day.toString().padLeft(2, '0')}',
+        endDate:
+            '${now.year.toString().padLeft(4, '0')}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}',
+      );
+
+      if (mounted) {
+        NotificationService.show(
+          context,
+          triggerOk
+              ? 'Sahha data refresh complete: ${fetchCounts['score'] ?? 0} scores, ${fetchCounts['biomarker'] ?? 0} biomarkers'
+              : 'Sahha analyze trigger failed, check permissions and profile status.',
+          backgroundColor: AppColors.primaryGreen,
+        );
+      }
+
+      await _checkConnection();
+    } catch (e) {
+      if (mounted) {
+        NotificationService.show(
+          context,
+          'Failed to refresh Sahha data: $e',
+          backgroundColor: AppColors.error,
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _refreshingData = false);
     }
   }
 
@@ -136,19 +191,30 @@ await _checkConnection();
 
     try {
       final success = await SahhaDataService.retryActivation();
-      
+      if (success) {
+        await SahhaDataService.syncLiveData();
+      }
+
       if (mounted) {
-        NotificationService.show(context, success
-            ? 'Activation triggered! Check Sahha Dashboard in 5-10 minutes'
-            : 'Activation failed. Ensure sensors are enabled and app has collected data.',
-          backgroundColor: success ? AppColors.primaryGreen : AppColors.attentionOrange,
+        NotificationService.show(
+          context,
+          success
+              ? 'Activation triggered! Check Sahha Dashboard in 5-10 minutes'
+              : 'Activation failed. Ensure sensors are enabled and app has collected data.',
+          backgroundColor: success
+              ? AppColors.primaryGreen
+              : AppColors.attentionOrange,
         );
       }
 
-await _checkConnection();
+      await _checkConnection();
     } catch (e) {
       if (mounted) {
-        NotificationService.show(context, 'Retry failed: $e', backgroundColor: AppColors.error);
+        NotificationService.show(
+          context,
+          'Retry failed: $e',
+          backgroundColor: AppColors.error,
+        );
       }
     } finally {
       if (mounted) {
@@ -170,14 +236,8 @@ await _checkConnection();
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: _isConnected
-              ? [
-                  const Color(0xFFE8F5E9),
-                  const Color(0xFFF1F8F4),
-                ]
-              : [
-                  const Color(0xFFFFF3E0),
-                  const Color(0xFFFFF8F0),
-                ],
+              ? [const Color(0xFFE8F5E9), const Color(0xFFF1F8F4)]
+              : [const Color(0xFFFFF3E0), const Color(0xFFFFF8F0)],
         ),
         borderRadius: BorderRadius.circular(16.r),
         border: Border.all(
@@ -287,7 +347,7 @@ await _checkConnection();
               ),
             ),
             SizedBox(height: 8.h),
-            
+
             SizedBox(
               width: double.infinity,
               child: OutlinedButton.icon(
@@ -321,6 +381,40 @@ await _checkConnection();
                 ),
               ),
             ),
+            SizedBox(height: 8.h),
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton.icon(
+                onPressed: _refreshingData ? null : _refreshSahhaData,
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: AppColors.primaryBlue,
+                  side: BorderSide(color: AppColors.primaryBlue, width: 1.5),
+                  padding: EdgeInsets.symmetric(vertical: 10.h),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12.r),
+                  ),
+                ),
+                icon: _refreshingData
+                    ? SizedBox(
+                        width: 14.w,
+                        height: 14.h,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          valueColor: AlwaysStoppedAnimation<Color>(
+                            AppColors.primaryBlue,
+                          ),
+                        ),
+                      )
+                    : Icon(Icons.sync, size: 16.sp),
+                label: Text(
+                  'Refresh Sahha Data',
+                  style: AppTextStyles.bodySmall.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.primaryBlue,
+                  ),
+                ),
+              ),
+            ),
           ],
         ],
       ),
@@ -344,9 +438,7 @@ await _checkConnection();
           height: 20.h,
           child: CircularProgressIndicator(
             strokeWidth: 2,
-            valueColor: AlwaysStoppedAnimation<Color>(
-              AppColors.primaryGreen,
-            ),
+            valueColor: AlwaysStoppedAnimation<Color>(AppColors.primaryGreen),
           ),
         ),
       ),

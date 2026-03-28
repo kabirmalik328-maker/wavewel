@@ -16,7 +16,7 @@ class StatsPage extends StatefulWidget {
 
 class _StatsPageState extends State<StatsPage> {
   SahhaSensor _sensor = SahhaSensor.steps;
-  DateTime _start = DateTime.now();
+  DateTime _start = DateTime.now().subtract(const Duration(days: 1));
   DateTime _end = DateTime.now();
   bool _loading = false;
   List<SahhaStat> _stats = [];
@@ -44,9 +44,9 @@ class _StatsPageState extends State<StatsPage> {
   }
 
   Future<void> _fetch() async {
-    if (_start.isAfter(_end)) {
-      NotificationService.show(context, AppStrings.startBeforeEnd.tr());
-      return;
+    if (!_start.isBefore(_end)) {
+      // Ensure a valid range for the native Sahha SDK (end must be > start)
+      _end = _start.add(const Duration(seconds: 10));
     }
     setState(() {
       _loading = true;

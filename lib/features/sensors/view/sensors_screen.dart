@@ -85,6 +85,11 @@ final isAuthNow = await SahhaDataService.isAuthenticated();
 
       final status = await SahhaSensorsService.enableSensors(_chosenSensors);
       setState(() => _lastStatus = status);
+
+      if (status == SahhaSensorStatus.enabled) {
+        await SahhaDataService.syncLiveData();
+        NotificationService.show(context, 'Live sync started after sensor enable');
+      }
     } catch (e) {
       NotificationService.show(context, '${AppStrings.enableFailed.tr()}: $e');
     } finally {

@@ -5,14 +5,17 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:afiawellness/core/services/supabase_service.dart';
 import 'package:afiawellness/core/services/sahha_service.dart';
 import 'package:afiawellness/core/services/sahha_stats_service.dart';
+import 'package:afiawellness/core/services/sahha_sensors_service.dart';
 import 'package:afiawellness/features/home/model/family_member.dart';
 import 'package:afiawellness/core/utils/app_strings.dart';
 import 'package:afiawellness/features/home/viewmodel/home_viewmodel.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:sahha_flutter/sahha_flutter.dart';
+import 'package:afiawellness/core/services/sahha_scores_service.dart';
+import 'package:afiawellness/core/services/sahha_biomarkers_service.dart';
 
 class HomeProvider extends HomeViewModel {
   HomeProvider({required super.repository});
-
 
   @override
   void notifyListeners() {
@@ -35,10 +38,18 @@ class HomeProvider extends HomeViewModel {
     await debugPrintDatabaseContents();
     await loadSahhaData();
 
-    final hasData = activityMetricsInternal.any((m) => m.value != '--');
+    var hasData = activityMetricsInternal.any((m) => m.value != '--');
     if (!hasData) {
       if (kDebugMode) debugPrint('No database data, attempting local stats...');
       await loadLocalStats();
+      hasData = activityMetricsInternal.any((m) => m.value != '--');
+    }
+
+    if (!hasData) {
+      if (kDebugMode)
+        debugPrint('No local stats data, attempting Sahha SDK data...');
+      await loadSahhaPluginData();
+      hasData = activityMetricsInternal.any((m) => m.value != '--');
     }
 
     await loadFamilyMembers();
@@ -138,9 +149,66 @@ class HomeProvider extends HomeViewModel {
         _updateMetricsFromBiomarkers(biomarkers);
       }
 
+      // Fallback to local (real-time) sensor stats if backend data is empty.
+      if (scores.isEmpty && biomarkers.isEmpty) {
+        if (kDebugMode)
+          debugPrint('No Sahha DB data — falling back to local stats.');
+        await loadLocalStats();
+      }
+
       incrementDataVersion();
     } catch (e) {
       if (kDebugMode) debugPrint('Load Sahha error: $e');
+    }
+  }
+
+  Future<bool> _attemptSensorSyncAndReload() async {
+    try {
+      if (kDebugMode) debugPrint('Attempting full sensor sync path...');
+
+      final sensorStatusMap = await SahhaSensorsService.getIndividualStatuses([
+        SahhaSensor.steps,
+        SahhaSensor.sleep,
+        SahhaSensor.heart_rate,
+        SahhaSensor.exercise,
+      ]);
+
+      // Attempt to refresh status from service.
+      try {
+        final status = SahhaSensorsService.checkSensorStatus([
+          SahhaSensor.steps,
+          SahhaSensor.sleep,
+          SahhaSensor.heart_rate,
+          SahhaSensor.exercise,
+        ]);
+        if (kDebugMode) debugPrint('Individual sensor status (service): $status');
+      } catch (e) {
+        if (kDebugMode) debugPrint('Failed to get individual sensor status: $e');
+      }
+
+      if (kDebugMode) {
+        debugPrint('Sensor status map: ${SahhaSensorsService.statusesForLog(sensorStatusMap)}');
+      }
+
+      final syncResult = await SahhaDataService.syncLiveData();
+      if (kDebugMode) debugPrint('SahhaDataService.syncLiveData result: $syncResult');
+
+      if (!syncResult) {
+        if (kDebugMode) debugPrint('⚠️ syncLiveData failed; waiting before retry');
+      }
+
+      await Future.delayed(const Duration(seconds: 15));
+      await loadSahhaData();
+
+      final hasData = activityMetricsInternal.any((m) => m.value != '--');
+      if (!hasData && kDebugMode) {
+        debugPrint('Still no metrics after sync retry — likely no HealthConnect/GoogleFit data.');
+      }
+
+      return hasData;
+    } catch (e) {
+      if (kDebugMode) debugPrint('Sensor sync/reload failed: $e');
+      return false;
     }
   }
 
@@ -176,8 +244,99 @@ class HomeProvider extends HomeViewModel {
     incrementDataVersion();
   }
 
+  Future<void> loadSahhaPluginData() async {
+    final now = DateTime.now();
+    final start = now.subtract(const Duration(days: 7));
+
+    try {
+      final pluginScores = await SahhaScoresService.getScores(
+        [
+          SahhaScoreType.sleep,
+          SahhaScoreType.activity,
+          SahhaScoreType.wellbeing,
+        ],
+        start,
+        now,
+      );
+
+      if (pluginScores.isNotEmpty) {
+        // Use latest wellbeing as healthScore and set metrics
+        final wellbeing = pluginScores.firstWhere(
+          (e) => e.type.toLowerCase() == 'wellbeing',
+          orElse: () => pluginScores.first,
+        );
+
+        healthScoreInternal = (wellbeing.score * 100).clamp(0.0, 100.0);
+        healthScoreLabelKeyInternal = AppStrings.loading;
+
+        final sleepScore = pluginScores.firstWhere(
+          (e) => e.type.toLowerCase() == 'sleep',
+          orElse: () => pluginScores.first,
+        );
+
+        final activityScore = pluginScores.firstWhere(
+          (e) => e.type.toLowerCase() == 'activity',
+          orElse: () => pluginScores.first,
+        );
+
+        activityMetricsInternal[0] = activityMetricsInternal[0].copyWith(
+          value: '${(activityScore.score * 100).toStringAsFixed(0)}',
+        );
+        activityMetricsInternal[1] = activityMetricsInternal[1].copyWith(
+          value: '${(sleepScore.score * 100).toStringAsFixed(0)}',
+        );
+        activityMetricsInternal[2] = activityMetricsInternal[2].copyWith(
+          value: '${(wellbeing.score * 100).toStringAsFixed(0)}',
+        );
+
+        incrementDataVersion();
+        return;
+      }
+
+      final pluginBiomarkers = await SahhaBiomarkersService.getBiomarkers(
+        categories: [
+          SahhaBiomarkerCategory.activity,
+          SahhaBiomarkerCategory.sleep,
+        ],
+        types: [
+          SahhaBiomarkerType.steps,
+          SahhaBiomarkerType.heart_rate_resting,
+          SahhaBiomarkerType.sleep_duration,
+        ],
+        start: start,
+        end: now,
+      );
+
+      if (pluginBiomarkers.isNotEmpty) {
+        // map some available biomarker data to metrics
+        for (final p in pluginBiomarkers) {
+          final key = p.category.toLowerCase();
+          if (key == 'activity' || key == 'body') {
+            activityMetricsInternal[0] = activityMetricsInternal[0].copyWith(
+              value: p.value.isNotEmpty ? p.value : '--',
+            );
+          } else if (key == 'sleep') {
+            activityMetricsInternal[1] = activityMetricsInternal[1].copyWith(
+              value: p.value.isNotEmpty ? p.value : '--',
+            );
+          }
+        }
+        incrementDataVersion();
+      }
+    } catch (e) {
+      if (kDebugMode) debugPrint('Sahha plugin data load failed: $e');
+    }
+  }
+
   Future<void> refreshData() async {
     await loadSahhaData();
+
+    final hasMetrics = activityMetricsInternal.any((m) => m.value != '--');
+    if (!hasMetrics) {
+      if (kDebugMode) debugPrint('refreshData: no metrics, trying sensor sync + reload...');
+      await _attemptSensorSyncAndReload();
+    }
+
     await loadFamilyMembers();
   }
 
@@ -236,7 +395,7 @@ class HomeProvider extends HomeViewModel {
             .eq('user_id', user.id)
             .eq('is_read', false)
             .eq('type', 'healthSharingRequest');
-        
+
         // Also fetch notifications where I am the requester and someone accepted my request
         // These should NOT be shown as pending
         final acceptedNotifs = await SupabaseService.client
@@ -244,10 +403,12 @@ class HomeProvider extends HomeViewModel {
             .select('data')
             .eq('user_id', user.id)
             .eq('type', 'healthSharingAccepted');
-        
+
         final acceptedRequesterIds = <String>{};
         for (final n in List<Map<String, dynamic>>.from(acceptedNotifs)) {
-          final data = n['data'] is Map ? Map<String, dynamic>.from(n['data']) : {};
+          final data = n['data'] is Map
+              ? Map<String, dynamic>.from(n['data'])
+              : {};
           final acceptorId = data['acceptorId']?.toString();
           if (acceptorId != null && acceptorId.isNotEmpty) {
             acceptedRequesterIds.add(acceptorId);
@@ -263,16 +424,21 @@ class HomeProvider extends HomeViewModel {
           final rId = data['requesterId']?.toString();
 
           // Skip if this requester has already been accepted
-          if (rId != null && rId.isNotEmpty && acceptedRequesterIds.contains(rId)) {
+          if (rId != null &&
+              rId.isNotEmpty &&
+              acceptedRequesterIds.contains(rId)) {
             continue;
           }
 
-          if (rId != null && rId.isNotEmpty && existingMemberIds.contains(rId)) {
+          if (rId != null &&
+              rId.isNotEmpty &&
+              existingMemberIds.contains(rId)) {
             continue;
           }
 
-          final exists = resolvedMembers.any((m) =>
-              (rId != null && m.memberUserId == rId) || (m.name == name));
+          final exists = resolvedMembers.any(
+            (m) => (rId != null && m.memberUserId == rId) || (m.name == name),
+          );
           if (!exists) {
             resolvedMembers.add(
               FamilyMember(
@@ -288,40 +454,42 @@ class HomeProvider extends HomeViewModel {
           }
         }
 
-      // 2. Fetch user_agreements (The reliable path)
-      final agreements = await SupabaseService.client
-          .from('user_agreements')
-          .select()
-          .eq('user_id', user.id)
-          .eq('accepted', false);
-      
-      // Also fetch agreements where I am the requester and someone accepted my request
-      // These should NOT be shown as pending
-      final acceptedAgreements = await SupabaseService.client
-          .from('user_agreements')
-          .select('requester_id')
-          .eq('user_id', user.id)
-          .eq('accepted', true);
-      
-      for (final ag in List<Map<String, dynamic>>.from(acceptedAgreements)) {
-        final reqId = ag['requester_id']?.toString();
-        if (reqId != null && reqId.isNotEmpty) {
-          acceptedRequesterIds.add(reqId);
+        // 2. Fetch user_agreements (The reliable path)
+        final agreements = await SupabaseService.client
+            .from('user_agreements')
+            .select()
+            .eq('user_id', user.id)
+            .eq('accepted', false);
+
+        // Also fetch agreements where I am the requester and someone accepted my request
+        // These should NOT be shown as pending
+        final acceptedAgreements = await SupabaseService.client
+            .from('user_agreements')
+            .select('requester_id')
+            .eq('user_id', user.id)
+            .eq('accepted', true);
+
+        for (final ag in List<Map<String, dynamic>>.from(acceptedAgreements)) {
+          final reqId = ag['requester_id']?.toString();
+          if (reqId != null && reqId.isNotEmpty) {
+            acceptedRequesterIds.add(reqId);
+          }
         }
-      }
 
         for (final ag in List<Map<String, dynamic>>.from(agreements)) {
           final requesterId = ag['requester_id']?.toString();
           if (requesterId == null || requesterId.isEmpty) continue;
-          
+
           // Skip if this requester has already been accepted
           if (acceptedRequesterIds.contains(requesterId)) continue;
-          
+
           if (existingMemberIds.contains(requesterId)) continue;
 
-          final exists = resolvedMembers.any((m) =>
-              m.memberUserId == requesterId ||
-              m.id == 'pending_notif_${ag['id']}');
+          final exists = resolvedMembers.any(
+            (m) =>
+                m.memberUserId == requesterId ||
+                m.id == 'pending_notif_${ag['id']}',
+          );
           if (!exists) {
             String name = ag['requester_name']?.toString() ?? 'Relative';
             String? avatar;
@@ -334,11 +502,13 @@ class HomeProvider extends HomeViewModel {
                   .eq('id', requesterId)
                   .maybeSingle();
               if (prof != null) {
-                name = prof['full_name']?.toString() ??
+                name =
+                    prof['full_name']?.toString() ??
                     prof['name'] ??
                     prof['display_name'] ??
                     name;
-                avatar = prof['avatar_url']?.toString() ??
+                avatar =
+                    prof['avatar_url']?.toString() ??
                     prof['avatarUrl'] ??
                     prof['profile_image'];
               }
@@ -360,7 +530,6 @@ class HomeProvider extends HomeViewModel {
       } catch (e) {
         if (kDebugMode) debugPrint('Failed to load pending requests: $e');
       }
-
 
       bool listChanged = false;
       // Robust Sync: Check if User B has already accepted User A's request
@@ -385,7 +554,10 @@ class HomeProvider extends HomeViewModel {
 
             if (verifyRes != null) {
               final s = verifyRes['health_status']?.toString().toLowerCase();
-              if (s == 'stable' || s == 'active' || s == 'accepted' || s == 'approved') {
+              if (s == 'stable' ||
+                  s == 'active' ||
+                  s == 'accepted' ||
+                  s == 'approved') {
                 userBAccepted = true;
               }
             }
@@ -404,8 +576,6 @@ class HomeProvider extends HomeViewModel {
               }
             }
           } catch (_) {}
-
-
 
           if (userBAccepted) {
             // User B accepted! Forcibly turn this member GREEN (Stable) for User A.
@@ -471,8 +641,9 @@ class HomeProvider extends HomeViewModel {
                       .maybeSingle();
 
                   if (verifyRes != null) {
-                    final s =
-                        verifyRes['health_status']?.toString().toLowerCase();
+                    final s = verifyRes['health_status']
+                        ?.toString()
+                        .toLowerCase();
                     if (s == 'stable' ||
                         s == 'active' ||
                         s == 'accepted' ||
@@ -480,7 +651,6 @@ class HomeProvider extends HomeViewModel {
                       acceptedNow = true;
                     }
                   }
-
                 } catch (_) {}
               }
 
@@ -614,7 +784,9 @@ class HomeProvider extends HomeViewModel {
         _acceptRequestSub = provider.acceptStream.listen((_) async {
           if (isDisposed) return;
           if (kDebugMode) {
-            debugPrint('🔄 Dynamic refresh detected (accept/acceptnotif) → refreshing');
+            debugPrint(
+              '🔄 Dynamic refresh detected (accept/acceptnotif) → refreshing',
+            );
           }
           await loadFamilyMembers();
         });
@@ -622,7 +794,6 @@ class HomeProvider extends HomeViewModel {
         if (kDebugMode) debugPrint('Failed to subscribe: $e');
       }
     }
-
   }
 
   void _onNotificationChanged() {

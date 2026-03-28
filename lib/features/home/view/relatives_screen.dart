@@ -2063,8 +2063,7 @@ class _RelativesScreenState extends State<RelativesScreen>
                                           // remove stale notifications for this relation parameters
                                           try {
                                             final userIds = <String>[user.id];
-                                            if (memberUserId != null &&
-                                                memberUserId.isNotEmpty &&
+                                            if (memberUserId.isNotEmpty &&
                                                 memberUserId != user.id) {
                                               userIds.add(memberUserId);
                                             }

@@ -113,7 +113,7 @@ class NotificationViewModel with ChangeNotifier {
       final Map<String, Map<String, dynamic>> dedupedByRequest = {};
       final List<Map<String, dynamic>> others = [];
 
-      String _requestKey(String requesterId, String requestId) {
+      String requestKey(String requesterId, String requestId) {
         final normalizedRequester = requesterId.trim();
         final normalizedRequest = requestId.trim().isNotEmpty
             ? requestId.trim()
@@ -132,7 +132,7 @@ class NotificationViewModel with ChangeNotifier {
           final requestId = data['requestId']?.toString() ?? row['id']?.toString() ?? '';
 
           if (requesterId.isNotEmpty) {
-            final key = _requestKey(requesterId, requestId);
+            final key = requestKey(requesterId, requestId);
             final existing = dedupedByRequest[key];
             if (existing == null) {
               dedupedByRequest[key] = row;
@@ -343,7 +343,7 @@ class NotificationViewModel with ChangeNotifier {
             '';
 
         final agreementKey = requesterId.isNotEmpty
-            ? _requestKey(requesterId, requestId)
+            ? requestKey(requesterId, requestId)
             : '';
 
         if (agreementKey.isNotEmpty && knownRequestKeys.contains(agreementKey)) {
@@ -940,7 +940,7 @@ class NotificationViewModel with ChangeNotifier {
         await repository.markAsRead(requestId);
       }
 
-      if (requesterId != null && requesterId.isNotEmpty) {
+      if (requesterId.isNotEmpty) {
         await repository.markHealthSharingRequestsRead(
           userId: currentUserId,
           requesterId: requesterId,

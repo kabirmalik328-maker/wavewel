@@ -14,20 +14,36 @@ class SahhaStatsService {
     var s = start;
     var e = end;
 
-s = s.toUtc();
-    e = e.toUtc();
+    // Keep as local timezone to avoid potential timezone edge-case in SDK
+    // e.g., some Sahha plugins may expect local DateTime values.
+    s = s.toLocal();
+    e = e.toLocal();
+
+    final now = DateTime.now().toLocal();
+
+    if (s.isAfter(now)) {
+      if (kDebugMode) debugPrint('⚠️ SahhaStatsService: start date is in future, clamping to now-1m.');
+      s = now.subtract(const Duration(minutes: 1));
+    }
+
+    if (e.isAfter(now)) {
+      if (kDebugMode) debugPrint('⚠️ SahhaStatsService: end date is in future, clamping to now.');
+      e = now;
+    }
+
+    if (!s.isBefore(e)) {
+      if (kDebugMode) debugPrint('⚠️ SahhaStatsService: start is not before end, resetting start to end-5m.');
+      s = e.subtract(const Duration(minutes: 5));
+    }
 
     if (!e.isAfter(s)) {
-      e = s.add(const Duration(seconds: 10));
-    } else if (e.difference(s).inSeconds < 1) {
-      // Ensure at least 1 second difference
       e = s.add(const Duration(seconds: 1));
     }
 
     return (start: s, end: e);
   }
 
-static Future<List<SahhaStat>> getStats(
+  static Future<List<SahhaStat>> getStats(
     SahhaSensor sensor,
     DateTime start,
     DateTime end,
@@ -52,10 +68,14 @@ static Future<List<SahhaStat>> getStats(
         endDateTime: normalized.end,
       ).timeout(const Duration(seconds: 10));
     } on TimeoutException {
-      if (kDebugMode) debugPrint('⚠️ SahhaFlutter.getStats timed out for ${sensor.name}');
+      if (kDebugMode)
+        debugPrint('⚠️ SahhaFlutter.getStats timed out for ${sensor.name}');
       return [];
     } catch (e) {
-      if (kDebugMode) debugPrint('⚠️ SahhaFlutter.getStats unavailable for ${sensor.name}: $e');
+      if (kDebugMode)
+        debugPrint(
+          '⚠️ SahhaFlutter.getStats unavailable for ${sensor.name}: $e',
+        );
       return [];
     }
 
@@ -67,7 +87,8 @@ static Future<List<SahhaStat>> getStats(
         final decoded = jsonDecode(res);
         if (decoded is List) {
           arr = decoded;
-        } else if (decoded is Map && decoded['stats'] is List) arr = decoded['stats'];
+        } else if (decoded is Map && decoded['stats'] is List)
+          arr = decoded['stats'];
       } catch (_) {
         return [];
       }
@@ -80,18 +101,22 @@ static Future<List<SahhaStat>> getStats(
     final out = <SahhaStat>[];
     for (final item in arr) {
       try {
-        final map = item is String ? jsonDecode(item) as Map<String, dynamic> : Map<String, dynamic>.from(item as Map);
+        final map = item is String
+            ? jsonDecode(item) as Map<String, dynamic>
+            : Map<String, dynamic>.from(item as Map);
         out.add(SahhaStat.fromJson(map));
       } catch (_) {}
     }
     return out;
   }
 
-static Future<Map<String, List<SahhaStat>>> getTodaysStats() async {
+  static Future<Map<String, List<SahhaStat>>> getTodaysStats() async {
     final isAuthenticated = await SahhaDataService.isAuthenticated();
     if (!isAuthenticated) {
       if (kDebugMode) {
-        debugPrint('⚠️ Skipping local stats fetch: Sahha SDK not authenticated');
+        debugPrint(
+          '⚠️ Skipping local stats fetch: Sahha SDK not authenticated',
+        );
       }
       return {};
     }
@@ -102,7 +127,7 @@ static Future<Map<String, List<SahhaStat>>> getTodaysStats() async {
 
     final Map<String, List<SahhaStat>> results = {};
 
-final sensors = [
+    final sensors = [
       SahhaSensor.steps,
       SahhaSensor.sleep,
       SahhaSensor.heart_rate,
@@ -111,7 +136,6 @@ final sensors = [
 
     for (final sensor in sensors) {
       try {
-        
         final stats = await getStats(sensor, startOfDay, nowEnd);
         if (stats.isNotEmpty) {
           results[sensor.name] = stats;
@@ -130,14 +154,14 @@ final sensors = [
     return results;
   }
 
-static double getAggregatedValue(List<SahhaStat> stats) {
+  static double getAggregatedValue(List<SahhaStat> stats) {
     if (stats.isEmpty) return 0.0;
 
-double total = 0.0;
+    double total = 0.0;
     for (final stat in stats) {
       total += stat.value;
     }
-    
+
     return total;
   }
 }

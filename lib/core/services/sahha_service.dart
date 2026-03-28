@@ -1,4 +1,4 @@
-﻿import 'dart:async';
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:easy_localization/easy_localization.dart';
@@ -33,6 +33,10 @@ static Future<bool> configure({
         },
       );
       if (kDebugMode) debugPrint('Sahha.configure result: $res');
+      if (res == true) {
+        if (kDebugMode) debugPrint('Refreshing Sahha account token after configure...');
+        await refreshAccountToken();
+      }
       return res == true;
     } catch (e, st) {
       if (kDebugMode) {
@@ -578,6 +582,38 @@ sahhaProfileId = externalId;
     }
   }
 
+  static Future<bool> syncLiveData({String? profileId}) async {
+    try {
+      final end = DateTime.now();
+      final start = end.subtract(const Duration(days: 6));
+      String fmt(DateTime dt) =>
+          '${dt.year.toString().padLeft(4, '0')}-'
+          '${dt.month.toString().padLeft(2, '0')}-'
+          '${dt.day.toString().padLeft(2, '0')}';
+
+      final analyzed = await triggerAnalyze();
+      if (kDebugMode) {
+        debugPrint('syncLiveData: triggerAnalyze result: $analyzed');
+      }
+
+      final counts = await fetchAndSaveAll(
+        profileId: profileId,
+        startDate: fmt(start),
+        endDate: fmt(end),
+      );
+      if (kDebugMode) {
+        debugPrint('syncLiveData: fetchAndSaveAll result: $counts');
+      }
+      return true;
+    } catch (e, st) {
+      if (kDebugMode) {
+        debugPrint('syncLiveData failed: $e');
+        debugPrintStack(stackTrace: st);
+      }
+      return false;
+    }
+  }
+
   static String _getAuthUserId() {
     final user = SupabaseService.client.auth.currentUser;
     if (user == null) throw Exception('User not authenticated');
@@ -615,8 +651,9 @@ static Future<dynamic> _getJson(
     if (kDebugMode) debugPrint('Sahha GET ? $uri');
 
     http.Response res;
-    try {
-      res = await http
+
+    Future<http.Response> _fetch() {
+      return http
           .get(
             uri,
             headers: {
@@ -625,6 +662,17 @@ static Future<dynamic> _getJson(
             },
           )
           .timeout(const Duration(seconds: 30));
+    }
+
+    try {
+      res = await _fetch();
+      if (res.statusCode == 401) {
+        if (kDebugMode) debugPrint('Sahha GET 401 -> refresh account token...');
+        final refreshed = await refreshAccountToken();
+        if (refreshed) {
+          res = await _fetch();
+        }
+      }
     } catch (e, st) {
       if (kDebugMode) {
         debugPrint('Sahha GET failed for $uri: $e');
@@ -665,7 +713,8 @@ try {
     }
 
     if (res.statusCode == 401) {
-      throw Exception('Sahha 401: Token expired or wrong account.');
+      throw Exception(
+          'Sahha 401: Token expired or wrong account. Token refresh attempted and failed.');
     }
     if (res.statusCode != 200) {
       throw Exception('Sahha API ${res.statusCode}: ${res.body}');
