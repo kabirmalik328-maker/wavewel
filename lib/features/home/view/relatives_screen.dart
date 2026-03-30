@@ -21,7 +21,7 @@ import 'package:afiawellness/features/profile/view/profile_screen.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart'; 
+import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
@@ -243,8 +243,11 @@ class _RelativesScreenState extends State<RelativesScreen>
             continue;
           }
 
-          if (name.isNotEmpty && existingNameSet.contains(name) &&
-              (rId == null || rId.isEmpty || !pendingByRequester.containsKey(rId))) {
+          if (name.isNotEmpty &&
+              existingNameSet.contains(name) &&
+              (rId == null ||
+                  rId.isEmpty ||
+                  !pendingByRequester.containsKey(rId))) {
             continue;
           }
 
@@ -351,16 +354,20 @@ class _RelativesScreenState extends State<RelativesScreen>
                 final memberUserId = (item['member_user_id'] ?? '').toString();
                 final memberName = (item['member_name'] ?? '').toString();
 
-                if (memberUserId.isNotEmpty && existingIdSet.contains(memberUserId)) {
+                if (memberUserId.isNotEmpty &&
+                    existingIdSet.contains(memberUserId)) {
                   continue;
                 }
 
-                if (memberName.isNotEmpty && existingNameSet.contains(memberName)) {
+                if (memberName.isNotEmpty &&
+                    existingNameSet.contains(memberName)) {
                   continue;
                 }
 
                 final temp = {
-                  'id': item['id'] ?? 'temp_${DateTime.now().millisecondsSinceEpoch}',
+                  'id':
+                      item['id'] ??
+                      'temp_${DateTime.now().millisecondsSinceEpoch}',
                   'member_name': memberName,
                   'relationship': item['relationship'] ?? 'Other',
                   'health_status': item['health_status'] ?? 'pending',
@@ -378,7 +385,8 @@ class _RelativesScreenState extends State<RelativesScreen>
             }
           }
         } catch (e) {
-          if (kDebugMode) debugPrint('Failed to merge local pending relatives: $e');
+          if (kDebugMode)
+            debugPrint('Failed to merge local pending relatives: $e');
         }
       } catch (e) {
         if (kDebugMode) debugPrint('Failed to load pending requests: $e');
@@ -668,13 +676,11 @@ class _RelativesScreenState extends State<RelativesScreen>
       return _getHealthStatus(m) == 'stable' && active;
     }).toList();
 
-    final attentionMembers = _members
-        .where((m) {
-          // Pending requests should show immediately, even if is_active flag is false
-          // (requester sees own outgoing request as pending)
-          return _getHealthStatus(m) == 'pending';
-        })
-        .toList();
+    final attentionMembers = _members.where((m) {
+      // Pending requests should show immediately, even if is_active flag is false
+      // (requester sees own outgoing request as pending)
+      return _getHealthStatus(m) == 'pending';
+    }).toList();
 
     final declinedMembers = _members
         .where((m) => _getHealthStatus(m) == 'declined')
@@ -947,7 +953,8 @@ class _RelativesScreenState extends State<RelativesScreen>
         // Remove local pending cache entry so it does not resurrect after refresh.
         try {
           final prefs = await SharedPreferences.getInstance();
-          final key = 'pending_relatives_${SupabaseService.client.auth.currentUser?.id ?? ''}';
+          final key =
+              'pending_relatives_${SupabaseService.client.auth.currentUser?.id ?? ''}';
           final raw = prefs.getString(key);
           if (raw != null && raw.isNotEmpty) {
             final decoded = jsonDecode(raw);
@@ -2026,16 +2033,19 @@ class _RelativesScreenState extends State<RelativesScreen>
                                                 .from('notifications')
                                                 .insert({
                                                   'user_id': memberUserId,
-                                                  'title':
-                                                      AppStrings.requestDisconnected.tr(),
+                                                  'title': AppStrings
+                                                      .requestDisconnected
+                                                      .tr(),
                                                   'body':
                                                       '${user.email ?? 'Relative'} ${AppStrings.disconnectedYou.tr()}',
                                                   'is_read': false,
-                                                  'type': 'healthSharingDisconnected',
+                                                  'type':
+                                                      'healthSharingDisconnected',
                                                   'data': {
                                                     'memberId': user.id,
                                                     'memberName':
-                                                        user.email ?? 'Relative',
+                                                        user.email ??
+                                                        'Relative',
                                                   },
                                                 });
                                           } catch (_) {}
@@ -2071,7 +2081,11 @@ class _RelativesScreenState extends State<RelativesScreen>
                                             await SupabaseService.client
                                                 .from('notifications')
                                                 .delete()
-                                                .filter('user_id', 'in', userIds)
+                                                .filter(
+                                                  'user_id',
+                                                  'in',
+                                                  userIds,
+                                                )
                                                 .filter('type', 'in', [
                                                   'healthSharingRequest',
                                                   'healthSharingAccepted',

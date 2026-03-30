@@ -10,10 +10,7 @@ import '../../../../core/utils/app_icons.dart';
 class DrawerLogoutButton extends StatelessWidget {
   final Future<void> Function() onLogout;
 
-  const DrawerLogoutButton({
-    super.key,
-    required this.onLogout,
-  });
+  const DrawerLogoutButton({super.key, required this.onLogout});
 
   @override
   Widget build(BuildContext context) {

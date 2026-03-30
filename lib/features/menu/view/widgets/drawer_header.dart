@@ -13,11 +13,7 @@ class DrawerHeaderBar extends StatelessWidget {
   final VoidCallback onClose;
   final VoidCallback? onLogoTap;
 
-  const DrawerHeaderBar({
-    super.key,
-    required this.onClose,
-    this.onLogoTap,
-  });
+  const DrawerHeaderBar({super.key, required this.onClose, this.onLogoTap});
 
   @override
   Widget build(BuildContext context) {

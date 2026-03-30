@@ -56,21 +56,27 @@ class WellnessTrendCard extends StatelessWidget {
                 style: AppTextStyles.cardSubtitle,
               ),
               SizedBox(height: 4.h),
-              
-              Consumer<HomeProvider>(builder: (context, viewModel, _) {
-                return Text(
-                  viewModel.wellnessTrend,
-                  style: AppTextStyles.cardValue,
-                );
-              }),
+
+              Consumer<HomeProvider>(
+                builder: (context, viewModel, _) {
+                  return Text(
+                    viewModel.wellnessTrend,
+                    style: AppTextStyles.cardValue,
+                  );
+                },
+              ),
               SizedBox(height: 10.h),
               Expanded(
-                child: Consumer<HomeProvider>(builder: (context, viewModel, _) {
-                  return CustomPaint(
-                    painter: LineChartPainter(List<double>.from(viewModel.wellnessChartData)),
-                    size: Size(double.infinity, double.infinity),
-                  );
-                }),
+                child: Consumer<HomeProvider>(
+                  builder: (context, viewModel, _) {
+                    return CustomPaint(
+                      painter: LineChartPainter(
+                        List<double>.from(viewModel.wellnessChartData),
+                      ),
+                      size: Size(double.infinity, double.infinity),
+                    );
+                  },
+                ),
               ),
             ],
           ),

@@ -7,7 +7,7 @@ import '../../../../core/utils/app_text_styles.dart';
 
 class WhyItem extends StatelessWidget {
   final IconData? icon;
-  final String? svgPath; 
+  final String? svgPath;
   final Color color;
   final String title;
   final String subtitle;
@@ -61,7 +61,6 @@ class WhyItem extends StatelessWidget {
   }
 
   Widget _buildIcon() {
-    
     if (svgPath != null) {
       return SizedBox(
         width: 22.w,
@@ -74,6 +73,6 @@ class WhyItem extends StatelessWidget {
       );
     }
 
-return Icon(icon, color: color, size: 22.sp);
+    return Icon(icon, color: color, size: 22.sp);
   }
 }

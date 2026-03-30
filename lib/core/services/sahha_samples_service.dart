@@ -4,8 +4,7 @@ import 'package:sahha_flutter/sahha_flutter.dart';
 import 'package:afiawellness/features/sensors/model/sahha_sample_model.dart';
 
 class SahhaSamplesService {
-
-static Future<List<SahhaSample>> getSamples(
+  static Future<List<SahhaSample>> getSamples(
     SahhaSensor sensor,
     DateTime start,
     DateTime end,
@@ -35,7 +34,9 @@ static Future<List<SahhaSample>> getSamples(
     final out = <SahhaSample>[];
     for (final item in arr) {
       try {
-        final map = item is String ? jsonDecode(item) as Map<String, dynamic> : Map<String, dynamic>.from(item as Map);
+        final map = item is String
+            ? jsonDecode(item) as Map<String, dynamic>
+            : Map<String, dynamic>.from(item as Map);
         out.add(SahhaSample.fromJson(map));
       } catch (_) {}
     }

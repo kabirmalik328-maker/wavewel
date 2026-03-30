@@ -83,7 +83,9 @@ class _SignInScreenState extends State<SignInScreen> {
                   builder: (context, constraints) => SingleChildScrollView(
                     padding: AppResponsive.getResponsivePadding(context),
                     child: ConstrainedBox(
-                      constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                      constraints: BoxConstraints(
+                        minHeight: constraints.maxHeight,
+                      ),
                       child: Form(
                         key: _formKey,
                         child: Column(
@@ -109,14 +111,15 @@ class _SignInScreenState extends State<SignInScreen> {
                               builder: (context, bio, _) {
                                 final canShowBiometric =
                                     bio.enabled && bio.hasStoredCredentials;
-                                if (!canShowBiometric) return const SizedBox.shrink();
+                                if (!canShowBiometric)
+                                  return const SizedBox.shrink();
 
                                 return GestureDetector(
                                   onTap: bio.isLoading
                                       ? null
                                       : () async {
-                                          final result =
-                                              await viewModel.handleBiometricSignIn();
+                                          final result = await viewModel
+                                              .handleBiometricSignIn();
                                           _handleResult(result);
                                         },
                                   child: Container(
@@ -127,13 +130,15 @@ class _SignInScreenState extends State<SignInScreen> {
                                       borderRadius: BorderRadius.circular(12.r),
                                       boxShadow: [
                                         BoxShadow(
-                                          color: AppColors.biometricGradientStart,
+                                          color:
+                                              AppColors.biometricGradientStart,
                                           offset: Offset(0, 4.h),
                                           blurRadius: 6.r,
                                           spreadRadius: -4.r,
                                         ),
                                         BoxShadow(
-                                          color: AppColors.biometricGradientStart
+                                          color: AppColors
+                                              .biometricGradientStart
                                               .withOpacity(0.20),
                                           offset: Offset(0, 10.h),
                                           blurRadius: 15.r,
@@ -155,18 +160,19 @@ class _SignInScreenState extends State<SignInScreen> {
                                                   height: 18.h,
                                                   colorFilter:
                                                       const ColorFilter.mode(
-                                                    Colors.white,
-                                                    BlendMode.srcIn,
-                                                  ),
+                                                        Colors.white,
+                                                        BlendMode.srcIn,
+                                                      ),
                                                 ),
                                                 SizedBox(width: 10.w),
                                                 Text(
-                                                  AppStrings.signInWithBiometrics
+                                                  AppStrings
+                                                      .signInWithBiometrics
                                                       .tr(),
-                                                  style:
-                                                      AppTextStyles.button.copyWith(
-                                                    fontSize: 15.sp,
-                                                  ),
+                                                  style: AppTextStyles.button
+                                                      .copyWith(
+                                                        fontSize: 15.sp,
+                                                      ),
                                                 ),
                                               ],
                                             ),
@@ -186,7 +192,9 @@ class _SignInScreenState extends State<SignInScreen> {
                                   ),
                                 ),
                                 Padding(
-                                  padding: EdgeInsets.symmetric(horizontal: 12.w),
+                                  padding: EdgeInsets.symmetric(
+                                    horizontal: 12.w,
+                                  ),
                                   child: Text(
                                     AppStrings.or.tr(),
                                     style: AppTextStyles.bodySmall.copyWith(
@@ -250,7 +258,8 @@ class _SignInScreenState extends State<SignInScreen> {
                             Align(
                               alignment: Alignment.centerRight,
                               child: TextButton(
-                                onPressed: () => context.push(AppRoutes.forgotPassword),
+                                onPressed: () =>
+                                    context.push(AppRoutes.forgotPassword),
                                 child: Text(
                                   AppStrings.forgotPassword.tr(),
                                   style: AppTextStyles.link.copyWith(
@@ -268,12 +277,13 @@ class _SignInScreenState extends State<SignInScreen> {
                                 isLoading: authProvider.isLoading,
                                 gradient: AppColors.signInGradient,
                                 onPressed: () async {
-                                  if (!_formKey.currentState!.validate()) return;
-                                  final result =
-                                      await viewModel.handleEmailSignIn(
-                                    email: _emailController.text,
-                                    password: _passwordController.text,
-                                  );
+                                  if (!_formKey.currentState!.validate())
+                                    return;
+                                  final result = await viewModel
+                                      .handleEmailSignIn(
+                                        email: _emailController.text,
+                                        password: _passwordController.text,
+                                      );
                                   _handleResult(result);
                                 },
                               ),
@@ -302,8 +312,8 @@ class _SignInScreenState extends State<SignInScreen> {
                                       ),
                                     );
                                     try {
-                                      final result =
-                                          await viewModel.handleOAuth(isGoogle: true);
+                                      final result = await viewModel
+                                          .handleOAuth(isGoogle: true);
                                       _handleResult(result);
                                     } finally {
                                       if (mounted &&
@@ -314,8 +324,9 @@ class _SignInScreenState extends State<SignInScreen> {
                                   },
                                   child: Container(
                                     height: 56.h,
-                                    padding:
-                                        EdgeInsets.symmetric(horizontal: 14.w),
+                                    padding: EdgeInsets.symmetric(
+                                      horizontal: 14.w,
+                                    ),
                                     decoration: BoxDecoration(
                                       color: AppColors.white,
                                       borderRadius: BorderRadius.circular(16.r),
@@ -371,11 +382,14 @@ class _SignInScreenState extends State<SignInScreen> {
                                     },
                                     child: Container(
                                       height: 56.h,
-                                      padding:
-                                          EdgeInsets.symmetric(horizontal: 14.w),
+                                      padding: EdgeInsets.symmetric(
+                                        horizontal: 14.w,
+                                      ),
                                       decoration: BoxDecoration(
                                         color: Colors.black,
-                                        borderRadius: BorderRadius.circular(16.r),
+                                        borderRadius: BorderRadius.circular(
+                                          16.r,
+                                        ),
                                       ),
                                       child: Center(
                                         child: Icon(

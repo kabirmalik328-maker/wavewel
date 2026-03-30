@@ -36,14 +36,18 @@ class _FamilyMemberCardState extends State<FamilyMemberCard> {
     final member = widget.member;
     final Color statusColor = member.status == HealthStatus.stable
         ? AppColors.stableGreen
-        : (member.status == HealthStatus.needsAttention || member.status == HealthStatus.pending)
-            ? (member.status == HealthStatus.pending ? AppColors.error : AppColors.needsAttentionOrange)
-            : AppColors.error;
+        : (member.status == HealthStatus.needsAttention ||
+              member.status == HealthStatus.pending)
+        ? (member.status == HealthStatus.pending
+              ? AppColors.error
+              : AppColors.needsAttentionOrange)
+        : AppColors.error;
 
     Widget avatarWidget() {
-      
       final av = member.avatarUrl;
-      if (av != null && av.trim().isNotEmpty && (av.startsWith('http://') || av.startsWith('https://'))) {
+      if (av != null &&
+          av.trim().isNotEmpty &&
+          (av.startsWith('http://') || av.startsWith('https://'))) {
         return ClipOval(
           child: Image.network(
             av,
@@ -55,12 +59,17 @@ class _FamilyMemberCardState extends State<FamilyMemberCard> {
         );
       }
 
-if (_resolvedAvatar != null) {
+      if (_resolvedAvatar != null) {
         return FutureBuilder<String?>(
           future: _resolvedAvatar,
           builder: (context, snap) {
             if (snap.connectionState == ConnectionState.waiting) {
-              return Center(child: CircularProgressIndicator(strokeWidth: 2.0, color: AppColors.primaryGreen));
+              return Center(
+                child: CircularProgressIndicator(
+                  strokeWidth: 2.0,
+                  color: AppColors.primaryGreen,
+                ),
+              );
             }
             final url = snap.data;
             if (url != null && url.isNotEmpty) {
@@ -79,7 +88,7 @@ if (_resolvedAvatar != null) {
         );
       }
 
-return _initialWidget(member);
+      return _initialWidget(member);
     }
 
     return Column(
@@ -101,7 +110,9 @@ return _initialWidget(member);
                 ),
                 shape: BoxShape.circle,
                 border: Border.all(
-                  color: member.status == HealthStatus.needsAttention ? statusColor : AppColors.white,
+                  color: member.status == HealthStatus.needsAttention
+                      ? statusColor
+                      : AppColors.white,
                   width: 2.w,
                 ),
                 boxShadow: [
@@ -123,7 +134,6 @@ return _initialWidget(member);
               child: avatarWidget(),
             ),
             Positioned(
-              
               bottom: -2.h,
               right: -2.w,
               child: Container(

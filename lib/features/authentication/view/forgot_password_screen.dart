@@ -146,7 +146,8 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                                       ),
                                     ],
                                     onPressed: () async {
-                                      if (!_formKey.currentState!.validate()) return;
+                                      if (!_formKey.currentState!.validate())
+                                        return;
                                       await _controller.sendPasswordResetEmail(
                                         _emailController.text.trim(),
                                       );

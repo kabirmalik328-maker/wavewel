@@ -24,10 +24,7 @@ class SensorsProvider with ChangeNotifier {
   }
 
   List<SahhaSensor> get selectedSensors {
-    return _selected.entries
-        .where((e) => e.value)
-        .map((e) => e.key)
-        .toList();
+    return _selected.entries.where((e) => e.value).map((e) => e.key).toList();
   }
 
   Future<void> getSensorStatus() async {
@@ -58,10 +55,11 @@ class SensorsProvider with ChangeNotifier {
 
     try {
       final success = await SahhaSensorsService.enableSensors(selectedSensors);
-      
+
       if (success == true) {
-        
-        final status = await SahhaSensorsService.getSensorStatus([selectedSensors.first]);
+        final status = await SahhaSensorsService.getSensorStatus([
+          selectedSensors.first,
+        ]);
         _lastStatus = status;
         if (kDebugMode) debugPrint('Sensors enabled successfully');
       } else {

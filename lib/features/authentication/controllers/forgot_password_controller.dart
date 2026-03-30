@@ -15,10 +15,7 @@ class ForgotPasswordController {
   final BuildContext context;
   final AuthProvider authProvider;
 
-  ForgotPasswordController({
-    required this.context,
-    required this.authProvider,
-  });
+  ForgotPasswordController({required this.context, required this.authProvider});
 
   // ==================== Password Reset ====================
 
@@ -43,14 +40,14 @@ class ForgotPasswordController {
     if (value == null || value.trim().isEmpty) {
       return AppStrings.pleaseEnterEmail.tr();
     }
-    
+
     final pattern = r"^[\w\.+\-]+@[A-Za-z0-9\.-]+\.[A-Za-z]{2,}";
     final regExp = RegExp(pattern);
-    
+
     if (!regExp.hasMatch(value)) {
       return AppStrings.pleaseEnterValidEmail.tr();
     }
-    
+
     return null;
   }
 

@@ -30,7 +30,7 @@ class PlansScreen extends StatelessWidget {
               const PlansHeader(),
               SizedBox(height: 34.h),
 
-AfiaPlanCard(
+              AfiaPlanCard(
                 type: AfiaPlanType.basic,
                 title: AppStrings.afiaBasic.tr(),
                 description: AppStrings.basicPlanDesc.tr(),

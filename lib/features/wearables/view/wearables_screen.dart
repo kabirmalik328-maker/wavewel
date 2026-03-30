@@ -48,7 +48,10 @@ class _WearablesScreenContentState extends State<_WearablesScreenContent> {
 
   @override
   Widget build(BuildContext context) {
-    final HomeProvider homeProvider = Provider.of<HomeProvider>(context, listen: false);
+    final HomeProvider homeProvider = Provider.of<HomeProvider>(
+      context,
+      listen: false,
+    );
     return Consumer<WearablesViewModel>(
       builder: (context, viewModel, child) {
         return SafeArea(

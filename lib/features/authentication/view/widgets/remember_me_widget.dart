@@ -9,11 +9,7 @@ class RememberMeWidget extends StatelessWidget {
   final bool isChecked;
   final ValueChanged<bool?>? onChanged;
 
-  const RememberMeWidget({
-    super.key,
-    required this.isChecked,
-    this.onChanged,
-  });
+  const RememberMeWidget({super.key, required this.isChecked, this.onChanged});
 
   @override
   Widget build(BuildContext context) {
@@ -31,10 +27,7 @@ class RememberMeWidget extends StatelessWidget {
               ),
             ),
             SizedBox(width: 8.w),
-            Text(
-              AppStrings.rememberMe.tr(),
-              style: AppTextStyles.bodySmall,
-            ),
+            Text(AppStrings.rememberMe.tr(), style: AppTextStyles.bodySmall),
           ],
         );
       },

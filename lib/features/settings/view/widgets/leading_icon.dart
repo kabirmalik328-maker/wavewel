@@ -27,7 +27,9 @@ class LeadingIcon extends StatelessWidget {
       child: SvgPicture.asset(
         svgAsset,
         fit: BoxFit.contain,
-        colorFilter: color != null ? ColorFilter.mode(color!, BlendMode.srcIn) : null,
+        colorFilter: color != null
+            ? ColorFilter.mode(color!, BlendMode.srcIn)
+            : null,
       ),
     );
   }

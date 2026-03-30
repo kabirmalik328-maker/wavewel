@@ -7,7 +7,7 @@ import 'package:afiawellness/core/services/supabase_service.dart';
 class SahhaWebhookService {
   static const String _webhookTable = 'sahha_webhooks';
 
-static bool verifySignature({
+  static bool verifySignature({
     required String rawBody,
     required String signature,
     required String secretKey,
@@ -17,13 +17,13 @@ static bool verifySignature({
       final digest = hmac.convert(utf8.encode(rawBody));
       final computed = digest.toString().toLowerCase();
       final provided = signature.toLowerCase();
-      
+
       if (kDebugMode) {
         debugPrint('Signature verification:');
         debugPrint('  Computed: $computed');
         debugPrint('  Provided: $provided');
       }
-      
+
       return computed == provided;
     } catch (e) {
       if (kDebugMode) debugPrint('Error verifying signature: $e');
@@ -31,7 +31,7 @@ static bool verifySignature({
     }
   }
 
-static WebhookEvent? parseWebhookEvent({
+  static WebhookEvent? parseWebhookEvent({
     required String eventType,
     required String externalId,
     required String signature,
@@ -46,7 +46,7 @@ static WebhookEvent? parseWebhookEvent({
     }
   }
 
-static Future<bool> storeWebhookEvent(WebhookEvent event) async {
+  static Future<bool> storeWebhookEvent(WebhookEvent event) async {
     try {
       final supabase = SupabaseService.client;
 
@@ -54,8 +54,11 @@ static Future<bool> storeWebhookEvent(WebhookEvent event) async {
         'event_type': event.eventType,
         'external_id': event.externalId,
         'signature': event.signature,
-        'payload': jsonEncode(event.payload is Map ? event.payload : 
-                   (event.payload as dynamic).toJson()),
+        'payload': jsonEncode(
+          event.payload is Map
+              ? event.payload
+              : (event.payload as dynamic).toJson(),
+        ),
         'processed': false,
         'created_at': DateTime.now().toUtc().toIso8601String(),
       });
@@ -68,24 +71,21 @@ static Future<bool> storeWebhookEvent(WebhookEvent event) async {
     }
   }
 
-static Future<List<WebhookEvent>> fetchUnprocessedEvents({
+  static Future<List<WebhookEvent>> fetchUnprocessedEvents({
     String? externalId,
     int limit = 50,
   }) async {
     try {
       final supabase = SupabaseService.client;
 
-      var query = supabase
-          .from(_webhookTable)
-          .select()
-          .eq('processed', false);
+      var query = supabase.from(_webhookTable).select().eq('processed', false);
 
       if (externalId != null) {
         query = query.eq('external_id', externalId);
       }
 
       final response = await query;
-      
+
       return (response as List<dynamic>).map((row) {
         final payload = jsonDecode(row['payload'] as String);
         return WebhookEvent.fromJson(
@@ -101,13 +101,16 @@ static Future<List<WebhookEvent>> fetchUnprocessedEvents({
     }
   }
 
-static Future<bool> markEventAsProcessed(String eventId) async {
+  static Future<bool> markEventAsProcessed(String eventId) async {
     try {
       final supabase = SupabaseService.client;
 
       await supabase
           .from(_webhookTable)
-          .update({'processed': true, 'processed_at': DateTime.now().toUtc().toIso8601String()})
+          .update({
+            'processed': true,
+            'processed_at': DateTime.now().toUtc().toIso8601String(),
+          })
           .eq('id', eventId);
 
       return true;
@@ -117,7 +120,9 @@ static Future<bool> markEventAsProcessed(String eventId) async {
     }
   }
 
-static Future<List<ScoreCreatedIntegrationEvent>> fetchScoreEvents(String externalId) async {
+  static Future<List<ScoreCreatedIntegrationEvent>> fetchScoreEvents(
+    String externalId,
+  ) async {
     try {
       final events = await fetchUnprocessedEvents(externalId: externalId);
       return events
@@ -130,7 +135,9 @@ static Future<List<ScoreCreatedIntegrationEvent>> fetchScoreEvents(String extern
     }
   }
 
-static Future<List<BiomarkerCreatedIntegrationEvent>> fetchBiomarkerEvents(String externalId) async {
+  static Future<List<BiomarkerCreatedIntegrationEvent>> fetchBiomarkerEvents(
+    String externalId,
+  ) async {
     try {
       final events = await fetchUnprocessedEvents(externalId: externalId);
       return events
@@ -143,7 +150,9 @@ static Future<List<BiomarkerCreatedIntegrationEvent>> fetchBiomarkerEvents(Strin
     }
   }
 
-static Future<List<ArchetypeCreatedIntegrationEvent>> fetchArchetypeEvents(String externalId) async {
+  static Future<List<ArchetypeCreatedIntegrationEvent>> fetchArchetypeEvents(
+    String externalId,
+  ) async {
     try {
       final events = await fetchUnprocessedEvents(externalId: externalId);
       return events
@@ -156,7 +165,9 @@ static Future<List<ArchetypeCreatedIntegrationEvent>> fetchArchetypeEvents(Strin
     }
   }
 
-static Future<List<DataLogReceivedIntegrationEvent>> fetchDataLogEvents(String externalId) async {
+  static Future<List<DataLogReceivedIntegrationEvent>> fetchDataLogEvents(
+    String externalId,
+  ) async {
     try {
       final events = await fetchUnprocessedEvents(externalId: externalId);
       return events

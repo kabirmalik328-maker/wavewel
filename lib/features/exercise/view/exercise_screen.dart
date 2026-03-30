@@ -13,7 +13,7 @@ class ExerciseScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.backgroundColor, 
+      backgroundColor: AppColors.backgroundColor,
       body: SafeArea(
         child: Center(
           child: Padding(
@@ -21,13 +21,13 @@ class ExerciseScreen extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                 const LogoWithGlowWidget(),
+                const LogoWithGlowWidget(),
 
                 SizedBox(height: 18.h),
 
                 Text(
                   AppStrings.exercise.tr(),
-                    style: AppTextStyles.heading3.copyWith(
+                  style: AppTextStyles.heading3.copyWith(
                     fontWeight: FontWeight.w700,
                     color: AppColors.textDark,
                   ),
@@ -59,7 +59,10 @@ class ExerciseScreen extends StatelessWidget {
                       },
                       transitionBuilder: (context, a1, a2, child) {
                         return FadeTransition(
-                          opacity: CurvedAnimation(parent: a1, curve: Curves.easeOut),
+                          opacity: CurvedAnimation(
+                            parent: a1,
+                            curve: Curves.easeOut,
+                          ),
                           child: child,
                         );
                       },

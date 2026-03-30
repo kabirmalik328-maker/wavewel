@@ -29,7 +29,10 @@ class _SamplesPageState extends State<SamplesPage> {
       lastDate: DateTime.now(),
     );
     if (d == null) return;
-    final t = await showTimePicker(context: context, initialTime: TimeOfDay.fromDateTime(_start));
+    final t = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay.fromDateTime(_start),
+    );
     if (t == null) return;
     setState(() => _start = DateTime(d.year, d.month, d.day, t.hour, t.minute));
   }
@@ -42,7 +45,10 @@ class _SamplesPageState extends State<SamplesPage> {
       lastDate: DateTime.now(),
     );
     if (d == null) return;
-    final t = await showTimePicker(context: context, initialTime: TimeOfDay.fromDateTime(_end));
+    final t = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay.fromDateTime(_end),
+    );
     if (t == null) return;
     setState(() => _end = DateTime(d.year, d.month, d.day, t.hour, t.minute));
   }
@@ -77,44 +83,68 @@ class _SamplesPageState extends State<SamplesPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-            DropdownButtonFormField<SahhaSensor>(
-              initialValue: _sensor,
-              items: SahhaSensor.values.map((s) => DropdownMenuItem(value: s, child: Text(s.name))).toList(),
-              onChanged: (v) => setState(() => _sensor = v ?? _sensor),
-              decoration: InputDecoration(labelText: AppStrings.sensor.tr()),
-            ),
-            const SizedBox(height: 12),
-            Row(children: [
-              Expanded(child: Text('${AppStrings.start.tr()}: ${_start.toIso8601String()}')),
-              TextButton(onPressed: _pickStart, child: Text(AppStrings.pick.tr())),
-            ]),
-            Row(children: [
-              Expanded(child: Text('${AppStrings.end.tr()}: ${_end.toIso8601String()}')),
-              TextButton(onPressed: _pickEnd, child: Text(AppStrings.pick.tr())),
-            ]),
-            const SizedBox(height: 12),
-            ElevatedButton(onPressed: _loading ? null : _fetch, child: Text(AppStrings.getSamples.tr())),
-            const SizedBox(height: 12),
-            if (_loading) const Center(child: CircularProgressIndicator()),
-            Expanded(
-              child: _samples.isEmpty
-                  ? Center(child: Text(AppStrings.noSamples.tr()))
-                  : ListView.builder(
-                      itemCount: _samples.length,
-                      itemBuilder: (ctx, i) {
-                        final s = _samples[i];
-                        return ListTile(
-                          title: Text('${s.type} - ${s.value}${s.unit}'),
-                          subtitle: Text('${s.startDateTime.toIso8601String()} -> ${s.endDateTime.toIso8601String()}\n${s.source}'),
-                        );
-                      },
+              DropdownButtonFormField<SahhaSensor>(
+                initialValue: _sensor,
+                items: SahhaSensor.values
+                    .map((s) => DropdownMenuItem(value: s, child: Text(s.name)))
+                    .toList(),
+                onChanged: (v) => setState(() => _sensor = v ?? _sensor),
+                decoration: InputDecoration(labelText: AppStrings.sensor.tr()),
+              ),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      '${AppStrings.start.tr()}: ${_start.toIso8601String()}',
                     ),
-            ),
-          ],
+                  ),
+                  TextButton(
+                    onPressed: _pickStart,
+                    child: Text(AppStrings.pick.tr()),
+                  ),
+                ],
+              ),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      '${AppStrings.end.tr()}: ${_end.toIso8601String()}',
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: _pickEnd,
+                    child: Text(AppStrings.pick.tr()),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              ElevatedButton(
+                onPressed: _loading ? null : _fetch,
+                child: Text(AppStrings.getSamples.tr()),
+              ),
+              const SizedBox(height: 12),
+              if (_loading) const Center(child: CircularProgressIndicator()),
+              Expanded(
+                child: _samples.isEmpty
+                    ? Center(child: Text(AppStrings.noSamples.tr()))
+                    : ListView.builder(
+                        itemCount: _samples.length,
+                        itemBuilder: (ctx, i) {
+                          final s = _samples[i];
+                          return ListTile(
+                            title: Text('${s.type} - ${s.value}${s.unit}'),
+                            subtitle: Text(
+                              '${s.startDateTime.toIso8601String()} -> ${s.endDateTime.toIso8601String()}\n${s.source}',
+                            ),
+                          );
+                        },
+                      ),
+              ),
+            ],
+          ),
         ),
       ),
-    ),
     );
   }
 }
-

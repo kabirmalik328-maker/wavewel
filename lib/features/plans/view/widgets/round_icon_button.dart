@@ -3,8 +3,8 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 class RoundIconButton extends StatelessWidget {
-  final IconData? icon; 
-  final String? svgAsset; 
+  final IconData? icon;
+  final String? svgAsset;
   final VoidCallback onTap;
 
   const RoundIconButton({

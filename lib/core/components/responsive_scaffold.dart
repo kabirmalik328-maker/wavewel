@@ -27,17 +27,15 @@ class ResponsiveScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isLandscape = MediaQuery.of(context).orientation == Orientation.landscape;
+    final isLandscape =
+        MediaQuery.of(context).orientation == Orientation.landscape;
     final screenWidth = MediaQuery.of(context).size.width;
-    final maxWidth = 600.w; 
+    final maxWidth = 600.w;
 
-final Widget safeBody = SafeArea(
+    final Widget safeBody = SafeArea(
       child: isLandscape && screenWidth > maxWidth
           ? Center(
-              child: SizedBox(
-                width: maxWidth,
-                child: body,
-              ),
+              child: SizedBox(width: maxWidth, child: body),
             )
           : body,
     );

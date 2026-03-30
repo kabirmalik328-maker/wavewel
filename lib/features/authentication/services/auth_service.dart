@@ -47,7 +47,10 @@ class AuthService {
 
     return TokenData(
       accessToken: at.isNotEmpty ? at : null,
-      refreshToken: (rt != null && rt.isNotEmpty && rt.length >= 20 && !isJwtToken(rt)) ? rt : null,
+      refreshToken:
+          (rt != null && rt.isNotEmpty && rt.length >= 20 && !isJwtToken(rt))
+          ? rt
+          : null,
       email: user.email ?? '',
       provider: provider,
       savedAt: DateTime.now(),
@@ -80,7 +83,8 @@ class AuthService {
       const persistedKey = 'biometric_persisted_session';
       final persisted = await storage.read(key: persistedKey);
       if (persisted != null && persisted.isNotEmpty) {
-        if (kDebugMode) debugPrint('✅ Found persisted session string for biometric restore');
+        if (kDebugMode)
+          debugPrint('✅ Found persisted session string for biometric restore');
         try {
           await SupabaseService.auth.recoverSession(persisted);
           final session = SupabaseService.auth.currentSession;
@@ -89,7 +93,8 @@ class AuthService {
             return true;
           }
         } catch (e) {
-          if (kDebugMode) debugPrint('❌ Failed to recover session from persisted string: $e');
+          if (kDebugMode)
+            debugPrint('❌ Failed to recover session from persisted string: $e');
         }
       }
 
@@ -125,17 +130,20 @@ class AuthService {
 
         // Verify it's not a JWT (real refresh tokens aren't JWTs)
         if (isJwtToken(tokenData.refreshToken!)) {
-          if (kDebugMode) debugPrint('❌ Stored "refresh token" is actually a JWT, clearing');
+          if (kDebugMode)
+            debugPrint('❌ Stored "refresh token" is actually a JWT, clearing');
           await _repository.clearTokens();
           return false;
         }
 
-        if (kDebugMode) debugPrint('Email user → attempting restore with refreshToken');
+        if (kDebugMode)
+          debugPrint('Email user → attempting restore with refreshToken');
         return await _restoreWithRefreshToken(tokenData.refreshToken!);
       }
 
       // OAuth users - require re-authentication
-      if (tokenData.provider == AuthProviderType.google || tokenData.provider == AuthProviderType.apple) {
+      if (tokenData.provider == AuthProviderType.google ||
+          tokenData.provider == AuthProviderType.apple) {
         if (kDebugMode) {
           debugPrint('ℹ️ OAuth user detected (${tokenData.provider})');
           debugPrint('   OAuth sessions cannot be restored from stored tokens');
@@ -145,7 +153,8 @@ class AuthService {
         return false;
       }
 
-      if (kDebugMode) debugPrint('❌ Unknown provider or no valid restoration path');
+      if (kDebugMode)
+        debugPrint('❌ Unknown provider or no valid restoration path');
       return false;
     } catch (e) {
       if (kDebugMode) debugPrint('❌ restoreSessionFromBiometric error: $e');
@@ -186,7 +195,8 @@ class AuthService {
       if (currentSession?.refreshToken != null) {
         final rt = currentSession!.refreshToken!;
         if (isJwtToken(rt)) {
-          if (kDebugMode) debugPrint('Refresh token is JWT, session needs re-auth');
+          if (kDebugMode)
+            debugPrint('Refresh token is JWT, session needs re-auth');
           return false;
         }
 
@@ -232,8 +242,10 @@ class AuthService {
       await SupabaseService.client.from('profiles').upsert({
         'id': user.id,
         'email': user.email,
-        'full_name': user.userMetadata?['full_name'] ?? user.userMetadata?['name'],
-        'avatar_url': user.userMetadata?['avatar_url'] ?? user.userMetadata?['picture'],
+        'full_name':
+            user.userMetadata?['full_name'] ?? user.userMetadata?['name'],
+        'avatar_url':
+            user.userMetadata?['avatar_url'] ?? user.userMetadata?['picture'],
         'updated_at': DateTime.now().toIso8601String(),
       }, onConflict: 'id');
 
@@ -274,7 +286,8 @@ class AuthService {
             try {
               await SupabaseService.client
                   .from('profiles')
-                  .update({'afia_id': candidate}).eq('id', userId);
+                  .update({'afia_id': candidate})
+                  .eq('id', userId);
               break;
             } catch (_) {}
           }
@@ -353,7 +366,9 @@ class AuthService {
       final rt = currentSession.refreshToken?.trim();
 
       if (kDebugMode) {
-        debugPrint('Current session: at.len=${at.length}, rt.len=${rt?.length}');
+        debugPrint(
+          'Current session: at.len=${at.length}, rt.len=${rt?.length}',
+        );
       }
 
       // Prefer real refresh tokens
@@ -375,7 +390,9 @@ class AuthService {
     final tokenData = await _repository.getStoredTokens();
     if (tokenData != null && tokenData.hasValidRefreshToken) {
       if (kDebugMode) {
-        debugPrint('✅ Using stored refresh token, length: ${tokenData.refreshToken!.length}');
+        debugPrint(
+          '✅ Using stored refresh token, length: ${tokenData.refreshToken!.length}',
+        );
       }
       return tokenData.refreshToken;
     }

@@ -5,7 +5,6 @@ import 'package:provider/provider.dart';
 // import '../view/controllers/auth_callback_controller.dart';
 import '../viewmodel/auth_provider.dart';
 
-
 class AuthCallbackScreen extends StatefulWidget {
   const AuthCallbackScreen({super.key});
 

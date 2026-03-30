@@ -13,10 +13,7 @@ import '../../../../core/utils/app_images.dart';
 class DrawerBiometricSwitchRow extends StatelessWidget {
   final Future<void> Function() onEnableRequested;
 
-  const DrawerBiometricSwitchRow({
-    super.key,
-    required this.onEnableRequested,
-  });
+  const DrawerBiometricSwitchRow({super.key, required this.onEnableRequested});
 
   @override
   Widget build(BuildContext context) {

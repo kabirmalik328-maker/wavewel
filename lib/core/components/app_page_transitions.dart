@@ -12,14 +12,13 @@ class AppPageTransitionsBuilder extends PageTransitionsBuilder {
     Widget child,
   ) {
     final curved = CurvedAnimation(parent: animation, curve: Curves.easeOut);
-    final offset = Tween<Offset>(begin: const Offset(0, 0.04), end: Offset.zero)
-        .animate(curved);
+    final offset = Tween<Offset>(
+      begin: const Offset(0, 0.04),
+      end: Offset.zero,
+    ).animate(curved);
     return FadeTransition(
       opacity: curved,
-      child: SlideTransition(
-        position: offset,
-        child: child,
-      ),
+      child: SlideTransition(position: offset, child: child),
     );
   }
 }

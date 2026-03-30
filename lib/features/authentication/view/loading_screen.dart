@@ -52,7 +52,7 @@ class LoadingScreen extends StatelessWidget {
                         children: [
                           const LogoWithGlowWidget(),
 
-Text(
+                          Text(
                             AppStrings.afia.tr(),
                             style: AppTextStyles.loadingTitle,
                           ),
@@ -90,8 +90,6 @@ Text(
       ),
     );
   }
-
- 
 }
 
 class ThreeDotLoader extends StatelessWidget {

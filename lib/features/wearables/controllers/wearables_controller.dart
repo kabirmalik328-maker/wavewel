@@ -33,11 +33,17 @@ class WearablesController {
 
           final authorized = await HealthDataService().requestPermissions();
           if (!authorized && context.mounted) {
-            NotificationService.show(context, AppStrings.healthPermissionsRequired.tr());
+            NotificationService.show(
+              context,
+              AppStrings.healthPermissionsRequired.tr(),
+            );
           }
 
-          final dbId = scannedDevice?['id']?.toString() ?? 'unknown_${DateTime.now().millisecondsSinceEpoch}';
-          final deviceName = scannedDevice?['name']?.toString() ?? deviceTemplate.deviceName;
+          final dbId =
+              scannedDevice?['id']?.toString() ??
+              'unknown_${DateTime.now().millisecondsSinceEpoch}';
+          final deviceName =
+              scannedDevice?['name']?.toString() ?? deviceTemplate.deviceName;
           final deviceType = deviceTemplate.deviceType;
 
           final dbRow = await viewModel.repository.upsertDevice({
@@ -63,7 +69,10 @@ class WearablesController {
             };
             await viewModel.addDevice(newDevice);
             if (context.mounted) {
-              NotificationService.show(context, AppStrings.deviceConnected.tr());
+              NotificationService.show(
+                context,
+                AppStrings.deviceConnected.tr(),
+              );
             }
           }
         },
@@ -71,7 +80,10 @@ class WearablesController {
     } catch (e) {
       if (kDebugMode) debugPrint('Error connecting device: $e');
       if (context.mounted) {
-        NotificationService.showError(context, AppStrings.connectionFailed.tr());
+        NotificationService.showError(
+          context,
+          AppStrings.connectionFailed.tr(),
+        );
       }
     } finally {
       viewModel.setLoading(false);

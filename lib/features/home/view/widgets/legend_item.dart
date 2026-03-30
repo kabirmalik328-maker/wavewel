@@ -6,11 +6,7 @@ class LegendItem extends StatelessWidget {
   final Color color;
   final String label;
 
-  const LegendItem({
-    super.key,
-    required this.color,
-    required this.label,
-  });
+  const LegendItem({super.key, required this.color, required this.label});
 
   @override
   Widget build(BuildContext context) {
@@ -21,10 +17,7 @@ class LegendItem extends StatelessWidget {
             Container(
               width: 8.w,
               height: 8.w,
-              decoration: BoxDecoration(
-                color: color,
-                shape: BoxShape.circle,
-              ),
+              decoration: BoxDecoration(color: color, shape: BoxShape.circle),
             ),
             SizedBox(width: 4.w),
             Text(label, style: AppTextStyles.bodySmall),

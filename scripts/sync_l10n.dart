@@ -2,8 +2,12 @@ import 'dart:convert';
 import 'dart:io';
 
 void main() {
-  final enFile = File('c:/Work/design/dashboard_design/afiawellness/assets/translations/en.json');
-  final arFile = File('c:/Work/design/dashboard_design/afiawellness/assets/translations/ar.json');
+  final enFile = File(
+    'c:/Work/design/dashboard_design/afiawellness/assets/translations/en.json',
+  );
+  final arFile = File(
+    'c:/Work/design/dashboard_design/afiawellness/assets/translations/ar.json',
+  );
 
   if (!enFile.existsSync() || !arFile.existsSync()) {
     print('Files not found');

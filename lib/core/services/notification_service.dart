@@ -18,12 +18,7 @@ class NotificationService {
       duration: duration ?? const Duration(seconds: 3),
       margin: const EdgeInsets.all(16),
       borderRadius: BorderRadius.circular(12),
-      icon: icon != null
-          ? Icon(
-              icon,
-              color: iconColor ?? Colors.white,
-            )
-          : null,
+      icon: icon != null ? Icon(icon, color: iconColor ?? Colors.white) : null,
       messageColor: Colors.white,
       messageSize: 14,
       boxShadows: [

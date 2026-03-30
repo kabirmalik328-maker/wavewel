@@ -19,12 +19,12 @@ class ProfileLogoutTile extends StatelessWidget {
     return ProfileOptionTile(
       icon: Icons.logout,
       iconColor: AppColors.error,
-      iconBg: AppColors.lightRedBackground, 
+      iconBg: AppColors.lightRedBackground,
       title: title,
       subtitle: subtitle,
       onTap: onTap,
 
-borderColor: AppColors.error.withOpacity(0.25),
+      borderColor: AppColors.error.withOpacity(0.25),
       borderWidth: 1.5,
       titleColor: AppColors.error,
       chevronColor: AppColors.error.withOpacity(0.7),

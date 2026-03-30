@@ -141,8 +141,8 @@ class FamilyMember {
         (json['updated_at'] ?? json['last_active'] ?? json['lastActive'])
             ?.toString();
 
-    final memberUserId =
-        (json['member_user_id'] ?? json['relative_user_id'])?.toString();
+    final memberUserId = (json['member_user_id'] ?? json['relative_user_id'])
+        ?.toString();
 
     double? healthScore;
     final hs = json['health_score'] ?? json['healthScore'];

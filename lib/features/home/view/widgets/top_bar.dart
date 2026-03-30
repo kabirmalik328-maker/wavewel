@@ -65,8 +65,9 @@ class TopBar extends StatelessWidget {
                 children: [
                   Consumer<NotificationViewModel>(
                     builder: (context, notifProvider, child) {
-                      final hasNotifications = notifProvider.notifications.isNotEmpty;
-                      
+                      final hasNotifications =
+                          notifProvider.notifications.isNotEmpty;
+
                       return Stack(
                         children: [
                           IconButton(
@@ -100,7 +101,9 @@ class TopBar extends StatelessWidget {
                   Consumer<AuthProvider>(
                     builder: (context, authProvider, child) {
                       final user = authProvider.user;
-                      final avatar = user?.userMetadata?["avatar_url"] ?? user?.userMetadata?["picture"];
+                      final avatar =
+                          user?.userMetadata?["avatar_url"] ??
+                          user?.userMetadata?["picture"];
 
                       return Row(
                         children: [
@@ -109,7 +112,11 @@ class TopBar extends StatelessWidget {
                               GestureDetector(
                                 onTap: () {
                                   try {
-                                    final homeViewModel = Provider.of<HomeProvider>(context, listen: false);
+                                    final homeViewModel =
+                                        Provider.of<HomeProvider>(
+                                          context,
+                                          listen: false,
+                                        );
                                     homeViewModel.updateBottomNavIndex(0);
                                   } catch (_) {}
                                   try {
@@ -119,7 +126,8 @@ class TopBar extends StatelessWidget {
                                     Navigator.push(
                                       context,
                                       MaterialPageRoute(
-                                        builder: (context) => const ProfileScreen(),
+                                        builder: (context) =>
+                                            const ProfileScreen(),
                                       ),
                                     );
                                   }
@@ -132,7 +140,8 @@ class TopBar extends StatelessWidget {
                                     gradient: avatar == null
                                         ? const LinearGradient(
                                             colors: [
-                                              AppColors.onboardingOuterGreenStart,
+                                              AppColors
+                                                  .onboardingOuterGreenStart,
                                               AppColors.onboardingOuterGreenEnd,
                                             ],
                                             begin: Alignment.topLeft,
@@ -145,17 +154,15 @@ class TopBar extends StatelessWidget {
                                     ),
                                     boxShadow: [
                                       BoxShadow(
-                                        color: AppColors.cardShadowDark.withOpacity(
-                                          0.1,
-                                        ),
+                                        color: AppColors.cardShadowDark
+                                            .withOpacity(0.1),
                                         offset: Offset(0, 1),
                                         blurRadius: 2,
                                         spreadRadius: -1,
                                       ),
                                       BoxShadow(
-                                        color: AppColors.cardShadowDark.withOpacity(
-                                          0.1,
-                                        ),
+                                        color: AppColors.cardShadowDark
+                                            .withOpacity(0.1),
                                         offset: Offset(0, 1),
                                         blurRadius: 3,
                                         spreadRadius: 0,
@@ -174,8 +181,10 @@ class TopBar extends StatelessWidget {
                                                 decoration: const BoxDecoration(
                                                   gradient: LinearGradient(
                                                     colors: [
-                                                      AppColors.onboardingOuterGreenStart,
-                                                      AppColors.onboardingOuterGreenEnd,
+                                                      AppColors
+                                                          .onboardingOuterGreenStart,
+                                                      AppColors
+                                                          .onboardingOuterGreenEnd,
                                                     ],
                                                     begin: Alignment.topLeft,
                                                     end: Alignment.bottomRight,
@@ -186,7 +195,8 @@ class TopBar extends StatelessWidget {
                                                     AppImages.pers,
                                                     width: 20.w,
                                                     height: 20.h,
-                                                    color: AppColors.stableGreen,
+                                                    color:
+                                                        AppColors.stableGreen,
                                                   ),
                                                 ),
                                               );
@@ -196,8 +206,10 @@ class TopBar extends StatelessWidget {
                                             decoration: const BoxDecoration(
                                               gradient: LinearGradient(
                                                 colors: [
-                                                  AppColors.onboardingOuterGreenStart,
-                                                  AppColors.onboardingOuterGreenEnd,
+                                                  AppColors
+                                                      .onboardingOuterGreenStart,
+                                                  AppColors
+                                                      .onboardingOuterGreenEnd,
                                                 ],
                                                 begin: Alignment.topLeft,
                                                 end: Alignment.bottomRight,

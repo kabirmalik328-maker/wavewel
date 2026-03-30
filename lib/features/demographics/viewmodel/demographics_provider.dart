@@ -115,11 +115,15 @@ class DemographicsProvider with ChangeNotifier {
         education: _education.isNotEmpty ? _education : null,
         relationship: _relationship.isNotEmpty ? _relationship : null,
         locale: _locale.isNotEmpty ? _locale : null,
-        livingArrangement: _livingArrangement.isNotEmpty ? _livingArrangement : null,
+        livingArrangement: _livingArrangement.isNotEmpty
+            ? _livingArrangement
+            : null,
         birthDate: _birthDate.isNotEmpty ? _birthDate : null,
       );
 
-      final success = await SahhaDemographicService.postDemographic(demographic);
+      final success = await SahhaDemographicService.postDemographic(
+        demographic,
+      );
       if (kDebugMode) {
         if (success) {
           debugPrint('✅ Demographic saved successfully');
@@ -130,7 +134,7 @@ class DemographicsProvider with ChangeNotifier {
       return success == true;
     } catch (e) {
       if (kDebugMode) debugPrint('❌ Error saving demographic: $e');
-      rethrow; 
+      rethrow;
     } finally {
       _saving = false;
       notifyListeners();
@@ -164,7 +168,7 @@ class DemographicsProvider with ChangeNotifier {
       return true;
     } catch (e) {
       if (kDebugMode) debugPrint('❌ Error loading demographic: $e');
-      rethrow; 
+      rethrow;
     }
   }
 

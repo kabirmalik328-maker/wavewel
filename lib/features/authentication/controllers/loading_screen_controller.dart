@@ -18,17 +18,14 @@ class LoadingScreenController {
   final BuildContext context;
   final AuthProvider authProvider;
 
-  LoadingScreenController({
-    required this.context,
-    required this.authProvider,
-  });
+  LoadingScreenController({required this.context, required this.authProvider});
 
   // ==================== Navigation Logic ====================
 
   Future<void> navigateFromLoading() async {
     final prefs = await SharedPreferences.getInstance();
     await _maybeRequestNotificationPermission(prefs);
-    
+
     if (!context.mounted) return;
 
     final user = SupabaseService.auth.currentUser;

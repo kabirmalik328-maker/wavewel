@@ -35,11 +35,7 @@ class SamplesProvider with ChangeNotifier {
     notifyListeners();
 
     try {
-      final res = await SahhaSamplesService.getSamples(
-        _sensor,
-        _start,
-        _end,
-      );
+      final res = await SahhaSamplesService.getSamples(_sensor, _start, _end);
       _samples = res.map((sample) => sample.toJson()).toList();
       if (kDebugMode) debugPrint('Fetched ${res.length} samples');
     } catch (e) {

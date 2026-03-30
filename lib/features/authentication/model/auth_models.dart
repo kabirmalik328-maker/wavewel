@@ -29,7 +29,9 @@ class TokenData {
       refreshToken!.length >= 20;
 
   bool get hasValidAccessToken =>
-      accessToken != null && accessToken!.isNotEmpty && accessToken!.length >= 100;
+      accessToken != null &&
+      accessToken!.isNotEmpty &&
+      accessToken!.length >= 100;
 
   bool get isExpired {
     final age = DateTime.now().difference(savedAt);
@@ -58,15 +60,9 @@ class PendingCredentials {
   final String email;
   final String password;
 
-  const PendingCredentials({
-    required this.email,
-    required this.password,
-  });
+  const PendingCredentials({required this.email, required this.password});
 
-  PendingCredentials copyWith({
-    String? email,
-    String? password,
-  }) {
+  PendingCredentials copyWith({String? email, String? password}) {
     return PendingCredentials(
       email: email ?? this.email,
       password: password ?? this.password,

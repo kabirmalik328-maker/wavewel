@@ -129,7 +129,8 @@ class NotificationViewModel with ChangeNotifier {
               ? Map<String, dynamic>.from(row['data'])
               : <String, dynamic>{};
           final requesterId = data['requesterId']?.toString() ?? '';
-          final requestId = data['requestId']?.toString() ?? row['id']?.toString() ?? '';
+          final requestId =
+              data['requestId']?.toString() ?? row['id']?.toString() ?? '';
 
           if (requesterId.isNotEmpty) {
             final key = requestKey(requesterId, requestId);
@@ -137,8 +138,16 @@ class NotificationViewModel with ChangeNotifier {
             if (existing == null) {
               dedupedByRequest[key] = row;
             } else {
-              final existingTs = DateTime.tryParse(existing['created_at']?.toString() ?? '')?.millisecondsSinceEpoch ?? 0;
-              final newTs = DateTime.tryParse(row['created_at']?.toString() ?? '')?.millisecondsSinceEpoch ?? 0;
+              final existingTs =
+                  DateTime.tryParse(
+                    existing['created_at']?.toString() ?? '',
+                  )?.millisecondsSinceEpoch ??
+                  0;
+              final newTs =
+                  DateTime.tryParse(
+                    row['created_at']?.toString() ?? '',
+                  )?.millisecondsSinceEpoch ??
+                  0;
               if (newTs > existingTs) {
                 dedupedByRequest[key] = row;
               }
@@ -165,9 +174,11 @@ class NotificationViewModel with ChangeNotifier {
 
         if (type == 'healthSharingRequest') {
           final requesterId = data['requesterId']?.toString() ?? '';
-          final requestId = data['requestId']?.toString() ??
+          final requestId =
+              data['requestId']?.toString() ??
               data['agreementId']?.toString() ??
-              row['id']?.toString() ?? '';
+              row['id']?.toString() ??
+              '';
 
           if (requesterId.isNotEmpty && requestId.isNotEmpty) {
             knownRequestKeys.add('$requesterId|$requestId');
@@ -260,7 +271,11 @@ class NotificationViewModel with ChangeNotifier {
               item.data?['requesterId']?.toString() ??
               '';
 
-          await _processDisconnectedFamilyMember(userId, disconnectedMemberId, item.id);
+          await _processDisconnectedFamilyMember(
+            userId,
+            disconnectedMemberId,
+            item.id,
+          );
 
           if (!oldSeen.contains(item.id)) {
             shouldRefreshFamily = true;
@@ -284,8 +299,12 @@ class NotificationViewModel with ChangeNotifier {
           }
 
           if (acceptorId != null && userId.isNotEmpty) {
-            await _handleAcceptedFamilyMember(userId, acceptorId, acceptorName,
-                item.data?['relationship']?.toString() ?? 'Other');
+            await _handleAcceptedFamilyMember(
+              userId,
+              acceptorId,
+              acceptorName,
+              item.data?['relationship']?.toString() ?? 'Other',
+            );
           }
 
           await _markPendingRelativeAsAccepted(
@@ -338,7 +357,8 @@ class NotificationViewModel with ChangeNotifier {
         if (item == null) continue;
 
         final requesterId = item.data?['requesterId']?.toString() ?? '';
-        final requestId = item.data?['requestId']?.toString() ??
+        final requestId =
+            item.data?['requestId']?.toString() ??
             item.data?['agreementId']?.toString() ??
             '';
 
@@ -346,7 +366,8 @@ class NotificationViewModel with ChangeNotifier {
             ? requestKey(requesterId, requestId)
             : '';
 
-        if (agreementKey.isNotEmpty && knownRequestKeys.contains(agreementKey)) {
+        if (agreementKey.isNotEmpty &&
+            knownRequestKeys.contains(agreementKey)) {
           continue;
         }
 
@@ -393,7 +414,8 @@ class NotificationViewModel with ChangeNotifier {
           _seenNotificationIds.toList(growable: false),
         );
       } catch (e) {
-        if (kDebugMode) debugPrint('Failed to persist seen notification IDs: $e');
+        if (kDebugMode)
+          debugPrint('Failed to persist seen notification IDs: $e');
       }
 
       _notifications
@@ -413,7 +435,8 @@ class NotificationViewModel with ChangeNotifier {
     final typeString = row['type']?.toString() ?? 'healthSharingRequest';
     final notifType = _typeFromString(typeString);
 
-    final isRead = row['is_read'] == true ||
+    final isRead =
+        row['is_read'] == true ||
         row['is_read']?.toString().toLowerCase() == 'true';
 
     return NotificationItem(
@@ -494,7 +517,8 @@ class NotificationViewModel with ChangeNotifier {
         'requesterAfiaId': requesterAfiaId,
         'relationship': 'Other',
       },
-      isRead: false, // Mark as unread since this is a pending request from user_agreements
+      isRead:
+          false, // Mark as unread since this is a pending request from user_agreements
     );
   }
 
@@ -573,8 +597,10 @@ class NotificationViewModel with ChangeNotifier {
         requesterAvatar: notification.data?['requesterAvatar']?.toString(),
       );
       notifyListeners();
-    } else if (notification.type == NotificationType.healthSharingDisconnected) {
-      final memberId = notification.data?['memberId']?.toString() ??
+    } else if (notification.type ==
+        NotificationType.healthSharingDisconnected) {
+      final memberId =
+          notification.data?['memberId']?.toString() ??
           notification.data?['acceptorId']?.toString() ??
           notification.data?['requesterId']?.toString();
       final userId = SupabaseService.currentUser?.id;

@@ -62,19 +62,17 @@ class _UpdatePasswordScreenState extends State<UpdatePasswordScreen> {
         bgColor: AppColors.primaryGreen,
       );
 
-await Future.delayed(const Duration(seconds: 1));
-      
+      await Future.delayed(const Duration(seconds: 1));
+
       if (!context.mounted) return;
 
-await SupabaseService.signOut();
-      
+      await SupabaseService.signOut();
+
       if (!context.mounted) return;
 
-context.go(AppRoutes.signin);
+      context.go(AppRoutes.signin);
     } else {
-      _showSnackBar(
-        authProvider.errorMessage ?? AppStrings.failed.tr(),
-      );
+      _showSnackBar(authProvider.errorMessage ?? AppStrings.failed.tr());
     }
   }
 
@@ -117,17 +115,21 @@ context.go(AppRoutes.signin);
 
                             Form(
                               key: _formKey,
-                              autovalidateMode: AutovalidateMode.onUserInteraction,
+                              autovalidateMode:
+                                  AutovalidateMode.onUserInteraction,
                               child: Column(
                                 children: [
                                   CustomTextField(
                                     label: AppStrings.newPassword.tr(),
                                     hint: AppStrings.enterPassword.tr(),
                                     controller: _pass1,
-                                    obscureText: authProvider.obscurePasswordSignUp,
+                                    obscureText:
+                                        authProvider.obscurePasswordSignUp,
                                     keyboardType: TextInputType.visiblePassword,
                                     textInputAction: TextInputAction.next,
-                                    autofillHints: const [AutofillHints.newPassword],
+                                    autofillHints: const [
+                                      AutofillHints.newPassword,
+                                    ],
                                     prefixIcon: Padding(
                                       padding: EdgeInsets.all(14.w),
                                       child: SvgPicture.asset(
@@ -147,14 +149,17 @@ context.go(AppRoutes.signin);
                                             : AppIcons.visibilityOffOutlined,
                                         color: AppColors.textHint,
                                       ),
-                                      onPressed: authProvider.toggleObscurePasswordSignUp,
+                                      onPressed: authProvider
+                                          .toggleObscurePasswordSignUp,
                                     ),
                                     validator: (v) {
                                       if (v == null || v.trim().isEmpty) {
-                                        return AppStrings.pleaseEnterPassword.tr();
+                                        return AppStrings.pleaseEnterPassword
+                                            .tr();
                                       }
                                       if (v.length < 8) {
-                                        return AppStrings.minEightCharacters.tr();
+                                        return AppStrings.minEightCharacters
+                                            .tr();
                                       }
                                       return null;
                                     },
@@ -169,7 +174,9 @@ context.go(AppRoutes.signin);
                                     obscureText: true,
                                     keyboardType: TextInputType.visiblePassword,
                                     textInputAction: TextInputAction.done,
-                                    autofillHints: const [AutofillHints.newPassword],
+                                    autofillHints: const [
+                                      AutofillHints.newPassword,
+                                    ],
                                     onFieldSubmitted: (_) async {
                                       if (authProvider.isLoading) return;
                                       await _onUpdatePressed();
@@ -191,7 +198,8 @@ context.go(AppRoutes.signin);
                                         return AppStrings.confirmPassword.tr();
                                       }
                                       if (v != _pass1.text) {
-                                        return AppStrings.passwordsDoNotMatch.tr();
+                                        return AppStrings.passwordsDoNotMatch
+                                            .tr();
                                       }
                                       return null;
                                     },
@@ -207,13 +215,15 @@ context.go(AppRoutes.signin);
                                       gradient: AppColors.signInGradient,
                                       boxShadow: [
                                         BoxShadow(
-                                          color: AppColors.signInShadow.withOpacity(0.20),
+                                          color: AppColors.signInShadow
+                                              .withOpacity(0.20),
                                           offset: Offset(0, 4.h),
                                           blurRadius: 6.r,
                                           spreadRadius: -4.r,
                                         ),
                                         BoxShadow(
-                                          color: AppColors.signInShadow.withOpacity(0.20),
+                                          color: AppColors.signInShadow
+                                              .withOpacity(0.20),
                                           offset: Offset(0, 10.h),
                                           blurRadius: 15.r,
                                           spreadRadius: -3.r,

@@ -36,10 +36,7 @@ class ScoresProvider with ChangeNotifier {
   }
 
   List<SahhaScoreType> get enabledTypes {
-    return _types.entries
-        .where((e) => e.value)
-        .map((e) => e.key)
-        .toList();
+    return _types.entries.where((e) => e.value).map((e) => e.key).toList();
   }
 
   Future<void> fetchScores() async {

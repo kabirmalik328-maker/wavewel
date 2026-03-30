@@ -4,7 +4,7 @@ class SahhaBiomarker {
   final String type;
   final String periodicity;
   final String aggregation;
-  final String value; 
+  final String value;
   final String unit;
   final String valueType;
   final DateTime startDateTime;
@@ -26,10 +26,16 @@ class SahhaBiomarker {
   factory SahhaBiomarker.fromJson(Map<String, dynamic> json) {
     DateTime parseDt(dynamic v) {
       if (v == null) return DateTime.fromMillisecondsSinceEpoch(0);
+      final raw = v.toString();
+      final cleaned = raw.replaceAll(RegExp(r"\[.*\]"), '');
       try {
-        return DateTime.parse(v.toString());
+        return DateTime.parse(cleaned);
       } catch (_) {
-        return DateTime.fromMillisecondsSinceEpoch(0);
+        try {
+          return DateTime.fromMillisecondsSinceEpoch(int.parse(raw));
+        } catch (_) {
+          return DateTime.fromMillisecondsSinceEpoch(0);
+        }
       }
     }
 
@@ -48,15 +54,15 @@ class SahhaBiomarker {
   }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'category': category,
-        'type': type,
-        'periodicity': periodicity,
-        'aggregation': aggregation,
-        'value': value,
-        'unit': unit,
-        'valueType': valueType,
-        'startDateTime': startDateTime.toIso8601String(),
-        'endDateTime': endDateTime.toIso8601String(),
-      };
+    'id': id,
+    'category': category,
+    'type': type,
+    'periodicity': periodicity,
+    'aggregation': aggregation,
+    'value': value,
+    'unit': unit,
+    'valueType': valueType,
+    'startDateTime': startDateTime.toIso8601String(),
+    'endDateTime': endDateTime.toIso8601String(),
+  };
 }

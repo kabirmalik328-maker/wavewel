@@ -4,7 +4,6 @@ import 'package:sahha_flutter/sahha_flutter.dart';
 import 'package:afiawellness/features/demographics/model/demographic_model.dart';
 
 class SahhaDemographicService {
-
   static String? validateDemographic(Demographic d) {
     if (d.age != null && !Demographic.isValidAge(d.age)) {
       return 'Age must be between 1 and 99';
@@ -17,7 +16,8 @@ class SahhaDemographicService {
     if (d.gender != null) {
       final g = d.gender!.toLowerCase();
       final allowed = ['male', 'female', 'gender diverse'];
-      if (!allowed.contains(g)) return 'Gender must be male, female or gender diverse';
+      if (!allowed.contains(g))
+        return 'Gender must be male, female or gender diverse';
     }
 
     if (d.country != null) {
@@ -39,10 +39,12 @@ class SahhaDemographicService {
     final err = validateDemographic(demographic);
     if (err != null) throw ArgumentError(err);
 
-try {
+    try {
       final isAuth = await SahhaFlutter.isAuthenticated();
       if (!isAuth) {
-        throw Exception('Sahha is not authenticated. Please authenticate first.');
+        throw Exception(
+          'Sahha is not authenticated. Please authenticate first.',
+        );
       }
     } catch (authErr) {
       throw Exception('Authentication check failed: $authErr');
@@ -68,10 +70,8 @@ try {
       try {
         final decoded = jsonDecode(res);
         if (decoded is Map<String, dynamic>) map = decoded;
-      } catch (_) {
+      } catch (_) {}
 
-      }
-    
       if (map == null) return null;
 
       return Demographic.fromJson(map);

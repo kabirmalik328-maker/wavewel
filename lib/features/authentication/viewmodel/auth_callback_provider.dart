@@ -7,7 +7,7 @@ import 'package:afiawellness/core/utils/app_strings.dart';
 
 class AuthCallbackProvider extends ChangeNotifier {
   AuthCallbackProvider({required AuthProvider authProvider})
-      : _authProvider = authProvider;
+    : _authProvider = authProvider;
 
   final AuthProvider _authProvider;
 
@@ -19,13 +19,13 @@ class AuthCallbackProvider extends ChangeNotifier {
     if (_started) return;
     _started = true;
 
-try {
+    try {
       await SupabaseService.auth.refreshSession();
     } catch (_) {}
 
     var user = SupabaseService.auth.currentUser;
 
-if (user == null) {
+    if (user == null) {
       await _authProvider.signInPending();
 
       try {
@@ -35,31 +35,34 @@ if (user == null) {
       user = SupabaseService.auth.currentUser;
     }
 
-if (user == null) {
+    if (user == null) {
       _target = AppRoutes.signin;
       notifyListeners();
       return;
     }
 
-final provider = user.appMetadata['provider']?.toString();
+    final provider = user.appMetadata['provider']?.toString();
     final isOAuthUser = provider != null && provider != AppStrings.email.tr();
     final isEmailProvider = !isOAuthUser;
 
-final session = SupabaseService.auth.currentSession;
-    if (session != null && _authProvider.oauthIntent == null && isEmailProvider) {
+    final session = SupabaseService.auth.currentSession;
+    if (session != null &&
+        _authProvider.oauthIntent == null &&
+        isEmailProvider) {
       _target = AppRoutes.updatePassword;
       notifyListeners();
       return;
     }
 
-if (isEmailProvider && user.emailConfirmedAt == null) {
+    if (isEmailProvider && user.emailConfirmedAt == null) {
       _target = AppRoutes.emailVerification;
       notifyListeners();
       return;
     }
 
-final last = _authProvider.lastRoute;
-    final isLastAuthRoute = last == AppRoutes.signin ||
+    final last = _authProvider.lastRoute;
+    final isLastAuthRoute =
+        last == AppRoutes.signin ||
         last == AppRoutes.signup ||
         last == AppRoutes.onboarding ||
         last == AppRoutes.splash ||
@@ -73,7 +76,7 @@ final last = _authProvider.lastRoute;
       return;
     }
 
-_target = AppRoutes.home;
+    _target = AppRoutes.home;
     notifyListeners();
   }
 }

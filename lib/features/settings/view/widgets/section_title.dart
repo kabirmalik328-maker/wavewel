@@ -11,7 +11,6 @@ class SectionTitle extends StatelessWidget {
       title.toUpperCase(),
       style: AppTextStyles.settingsSectionHeader,
       textAlign: TextAlign.start,
-    
     );
   }
 }

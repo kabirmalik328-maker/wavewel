@@ -5,24 +5,22 @@ class WearableDeviceListProvider with ChangeNotifier {
   final Map<int, Animation<Offset>> _slideAnimations = {};
   final Map<int, Animation<double>> _fadeAnimations = {};
 
-  void registerController(int index, AnimationController controller, TickerProvider vsync) {
+  void registerController(
+    int index,
+    AnimationController controller,
+    TickerProvider vsync,
+  ) {
     _controllers[index] = controller;
-    
+
     _slideAnimations[index] = Tween<Offset>(
       begin: const Offset(1, 0),
       end: Offset.zero,
-    ).animate(CurvedAnimation(
-      parent: controller,
-      curve: Curves.easeOutCubic,
-    ));
+    ).animate(CurvedAnimation(parent: controller, curve: Curves.easeOutCubic));
 
     _fadeAnimations[index] = Tween<double>(
       begin: 0.0,
       end: 1.0,
-    ).animate(CurvedAnimation(
-      parent: controller,
-      curve: Curves.easeIn,
-    ));
+    ).animate(CurvedAnimation(parent: controller, curve: Curves.easeIn));
 
     controller.forward();
   }

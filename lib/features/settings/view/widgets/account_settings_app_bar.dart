@@ -7,7 +7,8 @@ import '../../../../core/utils/app_text_styles.dart';
 import '../../../../core/utils/app_strings.dart';
 import 'round_back_button.dart';
 
-class AccountSettingsAppBar extends StatelessWidget implements PreferredSizeWidget {
+class AccountSettingsAppBar extends StatelessWidget
+    implements PreferredSizeWidget {
   const AccountSettingsAppBar({super.key});
 
   @override
@@ -20,20 +21,20 @@ class AccountSettingsAppBar extends StatelessWidget implements PreferredSizeWidg
       padding: EdgeInsets.only(top: MediaQuery.of(context).padding.top),
       decoration: BoxDecoration(
         color: Colors.white,
-         boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.10),
-              offset: const Offset(0, 1),
-              blurRadius: 2,
-              spreadRadius: -1,
-            ),
-            BoxShadow(
-              color: Colors.black.withOpacity(0.10),
-              offset: const Offset(0, 1),
-              blurRadius: 3,
-              spreadRadius: 0,
-            ),
-          ],
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.10),
+            offset: const Offset(0, 1),
+            blurRadius: 2,
+            spreadRadius: -1,
+          ),
+          BoxShadow(
+            color: Colors.black.withOpacity(0.10),
+            offset: const Offset(0, 1),
+            blurRadius: 3,
+            spreadRadius: 0,
+          ),
+        ],
       ),
       child: Row(
         children: [
@@ -52,7 +53,7 @@ class AccountSettingsAppBar extends StatelessWidget implements PreferredSizeWidg
               ),
             ),
           ),
-          SizedBox(width: 64.w), 
+          SizedBox(width: 64.w),
         ],
       ),
     );

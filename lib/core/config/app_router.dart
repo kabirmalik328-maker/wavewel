@@ -48,8 +48,7 @@ class _AuthRefresh extends ChangeNotifier {
 
   void _attachListenerOrPoll() {
     try {
-
-_sub = Supabase.instance.client.auth.onAuthStateChange.listen((event) {
+      _sub = Supabase.instance.client.auth.onAuthStateChange.listen((event) {
         try {
           final uid = SupabaseService.currentUser?.id;
           if (uid != _lastUserId) {
@@ -90,7 +89,6 @@ class AppRouter {
       GoRoute(
         path: '/',
         redirect: (context, state) async {
-          
           if (AuthProvider.oauthInProgress) {
             return AppRoutes.loginCallback;
           }
@@ -219,9 +217,8 @@ class AppRouter {
       final user = SupabaseService.auth.currentUser;
       final isAuthenticated = user != null;
 
-if (currentPath == AppRoutes.loginCallback) {
-
-return null;
+      if (currentPath == AppRoutes.loginCallback) {
+        return null;
       }
 
       final seenLang = await LanguageScreenHelper.hasSeenLanguageScreen();
@@ -250,11 +247,13 @@ return null;
       }
 
       if (isAuthenticated) {
-        final provider = (user.appMetadata['provider']?.toString() ?? '').toLowerCase();
+        final provider = (user.appMetadata['provider']?.toString() ?? '')
+            .toLowerCase();
         final isEmailProvider = provider.isEmpty || provider == 'email';
         final isVerified = user.emailConfirmedAt != null;
 
-        if (isEmailProvider && !isVerified &&
+        if (isEmailProvider &&
+            !isVerified &&
             currentPath != AppRoutes.emailVerification &&
             currentPath != AppRoutes.checkYourEmail) {
           return AppRoutes.emailVerification;
@@ -266,7 +265,6 @@ return null;
       }
 
       if (!isAuthenticated && !isPublicRoute) {
-        
         if (AuthProvider.oauthInProgress) {
           return AppRoutes.loginCallback;
         }

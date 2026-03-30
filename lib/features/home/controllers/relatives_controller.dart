@@ -61,7 +61,7 @@ class RelativesController {
             .eq('id', memberId)
             .eq('user_id', user.id)
             .maybeSingle();
-        
+
         final memberUserId = memberData?['member_user_id']?.toString();
 
         // Delete my family_member entry
@@ -86,7 +86,8 @@ class RelativesController {
           // Send disconnect notification to the other user
           try {
             final myProfile = await SupabaseService.getProfile();
-            final myName = myProfile?['full_name']?.toString() ??
+            final myName =
+                myProfile?['full_name']?.toString() ??
                 myProfile?['name']?.toString() ??
                 myProfile?['display_name']?.toString() ??
                 'Relative';
@@ -104,7 +105,8 @@ class RelativesController {
               },
             });
           } catch (e) {
-            if (kDebugMode) debugPrint('Failed to send disconnect notification: $e');
+            if (kDebugMode)
+              debugPrint('Failed to send disconnect notification: $e');
           }
         }
       }
@@ -201,5 +203,4 @@ class RelativesController {
       homeVM.insertTempFamilyMember(FamilyMember.fromJson(sentTemp));
     } catch (_) {}
   }
-
 }

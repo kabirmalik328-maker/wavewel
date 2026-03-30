@@ -17,7 +17,6 @@ import '../../../../core/utils/app_colors.dart';
 import '../../../../core/utils/app_strings.dart';
 import '../../../../core/utils/last_auth_route_helper.dart';
 
-
 class EmailVerificationController {
   final BuildContext context;
   final AuthProvider authProvider;
@@ -61,12 +60,12 @@ class EmailVerificationController {
         final start = now.subtract(const Duration(days: 7));
         String fmt(DateTime d) =>
             '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
-        
+
         await SahhaDataService.fetchAndSaveAll(
           startDate: fmt(start),
           endDate: fmt(now),
         );
-        
+
         if (kDebugMode) {
           debugPrint('✅ Auto-fetch completed after email verification');
         }
@@ -84,7 +83,8 @@ class EmailVerificationController {
     verificationProvider.setResending(true);
 
     try {
-      final email = SupabaseService.auth.currentUser?.email ??
+      final email =
+          SupabaseService.auth.currentUser?.email ??
           authProvider.user?.email ??
           authProvider.pendingEmail;
 

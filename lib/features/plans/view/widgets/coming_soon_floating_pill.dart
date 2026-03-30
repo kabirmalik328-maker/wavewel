@@ -16,9 +16,7 @@ class ComingSoonFloatingPill extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(14.r),
-        border: Border.all(
-          color: AppColors.textSecondary.withOpacity(0.10),
-        ),
+        border: Border.all(color: AppColors.textSecondary.withOpacity(0.10)),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withOpacity(0.10),

@@ -352,4 +352,3 @@ class _NotificationItemTile extends StatelessWidget {
     );
   }
 }
-

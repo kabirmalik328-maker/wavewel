@@ -21,10 +21,7 @@ class AuthViewModel extends ChangeNotifier {
   final AuthProvider authProvider;
   final BiometricProvider biometricProvider;
 
-  AuthViewModel({
-    required this.authProvider,
-    required this.biometricProvider,
-  });
+  AuthViewModel({required this.authProvider, required this.biometricProvider});
 
   Future<AuthActionResult> handleEmailSignIn({
     required String email,
@@ -55,8 +52,8 @@ class AuthViewModel extends ChangeNotifier {
 
     // Determine where to navigate next
     final currentUser = SupabaseService.auth.currentUser;
-    final provider =
-        (currentUser?.appMetadata['provider']?.toString() ?? '').toLowerCase();
+    final provider = (currentUser?.appMetadata['provider']?.toString() ?? '')
+        .toLowerCase();
     final isEmailProvider = provider.isEmpty || provider == 'email';
     final isVerified = currentUser?.emailConfirmedAt != null;
 

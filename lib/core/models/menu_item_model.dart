@@ -5,9 +5,5 @@ class MenuItemModel {
   final IconData icon;
   final VoidCallback? onTap;
 
-  MenuItemModel({
-    required this.label,
-    required this.icon,
-    this.onTap,
-  });
+  MenuItemModel({required this.label, required this.icon, this.onTap});
 }

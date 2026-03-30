@@ -32,10 +32,7 @@ class CustomTextField extends StatelessWidget {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              label,
-              style: AppTextStyles.inputLabel,
-            ),
+            Text(label, style: AppTextStyles.inputLabel),
             SizedBox(height: 8.h),
             TextFormField(
               controller: controller,
@@ -77,17 +74,11 @@ class CustomTextField extends StatelessWidget {
                 ),
                 errorBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12.r),
-                  borderSide: BorderSide(
-                    color: AppColors.error,
-                    width: 1.w,
-                  ),
+                  borderSide: BorderSide(color: AppColors.error, width: 1.w),
                 ),
                 focusedErrorBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12.r),
-                  borderSide: BorderSide(
-                    color: AppColors.error,
-                    width: 1.5.w,
-                  ),
+                  borderSide: BorderSide(color: AppColors.error, width: 1.5.w),
                 ),
               ),
             ),

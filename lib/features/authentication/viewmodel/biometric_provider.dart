@@ -5,34 +5,33 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 class BiometricProvider extends ChangeNotifier {
-  
-  static const _keyEnabled             = 'biometric_enabled';
-  static const _keyPersistedSession     = 'biometric_persisted_session';
-  static const _keySavedEmail          = 'biometric_saved_email';
-  static const _keySavedAccess         = 'biometric_saved_access_token';
-  static const _keySavedRefresh        = 'biometric_saved_refresh_token';
-  static const _keyDeviceId            = 'biometric_device_id';
+  static const _keyEnabled = 'biometric_enabled';
+  static const _keyPersistedSession = 'biometric_persisted_session';
+  static const _keySavedEmail = 'biometric_saved_email';
+  static const _keySavedAccess = 'biometric_saved_access_token';
+  static const _keySavedRefresh = 'biometric_saved_refresh_token';
+  static const _keyDeviceId = 'biometric_device_id';
 
   // Legacy keys (used by earlier versions and by auth repository clearTokens)
-  static const _legacyKeySavedEmail    = 'saved_email';
-  static const _legacyKeySavedAccess   = 'saved_access_token';
-  static const _legacyKeySavedRefresh  = 'saved_refresh_token';
+  static const _legacyKeySavedEmail = 'saved_email';
+  static const _legacyKeySavedAccess = 'saved_access_token';
+  static const _legacyKeySavedRefresh = 'saved_refresh_token';
 
   final FlutterSecureStorage _storage = const FlutterSecureStorage();
 
-bool _enabled             = false;
-  bool _isLoading           = false;
+  bool _enabled = false;
+  bool _isLoading = false;
   bool _hasStoredCredentials = false;
 
-  bool get enabled              => _enabled;
-  bool get isLoading            => _isLoading;
+  bool get enabled => _enabled;
+  bool get isLoading => _isLoading;
   bool get hasStoredCredentials => _hasStoredCredentials;
 
   BiometricProvider() {
     _load();
   }
 
-Future<void> _load() async {
+  Future<void> _load() async {
     final v = await _storage.read(key: _keyEnabled);
     final storedFlag = v == 'true';
     final savedEmail = await getSavedEmail();
@@ -46,7 +45,7 @@ Future<void> _load() async {
 
     if (kDebugMode) {
       debugPrint(
-        'BiometricProvider loaded: enabled=$_enabled, hasCredentials=$_hasStoredCredentials (storedFlag=$storedFlag, savedEmail=$savedEmail)'
+        'BiometricProvider loaded: enabled=$_enabled, hasCredentials=$_hasStoredCredentials (storedFlag=$storedFlag, savedEmail=$savedEmail)',
       );
     }
     notifyListeners();
@@ -57,12 +56,12 @@ Future<void> _load() async {
     await _load();
   }
 
-void setLoading(bool v) {
+  void setLoading(bool v) {
     _isLoading = v;
     notifyListeners();
   }
 
-String _randomString(int length) {
+  String _randomString(int length) {
     const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
     final r = Random.secure();
     return List.generate(length, (_) => chars[r.nextInt(chars.length)]).join();
@@ -82,14 +81,14 @@ String _randomString(int length) {
     return v.trim();
   }
 
-bool isValidToken(String? token) {
+  bool isValidToken(String? token) {
     if (token == null || token.trim().isEmpty) return false;
     return token.trim().length >= 20;
   }
 
   bool _isJwt(String token) => token.split('.').length == 3;
 
-Future<void> setEnabled(bool value) async {
+  Future<void> setEnabled(bool value) async {
     _enabled = value;
     notifyListeners();
 
@@ -97,7 +96,8 @@ Future<void> setEnabled(bool value) async {
 
     final user = SupabaseService.currentUser;
     if (user == null) {
-      if (kDebugMode) debugPrint('BIOMETRIC: setEnabled called but user is null');
+      if (kDebugMode)
+        debugPrint('BIOMETRIC: setEnabled called but user is null');
       return;
     }
 
@@ -106,10 +106,10 @@ Future<void> setEnabled(bool value) async {
       if (value) deviceId = await _ensureDeviceId();
 
       await SupabaseService.upsertProfile(
-        id:                 user.id,
-        email:              user.email,
-        biometricEnabled:   value,
-        biometricDeviceId:  value ? deviceId : null,
+        id: user.id,
+        email: user.email,
+        biometricEnabled: value,
+        biometricDeviceId: value ? deviceId : null,
       );
 
       // If user enabled biometrics, persist current session credentials immediately
@@ -117,7 +117,7 @@ Future<void> setEnabled(bool value) async {
       if (value) {
         final session = SupabaseService.auth.currentSession;
         await saveCredentials(
-          email:       user.email ?? '',
+          email: user.email ?? '',
           accessToken: session?.accessToken,
           refreshToken: session?.refreshToken,
         );
@@ -127,11 +127,12 @@ Future<void> setEnabled(bool value) async {
         debugPrint('BIOMETRIC: saved to DB enabled=$value deviceId=$deviceId');
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('BIOMETRIC: Failed to save preference to DB: $e');
+      if (kDebugMode)
+        debugPrint('BIOMETRIC: Failed to save preference to DB: $e');
     }
   }
 
-Future<void> saveCredentials({
+  Future<void> saveCredentials({
     required String email,
     String? accessToken,
     String? refreshToken,
@@ -143,7 +144,7 @@ Future<void> saveCredentials({
       debugPrint('=== Saving biometric credentials ===');
       debugPrint('Email: $e');
       debugPrint('RefreshToken length: ${refreshToken?.length ?? 'null'}');
-      debugPrint('AccessToken  length: ${accessToken?.length  ?? 'null'}');
+      debugPrint('AccessToken  length: ${accessToken?.length ?? 'null'}');
     }
 
     final rt = refreshToken?.trim();
@@ -241,7 +242,9 @@ Future<void> saveCredentials({
     if (kDebugMode) {
       debugPrint('Validating stored credentials:');
       debugPrint('  - Email: ${email ?? 'null'}');
-      debugPrint('  - Persisted session: ${persisted != null ? 'present' : 'missing'}');
+      debugPrint(
+        '  - Persisted session: ${persisted != null ? 'present' : 'missing'}',
+      );
     }
 
     return email != null && persisted != null && persisted.isNotEmpty;
@@ -278,15 +281,15 @@ Future<void> saveCredentials({
     notifyListeners();
   }
 
-Future<void> debugPrintStored() async {
-    final e  = await _storage.read(key: _keySavedEmail);
+  Future<void> debugPrintStored() async {
+    final e = await _storage.read(key: _keySavedEmail);
     final at = await _storage.read(key: _keySavedAccess);
     final rt = await _storage.read(key: _keySavedRefresh);
 
     debugPrint('=== Storage Contents ===');
     debugPrint('Email: $e');
-    debugPrint('AccessToken length: ${at?.length  ?? 'null'}');
-    debugPrint('RefreshToken length: ${rt?.length  ?? 'null'}');
+    debugPrint('AccessToken length: ${at?.length ?? 'null'}');
+    debugPrint('RefreshToken length: ${rt?.length ?? 'null'}');
     debugPrint('Is Valid: ${isValidToken(rt)}');
     debugPrint('========================');
   }

@@ -65,10 +65,7 @@ class GradientButton extends StatelessWidget {
                 ),
                 SizedBox(width: 10.w),
               ],
-              if (icon != null) ...[
-                icon!,
-                SizedBox(width: 10.w),
-              ],
+              if (icon != null) ...[icon!, SizedBox(width: 10.w)],
               Text(
                 text,
                 style: AppTextStyles.button.copyWith(

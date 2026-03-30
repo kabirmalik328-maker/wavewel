@@ -733,20 +733,25 @@ class _SearchingDialogState extends State<_SearchingDialog> {
       }
 
       if (filterKey.contains('watch')) {
-        return name.contains('watch') || name.contains('apple watch') || name.contains('galaxy watch');
+        return name.contains('watch') ||
+            name.contains('apple watch') ||
+            name.contains('galaxy watch');
       }
 
       if (filterKey.contains('phone') || filterKey.contains('smartphone')) {
-        return name.contains('phone') || name.contains('pixel') || name.contains('iphone');
+        return name.contains('phone') ||
+            name.contains('pixel') ||
+            name.contains('iphone');
       }
 
       if (filterKey.contains('fitness') || filterKey.contains('tracker')) {
-        return name.contains('fitness') || name.contains('tracker') || name.contains('band');
+        return name.contains('fitness') ||
+            name.contains('tracker') ||
+            name.contains('band');
       }
 
       return true;
-    }).toList()
-      ..sort((a, b) => b.rssi.compareTo(a.rssi));
+    }).toList()..sort((a, b) => b.rssi.compareTo(a.rssi));
 
     return values;
   }
@@ -838,16 +843,17 @@ class _SearchingDialogState extends State<_SearchingDialog> {
             final displayName = platformName.isNotEmpty
                 ? platformName
                 : deviceName.isNotEmpty
-                    ? deviceName
-                    : advName.isNotEmpty
-                        ? advName
-                        : localName.isNotEmpty
-                            ? localName
-                            : 'Unknown Device ($id)';
+                ? deviceName
+                : advName.isNotEmpty
+                ? advName
+                : localName.isNotEmpty
+                ? localName
+                : 'Unknown Device ($id)';
 
             if (kDebugMode) {
               debugPrint(
-                  'BLE scan result: id=$id; platformName=$platformName; deviceName=$deviceName; advName=$advName; localName=$localName; rssi=${result.rssi}');
+                'BLE scan result: id=$id; platformName=$platformName; deviceName=$deviceName; advName=$advName; localName=$localName; rssi=${result.rssi}',
+              );
             }
 
             _deviceMap[id] = _ScannedBluetoothDevice(
@@ -1132,12 +1138,16 @@ class _SearchingDialogState extends State<_SearchingDialog> {
                               navigator.pop();
                             }
 
-                            final isWatch = chosenDevice.name.toLowerCase().contains('watch');
-                            debugPrint('Connect button pressed:\n'
-                                '  selectedDevice.id=${chosenDevice.id}\n'
-                                '  selectedDevice.name=${chosenDevice.name}\n'
-                                '  selectedDevice.rssi=${chosenDevice.rssi}\n'
-                                '  isWatch=$isWatch');
+                            final isWatch = chosenDevice.name
+                                .toLowerCase()
+                                .contains('watch');
+                            debugPrint(
+                              'Connect button pressed:\n'
+                              '  selectedDevice.id=${chosenDevice.id}\n'
+                              '  selectedDevice.name=${chosenDevice.name}\n'
+                              '  selectedDevice.rssi=${chosenDevice.rssi}\n'
+                              '  isWatch=$isWatch',
+                            );
 
                             await Future<void>.delayed(
                               const Duration(milliseconds: 10),

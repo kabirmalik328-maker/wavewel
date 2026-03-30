@@ -76,7 +76,9 @@ class AfiaButton extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         textAlign: TextAlign.center,
                         style: AppTextStyles.button.copyWith(
-                          color: isEnabled ? AppColors.white : AppColors.textSecondary,
+                          color: isEnabled
+                              ? AppColors.white
+                              : AppColors.textSecondary,
                         ),
                       ),
                     ),

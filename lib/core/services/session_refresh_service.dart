@@ -4,7 +4,7 @@ import 'supabase_service.dart';
 
 class SessionRefreshService {
   static Timer? _refreshTimer;
-  static const _refreshInterval = Duration(minutes: 45); 
+  static const _refreshInterval = Duration(minutes: 45);
 
   static void start() {
     if (_refreshTimer != null && _refreshTimer!.isActive) {
@@ -13,7 +13,7 @@ class SessionRefreshService {
     }
 
     if (kDebugMode) debugPrint('Starting session refresh service');
-    
+
     _refreshTimer = Timer.periodic(_refreshInterval, (_) async {
       final session = SupabaseService.auth.currentSession;
       if (session == null) {

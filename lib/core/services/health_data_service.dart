@@ -14,7 +14,7 @@ class HealthDataService {
   final Health _health = Health();
   bool _isConfigured = false;
 
-static final types = [
+  static final types = [
     // Exclude STEPS from combined read path because some Health Connect platform versions
     // may crash with NoSuchMethodError for StepsRecord.getStartZoneOffset().
     // We will get step count via a safer method if available, else fallback.
@@ -33,10 +33,10 @@ static final types = [
     _isConfigured = true;
   }
 
-Future<bool> requestPermissions() async {
+  Future<bool> requestPermissions() async {
     await _configure();
 
-if (defaultTargetPlatform == TargetPlatform.android) {
+    if (defaultTargetPlatform == TargetPlatform.android) {
       final status = await Permission.activityRecognition.request();
       if (status.isPermanentlyDenied) {
         debugPrint('Activity Recognition permanently denied');
@@ -44,9 +44,14 @@ if (defaultTargetPlatform == TargetPlatform.android) {
     }
 
     try {
-      final hasPermissions = await _health.hasPermissions(types, permissions: permissions) ?? false;
+      final hasPermissions =
+          await _health.hasPermissions(types, permissions: permissions) ??
+          false;
       if (!hasPermissions) {
-        final granted = await _health.requestAuthorization(types, permissions: permissions);
+        final granted = await _health.requestAuthorization(
+          types,
+          permissions: permissions,
+        );
         return granted;
       }
       return true;
@@ -56,30 +61,39 @@ if (defaultTargetPlatform == TargetPlatform.android) {
     }
   }
 
-Future<Map<String, dynamic>?> fetchLatestData() async {
+  Future<Map<String, dynamic>?> fetchLatestData() async {
     await _configure();
     final now = DateTime.now();
     final yesterday = now.subtract(const Duration(hours: 24));
     final midnight = DateTime(now.year, now.month, now.day);
 
     try {
-      final hasPermissions = await _health.hasPermissions(types, permissions: permissions) ?? false;
+      final hasPermissions =
+          await _health.hasPermissions(types, permissions: permissions) ??
+          false;
       if (!hasPermissions) {
-        final authorized = await _health.requestAuthorization(types, permissions: permissions);
+        final authorized = await _health.requestAuthorization(
+          types,
+          permissions: permissions,
+        );
         if (!authorized) return null;
       }
 
-      final List<HealthDataPoint> healthData = await _health.getHealthDataFromTypes(
-        types: types,
-        startTime: yesterday,
-        endTime: now,
-      );
+      final List<HealthDataPoint> healthData = await _health
+          .getHealthDataFromTypes(
+            types: types,
+            startTime: yesterday,
+            endTime: now,
+          );
 
       int totalStepsToday = 0;
       try {
-        totalStepsToday = await _health.getTotalStepsInInterval(midnight, now) ?? 0;
+        totalStepsToday =
+            await _health.getTotalStepsInInterval(midnight, now) ?? 0;
       } catch (e) {
-        debugPrint('Health: failed to get total steps due to platform compatibility issue: $e');
+        debugPrint(
+          'Health: failed to get total steps due to platform compatibility issue: $e',
+        );
         totalStepsToday = 0;
       }
 
@@ -91,14 +105,18 @@ Future<Map<String, dynamic>?> fetchLatestData() async {
       double sleepHours = 0.0;
 
       for (var point in healthData) {
-        if (point.type == HealthDataType.HEART_RATE && latestHeartRate == null) {
+        if (point.type == HealthDataType.HEART_RATE &&
+            latestHeartRate == null) {
           latestHeartRate = double.tryParse(point.value.toString());
-        } else if (point.type == HealthDataType.ACTIVE_ENERGY_BURNED && latestCalories == null) {
+        } else if (point.type == HealthDataType.ACTIVE_ENERGY_BURNED &&
+            latestCalories == null) {
           latestCalories = double.tryParse(point.value.toString());
-        } else if (point.type == HealthDataType.BLOOD_OXYGEN && latestSpO2 == null) {
+        } else if (point.type == HealthDataType.BLOOD_OXYGEN &&
+            latestSpO2 == null) {
           latestSpO2 = double.tryParse(point.value.toString());
         } else if (point.type == HealthDataType.SLEEP_ASLEEP) {
-          sleepHours += point.dateTo.difference(point.dateFrom).inMinutes / 60.0;
+          sleepHours +=
+              point.dateTo.difference(point.dateFrom).inMinutes / 60.0;
         }
       }
 

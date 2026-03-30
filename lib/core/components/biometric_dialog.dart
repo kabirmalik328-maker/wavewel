@@ -25,9 +25,7 @@ class BiometricDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Dialog(
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20.r),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20.r)),
       child: Container(
         padding: EdgeInsets.all(32.w),
         decoration: BoxDecoration(
@@ -77,21 +75,14 @@ class BiometricDialog extends StatelessWidget {
         break;
       case BiometricState.failed:
         backgroundColor = AppColors.lightRedBackground;
-        icon = Icon(
-          AppIcons.fingerprint,
-          size: 50.sp,
-          color: AppColors.error,
-        );
+        icon = Icon(AppIcons.fingerprint, size: 50.sp, color: AppColors.error);
         break;
     }
 
     return Container(
       height: 100.h,
       width: 100.w,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: backgroundColor,
-      ),
+      decoration: BoxDecoration(shape: BoxShape.circle, color: backgroundColor),
       child: Center(child: icon),
     );
   }

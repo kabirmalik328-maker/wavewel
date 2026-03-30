@@ -7,6 +7,7 @@ import 'package:afiawellness/core/utils/app_text_styles.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
 import '../viewmodel/password_visibility_provider.dart';
+
 class AppTextField extends StatelessWidget {
   final String hint;
   final bool obscure;
@@ -82,4 +83,3 @@ class PasswordField extends StatelessWidget {
     );
   }
 }
-

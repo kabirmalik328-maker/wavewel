@@ -72,7 +72,10 @@ class SettingsController {
       );
       onSuccess();
     } else {
-      NotificationService.showError(context, AppStrings.passwordUpdateFailed.tr());
+      NotificationService.showError(
+        context,
+        AppStrings.passwordUpdateFailed.tr(),
+      );
     }
   }
 
@@ -93,7 +96,10 @@ class SettingsController {
       final ok = await viewModel.deleteAccount();
       if (!ok) {
         if (context.mounted) {
-          NotificationService.showError(context, AppStrings.deleteAccountFailed.tr());
+          NotificationService.showError(
+            context,
+            AppStrings.deleteAccountFailed.tr(),
+          );
         }
       }
     }

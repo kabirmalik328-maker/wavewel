@@ -30,7 +30,6 @@ class AppLogoWidget extends StatelessWidget {
               ),
             ),
             if (showText) ...[
-              
               Text(AppStrings.afia.tr(), style: AppTextStyles.signInTitle),
               Text(AppStrings.beWell.tr(), style: AppTextStyles.bodyMedium),
               Text(

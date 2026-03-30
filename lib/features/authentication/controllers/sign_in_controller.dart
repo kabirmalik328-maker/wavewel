@@ -160,8 +160,8 @@ class SignInController {
 
     // Navigate based on verification status
     final currentUser = SupabaseService.auth.currentUser;
-    final provider =
-        (currentUser?.appMetadata['provider']?.toString() ?? '').toLowerCase();
+    final provider = (currentUser?.appMetadata['provider']?.toString() ?? '')
+        .toLowerCase();
     final isEmailProvider = provider.isEmpty || provider == 'email';
     final isVerified = currentUser?.emailConfirmedAt != null;
 
@@ -202,11 +202,7 @@ class SignInController {
         : errorMessage;
 
     if (msg.isNotEmpty) {
-      NotificationService.show(
-        context,
-        msg,
-        backgroundColor: AppColors.error,
-      );
+      NotificationService.show(context, msg, backgroundColor: AppColors.error);
     }
   }
 }

@@ -87,7 +87,9 @@ class SahhaScore {
       if (v is List) {
         for (final item in v) {
           try {
-            final map = item is Map ? Map<String, dynamic>.from(item) : (item is String ? <String, dynamic>{} : <String, dynamic>{});
+            final map = item is Map
+                ? Map<String, dynamic>.from(item)
+                : (item is String ? <String, dynamic>{} : <String, dynamic>{});
             out.add(SahhaScoreFactor.fromJson(map));
           } catch (_) {}
         }
@@ -102,7 +104,9 @@ class SahhaScore {
       score: parseDouble(json['score'] ?? json['value']),
       scoreDateTime: parseDt(json['scoreDateTime']),
       createdAtUtc: parseDt(json['createdAtUtc']),
-      version: json['version'] != null ? int.tryParse(json['version'].toString()) : null,
+      version: json['version'] != null
+          ? int.tryParse(json['version'].toString())
+          : null,
       dataSources: parseSources(json['dataSources']),
       factors: parseFactors(json['factors']),
     );

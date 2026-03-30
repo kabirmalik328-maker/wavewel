@@ -73,43 +73,68 @@ class _StatsPageState extends State<StatsPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-            DropdownButtonFormField<SahhaSensor>(
-              initialValue: _sensor,
-              items: SahhaSensor.values.map((s) => DropdownMenuItem(value: s, child: Text(s.name))).toList(),
-              onChanged: (v) => setState(() => _sensor = v ?? _sensor),
-              decoration: InputDecoration(labelText: AppStrings.sensor.tr()),
-            ),
-            const SizedBox(height: 12),
-            Row(children: [
-              Expanded(child: Text("Start: ${_start.toIso8601String().split('T').first}")),
-              TextButton(onPressed: _pickStart, child: Text(AppStrings.pick.tr())),
-            ]),
-            Row(children: [
-              Expanded(child: Text("End: ${_end.toIso8601String().split('T').first}")),
-              TextButton(onPressed: _pickEnd, child: Text(AppStrings.pick.tr())),
-            ]),
-            const SizedBox(height: 12),
-            ElevatedButton(onPressed: _loading ? null : _fetch, child: Text(AppStrings.getStats.tr())),
-            const SizedBox(height: 12),
-            if (_loading) const Center(child: CircularProgressIndicator()),
-            Expanded(
-              child: _stats.isEmpty
-                  ? Center(child: Text(AppStrings.noStats.tr()))
-                  : ListView.builder(
-                      itemCount: _stats.length,
-                      itemBuilder: (ctx, i) {
-                        final s = _stats[i];
-                        return ListTile(
-                          title: Text('${s.type} — ${s.value}${s.unit}'),
-                          subtitle: Text('${s.startDateTime.toIso8601String()} → ${s.endDateTime.toIso8601String()}\nSources: ${s.sources.join(', ')}'),
-                        );
-                      },
+              DropdownButtonFormField<SahhaSensor>(
+                initialValue: _sensor,
+                items: SahhaSensor.values
+                    .map((s) => DropdownMenuItem(value: s, child: Text(s.name)))
+                    .toList(),
+                onChanged: (v) => setState(() => _sensor = v ?? _sensor),
+                decoration: InputDecoration(labelText: AppStrings.sensor.tr()),
+              ),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      "Start: ${_start.toIso8601String().split('T').first}",
                     ),
-            ),
-          ],
+                  ),
+                  TextButton(
+                    onPressed: _pickStart,
+                    child: Text(AppStrings.pick.tr()),
+                  ),
+                ],
+              ),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      "End: ${_end.toIso8601String().split('T').first}",
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: _pickEnd,
+                    child: Text(AppStrings.pick.tr()),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              ElevatedButton(
+                onPressed: _loading ? null : _fetch,
+                child: Text(AppStrings.getStats.tr()),
+              ),
+              const SizedBox(height: 12),
+              if (_loading) const Center(child: CircularProgressIndicator()),
+              Expanded(
+                child: _stats.isEmpty
+                    ? Center(child: Text(AppStrings.noStats.tr()))
+                    : ListView.builder(
+                        itemCount: _stats.length,
+                        itemBuilder: (ctx, i) {
+                          final s = _stats[i];
+                          return ListTile(
+                            title: Text('${s.type} — ${s.value}${s.unit}'),
+                            subtitle: Text(
+                              '${s.startDateTime.toIso8601String()} → ${s.endDateTime.toIso8601String()}\nSources: ${s.sources.join(', ')}',
+                            ),
+                          );
+                        },
+                      ),
+              ),
+            ],
+          ),
         ),
       ),
-    ),
     );
   }
 }

@@ -5,7 +5,7 @@ import 'app_colors.dart';
 class AppTextStyles {
   static const String fontFamily = 'Inter';
 
-static TextStyle heading1 = TextStyle(
+  static TextStyle heading1 = TextStyle(
     fontFamily: fontFamily,
     fontSize: 32.sp,
     letterSpacing: 0.4.sp,
@@ -42,7 +42,7 @@ static TextStyle heading1 = TextStyle(
     color: AppColors.textPrimary,
   );
 
-static TextStyle bodyLarge = TextStyle(
+  static TextStyle bodyLarge = TextStyle(
     fontFamily: fontFamily,
     fontSize: 16.sp,
     fontWeight: FontWeight.normal,
@@ -63,7 +63,7 @@ static TextStyle bodyLarge = TextStyle(
     color: AppColors.textSecondary,
   );
 
-static TextStyle button = TextStyle(
+  static TextStyle button = TextStyle(
     fontFamily: fontFamily,
     fontSize: 18.sp,
     fontWeight: FontWeight.w700,
@@ -82,7 +82,7 @@ static TextStyle button = TextStyle(
     fontWeight: FontWeight.normal,
     color: AppColors.textSecondary,
   );
-  
+
   static TextStyle subtitle1 = TextStyle(
     fontFamily: fontFamily,
     fontSize: 16.sp,
@@ -103,14 +103,14 @@ static TextStyle button = TextStyle(
     color: AppColors.textLight,
   );
 
-static TextStyle caption = TextStyle(
+  static TextStyle caption = TextStyle(
     fontFamily: fontFamily,
     fontSize: 11.sp,
     fontWeight: FontWeight.normal,
     color: AppColors.textLight,
   );
 
-static TextStyle inputText = TextStyle(
+  static TextStyle inputText = TextStyle(
     fontFamily: fontFamily,
     fontSize: 14.sp,
     fontWeight: FontWeight.normal,
@@ -137,7 +137,7 @@ static TextStyle inputText = TextStyle(
     fontWeight: FontWeight.w500,
     color: AppColors.textSecondary,
   );
-  
+
   static TextStyle link = TextStyle(
     fontFamily: fontFamily,
     fontSize: 14.sp,
@@ -152,19 +152,19 @@ static TextStyle inputText = TextStyle(
     color: AppColors.primaryGreen,
   );
 
-static TextStyle buttonText = TextStyle(
+  static TextStyle buttonText = TextStyle(
     fontFamily: fontFamily,
     fontSize: 16.sp,
     fontWeight: FontWeight.w600,
     color: AppColors.white,
   );
 
-static TextStyle appBarTitle = heading4.copyWith(color: AppColors.white);
+  static TextStyle appBarTitle = heading4.copyWith(color: AppColors.white);
   static TextStyle emailText = bodyMedium.copyWith(
     color: AppColors.textSecondary,
   );
 
-static TextStyle splashTitle = heading1.copyWith(
+  static TextStyle splashTitle = heading1.copyWith(
     fontSize: 48.sp,
     fontWeight: FontWeight.bold,
     color: AppColors.textDark,
@@ -173,21 +173,21 @@ static TextStyle splashTitle = heading1.copyWith(
     color: AppColors.textDark,
   );
 
-static TextStyle loadingTitle = heading1.copyWith(
+  static TextStyle loadingTitle = heading1.copyWith(
     fontSize: 42.sp,
     fontWeight: FontWeight.bold,
     color: AppColors.textPrimary,
     fontFamily: fontFamily,
   );
 
-static TextStyle signInTitle = heading1.copyWith(
+  static TextStyle signInTitle = heading1.copyWith(
     fontSize: 42.sp,
     fontWeight: FontWeight.bold,
     color: AppColors.textPrimary,
     fontFamily: fontFamily,
   );
 
-static TextStyle signUpTitle = heading1.copyWith(
+  static TextStyle signUpTitle = heading1.copyWith(
     fontSize: 28.sp,
     fontWeight: FontWeight.bold,
     color: AppColors.textPrimary,
@@ -213,7 +213,7 @@ static TextStyle signUpTitle = heading1.copyWith(
     color: AppColors.primaryGreen,
   );
 
-static TextStyle languageCode = bodyMedium.copyWith(
+  static TextStyle languageCode = bodyMedium.copyWith(
     fontWeight: FontWeight.w600,
   );
   static TextStyle languageTitle = bodyLarge.copyWith(
@@ -246,11 +246,11 @@ static TextStyle languageCode = bodyMedium.copyWith(
     fontWeight: FontWeight.w600,
   );
 
-static TextStyle resendText = bodySmall.copyWith(
+  static TextStyle resendText = bodySmall.copyWith(
     color: AppColors.primaryGreen,
   );
 
-static TextStyle statusTitle = TextStyle(
+  static TextStyle statusTitle = TextStyle(
     fontFamily: fontFamily,
     fontSize: 12.sp,
     fontWeight: FontWeight.w600,
@@ -271,7 +271,7 @@ static TextStyle statusTitle = TextStyle(
     color: AppColors.textSecondary,
   );
 
-static TextStyle statusCardTitleGreen = TextStyle(
+  static TextStyle statusCardTitleGreen = TextStyle(
     fontFamily: fontFamily,
     fontSize: 14.sp,
     fontWeight: FontWeight.w600,
@@ -372,7 +372,7 @@ static TextStyle statusCardTitleGreen = TextStyle(
     color: AppColors.stableGreenc,
   );
 
-static TextStyle cardTitle = TextStyle(
+  static TextStyle cardTitle = TextStyle(
     fontFamily: fontFamily,
     fontSize: 14.sp,
     fontWeight: FontWeight.w600,
@@ -409,7 +409,7 @@ static TextStyle cardTitle = TextStyle(
     height: 1.0,
   );
 
-static TextStyle drawerTitle = TextStyle(
+  static TextStyle drawerTitle = TextStyle(
     fontFamily: fontFamily,
     fontSize: 20.sp,
     fontWeight: FontWeight.bold,
@@ -515,7 +515,7 @@ static TextStyle drawerTitle = TextStyle(
     color: AppColors.primaryGreen,
   );
 
-static TextStyle headerMedium = TextStyle(
+  static TextStyle headerMedium = TextStyle(
     fontFamily: fontFamily,
     fontSize: 18.sp,
     fontWeight: FontWeight.w700,

@@ -6,7 +6,9 @@ class WearablesRepository {
     try {
       final rows = await SupabaseService.client
           .from('asu_watch_devices')
-          .select('id, bluetooth_device_id, device_name, device_type, vendor, battery_percent, rssi, last_sync, meta')
+          .select(
+            'id, bluetooth_device_id, device_name, device_type, vendor, battery_percent, rssi, last_sync, meta',
+          )
           .eq('user_id', userId)
           .order('last_sync', ascending: false);
       return List<Map<String, dynamic>>.from(rows);

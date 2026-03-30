@@ -46,8 +46,9 @@ class HomeProvider extends HomeViewModel {
     }
 
     if (!hasData) {
-      if (kDebugMode)
+      if (kDebugMode) {
         debugPrint('No local stats data, attempting Sahha SDK data...');
+      }
       await loadSahhaPluginData();
       hasData = activityMetricsInternal.any((m) => m.value != '--');
     }
@@ -151,8 +152,9 @@ class HomeProvider extends HomeViewModel {
 
       // Fallback to local (real-time) sensor stats if backend data is empty.
       if (scores.isEmpty && biomarkers.isEmpty) {
-        if (kDebugMode)
+        if (kDebugMode) {
           debugPrint('No Sahha DB data — falling back to local stats.');
+        }
         await loadLocalStats();
       }
 
@@ -181,20 +183,26 @@ class HomeProvider extends HomeViewModel {
           SahhaSensor.heart_rate,
           SahhaSensor.exercise,
         ]);
-        if (kDebugMode) debugPrint('Individual sensor status (service): $status');
+        if (kDebugMode)
+          debugPrint('Individual sensor status (service): $status');
       } catch (e) {
-        if (kDebugMode) debugPrint('Failed to get individual sensor status: $e');
+        if (kDebugMode)
+          debugPrint('Failed to get individual sensor status: $e');
       }
 
       if (kDebugMode) {
-        debugPrint('Sensor status map: ${SahhaSensorsService.statusesForLog(sensorStatusMap)}');
+        debugPrint(
+          'Sensor status map: ${SahhaSensorsService.statusesForLog(sensorStatusMap)}',
+        );
       }
 
       final syncResult = await SahhaDataService.syncLiveData();
-      if (kDebugMode) debugPrint('SahhaDataService.syncLiveData result: $syncResult');
+      if (kDebugMode)
+        debugPrint('SahhaDataService.syncLiveData result: $syncResult');
 
       if (!syncResult) {
-        if (kDebugMode) debugPrint('⚠️ syncLiveData failed; waiting before retry');
+        if (kDebugMode)
+          debugPrint('⚠️ syncLiveData failed; waiting before retry');
       }
 
       await Future.delayed(const Duration(seconds: 15));
@@ -202,7 +210,9 @@ class HomeProvider extends HomeViewModel {
 
       final hasData = activityMetricsInternal.any((m) => m.value != '--');
       if (!hasData && kDebugMode) {
-        debugPrint('Still no metrics after sync retry — likely no HealthConnect/GoogleFit data.');
+        debugPrint(
+          'Still no metrics after sync retry — likely no HealthConnect/GoogleFit data.',
+        );
       }
 
       return hasData;
@@ -280,13 +290,13 @@ class HomeProvider extends HomeViewModel {
         );
 
         activityMetricsInternal[0] = activityMetricsInternal[0].copyWith(
-          value: '${(activityScore.score * 100).toStringAsFixed(0)}',
+          value: (activityScore.score * 100).toStringAsFixed(0),
         );
         activityMetricsInternal[1] = activityMetricsInternal[1].copyWith(
-          value: '${(sleepScore.score * 100).toStringAsFixed(0)}',
+          value: (sleepScore.score * 100).toStringAsFixed(0),
         );
         activityMetricsInternal[2] = activityMetricsInternal[2].copyWith(
-          value: '${(wellbeing.score * 100).toStringAsFixed(0)}',
+          value: (wellbeing.score * 100).toStringAsFixed(0),
         );
 
         incrementDataVersion();
@@ -333,7 +343,8 @@ class HomeProvider extends HomeViewModel {
 
     final hasMetrics = activityMetricsInternal.any((m) => m.value != '--');
     if (!hasMetrics) {
-      if (kDebugMode) debugPrint('refreshData: no metrics, trying sensor sync + reload...');
+      if (kDebugMode)
+        debugPrint('refreshData: no metrics, trying sensor sync + reload...');
       await _attemptSensorSyncAndReload();
     }
 

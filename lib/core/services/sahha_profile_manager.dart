@@ -7,31 +7,32 @@ import 'package:sahha_flutter/sahha_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class SahhaProfileManager {
+  static const String _sahhaBaseUrl = 'https://sandbox-api.sahha.ai';
 
-static const String _sahhaBaseUrl = 'https://sandbox-api.sahha.ai';
-
-static const String _accountToken =
+  static const String _accountToken =
       'account eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9'
       '.eyJodHRwczovL2FwaS5zYWhyYS5haS9jbGFpbXMvYWNjb3VudElkIjoiMTVkZjA0NzYtNGNhZC00MWJiLWExYzAtMTE3Mzg0ZGFlNGJlIiwiaHR0cHM6Ly9hcGkuc2FoaGEuYWkvY2xhaW1zL2FkbWluIjoiVHJ1ZSIsImh0dHBzOi8vYXBpLnNhaGhhLmFpL2NsYWltcy9hY2NvdW50IjoiVHJ1ZSIsImh0dHBzOi8vYXBpLnNhaGhhLmFpL2NsYWltcy9zYWhoYUFwaVNjb3BlIjoic2FuZGJveCIsImh0dHBzOi8vYXBpLnNhaGhhLmFpL2NsYWltcy9yZWdpb24iOiJVUyIsImV4cCI6MTc3MzkwODIyNCwiaXNzIjoiaHR0cHM6Ly9zYWhoYS1wcm9kdWN0aW9uLmF1LmF1dGgwLmNvbS8iLCJhdWQiOiJodHRwczovL3NhaGhhLXByb2R1Y3Rpb24uYXUuYXV0aDAuY29tL2FwaS92Mi8ifQ'
       '.ifrlGlFSgCUTUla_xaG60mXd8-WiHSRUvTLdrtDPjr8';
 
-static Future<String?> ensureProfile({
+  static Future<String?> ensureProfile({
     required String userId,
-    required dynamic supabase, 
+    required dynamic supabase,
   }) async {
     try {
-      
-      final existing = await _getStoredProfileId(userId: userId, supabase: supabase);
+      final existing = await _getStoredProfileId(
+        userId: userId,
+        supabase: supabase,
+      );
       if (existing != null && existing.isNotEmpty) {
         if (kDebugMode) debugPrint('✅ SahhaProfile already exists: $existing');
         SahhaDataService.sahhaProfileId = existing;
         return existing;
       }
 
-final externalId = _generateExternalId(userId);
+      final externalId = _generateExternalId(userId);
       if (kDebugMode) debugPrint('🆕 Generated Sahha externalId: $externalId');
 
-final tokens = await _registerOnSahha(externalId);
+      final tokens = await _registerOnSahha(externalId);
       if (tokens == null) {
         if (kDebugMode) debugPrint('❌ Sahha registration failed');
         return null;
@@ -40,7 +41,7 @@ final tokens = await _registerOnSahha(externalId);
       final profileToken = tokens['profileToken']!;
       final refreshToken = tokens['refreshToken']!;
 
-await _saveToSupabase(
+      await _saveToSupabase(
         userId: userId,
         externalId: externalId,
         profileToken: profileToken,
@@ -48,14 +49,14 @@ await _saveToSupabase(
         supabase: supabase,
       );
 
-await _saveLocally(
+      await _saveLocally(
         userId: userId,
         externalId: externalId,
         profileToken: profileToken,
         refreshToken: refreshToken,
       );
 
-try {
+      try {
         await SahhaFlutter.authenticateToken(
           profileToken: profileToken,
           refreshToken: refreshToken,
@@ -65,7 +66,7 @@ try {
         if (kDebugMode) debugPrint('⚠️ SDK auth failed (non-fatal): $e');
       }
 
-SahhaDataService.sahhaProfileId = externalId;
+      SahhaDataService.sahhaProfileId = externalId;
 
       if (kDebugMode) debugPrint('✅ Sahha profile ready: $externalId');
       return externalId;
@@ -78,7 +79,7 @@ SahhaDataService.sahhaProfileId = externalId;
     }
   }
 
-static Future<Map<String, String?>> getLocalTokens(String userId) async {
+  static Future<Map<String, String?>> getLocalTokens(String userId) async {
     final prefs = await SharedPreferences.getInstance();
     return {
       'externalId': prefs.getString('sahha_ext_$userId'),
@@ -87,8 +88,7 @@ static Future<Map<String, String?>> getLocalTokens(String userId) async {
     };
   }
 
-static String _generateExternalId(String userId) {
-    
+  static String _generateExternalId(String userId) {
     final shortId = userId.replaceAll('-', '').substring(0, 8);
     return '${shortId}_${_uuidV4()}';
   }
@@ -108,7 +108,7 @@ static String _generateExternalId(String userId) {
     ].join('-');
   }
 
-static Future<String?> _getStoredProfileId({
+  static Future<String?> _getStoredProfileId({
     required String userId,
     required dynamic supabase,
   }) async {
@@ -126,7 +126,9 @@ static Future<String?> _getStoredProfileId({
     }
   }
 
-static Future<Map<String, String>?> _registerOnSahha(String externalId) async {
+  static Future<Map<String, String>?> _registerOnSahha(
+    String externalId,
+  ) async {
     final uri = Uri.parse('$_sahhaBaseUrl/api/v1/oauth/profile/register');
     try {
       final res = await http
@@ -147,14 +149,11 @@ static Future<Map<String, String>?> _registerOnSahha(String externalId) async {
         final pt = body['profileToken']?.toString();
         final rt = body['refreshToken']?.toString();
         if (pt != null) {
-          return {
-            'profileToken': pt,
-            'refreshToken': rt ?? '',
-          };
+          return {'profileToken': pt, 'refreshToken': rt ?? ''};
         }
       }
 
-if (res.statusCode == 400) {
+      if (res.statusCode == 400) {
         if (kDebugMode) debugPrint('ExternalId exists, fetching token...');
         return await _getTokenForExisting(externalId);
       }
@@ -167,7 +166,9 @@ if (res.statusCode == 400) {
     }
   }
 
-static Future<Map<String, String>?> _getTokenForExisting(String externalId) async {
+  static Future<Map<String, String>?> _getTokenForExisting(
+    String externalId,
+  ) async {
     final uri = Uri.parse('$_sahhaBaseUrl/api/v1/oauth/profile/token');
     try {
       final res = await http
@@ -199,7 +200,7 @@ static Future<Map<String, String>?> _getTokenForExisting(String externalId) asyn
     }
   }
 
-static Future<void> _saveToSupabase({
+  static Future<void> _saveToSupabase({
     required String userId,
     required String externalId,
     required String profileToken,
@@ -207,22 +208,19 @@ static Future<void> _saveToSupabase({
     required dynamic supabase,
   }) async {
     try {
-      await supabase.from('profiles').upsert(
-        {
-          'id': userId,
-          'sahha_profile_id': externalId,
-          'sahha_profile_token': profileToken,
-          'sahha_refresh_token': refreshToken,
-        },
-        onConflict: 'id',
-      );
+      await supabase.from('profiles').upsert({
+        'id': userId,
+        'sahha_profile_id': externalId,
+        'sahha_profile_token': profileToken,
+        'sahha_refresh_token': refreshToken,
+      }, onConflict: 'id');
       if (kDebugMode) debugPrint('✅ Saved to Supabase profiles');
     } catch (e) {
       if (kDebugMode) debugPrint('_saveToSupabase error (non-fatal): $e');
     }
   }
 
-static Future<void> _saveLocally({
+  static Future<void> _saveLocally({
     required String userId,
     required String externalId,
     required String profileToken,

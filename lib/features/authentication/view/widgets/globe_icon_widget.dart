@@ -22,8 +22,8 @@ class GlobeIconWidget extends StatelessWidget {
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
               colors: [
-               AppColors.lightGreenBackground,
-               AppColors.globeGradientEnd,
+                AppColors.lightGreenBackground,
+                AppColors.globeGradientEnd,
               ],
             ),
             boxShadow: [

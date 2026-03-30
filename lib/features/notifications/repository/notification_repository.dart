@@ -27,10 +27,14 @@ class NotificationRepository {
     return List<Map<String, dynamic>>.from(res);
   }
 
-  Future<List<Map<String, dynamic>>> fetchRecentlyAcceptedAgreements(String userId) async {
+  Future<List<Map<String, dynamic>>> fetchRecentlyAcceptedAgreements(
+    String userId,
+  ) async {
     try {
       // Fetch agreements where I am the requester and they were accepted in the last 5 minutes
-      final fiveMinutesAgo = DateTime.now().subtract(const Duration(minutes: 5));
+      final fiveMinutesAgo = DateTime.now().subtract(
+        const Duration(minutes: 5),
+      );
 
       final result = await _client
           .from('user_agreements')
@@ -42,7 +46,8 @@ class NotificationRepository {
 
       return List<Map<String, dynamic>>.from(result);
     } catch (e) {
-      if (kDebugMode) debugPrint('Failed to fetch recently accepted agreements: $e');
+      if (kDebugMode)
+        debugPrint('Failed to fetch recently accepted agreements: $e');
       return [];
     }
   }
@@ -82,7 +87,8 @@ class NotificationRepository {
             ? Map<String, dynamic>.from(row['data'])
             : <String, dynamic>{};
 
-        final rqId = data['requesterId']?.toString() ??
+        final rqId =
+            data['requesterId']?.toString() ??
             data['requester_id']?.toString() ??
             '';
 

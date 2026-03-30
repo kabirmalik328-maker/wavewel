@@ -3,24 +3,27 @@ import 'dart:io' show Platform;
 import 'package:sahha_flutter/sahha_flutter.dart';
 
 class SahhaSensorsService {
-
-static const List<SahhaSensor> trackedSensors = <SahhaSensor>[
+  static const List<SahhaSensor> trackedSensors = <SahhaSensor>[
     SahhaSensor.steps,
     SahhaSensor.heart_rate,
     SahhaSensor.exercise,
   ];
 
-static Future<SahhaSensorStatus> getSensorStatus(List<SahhaSensor> sensors) async {
+  static Future<SahhaSensorStatus> getSensorStatus(
+    List<SahhaSensor> sensors,
+  ) async {
     final status = await SahhaFlutter.getSensorStatus(sensors);
     return status;
   }
 
-static Future<SahhaSensorStatus> enableSensors(List<SahhaSensor> sensors) async {
+  static Future<SahhaSensorStatus> enableSensors(
+    List<SahhaSensor> sensors,
+  ) async {
     final status = await SahhaFlutter.enableSensors(sensors);
     return status;
   }
 
-static Future<Map<SahhaSensor, SahhaSensorStatus>> getIndividualStatuses(
+  static Future<Map<SahhaSensor, SahhaSensorStatus>> getIndividualStatuses(
     List<SahhaSensor> sensors,
   ) async {
     final map = <SahhaSensor, SahhaSensorStatus>{};
@@ -84,11 +87,13 @@ static Future<Map<SahhaSensor, SahhaSensorStatus>> getIndividualStatuses(
         .join(', ');
   }
 
-static Future<void> openAppSettings() async {
+  static Future<void> openAppSettings() async {
     SahhaFlutter.openAppSettings();
   }
 
-static Future<SahhaSensorStatus> checkSensorStatus(List<SahhaSensor> sensors) async {
+  static Future<SahhaSensorStatus> checkSensorStatus(
+    List<SahhaSensor> sensors,
+  ) async {
     try {
       final perSensor = await getIndividualStatuses(sensors);
       return aggregateStatuses(perSensor);
@@ -97,25 +102,23 @@ static Future<SahhaSensorStatus> checkSensorStatus(List<SahhaSensor> sensors) as
     }
   }
 
-static Future<bool> needsHealthConnectSetup(List<SahhaSensor> sensors) async {
+  static Future<bool> needsHealthConnectSetup(List<SahhaSensor> sensors) async {
     try {
       final status = await checkSensorStatus(sensors);
       if (Platform.isAndroid) {
-        return status == SahhaSensorStatus.pending || status == SahhaSensorStatus.disabled;
+        return status == SahhaSensorStatus.pending ||
+            status == SahhaSensorStatus.disabled;
       }
-      
+
       return status == SahhaSensorStatus.pending;
     } catch (_) {
       return false;
     }
   }
 
-static Future<void> openHealthConnectSettings() async {
+  static Future<void> openHealthConnectSettings() async {
     try {
-      
       SahhaFlutter.openAppSettings();
-    } catch (_) {
-      
-    }
+    } catch (_) {}
   }
 }

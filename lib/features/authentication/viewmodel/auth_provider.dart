@@ -61,7 +61,7 @@ class AuthProvider extends ChangeNotifier {
   Future<void> _initializeSession() async {
     try {
       await _service.syncSessionOnStart();
-      
+
       final currentSession = SupabaseService.auth.currentSession;
       if (currentSession != null) {
         await refreshCurrentSession();
@@ -96,17 +96,19 @@ class AuthProvider extends ChangeNotifier {
         final isEmailUnconfirmed =
             _user!.emailConfirmedAt == null &&
             (_user!.appMetadata['provider'] ?? '') == 'email';
-        
+
         if (!isEmailUnconfirmed) {
           await _service.upsertProfile(_user!);
         }
 
-        if (event == AuthChangeEvent.signedIn || event == AuthChangeEvent.tokenRefreshed) {
+        if (event == AuthChangeEvent.signedIn ||
+            event == AuthChangeEvent.tokenRefreshed) {
           await _service.saveSessionTokens(session);
 
           if (event == AuthChangeEvent.signedIn) {
             oauthInProgress = false;
-            if (kDebugMode) debugPrint('🔐 signedIn event → oauthInProgress = false');
+            if (kDebugMode)
+              debugPrint('🔐 signedIn event → oauthInProgress = false');
           }
         }
       }
@@ -199,12 +201,13 @@ class AuthProvider extends ChangeNotifier {
     } on AuthException catch (e) {
       final msg = e.message.toLowerCase();
       await _loadPendingCredentials();
-      
+
       final isPendingMatch =
           _pendingCredentials != null &&
           _pendingCredentials!.email.toLowerCase() == email.toLowerCase();
 
-      if (msg.contains('email not confirmed') || msg.contains('not confirmed')) {
+      if (msg.contains('email not confirmed') ||
+          msg.contains('not confirmed')) {
         _errorMessage = AppStrings.pleaseVerifyEmail;
       } else if (msg.contains('invalid login credentials')) {
         _errorMessage = isPendingMatch
@@ -230,7 +233,9 @@ class AuthProvider extends ChangeNotifier {
     }
 
     if (kDebugMode) {
-      debugPrint('🔐 Attempting signin with pending credentials: ${_pendingCredentials!.email}');
+      debugPrint(
+        '🔐 Attempting signin with pending credentials: ${_pendingCredentials!.email}',
+      );
     }
 
     return await signInWithEmail(
@@ -248,7 +253,9 @@ class AuthProvider extends ChangeNotifier {
       oauthInProgress = true;
 
       if (kDebugMode) {
-        debugPrint('🔐 Google OAuth start: redirect=${SupabaseService.authRedirectUrl}');
+        debugPrint(
+          '🔐 Google OAuth start: redirect=${SupabaseService.authRedirectUrl}',
+        );
       }
 
       final ok = await _repository.signInWithOAuth(
@@ -279,7 +286,9 @@ class AuthProvider extends ChangeNotifier {
       oauthInProgress = true;
 
       if (kDebugMode) {
-        debugPrint('🔐 Apple OAuth start: redirect=${SupabaseService.authRedirectUrl}');
+        debugPrint(
+          '🔐 Apple OAuth start: redirect=${SupabaseService.authRedirectUrl}',
+        );
       }
 
       final ok = await _repository.signInWithOAuth(

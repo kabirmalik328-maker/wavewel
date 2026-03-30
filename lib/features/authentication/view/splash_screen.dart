@@ -83,12 +83,12 @@ class _SplashScreenState extends State<SplashScreen>
                             style: AppTextStyles.splashTitle,
                           ),
 
-Text(
+                          Text(
                             AppStrings.beWell.tr(),
                             style: AppTextStyles.splashSubtitle,
                           ),
 
-Text(
+                          Text(
                             AppStrings.yourWellnessCompanion.tr(),
                             style: AppTextStyles.subtitle1,
                           ),

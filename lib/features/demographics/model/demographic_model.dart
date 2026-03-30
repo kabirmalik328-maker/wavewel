@@ -32,36 +32,38 @@ class Demographic {
   });
 
   factory Demographic.fromJson(Map<String, dynamic> json) => Demographic(
-        age: json['age'] is int ? json['age'] as int : (json['age'] != null ? int.tryParse(json['age'].toString()) : null),
-        gender: json['gender']?.toString(),
-        country: json['country']?.toString(),
-        birthCountry: json['birthCountry']?.toString(),
-        birthDate: json['birthDate']?.toString(),
-        ethnicity: json['ethnicity']?.toString(),
-        occupation: json['occupation']?.toString(),
-        industry: json['industry']?.toString(),
-        incomeRange: json['incomeRange']?.toString(),
-        education: json['education']?.toString(),
-        relationship: json['relationship']?.toString(),
-        locale: json['locale']?.toString(),
-        livingArrangement: json['livingArrangement']?.toString(),
-      );
+    age: json['age'] is int
+        ? json['age'] as int
+        : (json['age'] != null ? int.tryParse(json['age'].toString()) : null),
+    gender: json['gender']?.toString(),
+    country: json['country']?.toString(),
+    birthCountry: json['birthCountry']?.toString(),
+    birthDate: json['birthDate']?.toString(),
+    ethnicity: json['ethnicity']?.toString(),
+    occupation: json['occupation']?.toString(),
+    industry: json['industry']?.toString(),
+    incomeRange: json['incomeRange']?.toString(),
+    education: json['education']?.toString(),
+    relationship: json['relationship']?.toString(),
+    locale: json['locale']?.toString(),
+    livingArrangement: json['livingArrangement']?.toString(),
+  );
 
   Map<String, dynamic> toJson() => {
-        if (age != null) 'age': age,
-        if (gender != null) 'gender': gender,
-        if (country != null) 'country': country,
-        if (birthCountry != null) 'birthCountry': birthCountry,
-        if (birthDate != null) 'birthDate': birthDate,
-        if (ethnicity != null) 'ethnicity': ethnicity,
-        if (occupation != null) 'occupation': occupation,
-        if (industry != null) 'industry': industry,
-        if (incomeRange != null) 'incomeRange': incomeRange,
-        if (education != null) 'education': education,
-        if (relationship != null) 'relationship': relationship,
-        if (locale != null) 'locale': locale,
-        if (livingArrangement != null) 'livingArrangement': livingArrangement,
-      };
+    if (age != null) 'age': age,
+    if (gender != null) 'gender': gender,
+    if (country != null) 'country': country,
+    if (birthCountry != null) 'birthCountry': birthCountry,
+    if (birthDate != null) 'birthDate': birthDate,
+    if (ethnicity != null) 'ethnicity': ethnicity,
+    if (occupation != null) 'occupation': occupation,
+    if (industry != null) 'industry': industry,
+    if (incomeRange != null) 'incomeRange': incomeRange,
+    if (education != null) 'education': education,
+    if (relationship != null) 'relationship': relationship,
+    if (locale != null) 'locale': locale,
+    if (livingArrangement != null) 'livingArrangement': livingArrangement,
+  };
 
   String toJsonString() => jsonEncode(toJson());
 

@@ -10,28 +10,34 @@ class WebhookProvider with ChangeNotifier {
   List<BiomarkerCreatedIntegrationEvent> _biomarkerEvents = [];
   List<ArchetypeCreatedIntegrationEvent> _archetypeEvents = [];
   List<DataLogReceivedIntegrationEvent> _dataLogEvents = [];
-  
+
   bool _loading = false;
   String? _error;
   StreamSubscription<dynamic>? _realtimeSub;
 
   List<ScoreCreatedIntegrationEvent> get scoreEvents => _scoreEvents;
-  List<BiomarkerCreatedIntegrationEvent> get biomarkerEvents => _biomarkerEvents;
-  List<ArchetypeCreatedIntegrationEvent> get archetypeEvents => _archetypeEvents;
+  List<BiomarkerCreatedIntegrationEvent> get biomarkerEvents =>
+      _biomarkerEvents;
+  List<ArchetypeCreatedIntegrationEvent> get archetypeEvents =>
+      _archetypeEvents;
   List<DataLogReceivedIntegrationEvent> get dataLogEvents => _dataLogEvents;
-  
+
   bool get loading => _loading;
   String? get error => _error;
 
-Future<void> fetchWebhookEvents(String externalId) async {
+  Future<void> fetchWebhookEvents(String externalId) async {
     _loading = true;
     _error = null;
     notifyListeners();
 
     try {
       final scores = await SahhaWebhookService.fetchScoreEvents(externalId);
-      final biomarkers = await SahhaWebhookService.fetchBiomarkerEvents(externalId);
-      final archetypes = await SahhaWebhookService.fetchArchetypeEvents(externalId);
+      final biomarkers = await SahhaWebhookService.fetchBiomarkerEvents(
+        externalId,
+      );
+      final archetypes = await SahhaWebhookService.fetchArchetypeEvents(
+        externalId,
+      );
       final dataLogs = await SahhaWebhookService.fetchDataLogEvents(externalId);
 
       _scoreEvents = scores;
@@ -39,8 +45,8 @@ Future<void> fetchWebhookEvents(String externalId) async {
       _archetypeEvents = archetypes;
       _dataLogEvents = dataLogs;
 
-startRealtimeSubscription(externalId);
-      
+      startRealtimeSubscription(externalId);
+
       if (kDebugMode) {
         debugPrint('Fetched ${scores.length} score events');
         debugPrint('Fetched ${biomarkers.length} biomarker events');
@@ -56,14 +62,14 @@ startRealtimeSubscription(externalId);
     }
   }
 
-Future<void> fetchScoreEvents(String externalId) async {
+  Future<void> fetchScoreEvents(String externalId) async {
     _loading = true;
     _error = null;
     notifyListeners();
 
     try {
       _scoreEvents = await SahhaWebhookService.fetchScoreEvents(externalId);
-      
+
       startRealtimeSubscription(externalId);
     } catch (e) {
       _error = e.toString();
@@ -73,13 +79,15 @@ Future<void> fetchScoreEvents(String externalId) async {
     }
   }
 
-Future<void> fetchBiomarkerEvents(String externalId) async {
+  Future<void> fetchBiomarkerEvents(String externalId) async {
     _loading = true;
     _error = null;
     notifyListeners();
 
     try {
-      _biomarkerEvents = await SahhaWebhookService.fetchBiomarkerEvents(externalId);
+      _biomarkerEvents = await SahhaWebhookService.fetchBiomarkerEvents(
+        externalId,
+      );
       startRealtimeSubscription(externalId);
     } catch (e) {
       _error = e.toString();
@@ -89,13 +97,15 @@ Future<void> fetchBiomarkerEvents(String externalId) async {
     }
   }
 
-Future<void> fetchArchetypeEvents(String externalId) async {
+  Future<void> fetchArchetypeEvents(String externalId) async {
     _loading = true;
     _error = null;
     notifyListeners();
 
     try {
-      _archetypeEvents = await SahhaWebhookService.fetchArchetypeEvents(externalId);
+      _archetypeEvents = await SahhaWebhookService.fetchArchetypeEvents(
+        externalId,
+      );
       startRealtimeSubscription(externalId);
     } catch (e) {
       _error = e.toString();
@@ -105,7 +115,7 @@ Future<void> fetchArchetypeEvents(String externalId) async {
     }
   }
 
-void startRealtimeSubscription(String externalId) {
+  void startRealtimeSubscription(String externalId) {
     try {
       _realtimeSub?.cancel();
     } catch (_) {}
@@ -116,80 +126,100 @@ void startRealtimeSubscription(String externalId) {
           .stream(primaryKey: ['id'])
           .eq('external_id', externalId)
           .listen(
-        (payload) async {
-          try {
-            
-            Map<String, dynamic>? row;
-            if (payload.isNotEmpty) {
-              row = Map<String, dynamic>.from(payload.first as Map);
-            } else if (payload is Map) {
-              row = Map<String, dynamic>.from(payload as Map);
-            }
-            if (row == null) return;
-
-            final eventType = row['event_type']?.toString() ?? '';
-            final signature = row['signature']?.toString() ?? '';
-            final rawPayload = row['payload'];
-            String rawBodyString;
-            Map<String, dynamic> parsedPayload;
-            if (rawPayload is String) {
-              rawBodyString = rawPayload;
-              parsedPayload = jsonDecode(rawPayload) as Map<String, dynamic>;
-            } else if (rawPayload is Map) {
-              parsedPayload = Map<String, dynamic>.from(rawPayload);
-              rawBodyString = jsonEncode(parsedPayload);
-            } else {
-              rawBodyString = rawPayload?.toString() ?? '{}';
+            (payload) async {
               try {
-                parsedPayload = jsonDecode(rawBodyString) as Map<String, dynamic>;
-              } catch (_) {
-                parsedPayload = {};
+                Map<String, dynamic>? row;
+                if (payload.isNotEmpty) {
+                  row = Map<String, dynamic>.from(payload.first as Map);
+                } else if (payload is Map) {
+                  row = Map<String, dynamic>.from(payload as Map);
+                }
+                if (row == null) return;
+
+                final eventType = row['event_type']?.toString() ?? '';
+                final signature = row['signature']?.toString() ?? '';
+                final rawPayload = row['payload'];
+                String rawBodyString;
+                Map<String, dynamic> parsedPayload;
+                if (rawPayload is String) {
+                  rawBodyString = rawPayload;
+                  parsedPayload =
+                      jsonDecode(rawPayload) as Map<String, dynamic>;
+                } else if (rawPayload is Map) {
+                  parsedPayload = Map<String, dynamic>.from(rawPayload);
+                  rawBodyString = jsonEncode(parsedPayload);
+                } else {
+                  rawBodyString = rawPayload?.toString() ?? '{}';
+                  try {
+                    parsedPayload =
+                        jsonDecode(rawBodyString) as Map<String, dynamic>;
+                  } catch (_) {
+                    parsedPayload = {};
+                  }
+                }
+
+                final we = SahhaWebhookService.parseWebhookEvent(
+                  eventType: eventType,
+                  externalId: row['external_id']?.toString() ?? externalId,
+                  signature: signature,
+                  rawBody: rawBodyString,
+                );
+
+                if (we == null) return;
+
+                if (we.eventType == 'ScoreCreatedIntegrationEvent' &&
+                    we.payload is ScoreCreatedIntegrationEvent) {
+                  _scoreEvents.insert(
+                    0,
+                    we.payload as ScoreCreatedIntegrationEvent,
+                  );
+                } else if (we.eventType == 'BiomarkerCreatedIntegrationEvent' &&
+                    we.payload is BiomarkerCreatedIntegrationEvent) {
+                  _biomarkerEvents.insert(
+                    0,
+                    we.payload as BiomarkerCreatedIntegrationEvent,
+                  );
+                } else if (we.eventType == 'ArchetypeCreatedIntegrationEvent' &&
+                    we.payload is ArchetypeCreatedIntegrationEvent) {
+                  _archetypeEvents.insert(
+                    0,
+                    we.payload as ArchetypeCreatedIntegrationEvent,
+                  );
+                } else if (we.eventType == 'DataLogReceivedIntegrationEvent' &&
+                    we.payload is DataLogReceivedIntegrationEvent) {
+                  _dataLogEvents.insert(
+                    0,
+                    we.payload as DataLogReceivedIntegrationEvent,
+                  );
+                }
+
+                notifyListeners();
+
+                try {
+                  final id = row['id']?.toString();
+                  if (id != null && id.isNotEmpty) {
+                    await SahhaWebhookService.markEventAsProcessed(id);
+                  }
+                } catch (e) {
+                  if (kDebugMode)
+                    debugPrint('Failed to mark webhook row processed: $e');
+                }
+              } catch (e) {
+                if (kDebugMode)
+                  debugPrint('Realtime webhook handler error: $e');
               }
-            }
-
-            final we = SahhaWebhookService.parseWebhookEvent(
-              eventType: eventType,
-              externalId: row['external_id']?.toString() ?? externalId,
-              signature: signature,
-              rawBody: rawBodyString,
-            );
-
-            if (we == null) return;
-
-if (we.eventType == 'ScoreCreatedIntegrationEvent' && we.payload is ScoreCreatedIntegrationEvent) {
-              _scoreEvents.insert(0, we.payload as ScoreCreatedIntegrationEvent);
-            } else if (we.eventType == 'BiomarkerCreatedIntegrationEvent' && we.payload is BiomarkerCreatedIntegrationEvent) {
-              _biomarkerEvents.insert(0, we.payload as BiomarkerCreatedIntegrationEvent);
-            } else if (we.eventType == 'ArchetypeCreatedIntegrationEvent' && we.payload is ArchetypeCreatedIntegrationEvent) {
-              _archetypeEvents.insert(0, we.payload as ArchetypeCreatedIntegrationEvent);
-            } else if (we.eventType == 'DataLogReceivedIntegrationEvent' && we.payload is DataLogReceivedIntegrationEvent) {
-              _dataLogEvents.insert(0, we.payload as DataLogReceivedIntegrationEvent);
-            }
-
-            notifyListeners();
-
-try {
-              final id = row['id']?.toString();
-              if (id != null && id.isNotEmpty) {
-                await SahhaWebhookService.markEventAsProcessed(id);
-              }
-            } catch (e) {
-              if (kDebugMode) debugPrint('Failed to mark webhook row processed: $e');
-            }
-          } catch (e) {
-            if (kDebugMode) debugPrint('Realtime webhook handler error: $e');
-          }
-        },
-        onError: (error) {
-          
-          if (kDebugMode) debugPrint('Realtime subscription error (non-critical): $error');
-
-},
-        cancelOnError: false, 
-      );
+            },
+            onError: (error) {
+              if (kDebugMode)
+                debugPrint(
+                  'Realtime subscription error (non-critical): $error',
+                );
+            },
+            cancelOnError: false,
+          );
     } catch (e) {
-      if (kDebugMode) debugPrint('Failed to start realtime webhook subscription: $e');
-      
+      if (kDebugMode)
+        debugPrint('Failed to start realtime webhook subscription: $e');
     }
   }
 
@@ -200,7 +230,7 @@ try {
     } catch (_) {}
   }
 
-void clearEvents() {
+  void clearEvents() {
     _scoreEvents = [];
     _biomarkerEvents = [];
     _archetypeEvents = [];

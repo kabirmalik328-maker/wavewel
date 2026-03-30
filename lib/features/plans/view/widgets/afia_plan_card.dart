@@ -75,7 +75,7 @@ class AfiaPlanCard extends StatelessWidget {
             children: [
               PlanTopRow(
                 accent: theme.accent,
-                iconBgColor: _getPlanIconBg(type), 
+                iconBgColor: _getPlanIconBg(type),
                 imagePath: _getPlanImagePath(type),
                 title: title,
                 description: description,
@@ -83,7 +83,7 @@ class AfiaPlanCard extends StatelessWidget {
 
               SizedBox(height: 12.h),
 
-if (!isComingSoon)
+              if (!isComingSoon)
                 Text(
                   price,
                   style: AppTextStyles.heading1.copyWith(
@@ -122,22 +122,17 @@ if (!isComingSoon)
               borderRadius: BorderRadius.circular(22.r),
               child: BackdropFilter(
                 filter: ImageFilter.blur(sigmaX: 0.8, sigmaY: 0.8),
-                child: Container(
-                  color: Colors.white.withOpacity(0.08),
-                ),
+                child: Container(color: Colors.white.withOpacity(0.08)),
               ),
             ),
           ),
 
         if (isComingSoon)
           Positioned.fill(
-            child: Center(
-              child: ComingSoonFloatingPill(accent: theme.accent),
-            ),
+            child: Center(child: ComingSoonFloatingPill(accent: theme.accent)),
           ),
 
         if (isCurrent) CurrentPlanBadge(accent: theme.accent),
-
       ],
     );
   }
@@ -158,13 +153,13 @@ if (!isComingSoon)
   Color _getPlanIconBg(AfiaPlanType type) {
     switch (type) {
       case AfiaPlanType.basic:
-        return const Color(0x1A27AE60); 
+        return const Color(0x1A27AE60);
       case AfiaPlanType.sport:
-        return const Color(0x1AFFB37A); 
+        return const Color(0x1AFFB37A);
       case AfiaPlanType.family:
-        return const Color(0x1AFF9CB1); 
+        return const Color(0x1AFF9CB1);
       case AfiaPlanType.premium:
-        return const Color(0x1ACDB8FF); 
+        return const Color(0x1ACDB8FF);
     }
   }
 }

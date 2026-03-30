@@ -1,5 +1,3 @@
-
-
 library;
 
 class ScoreCreatedIntegrationEvent {
@@ -7,9 +5,9 @@ class ScoreCreatedIntegrationEvent {
   final String profileId;
   final String accountId;
   final String externalId;
-  final String type; 
-  final String state; 
-  final double score; 
+  final String type;
+  final String state;
+  final double score;
   final List<ScoreFactor> factors;
   final List<String> dataSources;
   final String scoreDateTime;
@@ -119,13 +117,13 @@ class BiomarkerCreatedIntegrationEvent {
   final String profileId;
   final String accountId;
   final String externalId;
-  final String category; 
+  final String category;
   final String type;
-  final String periodicity; 
-  final String aggregation; 
+  final String periodicity;
+  final String aggregation;
   final String value;
   final String unit;
-  final String valueType; 
+  final String valueType;
   final String startDateTime;
   final String endDateTime;
   final String createdAtUtc;
@@ -195,8 +193,8 @@ class ArchetypeCreatedIntegrationEvent {
   final String profileId;
   final String accountId;
   final String externalId;
-  final String name; 
-  final String value; 
+  final String name;
+  final String value;
   final String dataType;
   final String periodicity;
   final int ordinality;
@@ -294,7 +292,8 @@ class DataLog {
       deviceType: json['deviceType'] as String,
       startDateTime: json['startDateTime'] as String,
       endDateTime: json['endDateTime'] as String,
-      additionalProperties: json['additionalProperties'] as Map<String, dynamic>? ?? {},
+      additionalProperties:
+          json['additionalProperties'] as Map<String, dynamic>? ?? {},
     );
   }
 
@@ -315,7 +314,7 @@ class DataLog {
 }
 
 class DataLogReceivedIntegrationEvent {
-  final String logType; 
+  final String logType;
   final String dataType;
   final String profileId;
   final String accountId;
@@ -364,7 +363,7 @@ class WebhookEvent {
   final String eventType;
   final String externalId;
   final String signature;
-  final dynamic payload; 
+  final dynamic payload;
 
   WebhookEvent({
     required this.eventType,
@@ -373,9 +372,14 @@ class WebhookEvent {
     required this.payload,
   });
 
-  factory WebhookEvent.fromJson(Map<String, dynamic> json, String eventType, String externalId, String signature) {
+  factory WebhookEvent.fromJson(
+    Map<String, dynamic> json,
+    String eventType,
+    String externalId,
+    String signature,
+  ) {
     dynamic payload;
-    
+
     switch (eventType) {
       case 'ScoreCreatedIntegrationEvent':
         payload = ScoreCreatedIntegrationEvent.fromJson(json);

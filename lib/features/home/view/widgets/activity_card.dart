@@ -29,15 +29,20 @@ class ActivityCard extends StatelessWidget {
       svgAsset = 'assets/images/fot.svg';
       iconColor = AppColors.activityStepsIconColor;
       iconBg = AppColors.activityStepsIconBg;
-    } else if (normalized.contains('sleep') || metric.label == AppStrings.sleep) {
+    } else if (normalized.contains('sleep') ||
+        metric.label == AppStrings.sleep) {
       svgAsset = 'assets/images/mon.svg';
       iconColor = AppColors.activitySleepIconColor;
       iconBg = AppColors.activitySleepIconBg;
-    } else if (normalized.contains('heart') || normalized.contains('hr') || metric.label == AppStrings.heartRate) {
+    } else if (normalized.contains('heart') ||
+        normalized.contains('hr') ||
+        metric.label == AppStrings.heartRate) {
       svgAsset = 'assets/images/heartt.svg';
       iconColor = AppColors.activityHeartIconColor;
       iconBg = AppColors.activityHeartIconBg;
-    } else if (normalized.contains('calories') || normalized.contains('kcal') || metric.label == AppStrings.calories) {
+    } else if (normalized.contains('calories') ||
+        normalized.contains('kcal') ||
+        metric.label == AppStrings.calories) {
       svgAsset = 'assets/images/fire.svg';
       iconColor = AppColors.activityCaloriesIconColor;
       iconBg = AppColors.activityCaloriesIconBg;
@@ -52,10 +57,10 @@ class ActivityCard extends StatelessWidget {
     final unit = metric.unit.trim();
     final bool isTargetUnit = unit.startsWith('/');
 
-final String? target =
+    final String? target =
         parts.target ?? (isTargetUnit ? unit.substring(1) : null);
 
-final String? suffixUnit =
+    final String? suffixUnit =
         (!isTargetUnit && unit.isNotEmpty && parts.target == null)
         ? unit
         : null;
@@ -69,7 +74,7 @@ final String? suffixUnit =
       letterSpacing: -0.45.sp,
     );
 
-final targetStyle = AppTextStyles.bodySmall.copyWith(
+    final targetStyle = AppTextStyles.bodySmall.copyWith(
       color: AppColors.textSecondary,
       fontWeight: FontWeight.w400,
       height: 1.0,
@@ -121,7 +126,6 @@ final targetStyle = AppTextStyles.bodySmall.copyWith(
         ),
         child: Row(
           children: [
-            
             Container(
               width: 35.98.w,
               height: 35.98.h,
@@ -173,13 +177,8 @@ final targetStyle = AppTextStyles.bodySmall.copyWith(
                         children: [
                           TextSpan(text: parts.main, style: mainStyle),
                           if (target != null) ...[
-                            WidgetSpan(
-                              child: SizedBox(width: 8.w),
-                            ), 
-                            TextSpan(
-                              text: '/$target',
-                              style: targetStyle,
-                            ), 
+                            WidgetSpan(child: SizedBox(width: 8.w)),
+                            TextSpan(text: '/$target', style: targetStyle),
                           ],
                         ],
                       ),

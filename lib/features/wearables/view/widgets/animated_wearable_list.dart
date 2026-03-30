@@ -8,7 +8,12 @@ class AnimatedWearableList extends StatefulWidget {
   final void Function(int index) onDelete;
   final bool isLoading;
 
-  const AnimatedWearableList({super.key, required this.devices, required this.onDelete, this.isLoading = false});
+  const AnimatedWearableList({
+    super.key,
+    required this.devices,
+    required this.onDelete,
+    this.isLoading = false,
+  });
 
   @override
   State<AnimatedWearableList> createState() => _AnimatedWearableListState();
@@ -35,9 +40,14 @@ class _AnimatedWearableListState extends State<AnimatedWearableList> {
         final device = widget.devices[index];
         return WearableCard(
           deviceName: device['deviceName']?.toString() ?? 'Device',
-          deviceType: device['deviceId']?.toString() ?? device['deviceType']?.toString() ?? '',
+          deviceType:
+              device['deviceId']?.toString() ??
+              device['deviceType']?.toString() ??
+              '',
           connected: device['connected'] == true,
-          battery: (device['battery'] is int) ? device['battery'] as int : int.tryParse('${device['battery']}') ?? 100,
+          battery: (device['battery'] is int)
+              ? device['battery'] as int
+              : int.tryParse('${device['battery']}') ?? 100,
           lastSync: device['lastSync']?.toString() ?? '',
           onDelete: () => widget.onDelete(index),
         );

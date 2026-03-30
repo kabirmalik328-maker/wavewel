@@ -34,7 +34,7 @@ class _MenuDrawerState extends State<MenuDrawer> {
     super.initState();
     final vm = Provider.of<MenuViewModel>(context, listen: false);
     _controller = menu_ctrl.MenuController(context: context, viewModel: vm);
-    
+
     final userId = SupabaseService.currentUser?.id;
     if (userId != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -48,11 +48,13 @@ class _MenuDrawerState extends State<MenuDrawer> {
     final authProvider = context.watch<AuthProvider>();
     final user = authProvider.user;
 
-    final displayName = user?.userMetadata?['full_name']?.toString() ??
+    final displayName =
+        user?.userMetadata?['full_name']?.toString() ??
         user?.userMetadata?['name']?.toString() ??
         'User';
     final email = user?.email ?? 'user@email.com';
-    final avatar = user?.userMetadata?['avatar_url'] ?? user?.userMetadata?['picture'];
+    final avatar =
+        user?.userMetadata?['avatar_url'] ?? user?.userMetadata?['picture'];
 
     return Drawer(
       backgroundColor: AppColors.white.withOpacity(0.95),
@@ -75,7 +77,7 @@ class _MenuDrawerState extends State<MenuDrawer> {
                   avatarUrl: avatar?.toString(),
                   afiaId: afiaId,
                   sahhaId: sahhaId,
-                  afiaLabel: afiaId == null 
+                  afiaLabel: afiaId == null
                       ? (viewModel.isLoading ? 'Generating Afia ID…' : null)
                       : null,
                   onShare: afiaId == null
@@ -86,7 +88,7 @@ class _MenuDrawerState extends State<MenuDrawer> {
                       : () => _controller.handleCopyAfiaId(afiaId),
                   onTap: () => _controller.handleNavigation(AppRoutes.profile),
                 ),
-                
+
                 SizedBox(height: 26.h),
 
                 DrawerMenuItem(
@@ -97,12 +99,14 @@ class _MenuDrawerState extends State<MenuDrawer> {
                 DrawerMenuItem(
                   svgAsset: 'assets/images/relative.svg',
                   label: AppStrings.relatives.tr(),
-                  onTap: () => _controller.handleNavigation(AppRoutes.relatives),
+                  onTap: () =>
+                      _controller.handleNavigation(AppRoutes.relatives),
                 ),
                 DrawerMenuItem(
                   svgAsset: 'assets/images/device.svg',
                   label: AppStrings.Wearables.tr(),
-                  onTap: () => _controller.handleNavigation(AppRoutes.wearables),
+                  onTap: () =>
+                      _controller.handleNavigation(AppRoutes.wearables),
                 ),
                 // DrawerMenuItem(
                 //   svgAsset: 'assets/images/device.svg',
@@ -161,9 +165,7 @@ class _MenuDrawerState extends State<MenuDrawer> {
                 Divider(height: 1.h, color: AppColors.borderLight),
                 SizedBox(height: 2.h),
 
-                DrawerLogoutButton(
-                  onLogout: () => _controller.handleLogout(),
-                ),
+                DrawerLogoutButton(onLogout: () => _controller.handleLogout()),
 
                 SizedBox(height: 10.h),
                 const DrawerVersionTile(),

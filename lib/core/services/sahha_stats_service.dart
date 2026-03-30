@@ -7,40 +7,80 @@ import 'package:afiawellness/core/services/sahha_service.dart';
 import 'package:afiawellness/features/sensors/model/sahha_stat_model.dart';
 
 class SahhaStatsService {
-  static ({DateTime start, DateTime end}) _normalizeRange(
+  static List<dynamic> _extractArray(dynamic result) {
+    try {
+      if (result == null) return [];
+
+      if (result is List) return result;
+
+      if (result is String) {
+        final decoded = jsonDecode(result);
+        return _extractArray(decoded);
+      }
+
+      if (result is Map) {
+        if (result['stats'] is List) return result['stats'] as List<dynamic>;
+        if (result['data'] is List) return result['data'] as List<dynamic>;
+
+        final expanded = <dynamic>[];
+        for (final value in result.values) {
+          if (value is List) expanded.addAll(value);
+        }
+        return expanded;
+      }
+    } catch (e, stack) {
+      if (kDebugMode) {
+        debugPrint('❌ PARSE ERROR: $e');
+        debugPrint('📍 STACK: $stack');
+      }
+    }
+
+    return [];
+  }
+
+  static List<SahhaStat> _parseResult(dynamic result) {
+    final arr = _extractArray(result);
+    final out = <SahhaStat>[];
+
+    for (final item in arr) {
+      try {
+        final map = item is String
+            ? jsonDecode(item) as Map<String, dynamic>
+            : Map<String, dynamic>.from(item as Map);
+        out.add(SahhaStat.fromJson(map));
+      } catch (e, stack) {
+        if (kDebugMode) {
+          debugPrint('❌ Item parse failed: $e');
+          debugPrint('📍 STACK: $stack');
+        }
+      }
+    }
+
+    return out;
+  }
+
+  static Future<List<SahhaStat>> _retryStats(
+    SahhaSensor sensor,
     DateTime start,
     DateTime end,
-  ) {
-    var s = start;
-    var e = end;
+  ) async {
+    final retryStart = start.toUtc();
+    final retryEnd = end.toUtc();
 
-    // Keep as local timezone to avoid potential timezone edge-case in SDK
-    // e.g., some Sahha plugins may expect local DateTime values.
-    s = s.toLocal();
-    e = e.toLocal();
-
-    final now = DateTime.now().toLocal();
-
-    if (s.isAfter(now)) {
-      if (kDebugMode) debugPrint('⚠️ SahhaStatsService: start date is in future, clamping to now-1m.');
-      s = now.subtract(const Duration(minutes: 1));
+    try {
+      final fallbackRes = await SahhaFlutter.getStats(
+        sensor: sensor,
+        startDateTime: retryStart,
+        endDateTime: retryEnd,
+      ).timeout(const Duration(seconds: 20));
+      return _parseResult(fallbackRes);
+    } catch (e, stack) {
+      if (kDebugMode) {
+        debugPrint('❌ Retry failed for ${sensor.name}: $e');
+        debugPrint('📍 STACK: $stack');
+      }
+      return [];
     }
-
-    if (e.isAfter(now)) {
-      if (kDebugMode) debugPrint('⚠️ SahhaStatsService: end date is in future, clamping to now.');
-      e = now;
-    }
-
-    if (!s.isBefore(e)) {
-      if (kDebugMode) debugPrint('⚠️ SahhaStatsService: start is not before end, resetting start to end-5m.');
-      s = e.subtract(const Duration(minutes: 5));
-    }
-
-    if (!e.isAfter(s)) {
-      e = s.add(const Duration(seconds: 1));
-    }
-
-    return (start: s, end: e);
   }
 
   static Future<List<SahhaStat>> getStats(
@@ -50,64 +90,63 @@ class SahhaStatsService {
   ) async {
     final isAuthenticated = await SahhaDataService.isAuthenticated();
     if (!isAuthenticated) {
-      if (kDebugMode) {
-        debugPrint(
-          '⚠️ Skipping SahhaFlutter.getStats for ${sensor.name}: SDK not authenticated',
-        );
-      }
-      return [];
+      throw Exception('Sahha not authenticated');
     }
 
-    final normalized = _normalizeRange(start, end);
+    final utcStart = start.toUtc();
+    final utcEnd = end.toUtc();
 
-    dynamic res;
+    if (!utcStart.isBefore(utcEnd)) {
+      throw Exception('Invalid date range: start >= end');
+    }
+
+    if (kDebugMode) {
+      debugPrint('📡 REQUEST: ${sensor.name}');
+      debugPrint('Start: $utcStart');
+      debugPrint('End: $utcEnd');
+    }
+
     try {
-      res = await SahhaFlutter.getStats(
+      final res = await SahhaFlutter.getStats(
         sensor: sensor,
-        startDateTime: normalized.start,
-        endDateTime: normalized.end,
-      ).timeout(const Duration(seconds: 10));
-    } on TimeoutException {
-      if (kDebugMode)
-        debugPrint('⚠️ SahhaFlutter.getStats timed out for ${sensor.name}');
-      return [];
-    } catch (e) {
-      if (kDebugMode)
-        debugPrint(
-          '⚠️ SahhaFlutter.getStats unavailable for ${sensor.name}: $e',
-        );
-      return [];
-    }
+        startDateTime: utcStart,
+        endDateTime: utcEnd,
+      ).timeout(const Duration(seconds: 20));
 
-    if (res == null) return [];
+      if (kDebugMode) {
+        debugPrint('📦 RAW RESPONSE: $res');
+      }
 
-    List<dynamic> arr = [];
-    if (res is String) {
-      try {
-        final decoded = jsonDecode(res);
-        if (decoded is List) {
-          arr = decoded;
-        } else if (decoded is Map && decoded['stats'] is List)
-          arr = decoded['stats'];
-      } catch (_) {
+      final parsed = _parseResult(res);
+
+      if (kDebugMode) {
+        debugPrint('✅ Parsed count: ${parsed.length}');
+      }
+
+      if (parsed.isEmpty) {
+        if (kDebugMode) {
+          debugPrint('⚠️ EMPTY RESPONSE — NOT FALLBACK YET');
+        }
+        return parsed;
+      }
+
+      return parsed;
+    } catch (e, stack) {
+      final message = e.toString();
+      if (message.contains('getZoneOffset')) {
+        if (kDebugMode) {
+          debugPrint('⚠️ Device Health Connect outdated: $message');
+          debugPrint('📍 STACK: $stack');
+        }
         return [];
       }
-    } else if (res is List) {
-      arr = res;
-    } else if (res is Map && res['stats'] is List) {
-      arr = res['stats'] as List<dynamic>;
-    }
 
-    final out = <SahhaStat>[];
-    for (final item in arr) {
-      try {
-        final map = item is String
-            ? jsonDecode(item) as Map<String, dynamic>
-            : Map<String, dynamic>.from(item as Map);
-        out.add(SahhaStat.fromJson(map));
-      } catch (_) {}
+      if (kDebugMode) {
+        debugPrint('❌ ERROR: $e');
+        debugPrint('📍 STACK: $stack');
+      }
+      return await _retryStats(sensor, utcStart, utcEnd);
     }
-    return out;
   }
 
   static Future<Map<String, List<SahhaStat>>> getTodaysStats() async {

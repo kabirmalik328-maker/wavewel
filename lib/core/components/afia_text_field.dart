@@ -48,10 +48,7 @@ class AfiaTextField extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          label,
-          style: AppTextStyles.inputLabel,
-        ),
+        Text(label, style: AppTextStyles.inputLabel),
         SizedBox(height: 8.h),
         TextFormField(
           controller: controller,
@@ -77,21 +74,29 @@ class AfiaTextField extends StatelessWidget {
             filled: true,
             fillColor: AppColors.white,
             errorText: errorText,
-            contentPadding: contentPadding ?? EdgeInsets.symmetric(
-              horizontal: 16.w,
-              vertical: 16.h,
-            ),
+            contentPadding:
+                contentPadding ??
+                EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12.r),
-              borderSide: BorderSide(color: borderColor ?? AppColors.borderLight, width: borderWidth ?? 1),
+              borderSide: BorderSide(
+                color: borderColor ?? AppColors.borderLight,
+                width: borderWidth ?? 1,
+              ),
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12.r),
-              borderSide: BorderSide(color: borderColor ?? AppColors.borderLight, width: borderWidth ?? 1),
+              borderSide: BorderSide(
+                color: borderColor ?? AppColors.borderLight,
+                width: borderWidth ?? 1,
+              ),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12.r),
-              borderSide: BorderSide(color: borderColor ?? AppColors.primaryGreen, width: borderWidth ?? 2),
+              borderSide: BorderSide(
+                color: borderColor ?? AppColors.primaryGreen,
+                width: borderWidth ?? 2,
+              ),
             ),
             errorBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12.r),

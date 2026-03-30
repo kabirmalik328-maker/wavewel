@@ -36,14 +36,8 @@ class CustomTextField extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (label.isNotEmpty) ...[
-          Text(
-            label,
-            style: AppTextStyles.inputLabel,
-          ),
-          
-        ],
-          SizedBox(height: 6.h),
+        if (label.isNotEmpty) ...[Text(label, style: AppTextStyles.inputLabel)],
+        SizedBox(height: 6.h),
 
         TextFormField(
           controller: controller,
@@ -67,17 +61,11 @@ class CustomTextField extends StatelessWidget {
             ),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(16.r),
-              borderSide: BorderSide(
-                color: AppColors.borderLight,
-                width: 1.w,
-              ),
+              borderSide: BorderSide(color: AppColors.borderLight, width: 1.w),
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(16.r),
-              borderSide: BorderSide(
-                color: AppColors.borderLight,
-                width: 1.w,
-              ),
+              borderSide: BorderSide(color: AppColors.borderLight, width: 1.w),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(16.r),
@@ -88,17 +76,11 @@ class CustomTextField extends StatelessWidget {
             ),
             errorBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(16.r),
-              borderSide: BorderSide(
-                color: AppColors.error,
-                width: 1.w,
-              ),
+              borderSide: BorderSide(color: AppColors.error, width: 1.w),
             ),
             focusedErrorBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(16.r),
-              borderSide: BorderSide(
-                color: AppColors.error,
-                width: 1.5.w,
-              ),
+              borderSide: BorderSide(color: AppColors.error, width: 1.5.w),
             ),
           ),
         ),

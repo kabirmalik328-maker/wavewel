@@ -236,18 +236,24 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                               : null,
                                           isComplete: isComplete,
                                           onCompletePressed: () async {
-                                            final profileController = ProfileController(
-                                              context: context,
-                                              viewModel: Provider.of<ProfileViewModel>(context, listen: false),
-                                              repository: ProfileRepository(),
-                                            );
+                                            final profileController =
+                                                ProfileController(
+                                                  context: context,
+                                                  viewModel:
+                                                      Provider.of<
+                                                        ProfileViewModel
+                                                      >(context, listen: false),
+                                                  repository:
+                                                      ProfileRepository(),
+                                                );
                                             final updated =
                                                 await showDialog<bool>(
                                                   context: context,
                                                   builder: (ctx) =>
                                                       HealthDataDialog(
                                                         initialData: profile,
-                                                        controller: profileController,
+                                                        controller:
+                                                            profileController,
                                                         onSaved: () {
                                                           settingsProvider
                                                               .refreshProfile();

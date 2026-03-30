@@ -14,7 +14,8 @@ class WebhooksScreen extends StatefulWidget {
   State<WebhooksScreen> createState() => _WebhooksScreenState();
 }
 
-class _WebhooksScreenState extends State<WebhooksScreen> with SingleTickerProviderStateMixin {
+class _WebhooksScreenState extends State<WebhooksScreen>
+    with SingleTickerProviderStateMixin {
   late TabController _tabController;
 
   @override
@@ -33,7 +34,7 @@ class _WebhooksScreenState extends State<WebhooksScreen> with SingleTickerProvid
   Future<void> _loadWebhooks() async {
     final user = SupabaseService.client.auth.currentUser;
     if (user == null) return;
-    
+
     final externalId = user.id;
     final provider = context.read<WebhookProvider>();
     await provider.fetchWebhookEvents(externalId);
@@ -45,10 +46,7 @@ class _WebhooksScreenState extends State<WebhooksScreen> with SingleTickerProvid
       appBar: AppBar(
         title: Text('webhooks'.tr(), style: AppTextStyles.headerMedium),
         actions: [
-          IconButton(
-            icon: const Icon(Icons.refresh),
-            onPressed: _loadWebhooks,
-          ),
+          IconButton(icon: const Icon(Icons.refresh), onPressed: _loadWebhooks),
         ],
         bottom: TabBar(
           controller: _tabController,
@@ -74,7 +72,11 @@ class _WebhooksScreenState extends State<WebhooksScreen> with SingleTickerProvid
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(Icons.error_outline, size: 48.sp, color: AppColors.error),
+                  Icon(
+                    Icons.error_outline,
+                    size: 48.sp,
+                    color: AppColors.error,
+                  ),
                   SizedBox(height: 16.h),
                   Text(provider.error!, style: AppTextStyles.bodyMedium),
                   SizedBox(height: 16.h),
@@ -121,27 +123,38 @@ class _WebhooksScreenState extends State<WebhooksScreen> with SingleTickerProvid
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(event.type.toUpperCase(), style: AppTextStyles.labelMedium),
+                    Text(
+                      event.type.toUpperCase(),
+                      style: AppTextStyles.labelMedium,
+                    ),
                     _buildStateChip(event.state),
                   ],
                 ),
                 SizedBox(height: 8.h),
-                Text('${'score'.tr()}: ${(event.score * 100).toStringAsFixed(1)}%',
-                    style: AppTextStyles.headingSmall),
+                Text(
+                  '${'score'.tr()}: ${(event.score * 100).toStringAsFixed(1)}%',
+                  style: AppTextStyles.headingSmall,
+                ),
                 SizedBox(height: 8.h),
-                Text('${'date'.tr()}: ${_formatDate(event.scoreDateTime)}',
-                    style: AppTextStyles.bodySmall.copyWith(color: AppColors.textSecondary)),
+                Text(
+                  '${'date'.tr()}: ${_formatDate(event.scoreDateTime)}',
+                  style: AppTextStyles.bodySmall.copyWith(
+                    color: AppColors.textSecondary,
+                  ),
+                ),
                 if (event.factors.isNotEmpty) ...[
                   SizedBox(height: 12.h),
                   Text('factors'.tr(), style: AppTextStyles.labelMedium),
                   SizedBox(height: 4.h),
-                  ...event.factors.map((factor) => Padding(
-                        padding: EdgeInsets.symmetric(vertical: 2.h),
-                        child: Text(
-                          '• ${factor.name}: ${factor.value} ${factor.unit}',
-                          style: AppTextStyles.bodySmall,
-                        ),
-                      )),
+                  ...event.factors.map(
+                    (factor) => Padding(
+                      padding: EdgeInsets.symmetric(vertical: 2.h),
+                      child: Text(
+                        '• ${factor.name}: ${factor.value} ${factor.unit}',
+                        style: AppTextStyles.bodySmall,
+                      ),
+                    ),
+                  ),
                 ],
               ],
             ),
@@ -171,23 +184,43 @@ class _WebhooksScreenState extends State<WebhooksScreen> with SingleTickerProvid
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(event.type.toUpperCase(), style: AppTextStyles.labelMedium),
+                    Text(
+                      event.type.toUpperCase(),
+                      style: AppTextStyles.labelMedium,
+                    ),
                     Chip(
-                      label: Text(event.category, style: TextStyle(fontSize: 10.sp)),
+                      label: Text(
+                        event.category,
+                        style: TextStyle(fontSize: 10.sp),
+                      ),
                       backgroundColor: AppColors.lightGreen,
                     ),
                   ],
                 ),
                 SizedBox(height: 8.h),
-                Text('${event.value} ${event.unit}',
-                    style: AppTextStyles.headingSmall),
+                Text(
+                  '${event.value} ${event.unit}',
+                  style: AppTextStyles.headingSmall,
+                ),
                 SizedBox(height: 8.h),
-                Text('${'period'.tr()}: ${event.periodicity}',
-                    style: AppTextStyles.bodySmall.copyWith(color: AppColors.textSecondary)),
-                Text('${'aggregation'.tr()}: ${event.aggregation}',
-                    style: AppTextStyles.bodySmall.copyWith(color: AppColors.textSecondary)),
-                Text('${'date'.tr()}: ${_formatDate(event.startDateTime)}',
-                    style: AppTextStyles.bodySmall.copyWith(color: AppColors.textSecondary)),
+                Text(
+                  '${'period'.tr()}: ${event.periodicity}',
+                  style: AppTextStyles.bodySmall.copyWith(
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+                Text(
+                  '${'aggregation'.tr()}: ${event.aggregation}',
+                  style: AppTextStyles.bodySmall.copyWith(
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+                Text(
+                  '${'date'.tr()}: ${_formatDate(event.startDateTime)}',
+                  style: AppTextStyles.bodySmall.copyWith(
+                    color: AppColors.textSecondary,
+                  ),
+                ),
               ],
             ),
           ),
@@ -213,14 +246,25 @@ class _WebhooksScreenState extends State<WebhooksScreen> with SingleTickerProvid
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(event.name.toUpperCase(), style: AppTextStyles.labelMedium),
+                Text(
+                  event.name.toUpperCase(),
+                  style: AppTextStyles.labelMedium,
+                ),
                 SizedBox(height: 8.h),
                 Text(event.value, style: AppTextStyles.headingSmall),
                 SizedBox(height: 8.h),
-                Text('${'period'.tr()}: ${event.periodicity}',
-                    style: AppTextStyles.bodySmall.copyWith(color: AppColors.textSecondary)),
-                Text('${'date_range'.tr()}: ${_formatDate(event.startDateTime)} - ${_formatDate(event.endDateTime)}',
-                    style: AppTextStyles.bodySmall.copyWith(color: AppColors.textSecondary)),
+                Text(
+                  '${'period'.tr()}: ${event.periodicity}',
+                  style: AppTextStyles.bodySmall.copyWith(
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+                Text(
+                  '${'date_range'.tr()}: ${_formatDate(event.startDateTime)} - ${_formatDate(event.endDateTime)}',
+                  style: AppTextStyles.bodySmall.copyWith(
+                    color: AppColors.textSecondary,
+                  ),
+                ),
               ],
             ),
           ),
@@ -249,27 +293,48 @@ class _WebhooksScreenState extends State<WebhooksScreen> with SingleTickerProvid
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(event.dataType.toUpperCase(), style: AppTextStyles.labelMedium),
+                    Text(
+                      event.dataType.toUpperCase(),
+                      style: AppTextStyles.labelMedium,
+                    ),
                     Chip(
-                      label: Text(event.logType, style: TextStyle(fontSize: 10.sp)),
+                      label: Text(
+                        event.logType,
+                        style: TextStyle(fontSize: 10.sp),
+                      ),
                       backgroundColor: AppColors.lightGreen,
                     ),
                   ],
                 ),
                 SizedBox(height: 8.h),
-                Text('${event.dataLogs.length} ${'logs'.tr()}',
-                    style: AppTextStyles.headingSmall),
+                Text(
+                  '${event.dataLogs.length} ${'logs'.tr()}',
+                  style: AppTextStyles.headingSmall,
+                ),
                 SizedBox(height: 8.h),
-                Text('${'received'.tr()}: ${_formatDate(event.receivedAtUtc)}',
-                    style: AppTextStyles.bodySmall.copyWith(color: AppColors.textSecondary)),
+                Text(
+                  '${'received'.tr()}: ${_formatDate(event.receivedAtUtc)}',
+                  style: AppTextStyles.bodySmall.copyWith(
+                    color: AppColors.textSecondary,
+                  ),
+                ),
                 if (event.dataLogs.isNotEmpty) ...[
                   SizedBox(height: 12.h),
-                  Text('${'latest_log'.tr()}:', style: AppTextStyles.labelMedium),
+                  Text(
+                    '${'latest_log'.tr()}:',
+                    style: AppTextStyles.labelMedium,
+                  ),
                   SizedBox(height: 4.h),
-                  Text('${event.dataLogs.first.value} ${event.dataLogs.first.unit}',
-                      style: AppTextStyles.bodySmall),
-                  Text('${'source'.tr()}: ${event.dataLogs.first.source}',
-                      style: AppTextStyles.bodySmall.copyWith(color: AppColors.textSecondary)),
+                  Text(
+                    '${event.dataLogs.first.value} ${event.dataLogs.first.unit}',
+                    style: AppTextStyles.bodySmall,
+                  ),
+                  Text(
+                    '${'source'.tr()}: ${event.dataLogs.first.source}',
+                    style: AppTextStyles.bodySmall.copyWith(
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
                 ],
               ],
             ),
@@ -284,9 +349,18 @@ class _WebhooksScreenState extends State<WebhooksScreen> with SingleTickerProvid
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(Icons.inbox_outlined, size: 64.sp, color: AppColors.textSecondary),
+          Icon(
+            Icons.inbox_outlined,
+            size: 64.sp,
+            color: AppColors.textSecondary,
+          ),
           SizedBox(height: 16.h),
-          Text(message, style: AppTextStyles.bodyMedium.copyWith(color: AppColors.textSecondary)),
+          Text(
+            message,
+            style: AppTextStyles.bodyMedium.copyWith(
+              color: AppColors.textSecondary,
+            ),
+          ),
         ],
       ),
     );
@@ -309,7 +383,10 @@ class _WebhooksScreenState extends State<WebhooksScreen> with SingleTickerProvid
     }
 
     return Chip(
-      label: Text(state.toUpperCase(), style: TextStyle(fontSize: 10.sp, color: Colors.white)),
+      label: Text(
+        state.toUpperCase(),
+        style: TextStyle(fontSize: 10.sp, color: Colors.white),
+      ),
       backgroundColor: color,
       padding: EdgeInsets.symmetric(horizontal: 8.w),
     );

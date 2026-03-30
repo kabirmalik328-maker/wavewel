@@ -35,11 +35,6 @@ class ActivityMetric {
   }
 
   Map<String, dynamic> toJson() {
-    return {
-      'label': label,
-      'value': value,
-      'unit': unit,
-      'iconType': iconType,
-    };
+    return {'label': label, 'value': value, 'unit': unit, 'iconType': iconType};
   }
 }

@@ -44,7 +44,6 @@ class PlansAppBar extends StatelessWidget implements PreferredSizeWidget {
             padding: EdgeInsets.symmetric(horizontal: 12.w),
             child: Row(
               children: [
-                
                 GestureDetector(
                   onTap: () => Navigator.maybePop(context),
                   child: Container(
@@ -55,14 +54,13 @@ class PlansAppBar extends StatelessWidget implements PreferredSizeWidget {
                       color: const Color(0xffFFFFFF).withOpacity(0.9),
                       borderRadius: BorderRadius.circular(14.r),
                       boxShadow: [
-                        
                         BoxShadow(
                           color: Colors.black.withOpacity(0.10),
                           offset: const Offset(0, 4),
                           blurRadius: 6,
                           spreadRadius: -4,
                         ),
-                        
+
                         BoxShadow(
                           color: Colors.black.withOpacity(0.10),
                           offset: const Offset(0, 10),
@@ -81,7 +79,7 @@ class PlansAppBar extends StatelessWidget implements PreferredSizeWidget {
 
                 SizedBox(width: 12.w),
 
-Expanded(
+                Expanded(
                   child: Center(
                     child: Text(
                       AppStrings.afiaPlans.tr(),
@@ -99,7 +97,7 @@ Expanded(
 
                 SizedBox(width: 12.w),
 
-Builder(
+                Builder(
                   builder: (context) => GestureDetector(
                     onTap: () => Scaffold.of(context).openDrawer(),
                     child: Padding(

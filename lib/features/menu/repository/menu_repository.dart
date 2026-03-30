@@ -2,7 +2,6 @@ import 'package:afiawellness/core/services/supabase_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class MenuRepository {
-
   Future<Map<String, dynamic>?> fetchProfile() async {
     return await SupabaseService.getProfile();
   }

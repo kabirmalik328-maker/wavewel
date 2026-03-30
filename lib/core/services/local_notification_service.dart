@@ -16,18 +16,20 @@ class LocalNotificationService {
 
     await _plugin.initialize(
       settings,
-      
+
       onDidReceiveNotificationResponse: (response) {},
     );
 
-try {
-
-} catch (e) {
-      if (kDebugMode) debugPrint('Android notification permission request failed: $e');
+    try {} catch (e) {
+      if (kDebugMode)
+        debugPrint('Android notification permission request failed: $e');
     }
 
-try {
-      final androidImpl = _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
+    try {
+      final androidImpl = _plugin
+          .resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin
+          >();
       if (androidImpl != null) {
         const channel = AndroidNotificationChannel(
           'afiawellness_channel',
@@ -39,9 +41,9 @@ try {
         await androidImpl.createNotificationChannel(channel);
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('Failed to create Android notification channel: $e');
+      if (kDebugMode)
+        debugPrint('Failed to create Android notification channel: $e');
     }
-
   }
 
   static Future<bool> requestNotificationPermission() async {
@@ -49,7 +51,9 @@ try {
 
     try {
       final androidImpl = _plugin
-          .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
+          .resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin
+          >();
       final androidResult = await androidImpl?.requestNotificationsPermission();
       if (androidResult != null) {
         granted = granted && androidResult;
@@ -63,7 +67,9 @@ try {
 
     try {
       final iosImpl = _plugin
-          .resolvePlatformSpecificImplementation<IOSFlutterLocalNotificationsPlugin>();
+          .resolvePlatformSpecificImplementation<
+            IOSFlutterLocalNotificationsPlugin
+          >();
       final iosResult = await iosImpl?.requestPermissions(
         alert: true,
         badge: true,
@@ -100,7 +106,10 @@ try {
 
     final iosDetails = DarwinNotificationDetails(presentSound: playSound);
 
-    final details = NotificationDetails(android: androidDetails, iOS: iosDetails);
+    final details = NotificationDetails(
+      android: androidDetails,
+      iOS: iosDetails,
+    );
 
     final intId = id.hashCode & 0x7fffffff;
     await _plugin.show(

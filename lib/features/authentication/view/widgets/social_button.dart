@@ -46,11 +46,7 @@ class SocialButton extends StatelessWidget {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Image.asset(
-                  icon,
-                  height: 24.h,
-                  width: 24.w,
-                ),
+                Image.asset(icon, height: 24.h, width: 24.w),
                 SizedBox(width: 12.w),
                 Flexible(
                   child: Text(

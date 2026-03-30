@@ -34,10 +34,7 @@ class _SensorsPageState extends State<SensorsPage> {
 
   Future<void> _checkStatus() async {
     if (_chosenSensors.isEmpty) {
-      NotificationService.show(
-        context,
-        AppStrings.selectAtLeastOneSensor.tr(),
-      );
+      NotificationService.show(context, AppStrings.selectAtLeastOneSensor.tr());
       return;
     }
     NotificationService.show(context, AppStrings.selectAtLeastOneSensor.tr());
@@ -54,31 +51,29 @@ class _SensorsPageState extends State<SensorsPage> {
 
   Future<void> _enable() async {
     if (_chosenSensors.isEmpty) {
-      NotificationService.show(
-        context,
-        AppStrings.selectAtLeastOneSensor.tr(),
-      );
+      NotificationService.show(context, AppStrings.selectAtLeastOneSensor.tr());
       return;
     }
     NotificationService.show(context, AppStrings.selectAtLeastOneSensor.tr());
     setState(() => _loading = true);
     try {
-
-final u = SupabaseService.currentUser;
+      final u = SupabaseService.currentUser;
       if (u != null) {
         final prefs = await SharedPreferences.getInstance();
         final key = 'sahha_prompt_shown_${u.id}';
         if (prefs.getBool(key) != true) {
-          
           await prefs.setBool(key, true);
           await SupabaseService.ensureSahhaProfile();
         }
       }
 
-final isAuthNow = await SahhaDataService.isAuthenticated();
+      final isAuthNow = await SahhaDataService.isAuthenticated();
       if (!isAuthNow) {
         if (context.mounted) {
-          NotificationService.show(context, AppStrings.sahhaAuthRequiredEnableSensors.tr());
+          NotificationService.show(
+            context,
+            AppStrings.sahhaAuthRequiredEnableSensors.tr(),
+          );
         }
         return;
       }
@@ -88,7 +83,10 @@ final isAuthNow = await SahhaDataService.isAuthenticated();
 
       if (status == SahhaSensorStatus.enabled) {
         await SahhaDataService.syncLiveData();
-        NotificationService.show(context, 'Live sync started after sensor enable');
+        NotificationService.show(
+          context,
+          'Live sync started after sensor enable',
+        );
       }
     } catch (e) {
       NotificationService.show(context, '${AppStrings.enableFailed.tr()}: $e');
@@ -101,7 +99,10 @@ final isAuthNow = await SahhaDataService.isAuthenticated();
     try {
       await SahhaSensorsService.openAppSettings();
     } catch (e) {
-      NotificationService.show(context, '${AppStrings.openSettingsFailed.tr()}: $e');
+      NotificationService.show(
+        context,
+        '${AppStrings.openSettingsFailed.tr()}: $e',
+      );
     }
   }
 
@@ -171,4 +172,3 @@ final isAuthNow = await SahhaDataService.isAuthenticated();
     );
   }
 }
-

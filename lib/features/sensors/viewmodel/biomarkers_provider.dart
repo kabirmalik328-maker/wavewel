@@ -48,17 +48,11 @@ class BiomarkersProvider with ChangeNotifier {
   }
 
   List<SahhaBiomarkerCategory> get enabledCategories {
-    return _categories.entries
-        .where((e) => e.value)
-        .map((e) => e.key)
-        .toList();
+    return _categories.entries.where((e) => e.value).map((e) => e.key).toList();
   }
 
   List<SahhaBiomarkerType> get enabledTypes {
-    return _types.entries
-        .where((e) => e.value)
-        .map((e) => e.key)
-        .toList();
+    return _types.entries.where((e) => e.value).map((e) => e.key).toList();
   }
 
   Future<void> fetchBiomarkers() async {

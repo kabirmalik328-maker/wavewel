@@ -28,7 +28,9 @@ class ValidationUtils {
     final cleaned = normalized.replaceAll(RegExp(r'[^A-Z0-9]'), '');
 
     // Some Afia IDs are generated as pure digits; others may include an "AFIA" prefix.
-    final withoutPrefix = cleaned.startsWith('AFIA') ? cleaned.substring(4) : cleaned;
+    final withoutPrefix = cleaned.startsWith('AFIA')
+        ? cleaned.substring(4)
+        : cleaned;
 
     // Afia IDs can contain letters (e.g. hex-style) or digits, and should be a plausible length.
     // Allow 5–10 alphanumeric characters after stripping prefix and non-alphanumerics.
@@ -63,7 +65,10 @@ class ValidationUtils {
 
     // Allow unicode letters and a few common separators in names.
     // Examples: "Mary Jane", "O'Connor", "Anne-Marie", "محمد علي".
-    final fullNamePattern = RegExp(r"^[\p{L}][\p{L} .'-]*[\p{L}]$", unicode: true);
+    final fullNamePattern = RegExp(
+      r"^[\p{L}][\p{L} .'-]*[\p{L}]$",
+      unicode: true,
+    );
     if (!fullNamePattern.hasMatch(trimmed)) {
       return AppStrings.pleaseEnterValidFullName.tr();
     }

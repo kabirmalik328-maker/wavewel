@@ -11,7 +11,8 @@ class ProfileViewModel with ChangeNotifier {
   bool _loading = false;
   bool _forceComplete = false;
 
-  ProfileViewModel({required ProfileRepository repository}) : _repository = repository;
+  ProfileViewModel({required ProfileRepository repository})
+    : _repository = repository;
 
   Map<String, dynamic>? get profile => _profile;
   bool get loading => _loading;
@@ -19,7 +20,8 @@ class ProfileViewModel with ChangeNotifier {
 
   String get name {
     final user = SupabaseService.currentUser;
-    final authName = user?.userMetadata?['full_name'] ?? user?.userMetadata?['name'] ?? '';
+    final authName =
+        user?.userMetadata?['full_name'] ?? user?.userMetadata?['name'] ?? '';
     return (_profile?['full_name']?.toString() ?? authName);
   }
 
@@ -32,7 +34,8 @@ class ProfileViewModel with ChangeNotifier {
     final user = SupabaseService.currentUser;
     return _profile?['avatar_url']?.toString() ??
         user?.userMetadata?['avatar_url']?.toString() ??
-        user?.userMetadata?['picture']?.toString() ?? '';
+        user?.userMetadata?['picture']?.toString() ??
+        '';
   }
 
   String get afiaId => _profile?['afia_id']?.toString() ?? '';
@@ -56,10 +59,14 @@ class ProfileViewModel with ChangeNotifier {
   }
 
   Map<String, double> getProgressInfo(SettingsViewModel settingsViewModel) {
-    final currentName = (settingsViewModel.loaded && settingsViewModel.userName.trim().isNotEmpty)
+    final currentName =
+        (settingsViewModel.loaded &&
+            settingsViewModel.userName.trim().isNotEmpty)
         ? settingsViewModel.userName
         : name;
-    final currentEmail = (settingsViewModel.loaded && settingsViewModel.userEmail.trim().isNotEmpty)
+    final currentEmail =
+        (settingsViewModel.loaded &&
+            settingsViewModel.userEmail.trim().isNotEmpty)
         ? settingsViewModel.userEmail
         : email;
     final providerAge = settingsViewModel.age?.trim();
@@ -69,9 +76,14 @@ class ProfileViewModel with ChangeNotifier {
       AppStrings.name.tr(): currentName.trim().isNotEmpty,
       AppStrings.email.tr(): currentEmail.trim().isNotEmpty,
       AppStrings.avatar.tr(): avatarUrl.trim().isNotEmpty,
-      AppStrings.phone.tr(): (_profile?['phone']?.toString().trim().isNotEmpty == true),
-      AppStrings.age.tr(): (providerAge != null && providerAge.isNotEmpty) || (_profile?['age']?.toString().trim().isNotEmpty == true),
-      AppStrings.weight.tr(): (providerWeight != null && providerWeight.isNotEmpty) || (_profile?['weight']?.toString().trim().isNotEmpty == true),
+      AppStrings.phone.tr():
+          (_profile?['phone']?.toString().trim().isNotEmpty == true),
+      AppStrings.age.tr():
+          (providerAge != null && providerAge.isNotEmpty) ||
+          (_profile?['age']?.toString().trim().isNotEmpty == true),
+      AppStrings.weight.tr():
+          (providerWeight != null && providerWeight.isNotEmpty) ||
+          (_profile?['weight']?.toString().trim().isNotEmpty == true),
       AppStrings.afiaId.tr(): afiaId.isNotEmpty,
     };
 
@@ -98,13 +110,21 @@ class ProfileViewModel with ChangeNotifier {
       AppStrings.name.tr(): name.trim().isNotEmpty,
       AppStrings.email.tr(): email.trim().isNotEmpty,
       AppStrings.avatar.tr(): avatarUrl.trim().isNotEmpty,
-      AppStrings.phone.tr(): (_profile?['phone']?.toString().trim().isNotEmpty == true),
-      AppStrings.age.tr(): (providerAge != null && providerAge.isNotEmpty) || (_profile?['age']?.toString().trim().isNotEmpty == true),
-      AppStrings.weight.tr(): (providerWeight != null && providerWeight.isNotEmpty) || (_profile?['weight']?.toString().trim().isNotEmpty == true),
+      AppStrings.phone.tr():
+          (_profile?['phone']?.toString().trim().isNotEmpty == true),
+      AppStrings.age.tr():
+          (providerAge != null && providerAge.isNotEmpty) ||
+          (_profile?['age']?.toString().trim().isNotEmpty == true),
+      AppStrings.weight.tr():
+          (providerWeight != null && providerWeight.isNotEmpty) ||
+          (_profile?['weight']?.toString().trim().isNotEmpty == true),
       AppStrings.afiaId.tr(): afiaId.isNotEmpty,
     };
 
-    final missing = checks.entries.where((e) => !e.value).map((e) => e.key).toList();
+    final missing = checks.entries
+        .where((e) => !e.value)
+        .map((e) => e.key)
+        .toList();
     return "${AppStrings.completeLabel.tr()}: ${missing.take(3).join(', ')}${missing.length > 3 ? '...' : ''}";
   }
 

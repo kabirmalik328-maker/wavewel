@@ -6,15 +6,15 @@ import 'package:afiawellness/core/utils/app_text_styles.dart';
 class PrimaryButton extends StatelessWidget {
   final String text;
   final VoidCallback? onPressed;
-  final double ?width;
-  final double ?height;
+  final double? width;
+  final double? height;
 
   const PrimaryButton({
     super.key,
     required this.text,
     this.onPressed,
-    this.width ,
-    this.height ,
+    this.width,
+    this.height,
   });
 
   @override

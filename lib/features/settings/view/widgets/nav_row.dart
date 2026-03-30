@@ -32,11 +32,7 @@ class NavRow extends StatelessWidget {
         padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
         child: Row(
           children: [
-            LeadingIcon(
-              svgAsset: svgAsset,
-              bg: iconBg,
-              color: imageColor,
-            ),
+            LeadingIcon(svgAsset: svgAsset, bg: iconBg, color: imageColor),
             SizedBox(width: 12.w),
             Expanded(
               child: Column(
@@ -59,7 +55,11 @@ class NavRow extends StatelessWidget {
                 ],
               ),
             ),
-            Icon(AppIcons.chevronRight, size: 20.sp, color: AppColors.textSecondary),
+            Icon(
+              AppIcons.chevronRight,
+              size: 20.sp,
+              color: AppColors.textSecondary,
+            ),
           ],
         ),
       ),

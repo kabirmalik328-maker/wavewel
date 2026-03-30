@@ -10,7 +10,7 @@ class PlanTopRow extends StatelessWidget {
   final Color iconBgColor;
   final String imagePath;
   final String title;
-  
+
   final String description;
 
   const PlanTopRow({

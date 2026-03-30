@@ -87,8 +87,7 @@ class _DeleteConfirmDialogState extends State<DeleteConfirmDialog> {
                 ),
                 SizedBox(height: 12.h),
                 Text(
-                  widget.message?.tr() ??
-                      AppStrings.deleteAccountConfirm.tr(),
+                  widget.message?.tr() ?? AppStrings.deleteAccountConfirm.tr(),
                   textAlign: TextAlign.center,
                   style: AppTextStyles.bodySmall.copyWith(
                     color: AppColors.textSecondary,

@@ -30,7 +30,9 @@ class LinkWearableButton extends StatelessWidget {
           style: ElevatedButton.styleFrom(
             backgroundColor: Colors.transparent,
             shadowColor: Colors.transparent,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(24),
+            ),
           ),
           onPressed: onPressed,
           child: Row(
@@ -40,7 +42,11 @@ class LinkWearableButton extends StatelessWidget {
               const SizedBox(width: 8),
               Text(
                 AppStrings.linkNewWearable.tr(),
-                style: const TextStyle(color: AppColors.white, fontWeight: FontWeight.w600, fontSize: 16),
+                style: const TextStyle(
+                  color: AppColors.white,
+                  fontWeight: FontWeight.w600,
+                  fontSize: 16,
+                ),
               ),
             ],
           ),

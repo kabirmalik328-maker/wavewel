@@ -38,10 +38,7 @@ class MenuController {
     if (afiaId != null) {
       await Clipboard.setData(ClipboardData(text: afiaId));
       if (context.mounted) {
-        NotificationService.show(
-          context,
-          AppStrings.afiaIdCopied.tr(),
-        );
+        NotificationService.show(context, AppStrings.afiaIdCopied.tr());
       }
     }
   }
@@ -70,7 +67,11 @@ class MenuController {
     final authProvider = context.read<AuthProvider>();
 
     if (authProvider.user == null) {
-      NotificationService.show(context, AppStrings.pleaseSignInFirst.tr(), backgroundColor: AppColors.error);
+      NotificationService.show(
+        context,
+        AppStrings.pleaseSignInFirst.tr(),
+        backgroundColor: AppColors.error,
+      );
       return;
     }
 
@@ -109,7 +110,11 @@ class MenuController {
 
       if (!canCheck || !supported) {
         safePop();
-        NotificationService.show(context, AppStrings.biometricNotAvailable.tr(), backgroundColor: AppColors.error);
+        NotificationService.show(
+          context,
+          AppStrings.biometricNotAvailable.tr(),
+          backgroundColor: AppColors.error,
+        );
         return;
       }
 
@@ -150,7 +155,8 @@ class MenuController {
       }
 
       final currentSession = SupabaseService.auth.currentSession;
-      final userEmail = authProvider.user?.email ?? currentSession?.user.email ?? '';
+      final userEmail =
+          authProvider.user?.email ?? currentSession?.user.email ?? '';
 
       await bioProvider.saveCredentials(
         email: userEmail,
@@ -173,11 +179,19 @@ class MenuController {
       if (!context.mounted) return;
       safePop();
 
-      NotificationService.show(context, 'Biometric login enabled successfully ✅', backgroundColor: AppColors.success);
+      NotificationService.show(
+        context,
+        'Biometric login enabled successfully ✅',
+        backgroundColor: AppColors.success,
+      );
     } catch (e) {
       safePop();
       if (context.mounted) {
-        NotificationService.show(context, '${AppStrings.errorOccurred.tr()}: ${e.toString()}', backgroundColor: AppColors.error);
+        NotificationService.show(
+          context,
+          '${AppStrings.errorOccurred.tr()}: ${e.toString()}',
+          backgroundColor: AppColors.error,
+        );
       }
     } finally {
       if (context.mounted) bioProvider.setLoading(false);

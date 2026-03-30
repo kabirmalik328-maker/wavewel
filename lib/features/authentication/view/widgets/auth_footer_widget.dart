@@ -21,10 +21,7 @@ class AuthFooterWidget extends StatelessWidget {
         return Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Text(
-              questionText.tr(),
-              style: AppTextStyles.authFooterQuestion,
-            ),
+            Text(questionText.tr(), style: AppTextStyles.authFooterQuestion),
             TextButton(
               onPressed: onActionTap,
               child: Text(

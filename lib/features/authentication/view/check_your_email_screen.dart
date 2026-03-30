@@ -80,13 +80,13 @@ class _CheckYourEmailScreenState extends State<CheckYourEmailScreen> {
                                   onTap: () => Navigator.of(context).pop(),
                                 ),
                               ),
-      
+
                               SizedBox(height: 160.h),
-      
+
                               EmailIconWidget(icon: Icons.check, size: 96),
-      
+
                               SizedBox(height: 32.h),
-      
+
                               Text(
                                 AppStrings.checkYourEmail.tr(),
                                 style: AppTextStyles.heading2.copyWith(
@@ -96,9 +96,9 @@ class _CheckYourEmailScreenState extends State<CheckYourEmailScreen> {
                                 ),
                                 textAlign: TextAlign.center,
                               ),
-      
+
                               SizedBox(height: 16.h),
-      
+
                               Text(
                                 AppStrings.verificationEmailSent.tr(),
                                 style: AppTextStyles.bodyMedium.copyWith(
@@ -108,9 +108,9 @@ class _CheckYourEmailScreenState extends State<CheckYourEmailScreen> {
                                 ),
                                 textAlign: TextAlign.center,
                               ),
-      
+
                               SizedBox(height: 12.h),
-      
+
                               Text(
                                 widget.email,
                                 style: AppTextStyles.emailText.copyWith(
@@ -119,9 +119,9 @@ class _CheckYourEmailScreenState extends State<CheckYourEmailScreen> {
                                 ),
                                 textAlign: TextAlign.center,
                               ),
-      
+
                               SizedBox(height: 32.h),
-      
+
                               Text(
                                 AppStrings.emailVerificationNote.tr(),
                                 style: AppTextStyles.bodySmall.copyWith(
@@ -129,9 +129,9 @@ class _CheckYourEmailScreenState extends State<CheckYourEmailScreen> {
                                 ),
                                 textAlign: TextAlign.center,
                               ),
-      
+
                               SizedBox(height: 24.h),
-      
+
                               AppFadeSlide(
                                 delay: const Duration(milliseconds: 140),
                                 child: GradientButton(
@@ -170,9 +170,9 @@ class _CheckYourEmailScreenState extends State<CheckYourEmailScreen> {
                                   },
                                 ),
                               ),
-      
+
                               SizedBox(height: 10.h),
-      
+
                               Row(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
@@ -189,20 +189,21 @@ class _CheckYourEmailScreenState extends State<CheckYourEmailScreen> {
                                         ? () async {
                                             await _controller
                                                 .resendPasswordResetEmail(
-                                              widget.email,
-                                            );
+                                                  widget.email,
+                                                );
                                           }
                                         : null,
                                     child: Text(
                                       _controller.getResendButtonText(),
                                       style: AppTextStyles.link.copyWith(
-                                        color: _controller.getResendButtonColor(),
+                                        color: _controller
+                                            .getResendButtonColor(),
                                       ),
                                     ),
                                   ),
                                 ],
                               ),
-      
+
                               SizedBox(height: 24.h),
                             ],
                           ),

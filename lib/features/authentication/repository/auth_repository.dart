@@ -28,19 +28,33 @@ class AuthRepository {
       if (tokenData.email != null) {
         await _secureStorage.write(key: _savedEmailKey, value: tokenData.email);
       }
-      await _secureStorage.write(key: _savedProviderKey, value: tokenData.provider.name);
-      await _secureStorage.write(key: _tokenSavedAtKey, value: tokenData.savedAt.toIso8601String());
+      await _secureStorage.write(
+        key: _savedProviderKey,
+        value: tokenData.provider.name,
+      );
+      await _secureStorage.write(
+        key: _tokenSavedAtKey,
+        value: tokenData.savedAt.toIso8601String(),
+      );
 
       // Save access token
       if (tokenData.accessToken != null) {
-        await _secureStorage.write(key: _savedAccessTokenKey, value: tokenData.accessToken);
+        await _secureStorage.write(
+          key: _savedAccessTokenKey,
+          value: tokenData.accessToken,
+        );
       }
 
       // Save refresh token only if it's a real refresh token
       if (tokenData.hasValidRefreshToken) {
-        await _secureStorage.write(key: _savedRefreshTokenKey, value: tokenData.refreshToken);
+        await _secureStorage.write(
+          key: _savedRefreshTokenKey,
+          value: tokenData.refreshToken,
+        );
         if (kDebugMode) {
-          debugPrint('✅ Saved REAL refreshToken, length: ${tokenData.refreshToken!.length}');
+          debugPrint(
+            '✅ Saved REAL refreshToken, length: ${tokenData.refreshToken!.length}',
+          );
         }
       } else {
         // Clear refresh token key if not valid
@@ -60,7 +74,9 @@ class AuthRepository {
     try {
       final email = await _secureStorage.read(key: _savedEmailKey);
       final accessToken = await _secureStorage.read(key: _savedAccessTokenKey);
-      final refreshToken = await _secureStorage.read(key: _savedRefreshTokenKey);
+      final refreshToken = await _secureStorage.read(
+        key: _savedRefreshTokenKey,
+      );
       final providerString = await _secureStorage.read(key: _savedProviderKey);
       final savedAtString = await _secureStorage.read(key: _tokenSavedAtKey);
 
@@ -110,8 +126,14 @@ class AuthRepository {
   /// Save pending credentials for email verification flow
   Future<void> savePendingCredentials(PendingCredentials credentials) async {
     try {
-      await _secureStorage.write(key: _pendingEmailKey, value: credentials.email);
-      await _secureStorage.write(key: _pendingPasswordKey, value: credentials.password);
+      await _secureStorage.write(
+        key: _pendingEmailKey,
+        value: credentials.email,
+      );
+      await _secureStorage.write(
+        key: _pendingPasswordKey,
+        value: credentials.password,
+      );
       if (kDebugMode) {
         debugPrint('✅ Persisted pending credentials for: ${credentials.email}');
       }

@@ -14,7 +14,8 @@ import 'package:provider/provider.dart';
 import '../../../core/utils/app_colors.dart';
 import '../../../core/utils/app_images.dart';
 import '../../../core/utils/app_strings.dart';
-import 'package:afiawellness/features/authentication/view/language_selection_screen.dart' as auth_language;
+import 'package:afiawellness/features/authentication/view/language_selection_screen.dart'
+    as auth_language;
 import 'widgets/account_settings_app_bar.dart';
 import 'widgets/card_divider.dart';
 import 'widgets/danger_zone_tile.dart';
@@ -38,12 +39,14 @@ class _AccountSettingsScreenContent extends StatefulWidget {
   const _AccountSettingsScreenContent();
 
   @override
-  State<_AccountSettingsScreenContent> createState() => _AccountSettingsScreenContentState();
+  State<_AccountSettingsScreenContent> createState() =>
+      _AccountSettingsScreenContentState();
 }
 
-class _AccountSettingsScreenContentState extends State<_AccountSettingsScreenContent> {
+class _AccountSettingsScreenContentState
+    extends State<_AccountSettingsScreenContent> {
   late SettingsController _controller;
-  
+
   final _personalInfoFormKey = GlobalKey<FormState>();
   final _passwordFormKey = GlobalKey<FormState>();
   final _preferencesFormKey = GlobalKey<FormState>();
@@ -123,7 +126,7 @@ class _AccountSettingsScreenContentState extends State<_AccountSettingsScreenCon
   MapEntry<String, String>? _splitPhone(String fullPhone) {
     if (!fullPhone.startsWith('+')) return null;
     final digits = fullPhone.substring(1).replaceAll(RegExp(r'[^0-9]'), '');
-    
+
     String? bestDial;
     for (final country in intl_country_data.countries) {
       final dial = country.dialCode;
@@ -138,7 +141,10 @@ class _AccountSettingsScreenContentState extends State<_AccountSettingsScreenCon
   }
 
   String _buildFullPhone() {
-    final local = _phoneController.text.trim().replaceAll(RegExp(r'[^0-9]'), '');
+    final local = _phoneController.text.trim().replaceAll(
+      RegExp(r'[^0-9]'),
+      '',
+    );
     if (local.isEmpty) return '';
     return '$_dialCode$local';
   }
@@ -156,11 +162,16 @@ class _AccountSettingsScreenContentState extends State<_AccountSettingsScreenCon
             body: viewModel.loading && !viewModel.loaded
                 ? const Center(child: CircularProgressIndicator())
                 : SingleChildScrollView(
-                    padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 18.h),
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 20.w,
+                      vertical: 18.h,
+                    ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        SectionTitle(title: AppStrings.personalInformation.tr()),
+                        SectionTitle(
+                          title: AppStrings.personalInformation.tr(),
+                        ),
                         SizedBox(height: 12.h),
                         Form(
                           key: _personalInfoFormKey,
@@ -171,7 +182,10 @@ class _AccountSettingsScreenContentState extends State<_AccountSettingsScreenCon
                                   label: AppStrings.fullName.tr(),
                                   controller: _nameController,
                                   svgAsset: AppImages.pers,
-                                  validator: (v) => v == null || v.trim().isEmpty ? AppStrings.pleaseEnterYourName.tr() : null,
+                                  validator: (v) =>
+                                      v == null || v.trim().isEmpty
+                                      ? AppStrings.pleaseEnterYourName.tr()
+                                      : null,
                                 ),
                                 SizedBox(height: 14.h),
                                 _buildPhoneField(),
@@ -183,21 +197,27 @@ class _AccountSettingsScreenContentState extends State<_AccountSettingsScreenCon
                                 ),
                                 SizedBox(height: 16.h),
                                 GradientButton(
-                                  text: viewModel.savingPersonalInfo ? AppStrings.saving.tr() : AppStrings.save.tr(),
+                                  text: viewModel.savingPersonalInfo
+                                      ? AppStrings.saving.tr()
+                                      : AppStrings.save.tr(),
                                   isLoading: viewModel.savingPersonalInfo,
                                   icon: SvgPicture.asset(
                                     AppImages.saved,
                                     width: 18.w,
                                     height: 18.h,
-                                    colorFilter: const ColorFilter.mode(Colors.white, BlendMode.srcIn),
+                                    colorFilter: const ColorFilter.mode(
+                                      Colors.white,
+                                      BlendMode.srcIn,
+                                    ),
                                   ),
                                   onPressed: viewModel.savingPersonalInfo
                                       ? null
-                                      : () => _controller.handleSavePersonalInfo(
-                                            formKey: _personalInfoFormKey,
-                                            name: _nameController.text,
-                                            phone: _buildFullPhone(),
-                                          ),
+                                      : () =>
+                                            _controller.handleSavePersonalInfo(
+                                              formKey: _personalInfoFormKey,
+                                              name: _nameController.text,
+                                              phone: _buildFullPhone(),
+                                            ),
                                 ),
                               ],
                             ),
@@ -229,26 +249,34 @@ class _AccountSettingsScreenContentState extends State<_AccountSettingsScreenCon
                                   onIncrement: () => _incrementWeight(),
                                   onDecrement: () => _decrementWeight(),
                                   focusNode: _weightFocusNode,
-                                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                                  keyboardType:
+                                      const TextInputType.numberWithOptions(
+                                        decimal: true,
+                                      ),
                                   hintText: '20-300 kg',
                                 ),
                                 SizedBox(height: 16.h),
                                 GradientButton(
-                                  text: viewModel.savingPreferences ? AppStrings.saving.tr() : AppStrings.save.tr(),
+                                  text: viewModel.savingPreferences
+                                      ? AppStrings.saving.tr()
+                                      : AppStrings.save.tr(),
                                   isLoading: viewModel.savingPreferences,
                                   icon: SvgPicture.asset(
                                     AppImages.saved,
                                     width: 18.w,
                                     height: 18.h,
-                                    colorFilter: const ColorFilter.mode(Colors.white, BlendMode.srcIn),
+                                    colorFilter: const ColorFilter.mode(
+                                      Colors.white,
+                                      BlendMode.srcIn,
+                                    ),
                                   ),
                                   onPressed: viewModel.savingPreferences
                                       ? null
                                       : () => _controller.handleSavePreferences(
-                                            formKey: _preferencesFormKey,
-                                            age: _ageController.text,
-                                            weight: _weightController.text,
-                                          ),
+                                          formKey: _preferencesFormKey,
+                                          age: _ageController.text,
+                                          weight: _weightController.text,
+                                        ),
                                 ),
                               ],
                             ),
@@ -281,33 +309,40 @@ class _AccountSettingsScreenContentState extends State<_AccountSettingsScreenCon
                                 ),
                                 SizedBox(height: 16.h),
                                 GradientButton(
-                                  text: viewModel.loading ? AppStrings.changing.tr() : AppStrings.changePassword.tr(),
+                                  text: viewModel.loading
+                                      ? AppStrings.changing.tr()
+                                      : AppStrings.changePassword.tr(),
                                   isLoading: viewModel.loading,
                                   icon: SvgPicture.asset(
                                     AppImages.saved,
                                     width: 18.w,
                                     height: 18.h,
-                                    colorFilter: const ColorFilter.mode(Colors.white, BlendMode.srcIn),
+                                    colorFilter: const ColorFilter.mode(
+                                      Colors.white,
+                                      BlendMode.srcIn,
+                                    ),
                                   ),
                                   onPressed: viewModel.loading
                                       ? null
                                       : () => _controller.handleChangePassword(
-                                            formKey: _passwordFormKey,
-                                            oldPassword: _oldPassController.text,
-                                            newPassword: _newPassController.text,
-                                            onSuccess: () {
-                                              _oldPassController.clear();
-                                              _newPassController.clear();
-                                              _confirmPassController.clear();
-                                            },
-                                          ),
+                                          formKey: _passwordFormKey,
+                                          oldPassword: _oldPassController.text,
+                                          newPassword: _newPassController.text,
+                                          onSuccess: () {
+                                            _oldPassController.clear();
+                                            _newPassController.clear();
+                                            _confirmPassController.clear();
+                                          },
+                                        ),
                                 ),
                               ],
                             ),
                           ),
                         ),
                         SizedBox(height: 18.h),
-                        SectionTitle(title: AppStrings.securityAndPreferences.tr()),
+                        SectionTitle(
+                          title: AppStrings.securityAndPreferences.tr(),
+                        ),
                         SizedBox(height: 12.h),
                         SettingsCard(
                           padding: EdgeInsets.zero,
@@ -318,7 +353,9 @@ class _AccountSettingsScreenContentState extends State<_AccountSettingsScreenCon
                                 iconBg: const Color(0xFFFFF2D9),
                                 imageColor: AppColors.statusOrangeBrown,
                                 title: AppStrings.notificationSound.tr(),
-                                subtitle: AppStrings.playSoundIncomingNotifications.tr(),
+                                subtitle: AppStrings
+                                    .playSoundIncomingNotifications
+                                    .tr(),
                                 value: viewModel.notificationSound,
                                 onChanged: (v) => _handleNotificationSound(v),
                               ),
@@ -378,7 +415,15 @@ class _AccountSettingsScreenContentState extends State<_AccountSettingsScreenCon
           ),
           child: Row(
             children: [
-              SvgPicture.asset(svgAsset, width: 20.w, height: 20.h, colorFilter: ColorFilter.mode(AppColors.textSecondary, BlendMode.srcIn)),
+              SvgPicture.asset(
+                svgAsset,
+                width: 20.w,
+                height: 20.h,
+                colorFilter: ColorFilter.mode(
+                  AppColors.textSecondary,
+                  BlendMode.srcIn,
+                ),
+              ),
               SizedBox(width: 10.w),
               Expanded(
                 child: TextFormField(
@@ -394,7 +439,11 @@ class _AccountSettingsScreenContentState extends State<_AccountSettingsScreenCon
     );
   }
 
-  Widget _buildReadOnlyField({required String label, required String value, required String svgAsset}) {
+  Widget _buildReadOnlyField({
+    required String label,
+    required String value,
+    required String svgAsset,
+  }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -416,9 +465,22 @@ class _AccountSettingsScreenContentState extends State<_AccountSettingsScreenCon
           ),
           child: Row(
             children: [
-              SvgPicture.asset(svgAsset, width: 20.w, height: 20.h, colorFilter: ColorFilter.mode(AppColors.textSecondary, BlendMode.srcIn)),
+              SvgPicture.asset(
+                svgAsset,
+                width: 20.w,
+                height: 20.h,
+                colorFilter: ColorFilter.mode(
+                  AppColors.textSecondary,
+                  BlendMode.srcIn,
+                ),
+              ),
               SizedBox(width: 10.w),
-              Expanded(child: Text(value, style: TextStyle(color: AppColors.textSecondary))),
+              Expanded(
+                child: Text(
+                  value,
+                  style: TextStyle(color: AppColors.textSecondary),
+                ),
+              ),
             ],
           ),
         ),
@@ -493,7 +555,15 @@ class _AccountSettingsScreenContentState extends State<_AccountSettingsScreenCon
           ),
           child: Row(
             children: [
-              SvgPicture.asset(svgAsset, width: 20.w, height: 20.h, colorFilter: ColorFilter.mode(AppColors.textSecondary, BlendMode.srcIn)),
+              SvgPicture.asset(
+                svgAsset,
+                width: 20.w,
+                height: 20.h,
+                colorFilter: ColorFilter.mode(
+                  AppColors.textSecondary,
+                  BlendMode.srcIn,
+                ),
+              ),
               SizedBox(width: 10.w),
               Expanded(
                 child: TextField(
@@ -504,7 +574,10 @@ class _AccountSettingsScreenContentState extends State<_AccountSettingsScreenCon
                   decoration: InputDecoration(
                     border: InputBorder.none,
                     hintText: hintText,
-                    hintStyle: TextStyle(fontSize: 14.sp, color: AppColors.textSecondary.withOpacity(0.6)),
+                    hintStyle: TextStyle(
+                      fontSize: 14.sp,
+                      color: AppColors.textSecondary.withOpacity(0.6),
+                    ),
                   ),
                 ),
               ),
@@ -516,8 +589,14 @@ class _AccountSettingsScreenContentState extends State<_AccountSettingsScreenCon
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      GestureDetector(onTap: onIncrement, child: const Icon(Icons.keyboard_arrow_up, size: 20)),
-                      GestureDetector(onTap: onDecrement, child: const Icon(Icons.keyboard_arrow_down, size: 20)),
+                      GestureDetector(
+                        onTap: onIncrement,
+                        child: const Icon(Icons.keyboard_arrow_up, size: 20),
+                      ),
+                      GestureDetector(
+                        onTap: onDecrement,
+                        child: const Icon(Icons.keyboard_arrow_down, size: 20),
+                      ),
                     ],
                   ),
                 ),
@@ -541,19 +620,26 @@ class _AccountSettingsScreenContentState extends State<_AccountSettingsScreenCon
 
   void _incrementWeight() {
     final v = double.tryParse(_weightController.text) ?? _minWeightKg;
-    _weightController.text = (v + 1).clamp(_minWeightKg, _maxWeightKg).toStringAsFixed(1);
+    _weightController.text = (v + 1)
+        .clamp(_minWeightKg, _maxWeightKg)
+        .toStringAsFixed(1);
   }
 
   void _decrementWeight() {
     final v = double.tryParse(_weightController.text) ?? _minWeightKg;
-    _weightController.text = (v - 1).clamp(_minWeightKg, _maxWeightKg).toStringAsFixed(1);
+    _weightController.text = (v - 1)
+        .clamp(_minWeightKg, _maxWeightKg)
+        .toStringAsFixed(1);
   }
 
   Future<void> _handleNotificationSound(bool v) async {
     final viewModel = context.read<SettingsViewModel>();
     viewModel.setNotificationSound(v);
     try {
-      final notifProv = Provider.of<NotificationViewModel>(context, listen: false);
+      final notifProv = Provider.of<NotificationViewModel>(
+        context,
+        listen: false,
+      );
       await notifProv.setPlaySound(v);
     } catch (_) {}
     if (v) {
@@ -571,12 +657,16 @@ class _AccountSettingsScreenContentState extends State<_AccountSettingsScreenCon
     final viewModel = context.read<SettingsViewModel>();
     final selected = await Navigator.push<String>(
       context,
-      MaterialPageRoute(builder: (_) => const auth_language.LanguageSelectionScreen()),
+      MaterialPageRoute(
+        builder: (_) => const auth_language.LanguageSelectionScreen(),
+      ),
     );
     if (selected != null) {
       await viewModel.updateLanguage(selected);
       if (mounted) {
-        await EasyLocalization.of(context)?.setLocale(Locale(selected.toLowerCase()));
+        await EasyLocalization.of(
+          context,
+        )?.setLocale(Locale(selected.toLowerCase()));
       }
     }
   }

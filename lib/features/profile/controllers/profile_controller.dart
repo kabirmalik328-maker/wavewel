@@ -77,7 +77,6 @@ class ProfileController {
       return true;
     }
 
-
     // If the upsert returns false (rare), refresh anyway and proceed, to avoid
     // unnecessary saveFailed message in the UI flow.
     await settingsViewModel.loadProfile(force: true);

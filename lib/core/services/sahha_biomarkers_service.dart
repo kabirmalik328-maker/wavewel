@@ -4,7 +4,6 @@ import 'package:sahha_flutter/sahha_flutter.dart';
 import 'package:afiawellness/features/sensors/model/sahha_biomarker_model.dart';
 
 class SahhaBiomarkersService {
-  
   static Future<List<SahhaBiomarker>> getBiomarkers({
     required List<SahhaBiomarkerCategory> categories,
     required List<SahhaBiomarkerType> types,
@@ -26,7 +25,8 @@ class SahhaBiomarkersService {
         final decoded = jsonDecode(res);
         if (decoded is List) {
           arr = decoded;
-        } else if (decoded is Map && decoded['biomarkers'] is List) arr = decoded['biomarkers'];
+        } else if (decoded is Map && decoded['biomarkers'] is List)
+          arr = decoded['biomarkers'];
       } catch (_) {
         return [];
       }
@@ -39,7 +39,9 @@ class SahhaBiomarkersService {
     final out = <SahhaBiomarker>[];
     for (final item in arr) {
       try {
-        final map = item is String ? jsonDecode(item) as Map<String, dynamic> : Map<String, dynamic>.from(item as Map);
+        final map = item is String
+            ? jsonDecode(item) as Map<String, dynamic>
+            : Map<String, dynamic>.from(item as Map);
         out.add(SahhaBiomarker.fromJson(map));
       } catch (_) {}
     }

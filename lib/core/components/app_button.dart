@@ -5,7 +5,7 @@ class AppButton extends StatelessWidget {
   final String title;
   final VoidCallback? onTap;
 
-  const AppButton({super.key, required this.title,this.onTap });
+  const AppButton({super.key, required this.title, this.onTap});
 
   @override
   Widget build(BuildContext context) {

@@ -35,11 +35,7 @@ class StatsProvider with ChangeNotifier {
     notifyListeners();
 
     try {
-      final res = await SahhaStatsService.getStats(
-        _sensor,
-        _start,
-        _end,
-      );
+      final res = await SahhaStatsService.getStats(_sensor, _start, _end);
       _stats = res.map((stat) => stat.toJson()).toList();
       if (kDebugMode) debugPrint('Fetched ${res.length} stats');
     } catch (e) {

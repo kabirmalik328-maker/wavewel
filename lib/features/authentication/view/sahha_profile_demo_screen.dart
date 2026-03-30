@@ -17,7 +17,7 @@ class _SahhaProfileDemoScreenState extends State<SahhaProfileDemoScreen> {
   String? _profileToken;
   String? _currentExternalId;
 
-final TextEditingController _externalIdController = TextEditingController(
+  final TextEditingController _externalIdController = TextEditingController(
     text: 'demo-user-123e4567-e89b-12d3-a456-426614174000',
   );
 
@@ -33,7 +33,7 @@ final TextEditingController _externalIdController = TextEditingController(
     super.dispose();
   }
 
-Future<void> _checkInitialStatus() async {
+  Future<void> _checkInitialStatus() async {
     setState(() {
       _isLoading = true;
       _statusMessage = 'Checking authentication status...';
@@ -59,9 +59,9 @@ Future<void> _checkInitialStatus() async {
     }
   }
 
-Future<void> _authenticateWithSDK() async {
+  Future<void> _authenticateWithSDK() async {
     final externalId = _externalIdController.text.trim();
-    
+
     if (externalId.isEmpty) {
       _showMessage('❌ Please enter an External ID');
       return;
@@ -82,7 +82,7 @@ Future<void> _authenticateWithSDK() async {
           _currentExternalId = externalId;
           _statusMessage = '✅ Authenticated successfully!';
         });
-        await _checkInitialStatus(); 
+        await _checkInitialStatus();
       } else {
         setState(() {
           _statusMessage = '❌ Authentication failed';
@@ -97,7 +97,7 @@ Future<void> _authenticateWithSDK() async {
     }
   }
 
-Future<void> _authenticateCurrentUser() async {
+  Future<void> _authenticateCurrentUser() async {
     setState(() {
       _isLoading = true;
       _statusMessage = 'Authenticating current Supabase user...';
@@ -109,7 +109,8 @@ Future<void> _authenticateCurrentUser() async {
       if (result['success']) {
         setState(() {
           _currentExternalId = result['externalId'];
-          _statusMessage = '✅ Current user authenticated!\nExternal ID: ${result['externalId']}';
+          _statusMessage =
+              '✅ Current user authenticated!\nExternal ID: ${result['externalId']}';
         });
         await _checkInitialStatus();
       } else {
@@ -126,7 +127,7 @@ Future<void> _authenticateCurrentUser() async {
     }
   }
 
-Future<void> _checkAuthentication() async {
+  Future<void> _checkAuthentication() async {
     setState(() {
       _isLoading = true;
       _statusMessage = 'Checking authentication...';
@@ -150,7 +151,7 @@ Future<void> _checkAuthentication() async {
     }
   }
 
-Future<void> _getProfileToken() async {
+  Future<void> _getProfileToken() async {
     setState(() {
       _isLoading = true;
       _statusMessage = 'Getting profile token...';
@@ -174,7 +175,7 @@ Future<void> _getProfileToken() async {
     }
   }
 
-Future<void> _deauthenticate() async {
+  Future<void> _deauthenticate() async {
     setState(() {
       _isLoading = true;
       _statusMessage = 'Deauthenticating...';
@@ -205,9 +206,9 @@ Future<void> _deauthenticate() async {
     }
   }
 
-Future<void> _switchUser() async {
+  Future<void> _switchUser() async {
     final newExternalId = _externalIdController.text.trim();
-    
+
     if (newExternalId.isEmpty) {
       _showMessage('❌ Please enter a new External ID');
       return;
@@ -243,14 +244,11 @@ Future<void> _switchUser() async {
     }
   }
 
-void _showMessage(String message) {
-    NotificationService.show(
-      context,
-      message,
-    );
+  void _showMessage(String message) {
+    NotificationService.show(context, message);
   }
 
-@override
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
@@ -273,20 +271,19 @@ void _showMessage(String message) {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  
                   _buildStatusCard(),
                   const SizedBox(height: 24),
 
-_buildExternalIdInput(),
+                  _buildExternalIdInput(),
                   const SizedBox(height: 24),
 
-Text(
+                  Text(
                     'Authentication Methods',
                     style: Theme.of(context).textTheme.headlineSmall,
                   ),
                   const SizedBox(height: 16),
 
-_buildMethodButton(
+                  _buildMethodButton(
                     title: '1. Authenticate with SDK',
                     description: 'Using External ID, App ID & App Secret',
                     onPressed: _authenticateWithSDK,
@@ -294,7 +291,7 @@ _buildMethodButton(
                     color: Colors.blue,
                   ),
 
-_buildMethodButton(
+                  _buildMethodButton(
                     title: '2. Authenticate Current User',
                     description: 'Auto-generate External ID from Supabase user',
                     onPressed: _authenticateCurrentUser,
@@ -306,13 +303,13 @@ _buildMethodButton(
                   const Divider(),
                   const SizedBox(height: 24),
 
-Text(
+                  Text(
                     'Status & Info Methods',
                     style: Theme.of(context).textTheme.headlineSmall,
                   ),
                   const SizedBox(height: 16),
 
-_buildMethodButton(
+                  _buildMethodButton(
                     title: '3. Check Authentication',
                     description: 'Check if user is authenticated',
                     onPressed: _checkAuthentication,
@@ -320,7 +317,7 @@ _buildMethodButton(
                     color: Colors.orange,
                   ),
 
-_buildMethodButton(
+                  _buildMethodButton(
                     title: '4. Get Profile Token',
                     description: 'Retrieve current user\'s token',
                     onPressed: _getProfileToken,
@@ -332,13 +329,13 @@ _buildMethodButton(
                   const Divider(),
                   const SizedBox(height: 24),
 
-Text(
+                  Text(
                     'User Management',
                     style: Theme.of(context).textTheme.headlineSmall,
                   ),
                   const SizedBox(height: 16),
 
-_buildMethodButton(
+                  _buildMethodButton(
                     title: '5. Deauthenticate',
                     description: 'Logout current user',
                     onPressed: _deauthenticate,
@@ -346,7 +343,7 @@ _buildMethodButton(
                     color: Colors.red,
                   ),
 
-_buildMethodButton(
+                  _buildMethodButton(
                     title: '6. Switch User',
                     description: 'Logout current & login with new External ID',
                     onPressed: _switchUser,
@@ -359,9 +356,9 @@ _buildMethodButton(
     );
   }
 
-Widget _buildStatusCard() {
+  Widget _buildStatusCard() {
     final user = SupabaseService.currentUser;
-    
+
     return Card(
       elevation: 4,
       child: Padding(
@@ -375,34 +372,34 @@ Widget _buildStatusCard() {
             ),
             const SizedBox(height: 12),
 
-_buildStatusRow(
+            _buildStatusRow(
               label: 'Supabase User',
               value: user != null ? '✅ Logged in' : '❌ Not logged in',
               valueColor: user != null ? Colors.green : Colors.red,
             ),
 
-_buildStatusRow(
+            _buildStatusRow(
               label: 'Sahha Authenticated',
               value: _isAuthenticated == true ? '✅ Yes' : '❌ No',
               valueColor: _isAuthenticated == true ? Colors.green : Colors.red,
             ),
 
-if (_currentExternalId != null)
+            if (_currentExternalId != null)
               _buildStatusRow(
                 label: 'External ID',
                 value: _currentExternalId!,
                 valueColor: Colors.blue,
               ),
 
-_buildStatusRow(
+            _buildStatusRow(
               label: 'Profile Token',
               value: _profileToken != null ? '✅ Available' : '❌ Not available',
               valueColor: _profileToken != null ? Colors.green : Colors.red,
             ),
-            
+
             const SizedBox(height: 12),
 
-Container(
+            Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
                 color: Colors.grey[200],
@@ -458,10 +455,7 @@ Container(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              'External ID',
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
+            Text('External ID', style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: 8),
             TextField(
               controller: _externalIdController,
@@ -485,10 +479,7 @@ Container(
             const SizedBox(height: 8),
             Text(
               '⚠️ Use anonymous UUIDs only. Do NOT use email or username.',
-              style: TextStyle(
-                fontSize: 12,
-                color: Colors.orange[700],
-              ),
+              style: TextStyle(fontSize: 12, color: Colors.orange[700]),
             ),
           ],
         ),
@@ -533,10 +524,7 @@ Container(
                   const SizedBox(height: 4),
                   Text(
                     description,
-                    style: const TextStyle(
-                      fontSize: 12,
-                      color: Colors.white70,
-                    ),
+                    style: const TextStyle(fontSize: 12, color: Colors.white70),
                   ),
                 ],
               ),

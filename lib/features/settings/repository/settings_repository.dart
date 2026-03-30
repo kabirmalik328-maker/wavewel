@@ -14,7 +14,9 @@ class SettingsRepository {
     }
   }
 
-  Future<Map<String, dynamic>> upsertProfile(Map<String, dynamic> payload) async {
+  Future<Map<String, dynamic>> upsertProfile(
+    Map<String, dynamic> payload,
+  ) async {
     // Adaptive column logic from provider
     final data = Map<String, dynamic>.from(payload);
     for (var i = 0; i < 5; i++) {
@@ -26,8 +28,13 @@ class SettingsRepository {
             .single();
       } catch (e) {
         final msg = e.toString();
-        final missingColumnMatch = RegExp(r"Could not find the '([a-zA-Z0-9_]+)' column").firstMatch(msg) ??
-            RegExp(r'column "([a-zA-Z0-9_]+)" of relation "profiles"').firstMatch(msg);
+        final missingColumnMatch =
+            RegExp(
+              r"Could not find the '([a-zA-Z0-9_]+)' column",
+            ).firstMatch(msg) ??
+            RegExp(
+              r'column "([a-zA-Z0-9_]+)" of relation "profiles"',
+            ).firstMatch(msg);
         final missingColumn = missingColumnMatch?.group(1);
         if (missingColumn != null && data.containsKey(missingColumn)) {
           data.remove(missingColumn);
@@ -41,9 +48,7 @@ class SettingsRepository {
 
   Future<void> updateAuthMetadata(Map<String, dynamic> metadata) async {
     try {
-      await SupabaseService.auth.updateUser(
-        UserAttributes(data: metadata),
-      );
+      await SupabaseService.auth.updateUser(UserAttributes(data: metadata));
     } catch (e) {
       if (kDebugMode) debugPrint('Failed to sync auth metadata: $e');
     }
@@ -54,7 +59,9 @@ class SettingsRepository {
   }
 
   Future<void> updateAuthPassword(String password) async {
-    await SupabaseService.auth.updateUser(UserAttributes(password: password.trim()));
+    await SupabaseService.auth.updateUser(
+      UserAttributes(password: password.trim()),
+    );
   }
 
   Future<AuthResponse> signInWithPassword(String email, String password) async {
@@ -71,7 +78,7 @@ class SettingsRepository {
         final refreshed = await SupabaseService.auth.refreshSession();
         accessToken = refreshed.session?.accessToken;
       } catch (_) {}
-      
+
       accessToken ??= SupabaseService.auth.currentSession?.accessToken;
 
       if (accessToken == null || accessToken.isEmpty) return false;
@@ -93,7 +100,9 @@ class SettingsRepository {
       } catch (_) {}
 
       // Fallback to HTTP
-      final fnUrl = Uri.parse('${AppConfig.supabaseUrl}/functions/v1/delete-account');
+      final fnUrl = Uri.parse(
+        '${AppConfig.supabaseUrl}/functions/v1/delete-account',
+      );
       final httpResp = await http.post(
         fnUrl,
         headers: {

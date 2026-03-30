@@ -1,12 +1,8 @@
-
-
 class DatabaseTables {
-  
   static const String users = 'users';
   static const String profiles = 'profiles';
 
-static const String sessions = 'sessions';
-
+  static const String sessions = 'sessions';
 }
 
 class UserColumns {
@@ -25,4 +21,3 @@ class ProfileColumns {
   static const String createdAt = 'created_at';
   static const String updatedAt = 'updated_at';
 }
-

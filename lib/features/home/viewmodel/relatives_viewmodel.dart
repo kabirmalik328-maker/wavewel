@@ -5,7 +5,8 @@ import 'package:afiawellness/features/home/model/family_member.dart';
 class RelativesViewModel extends ChangeNotifier {
   final HomeRepository _repository;
 
-  RelativesViewModel({required HomeRepository repository}) : _repository = repository;
+  RelativesViewModel({required HomeRepository repository})
+    : _repository = repository;
 
   List<FamilyMember> _members = [];
   bool _loading = true;
@@ -22,5 +23,4 @@ class RelativesViewModel extends ChangeNotifier {
     _members = list;
     notifyListeners();
   }
-
 }

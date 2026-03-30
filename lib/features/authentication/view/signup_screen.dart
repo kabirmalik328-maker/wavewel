@@ -25,7 +25,6 @@ import 'widgets/auth_header_widget.dart';
 import 'widgets/back_button_widget.dart';
 import 'widgets/auth_footer_widget.dart';
 
-
 class SignUpScreen extends StatefulWidget {
   const SignUpScreen({super.key});
 
@@ -358,7 +357,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
                       controller: _passwordController,
                       isPassword: true,
                       obscureText: authProvider.obscurePasswordSignUp,
-                      onToggleVisibility: authProvider.toggleObscurePasswordSignUp,
+                      onToggleVisibility:
+                          authProvider.toggleObscurePasswordSignUp,
                       prefixIcon: Padding(
                         padding: EdgeInsets.all(14.w),
                         child: SvgPicture.asset(
@@ -493,7 +493,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                           color: AppColors.white,
                           size: AppResponsive.getIconSize(context, 20.sp),
                         ),
-                          onPressed: () async {
+                        onPressed: () async {
                           if (!_formKey.currentState!.validate()) return;
 
                           await _controller.handleSignUp(
@@ -502,7 +502,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                             fullName: _fullNameController.text,
                           );
                         },
-                        ),
+                      ),
                     ),
 
                     SizedBox(height: 24.h),

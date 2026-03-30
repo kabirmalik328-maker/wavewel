@@ -47,20 +47,20 @@ class DrawerUserSection extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: AppColors.primaryGreen.withOpacity(0.10),
                   shape: BoxShape.circle,
-                   boxShadow: [
-          BoxShadow(
-            color: AppColors.stableGreen.withOpacity(0.18),
-            blurRadius: 20,
-            spreadRadius: 4,
-            offset: const Offset(0, 2),
-          ),
-          BoxShadow(
-            color: Color(0x40000000), 
-            offset: const Offset(0, 12),
-            blurRadius: 30,
-            spreadRadius: -6,
-          ),
-        ],
+                  boxShadow: [
+                    BoxShadow(
+                      color: AppColors.stableGreen.withOpacity(0.18),
+                      blurRadius: 20,
+                      spreadRadius: 4,
+                      offset: const Offset(0, 2),
+                    ),
+                    BoxShadow(
+                      color: Color(0x40000000),
+                      offset: const Offset(0, 12),
+                      blurRadius: 30,
+                      spreadRadius: -6,
+                    ),
+                  ],
                 ),
                 child: Center(
                   child: Builder(
@@ -68,7 +68,7 @@ class DrawerUserSection extends StatelessWidget {
                       final url = avatarUrl?.trim();
                       if (url != null && url.isNotEmpty) {
                         return ClipOval(
-                            child: Image.network(
+                          child: Image.network(
                             url,
                             width: 62.w,
                             height: 62.h,
@@ -77,7 +77,10 @@ class DrawerUserSection extends StatelessWidget {
                               AppImages.pers,
                               width: 24.w,
                               height: 24.h,
-                              colorFilter: const ColorFilter.mode(AppColors.primaryGreen, BlendMode.srcIn),
+                              colorFilter: const ColorFilter.mode(
+                                AppColors.primaryGreen,
+                                BlendMode.srcIn,
+                              ),
                             ),
                           ),
                         );
@@ -87,7 +90,10 @@ class DrawerUserSection extends StatelessWidget {
                         AppImages.pers,
                         width: 24.w,
                         height: 24.h,
-                        colorFilter: const ColorFilter.mode(AppColors.primaryGreen, BlendMode.srcIn),
+                        colorFilter: const ColorFilter.mode(
+                          AppColors.primaryGreen,
+                          BlendMode.srcIn,
+                        ),
                       );
                     },
                   ),
@@ -109,7 +115,7 @@ class DrawerUserSection extends StatelessWidget {
                       style: AppTextStyles.drawerUserEmail,
                       overflow: TextOverflow.ellipsis,
                     ),
-                    
+
                     if (afiaId != null) ...[
                       Row(
                         children: [
@@ -158,8 +164,7 @@ class DrawerUserSection extends StatelessWidget {
                         ],
                       ),
                     ],
-
-],
+                  ],
                 ),
               ),
             ],

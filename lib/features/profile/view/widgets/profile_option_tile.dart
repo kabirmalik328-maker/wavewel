@@ -11,7 +11,7 @@ class ProfileOptionTile extends StatelessWidget {
   final String subtitle;
   final VoidCallback onTap;
 
-final Color? borderColor;
+  final Color? borderColor;
   final double borderWidth;
   final Color? chevronColor;
   final Color? titleColor;
@@ -34,8 +34,8 @@ final Color? borderColor;
 
   @override
   Widget build(BuildContext context) {
-    
-    final bool isAccountOrLogout = iconColor == AppColors.primaryBlue || iconColor == AppColors.error;
+    final bool isAccountOrLogout =
+        iconColor == AppColors.primaryBlue || iconColor == AppColors.error;
 
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 16.w),
@@ -53,7 +53,6 @@ final Color? borderColor;
                   ? Border.all(color: borderColor!, width: borderWidth)
                   : null,
               boxShadow: [
-                
                 BoxShadow(
                   color: Colors.black.withOpacity(0.06),
                   blurRadius: 24,
@@ -63,7 +62,6 @@ final Color? borderColor;
             ),
             child: Row(
               children: [
-                
                 Container(
                   width: 58.w,
                   height: 58.w,
@@ -73,13 +71,13 @@ final Color? borderColor;
                     boxShadow: isAccountOrLogout
                         ? const [
                             BoxShadow(
-                              color: Color(0x1A000000), 
+                              color: Color(0x1A000000),
                               offset: Offset(0, 1),
                               blurRadius: 2,
                               spreadRadius: -1,
                             ),
                             BoxShadow(
-                              color: Color(0x1A000000), 
+                              color: Color(0x1A000000),
                               offset: Offset(0, 1),
                               blurRadius: 3,
                               spreadRadius: 0,
@@ -126,8 +124,8 @@ final Color? borderColor;
                 Icon(
                   Icons.chevron_right,
                   size: 26.sp,
-                  color: chevronColor ??
-                      AppColors.textSecondary.withOpacity(0.6),
+                  color:
+                      chevronColor ?? AppColors.textSecondary.withOpacity(0.6),
                 ),
               ],
             ),

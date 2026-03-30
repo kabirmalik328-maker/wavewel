@@ -46,7 +46,7 @@ class WearablesAppBar extends StatelessWidget implements PreferredSizeWidget {
               children: [
                 GestureDetector(
                   onTap: onBack ?? () => Navigator.maybePop(context),
-                    child: Container(
+                  child: Container(
                     width: 44.w,
                     height: 44.w,
                     alignment: Alignment.center,
@@ -97,7 +97,7 @@ class WearablesAppBar extends StatelessWidget implements PreferredSizeWidget {
                     onTap: () => Scaffold.of(context).openDrawer(),
                     child: Padding(
                       padding: EdgeInsets.all(10.w),
-                        child: SvgPicture.asset(
+                      child: SvgPicture.asset(
                         AppImages.menu,
                         width: 22.sp,
                         height: 22.sp,

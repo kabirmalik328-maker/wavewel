@@ -35,7 +35,7 @@ class HomeFloatingActionButton extends StatelessWidget {
             offset: const Offset(0, 10),
           ),
           BoxShadow(
-            color: Color(0x40000000), 
+            color: Color(0x40000000),
             offset: const Offset(0, 25),
             blurRadius: 50,
             spreadRadius: -12,
@@ -44,7 +44,7 @@ class HomeFloatingActionButton extends StatelessWidget {
       ),
       child: Center(
         child: SvgPicture.asset(
-          AppImages.logo, 
+          AppImages.logo,
           width: 30.w,
           height: 30.h,
           colorFilter: const ColorFilter.mode(Colors.white, BlendMode.srcIn),

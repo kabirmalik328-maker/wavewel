@@ -17,10 +17,7 @@ class EmailIconWidget extends StatelessWidget {
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         gradient: const LinearGradient(
-          colors: [
-            AppColors.emailIconGreen, 
-            AppColors.emailIconBlue, 
-          ],
+          colors: [AppColors.emailIconGreen, AppColors.emailIconBlue],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),

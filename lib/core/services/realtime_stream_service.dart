@@ -1,5 +1,3 @@
-
-
 library;
 
 import 'dart:async';
@@ -8,9 +6,9 @@ import 'package:afiawellness/core/services/supabase_service.dart';
 
 class RealtimeStreamService {
   static RealtimeStreamService? _instance;
-  
+
   RealtimeStreamService._();
-  
+
   static RealtimeStreamService get instance {
     _instance ??= RealtimeStreamService._();
     return _instance!;
@@ -19,7 +17,7 @@ class RealtimeStreamService {
   final Map<String, StreamSubscription> _subscriptions = {};
   final Map<String, StreamController> _controllers = {};
 
-Stream<List<Map<String, dynamic>>> getWebhookEventsStream({
+  Stream<List<Map<String, dynamic>>> getWebhookEventsStream({
     String? externalId,
   }) {
     return _getTableStream(
@@ -28,31 +26,29 @@ Stream<List<Map<String, dynamic>>> getWebhookEventsStream({
     );
   }
 
-Stream<List<Map<String, dynamic>>> getFamilyMembersStream(String userId) {
+  Stream<List<Map<String, dynamic>>> getFamilyMembersStream(String userId) {
     return _getTableStream(
       'family_members',
       filters: {'user_id': userId, 'is_active': true},
     );
   }
 
-Stream<List<Map<String, dynamic>>> getNotificationsStream(String userId) {
-    return _getTableStream(
-      'notifications',
-      filters: {'recipient_id': userId},
-    );
+  Stream<List<Map<String, dynamic>>> getNotificationsStream(String userId) {
+    return _getTableStream('notifications', filters: {'recipient_id': userId});
   }
 
-Stream<List<Map<String, dynamic>>> _getTableStream(
+  Stream<List<Map<String, dynamic>>> _getTableStream(
     String tableName, {
     Map<String, dynamic>? filters,
   }) {
     final streamKey = _generateStreamKey(tableName, filters);
 
-if (_controllers.containsKey(streamKey)) {
-      return _controllers[streamKey]!.stream as Stream<List<Map<String, dynamic>>>;
+    if (_controllers.containsKey(streamKey)) {
+      return _controllers[streamKey]!.stream
+          as Stream<List<Map<String, dynamic>>>;
     }
 
-final controller = StreamController<List<Map<String, dynamic>>>.broadcast(
+    final controller = StreamController<List<Map<String, dynamic>>>.broadcast(
       onCancel: () => _cleanupStream(streamKey),
     );
     _controllers[streamKey] = controller;
@@ -71,27 +67,24 @@ final controller = StreamController<List<Map<String, dynamic>>>.broadcast(
     try {
       final supabase = SupabaseService.client;
 
-var query = supabase.from(tableName).select();
+      var query = supabase.from(tableName).select();
 
-if (filters != null) {
+      if (filters != null) {
         filters.forEach((key, value) {
           query = query.eq(key, value);
         });
       }
 
-final initialData = await query;
+      final initialData = await query;
       if (!controller.isClosed) {
         controller.add(List<Map<String, dynamic>>.from(initialData));
       }
 
-final streamQuery = supabase
-          .from(tableName)
-          .stream(primaryKey: ['id']);
+      final streamQuery = supabase.from(tableName).stream(primaryKey: ['id']);
 
-final subscription = streamQuery.listen(
+      final subscription = streamQuery.listen(
         (data) {
           if (!controller.isClosed) {
-            
             var filteredData = List<Map<String, dynamic>>.from(data);
             if (filters != null) {
               filteredData = filteredData.where((row) {
@@ -143,13 +136,13 @@ final subscription = streamQuery.listen(
     _subscriptions.remove(streamKey);
     _controllers[streamKey]?.close();
     _controllers.remove(streamKey);
-    
+
     if (kDebugMode) {
       debugPrint('Cleaned up stream: $streamKey');
     }
   }
 
-void disposeAll() {
+  void disposeAll() {
     for (var subscription in _subscriptions.values) {
       subscription.cancel();
     }

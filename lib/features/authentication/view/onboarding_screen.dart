@@ -38,7 +38,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
     if (!context.mounted) return;
 
-context.go(AppRoutes.signin);
+    context.go(AppRoutes.signin);
   }
 
   @override
@@ -55,7 +55,6 @@ context.go(AppRoutes.signin);
                     Align(
                       alignment: Alignment.topRight,
                       child: TextButton(
-                        
                         onPressed: _completeOnboardingAndGoToSignIn,
                         child: Text(
                           AppStrings.skip.tr(),
@@ -122,7 +121,7 @@ context.go(AppRoutes.signin);
 
                     SizedBox(height: 24.h),
 
-Row(
+                    Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: List.generate(
                         3,
@@ -138,8 +137,7 @@ Row(
                                 ? null
                                 : AppColors.textSecondary.withOpacity(0.2),
                             gradient: onboardingProvider.currentPage == index
-                                ? AppColors
-                                      .signInGradient 
+                                ? AppColors.signInGradient
                                 : null,
                           ),
                         ),

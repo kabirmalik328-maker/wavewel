@@ -16,7 +16,7 @@ import '../../../../core/utils/last_auth_route_helper.dart';
 class AuthCallbackController {
   final BuildContext context;
   final AuthProvider authProvider;
-  
+
   bool _isProcessing = false;
   bool _navigated = false;
   String _status = 'Processing authentication...';
@@ -101,7 +101,7 @@ class AuthCallbackController {
       _setStatus('Processing authentication...');
 
       final uri = GoRouterState.of(context).uri;
-      
+
       if (kDebugMode) {
         debugPrint('AUTH_TRACE: Callback URI: $uri');
         debugPrint('AUTH_TRACE: Query params: ${uri.queryParameters}');
@@ -111,12 +111,14 @@ class AuthCallbackController {
       await authProvider.ensurePendingCredentialsLoaded();
 
       final hasCode = uri.queryParameters.containsKey('code');
-      final hasToken = uri.queryParameters.containsKey('access_token') ||
+      final hasToken =
+          uri.queryParameters.containsKey('access_token') ||
           uri.fragment.contains('access_token');
       final errorCode = uri.queryParameters['error'];
       final errorDescription = uri.queryParameters['error_description'];
 
-      final type = uri.queryParameters['type'] ??
+      final type =
+          uri.queryParameters['type'] ??
           (uri.fragment.isNotEmpty && uri.fragment.contains('type=')
               ? Uri.parse('?${uri.fragment}').queryParameters['type']
               : null);
@@ -160,7 +162,9 @@ class AuthCallbackController {
         _setStatus(AppStrings.processingAuthentication.tr());
 
         try {
-          final response = await SupabaseService.client.auth.getSessionFromUrl(uri);
+          final response = await SupabaseService.client.auth.getSessionFromUrl(
+            uri,
+          );
 
           if (kDebugMode) {
             debugPrint(

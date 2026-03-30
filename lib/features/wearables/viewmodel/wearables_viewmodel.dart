@@ -32,19 +32,28 @@ class WearablesViewModel with ChangeNotifier {
 
     try {
       final rows = await repository.fetchDevices(user.id);
-      
+
       _devices.clear();
       for (final row in rows) {
-        final meta = row['meta'] is Map ? Map<String, dynamic>.from(row['meta'] as Map) : <String, dynamic>{};
+        final meta = row['meta'] is Map
+            ? Map<String, dynamic>.from(row['meta'] as Map)
+            : <String, dynamic>{};
         final battery = row['battery_percent'] is int
             ? row['battery_percent'] as int
-            : int.tryParse('${row['battery_percent']}') ?? (meta['battery'] is int ? meta['battery'] as int : 100);
+            : int.tryParse('${row['battery_percent']}') ??
+                  (meta['battery'] is int ? meta['battery'] as int : 100);
 
         _devices.add({
           'dbId': row['id']?.toString(),
           'deviceId': row['bluetooth_device_id']?.toString(),
-          'deviceName': row['device_name']?.toString() ?? meta['device_name']?.toString() ?? 'ASU Watch',
-          'deviceType': row['device_type']?.toString() ?? meta['device_type']?.toString() ?? 'ASU Watch',
+          'deviceName':
+              row['device_name']?.toString() ??
+              meta['device_name']?.toString() ??
+              'ASU Watch',
+          'deviceType':
+              row['device_type']?.toString() ??
+              meta['device_type']?.toString() ??
+              'ASU Watch',
           'connected': true,
           'battery': battery,
           'lastSync': AppStrings.justNow.tr(),
@@ -68,9 +77,13 @@ class WearablesViewModel with ChangeNotifier {
 
     _simulationTimers[dbId]?.cancel();
 
-    _simulationTimers[dbId] = Timer.periodic(const Duration(seconds: 10), (timer) async {
+    _simulationTimers[dbId] = Timer.periodic(const Duration(seconds: 10), (
+      timer,
+    ) async {
       try {
-        debugPrint('⏱ [wearables] fetching health data (device $dbId) tick=${timer.tick}');
+        debugPrint(
+          '⏱ [wearables] fetching health data (device $dbId) tick=${timer.tick}',
+        );
 
         final realData = await HealthDataService().fetchLatestData();
 
@@ -106,7 +119,9 @@ class WearablesViewModel with ChangeNotifier {
           notifyListeners();
         }
       } catch (e, st) {
-        debugPrint('❌ [wearables] error while fetching/saving data for device $dbId: $e');
+        debugPrint(
+          '❌ [wearables] error while fetching/saving data for device $dbId: $e',
+        );
         debugPrintStack(stackTrace: st);
 
         final idx = _devices.indexWhere((d) => d['dbId'] == dbId);

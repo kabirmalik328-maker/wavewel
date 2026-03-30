@@ -4,7 +4,6 @@ import 'package:sahha_flutter/sahha_flutter.dart';
 import 'package:afiawellness/features/sensors/model/sahha_score_model.dart';
 
 class SahhaScoresService {
-  
   static Future<List<SahhaScore>> getScores(
     List<SahhaScoreType> types,
     DateTime start,
@@ -24,7 +23,8 @@ class SahhaScoresService {
         final decoded = jsonDecode(res);
         if (decoded is List) {
           arr = decoded;
-        } else if (decoded is Map && decoded['scores'] is List) arr = decoded['scores'];
+        } else if (decoded is Map && decoded['scores'] is List)
+          arr = decoded['scores'];
       } catch (_) {
         return [];
       }
@@ -37,7 +37,9 @@ class SahhaScoresService {
     final out = <SahhaScore>[];
     for (final item in arr) {
       try {
-        final map = item is String ? jsonDecode(item) as Map<String, dynamic> : Map<String, dynamic>.from(item as Map);
+        final map = item is String
+            ? jsonDecode(item) as Map<String, dynamic>
+            : Map<String, dynamic>.from(item as Map);
         out.add(SahhaScore.fromJson(map));
       } catch (_) {}
     }

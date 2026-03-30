@@ -16,15 +16,16 @@ class LabeledFieldTile extends StatelessWidget {
     super.key,
     required this.label,
     required this.value,
-    this.isPlaceholder = false,  
+    this.isPlaceholder = false,
     required this.svgAsset,
     this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    final valueColor =
-        isPlaceholder ? AppColors.textSecondary : AppColors.textPrimary;
+    final valueColor = isPlaceholder
+        ? AppColors.textSecondary
+        : AppColors.textPrimary;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -50,11 +51,14 @@ class LabeledFieldTile extends StatelessWidget {
             ),
             child: Row(
               children: [
-               SvgPicture.asset(
-                    svgAsset,
+                SvgPicture.asset(
+                  svgAsset,
                   width: 20.w,
                   height: 20.h,
-                  colorFilter: ColorFilter.mode(AppColors.textSecondary, BlendMode.srcIn),
+                  colorFilter: ColorFilter.mode(
+                    AppColors.textSecondary,
+                    BlendMode.srcIn,
+                  ),
                 ),
                 SizedBox(width: 10.w),
                 Expanded(
@@ -67,7 +71,11 @@ class LabeledFieldTile extends StatelessWidget {
                   ),
                 ),
                 if (onTap != null)
-                  Icon(Icons.edit_outlined, size: 18.sp, color: AppColors.textSecondary),
+                  Icon(
+                    Icons.edit_outlined,
+                    size: 18.sp,
+                    color: AppColors.textSecondary,
+                  ),
               ],
             ),
           ),

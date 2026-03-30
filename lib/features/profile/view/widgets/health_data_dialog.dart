@@ -136,8 +136,12 @@ class _HealthDataDialogState extends State<HealthDataDialog> {
         // Fallback to direct provider usage
         final settingsViewModel = context.read<SettingsViewModel>();
         ok = await settingsViewModel.savePreferences(
-          age: _ageController.text.trim().isEmpty ? null : _ageController.text.trim(),
-          weight: _weightController.text.trim().isEmpty ? null : _weightController.text.trim(),
+          age: _ageController.text.trim().isEmpty
+              ? null
+              : _ageController.text.trim(),
+          weight: _weightController.text.trim().isEmpty
+              ? null
+              : _weightController.text.trim(),
         );
       }
 

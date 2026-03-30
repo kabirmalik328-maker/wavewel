@@ -16,10 +16,7 @@ class SignUpController {
   final BuildContext context;
   final AuthProvider authProvider;
 
-  SignUpController({
-    required this.context,
-    required this.authProvider,
-  });
+  SignUpController({required this.context, required this.authProvider});
 
   // ==================== Agreement Dialog ====================
 
@@ -47,9 +44,17 @@ class SignUpController {
         child: Column(
           children: [
             _buildDialogHeader(dialogContext),
-            const Divider(height: 1, thickness: 1, color: AppColors.borderLight),
+            const Divider(
+              height: 1,
+              thickness: 1,
+              color: AppColors.borderLight,
+            ),
             _buildDialogContent(scrollController),
-            const Divider(height: 1, thickness: 1, color: AppColors.borderLight),
+            const Divider(
+              height: 1,
+              thickness: 1,
+              color: AppColors.borderLight,
+            ),
             _buildDialogFooter(dialogContext),
           ],
         ),
@@ -104,14 +109,24 @@ class SignUpController {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(AppStrings.privacy_notice_title.tr(),
-                  style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
+              Text(
+                AppStrings.privacy_notice_title.tr(),
+                style: const TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
               const SizedBox(height: 14),
               Text(AppStrings.privacy_paragraph_intro.tr()),
               const SizedBox(height: 16),
               // Add all privacy sections here...
-              Text(AppStrings.privacy_types_of_personal_data.tr(),
-                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+              Text(
+                AppStrings.privacy_types_of_personal_data.tr(),
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
               const SizedBox(height: 8),
               Text(AppStrings.privacy_acknowledge_processing_intro.tr()),
               // ... rest of the privacy content
@@ -131,14 +146,21 @@ class SignUpController {
         child: ElevatedButton(
           style: ElevatedButton.styleFrom(
             backgroundColor: AppColors.primaryGreen,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+            ),
           ),
           onPressed: () {
             authProvider.setAcceptedTerms(true);
             Navigator.of(dialogContext).pop();
           },
-          child: Text(AppStrings.agree.tr(),
-              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
+          child: Text(
+            AppStrings.agree.tr(),
+            style: const TextStyle(
+              color: Colors.white,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
         ),
       ),
     );

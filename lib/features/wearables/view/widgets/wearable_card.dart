@@ -41,12 +41,12 @@ class WearableCard extends StatelessWidget {
         curve: Curves.easeInOut,
         margin: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
         decoration: BoxDecoration(
-          color:  Color(  0xFFFFFFFF),
+          color: Color(0xFFFFFFFF),
           borderRadius: BorderRadius.circular(20),
-         border: Border.all(
-  color: const Color(0xffE2E8F0).withValues(alpha: 0.6),
-  width: 1,
-),
+          border: Border.all(
+            color: const Color(0xffE2E8F0).withValues(alpha: 0.6),
+            width: 1,
+          ),
           boxShadow: [
             BoxShadow(
               color: AppColors.shadowLight,
@@ -72,8 +72,9 @@ class WearableCard extends StatelessWidget {
                     ),
                     child: Center(
                       child: SvgPicture.asset(
-                        
-                        deviceIcon == Icons.smartphone ? AppImages.phone : AppImages.watch,
+                        deviceIcon == Icons.smartphone
+                            ? AppImages.phone
+                            : AppImages.watch,
                         width: 28,
                         height: 28,
                         colorFilter: ColorFilter.mode(

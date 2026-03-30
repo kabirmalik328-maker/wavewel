@@ -19,7 +19,7 @@ class _WebhookScoresCardState extends State<WebhookScoresCard> {
   @override
   void initState() {
     super.initState();
-    
+
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _loadWebhookData();
     });
@@ -62,10 +62,7 @@ class _WebhookScoresCardState extends State<WebhookScoresCard> {
             gradient: const LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
-              colors: [
-                Color(0xFFEAF6F2),
-                Color(0xFFF8FAFB),
-              ],
+              colors: [Color(0xFFEAF6F2), Color(0xFFF8FAFB)],
             ),
             borderRadius: BorderRadius.circular(16.r),
             border: Border.all(
@@ -107,16 +104,15 @@ class _WebhookScoresCardState extends State<WebhookScoresCard> {
                 ],
               ),
               SizedBox(height: 12.h),
-              
+
               if (latestScore != null) ...[
-                
                 _buildScoreItem(
                   '${_capitalize(latestScore.type)} Score',
                   '${(latestScore.score * 100).toStringAsFixed(0)}%',
                   _getScoreColor(latestScore.score),
                 ),
                 SizedBox(height: 8.h),
-                
+
                 ..._buildFactorItems(latestScore.factors),
                 SizedBox(height: 8.h),
                 Text(
@@ -131,7 +127,7 @@ class _WebhookScoresCardState extends State<WebhookScoresCard> {
                   child: Padding(
                     padding: EdgeInsets.symmetric(vertical: 12.h),
                     child: Text(
-                      _loading 
+                      _loading
                           ? 'Loading health data...'
                           : 'No health insights available yet',
                       style: AppTextStyles.bodyMedium.copyWith(
@@ -184,8 +180,16 @@ class _WebhookScoresCardState extends State<WebhookScoresCard> {
     for (var i = 0; i < max; i++) {
       final f = factors[i];
       final name = (f?.name ?? f?['name'] ?? '');
-      final val = f is Map ? (f['score']?.toString() ?? '') : (f?.score?.toString() ?? '');
-      items.add(_buildScoreItem(name.toString(), val.toString(), AppColors.textSecondary));
+      final val = f is Map
+          ? (f['score']?.toString() ?? '')
+          : (f?.score?.toString() ?? '');
+      items.add(
+        _buildScoreItem(
+          name.toString(),
+          val.toString(),
+          AppColors.textSecondary,
+        ),
+      );
       if (i < max - 1) items.add(SizedBox(height: 6.h));
     }
     return items;
@@ -200,14 +204,14 @@ class _WebhookScoresCardState extends State<WebhookScoresCard> {
     if (score >= 0.8) return AppColors.stableGreen;
     if (score >= 0.6) return AppColors.primaryGreen;
     if (score >= 0.4) return AppColors.attentionOrange;
-    return const Color(0xFFE53E3E); 
+    return const Color(0xFFE53E3E);
   }
 
   String _formatDate(DateTime? date) {
     if (date == null) return 'N/A';
     final now = DateTime.now();
     final diff = now.difference(date);
-    
+
     if (diff.inMinutes < 60) {
       return '${diff.inMinutes}m ago';
     } else if (diff.inHours < 24) {

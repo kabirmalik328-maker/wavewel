@@ -26,8 +26,8 @@ class SupabaseService {
     final u = currentUser;
     if (u == null) return null;
 
-    // Use user.id as the unique externalId - this ensures each user gets a unique profile
-    final extId = u.id;
+    // Use stable form user_<userId> as the externalId to match SahhaService and avoid mismatched IDs.
+    final extId = 'user_${u.id}';
 
     try {
       final profile = await getProfile();

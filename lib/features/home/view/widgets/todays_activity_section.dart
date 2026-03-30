@@ -41,7 +41,7 @@ class _TodaysActivitySectionState extends State<TodaysActivitySection> {
         return;
       }
 
-final profile = await SupabaseService.client
+      final profile = await SupabaseService.client
           .from('profiles')
           .select('sahha_profile_id, sahha_profile_token')
           .eq('id', user.id)
@@ -54,11 +54,12 @@ final profile = await SupabaseService.client
 
       if (mounted) {
         setState(() {
-          _isConnected = profileId != null && 
-                         profileId.trim().isNotEmpty && 
-                         profileToken != null && 
-                         profileToken.trim().isNotEmpty &&
-                         isAuth;
+          _isConnected =
+              profileId != null &&
+              profileId.trim().isNotEmpty &&
+              profileToken != null &&
+              profileToken.trim().isNotEmpty &&
+              isAuth;
           _isChecking = false;
         });
       }
@@ -102,8 +103,9 @@ final profile = await SupabaseService.client
                           height: 16.h,
                           child: CircularProgressIndicator(
                             strokeWidth: 2.0,
-                            valueColor:
-                                AlwaysStoppedAnimation(AppColors.primary),
+                            valueColor: AlwaysStoppedAnimation(
+                              AppColors.primary,
+                            ),
                           ),
                         )
                       : Text(
@@ -118,25 +120,26 @@ final profile = await SupabaseService.client
             ),
             SizedBox(height: 8.h),
 
-            Consumer<HomeProvider>(builder: (context, viewModel, _) {
-              return Column(
-                children: [
-                  
-                  GridView.count(
-                    crossAxisCount: 2,
-                    shrinkWrap: true,
-                    padding: EdgeInsets.zero,
-                    physics: const NeverScrollableScrollPhysics(),
-                    mainAxisSpacing: 16.h,
-                    crossAxisSpacing: 16.w,
-                    childAspectRatio: 2.1,
-                    children: viewModel.activityMetrics
-                        .map((m) => ActivityCard(metric: m))
-                        .toList(),
-                  ),
-                ],
-              );
-            }),
+            Consumer<HomeProvider>(
+              builder: (context, viewModel, _) {
+                return Column(
+                  children: [
+                    GridView.count(
+                      crossAxisCount: 2,
+                      shrinkWrap: true,
+                      padding: EdgeInsets.zero,
+                      physics: const NeverScrollableScrollPhysics(),
+                      mainAxisSpacing: 16.h,
+                      crossAxisSpacing: 16.w,
+                      childAspectRatio: 2.1,
+                      children: viewModel.activityMetrics
+                          .map((m) => ActivityCard(metric: m))
+                          .toList(),
+                    ),
+                  ],
+                );
+              },
+            ),
           ],
         );
       },

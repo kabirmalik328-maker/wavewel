@@ -30,7 +30,11 @@ class PlanFeatureList extends StatelessWidget {
                       color: accent.withOpacity(0.6),
                       shape: BoxShape.circle,
                     ),
-                    child: Icon(Icons.check, size: 14.sp, color: AppColors.white),
+                    child: Icon(
+                      Icons.check,
+                      size: 14.sp,
+                      color: AppColors.white,
+                    ),
                   ),
                   SizedBox(width: 10.w),
                   Expanded(

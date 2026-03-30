@@ -12,11 +12,11 @@ class PasswordFieldTile extends StatefulWidget {
   final TextInputType? keyboardType;
   final String? Function(String?)? validator;
   final String? hintText;
-  
+
   const PasswordFieldTile({
-    super.key, 
-    required this.label, 
-    required this.controller, 
+    super.key,
+    required this.label,
+    required this.controller,
     this.keyboardType,
     this.validator,
     this.hintText,
@@ -36,66 +36,75 @@ class _PasswordFieldTileState extends State<PasswordFieldTile> {
       validator: widget.validator,
       autovalidateMode: AutovalidateMode.onUserInteraction,
       builder: (field) => Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          widget.label,
-          style: AppTextStyles.bodySmall.copyWith(
-            fontWeight: FontWeight.w700,
-            color: AppColors.textPrimary,
-          ),
-        ),
-        SizedBox(height: 10.h),
-        Container(
-          height: 52.h,
-          padding: EdgeInsets.symmetric(horizontal: 14.w),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(14.r),
-            border: Border.all(color: AppColors.cardBorderGray),
-            color: AppColors.white,
-          ),
-          child: Row(
-            children: [
-              SvgPicture.asset(
-                AppImages.lock,
-                width: 20.w,
-                height: 20.h,
-                colorFilter: const ColorFilter.mode(AppColors.textSecondary, BlendMode.srcIn),
-              ),
-              SizedBox(width: 10.w),
-              Expanded(
-                child: TextField(
-                  controller: widget.controller,
-                  keyboardType: widget.keyboardType,
-                  obscureText: _obscure,
-                  onChanged: field.didChange,
-                  decoration: InputDecoration(
-                    border: InputBorder.none,
-                    hintText: widget.hintText,
-                    hintStyle: AppTextStyles.inputHint,
-                  ),
-                ),
-              ),
-              IconButton(
-                onPressed: () => setState(() => _obscure = !_obscure),
-                icon: Icon(_obscure ? Icons.visibility_outlined : Icons.visibility_off_outlined, size: 20.sp, color: AppColors.textSecondary),
-              ),
-            ],
-          ),
-        ),
-        if (field.hasError)
-          Padding(
-            padding: EdgeInsets.only(top: 6.h, left: 2.w),
-            child: Text(
-              field.errorText ?? '',
-              style: TextStyle(
-                color: Theme.of(context).colorScheme.error,
-                fontSize: 12.sp,
-                fontWeight: FontWeight.w500,
-              ),
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            widget.label,
+            style: AppTextStyles.bodySmall.copyWith(
+              fontWeight: FontWeight.w700,
+              color: AppColors.textPrimary,
             ),
           ),
-      ],
+          SizedBox(height: 10.h),
+          Container(
+            height: 52.h,
+            padding: EdgeInsets.symmetric(horizontal: 14.w),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(14.r),
+              border: Border.all(color: AppColors.cardBorderGray),
+              color: AppColors.white,
+            ),
+            child: Row(
+              children: [
+                SvgPicture.asset(
+                  AppImages.lock,
+                  width: 20.w,
+                  height: 20.h,
+                  colorFilter: const ColorFilter.mode(
+                    AppColors.textSecondary,
+                    BlendMode.srcIn,
+                  ),
+                ),
+                SizedBox(width: 10.w),
+                Expanded(
+                  child: TextField(
+                    controller: widget.controller,
+                    keyboardType: widget.keyboardType,
+                    obscureText: _obscure,
+                    onChanged: field.didChange,
+                    decoration: InputDecoration(
+                      border: InputBorder.none,
+                      hintText: widget.hintText,
+                      hintStyle: AppTextStyles.inputHint,
+                    ),
+                  ),
+                ),
+                IconButton(
+                  onPressed: () => setState(() => _obscure = !_obscure),
+                  icon: Icon(
+                    _obscure
+                        ? Icons.visibility_outlined
+                        : Icons.visibility_off_outlined,
+                    size: 20.sp,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          if (field.hasError)
+            Padding(
+              padding: EdgeInsets.only(top: 6.h, left: 2.w),
+              child: Text(
+                field.errorText ?? '',
+                style: TextStyle(
+                  color: Theme.of(context).colorScheme.error,
+                  fontSize: 12.sp,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ),
+        ],
       ),
     );
   }
