@@ -319,7 +319,7 @@
     },
     {
       "name": "sahha_flutter",
-      "version": "1.3.5",
+      "version": "1.3.8",
       "dependencies": [
         "file",
         "flutter"

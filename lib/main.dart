@@ -327,11 +327,13 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    if (kDebugMode) {
-      debugPrint(
-        'Sahha startup configure skipped; will configure after authenticated sign-in',
-      );
-    }
+    
+    // Initialize Sahha SDK early to match demo app implementation
+    SahhaDataService.configure().then((success) {
+      if (kDebugMode) debugPrint('Sahha SDK early configure result: $success');
+    }).catchError((e) {
+      if (kDebugMode) debugPrint('Sahha SDK early configure error: $e');
+    });
   }
 
   @override
