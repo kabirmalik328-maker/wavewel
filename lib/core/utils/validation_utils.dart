@@ -20,6 +20,21 @@ class ValidationUtils {
     return null;
   }
 
+  static String? validatePassword(String? value) {
+    if (value == null || value.trim().isEmpty) {
+      return AppStrings.pleaseEnterPassword.tr();
+    }
+
+    final pwd = value.trim();
+    if (pwd.length < 8 ||
+        !RegExp(r'[A-Za-z]').hasMatch(pwd) ||
+        !RegExp(r'[0-9]').hasMatch(pwd)) {
+      return AppStrings.pleaseEnterValidPassword.tr();
+    }
+
+    return null;
+  }
+
   static bool isValidAfiaId(String? value) {
     if (value == null || value.trim().isEmpty) return false;
     final normalized = value.trim().toUpperCase();

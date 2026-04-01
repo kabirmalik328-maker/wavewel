@@ -1,5 +1,5 @@
-import 'package:afiawellness/core/config/app_routes.dart';
-import 'package:afiawellness/features/authentication/viewmodel/auth_provider.dart';
+import 'package:afiawellness/app/routes/app_routes.dart';
+import 'package:afiawellness/features/auth/viewmodel/auth_provider.dart';
 import 'package:afiawellness/features/profile/repository/profile_repository.dart';
 import 'package:afiawellness/features/profile/view/widgets/health_data_dialog.dart';
 import 'package:afiawellness/features/profile/view/widgets/logout_confirm_dialog.dart';
@@ -95,3 +95,4 @@ class ProfileController {
     Navigator.maybePop(context);
   }
 }
+

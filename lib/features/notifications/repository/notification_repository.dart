@@ -46,8 +46,9 @@ class NotificationRepository {
 
       return List<Map<String, dynamic>>.from(result);
     } catch (e) {
-      if (kDebugMode)
+      if (kDebugMode) {
         debugPrint('Failed to fetch recently accepted agreements: $e');
+      }
       return [];
     }
   }

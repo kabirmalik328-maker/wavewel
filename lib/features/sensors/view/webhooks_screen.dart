@@ -6,6 +6,7 @@ import 'package:afiawellness/core/utils/app_colors.dart';
 import 'package:afiawellness/core/utils/app_text_styles.dart';
 import 'package:afiawellness/features/sensors/viewmodel/webhook_provider.dart';
 import 'package:afiawellness/core/services/supabase_service.dart';
+import '../../home/view/widgets/app_bottom_navigation.dart';
 
 class WebhooksScreen extends StatefulWidget {
   const WebhooksScreen({super.key});
@@ -100,6 +101,7 @@ class _WebhooksScreenState extends State<WebhooksScreen>
           );
         },
       ),
+      bottomNavigationBar: const AppBottomNavigation(currentIndex: 1),
     );
   }
 

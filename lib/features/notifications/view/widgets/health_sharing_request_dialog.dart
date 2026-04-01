@@ -1,5 +1,5 @@
 import 'package:afiawellness/core/services/notification_service.dart';
-import 'package:afiawellness/features/home/viewmodel/home_provider.dart';
+import 'package:afiawellness/features/dashboard/viewmodel/home_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -23,7 +23,13 @@ class HealthSharingRequestDialog extends StatefulWidget {
 
 class _HealthSharingRequestDialogState
     extends State<HealthSharingRequestDialog> {
-  bool _isAccepting = false;
+  final ValueNotifier<bool> _isAccepting = ValueNotifier(false);
+
+  @override
+  void dispose() {
+    _isAccepting.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -435,14 +441,17 @@ class _HealthSharingRequestDialogState
                               SizedBox(width: 12.w),
 
                               Expanded(
-                                child: GestureDetector(
-                                  onTap: _isAccepting
-                                      ? null
-                                      : () async {
-                                          setState(() => _isAccepting = true);
-                                          try {
-                                            await notificationViewModel
-                                                .directAcceptRequest(
+                                child: ValueListenableBuilder<bool>(
+                                  valueListenable: _isAccepting,
+                                  builder: (context, isAccepting, child) {
+                                    return GestureDetector(
+                                      onTap: isAccepting
+                                          ? null
+                                          : () async {
+                                              _isAccepting.value = true;
+                                              try {
+                                                await notificationViewModel
+                                                    .directAcceptRequest(
                                                   requesterId:
                                                       request.requesterId ?? '',
                                                   requesterName:
@@ -456,76 +465,78 @@ class _HealthSharingRequestDialogState
                                                   requestId: request.id,
                                                 );
 
-                                            try {
-                                              final homeVM =
-                                                  Provider.of<HomeProvider>(
+                                                try {
+                                                  final homeVM =
+                                                      Provider.of<HomeProvider>(
                                                     parentContext,
                                                     listen: false,
                                                   );
-                                              await homeVM.loadFamilyMembers();
-                                            } catch (_) {}
+                                                  await homeVM.loadFamilyMembers();
+                                                } catch (_) {}
 
-                                            if (mounted) Navigator.pop(context);
+                                                if (mounted) Navigator.pop(context);
 
-                                            NotificationService.show(
-                                              parentContext,
-                                              AppStrings.healthSharingAccepted
-                                                  .tr(),
-                                              backgroundColor:
-                                                  AppColors.stableGreen,
-                                            );
-                                          } finally {
-                                            if (mounted) {
-                                              setState(
-                                                () => _isAccepting = false,
-                                              );
-                                            }
-                                          }
-                                        },
-                                  child: Container(
-                                    padding: EdgeInsets.symmetric(
-                                      vertical: 14.h,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(14.r),
-                                      gradient: AppColors.signInGradient,
-                                    ),
-                                    child: Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.center,
-                                      children: [
-                                        Icon(
-                                          AppIcons.checkIcon,
-                                          color: AppColors.white,
-                                          size: 18.sp,
+                                                NotificationService.show(
+                                                  parentContext,
+                                                  AppStrings.healthSharingAccepted
+                                                      .tr(),
+                                                  backgroundColor:
+                                                      AppColors.stableGreen,
+                                                );
+                                              } finally {
+                                                if (mounted) {
+                                                  _isAccepting.value = false;
+                                                }
+                                              }
+                                            },
+                                      child: Container(
+                                        padding: EdgeInsets.symmetric(
+                                          vertical: 14.h,
                                         ),
-                                        SizedBox(width: 8.w),
-                                        if (_isAccepting)
-                                          SizedBox(
-                                            width: 18.w,
-                                            height: 18.w,
-                                            child:
-                                                const CircularProgressIndicator(
+                                        decoration: BoxDecoration(
+                                          borderRadius:
+                                              BorderRadius.circular(14.r),
+                                          gradient: AppColors.signInGradient,
+                                        ),
+                                        child: Row(
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.center,
+                                          children: [
+                                            Icon(
+                                              AppIcons.checkIcon,
+                                              color: AppColors.white,
+                                              size: 18.sp,
+                                            ),
+                                            SizedBox(width: 8.w),
+                                            if (isAccepting)
+                                              SizedBox(
+                                                width: 18.w,
+                                                height: 18.w,
+                                                child:
+                                                    const CircularProgressIndicator(
                                                   strokeWidth: 2,
                                                   valueColor:
                                                       AlwaysStoppedAnimation<
-                                                        Color
-                                                      >(Colors.white),
+                                                          Color>(
+                                                    Colors.white,
+                                                  ),
                                                 ),
-                                          )
-                                        else
-                                          Text(
-                                            AppStrings.accept.tr(),
-                                            style: AppTextStyles.bodyLarge
-                                                .copyWith(
-                                                  color: AppColors.white,
-                                                  fontWeight: FontWeight.w800,
-                                                  fontSize: 14.sp,
-                                                ),
-                                          ),
-                                      ],
-                                    ),
-                                  ),
+                                              )
+                                            else
+                                              Text(
+                                                AppStrings.accept.tr(),
+                                                style: AppTextStyles.bodyLarge
+                                                    .copyWith(
+                                                      color: AppColors.white,
+                                                      fontWeight: FontWeight.w800,
+                                                      fontSize: 14.sp,
+                                                    ),
+                                              ),
+                                          ],
+                                        ),
+                                      ),
+                                    );
+                                  },
                                 ),
                               ),
                             ],
@@ -561,3 +572,4 @@ class _HealthSharingRequestDialogState
     );
   }
 }
+

@@ -5,7 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/utils/app_colors.dart';
 import '../../../../core/utils/app_text_styles.dart';
 import '../../../../core/utils/app_strings.dart';
-import 'package:afiawellness/features/home/viewmodel/home_provider.dart';
+import 'package:afiawellness/features/dashboard/viewmodel/home_provider.dart';
 import '../../model/family_member.dart';
 import 'family_member_card.dart';
 import 'legend_item.dart';
@@ -205,3 +205,4 @@ class _FamilyCircleSectionState extends State<FamilyCircleSection> {
     );
   }
 }
+

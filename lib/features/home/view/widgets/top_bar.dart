@@ -1,5 +1,5 @@
-import 'package:afiawellness/core/config/app_routes.dart';
-import 'package:afiawellness/features/home/viewmodel/home_provider.dart';
+import 'package:afiawellness/app/routes/app_routes.dart';
+import 'package:afiawellness/features/dashboard/viewmodel/home_provider.dart';
 import 'package:afiawellness/features/profile/view/profile_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -259,3 +259,4 @@ class TopBar extends StatelessWidget {
     );
   }
 }
+

@@ -1,7 +1,7 @@
 // Controller for LoadingScreen - All navigation logic
 // Location: lib/features/authentication/view/controllers/loading_screen_controller.dart
 
-import 'package:afiawellness/features/authentication/viewmodel/auth_provider.dart';
+import 'package:afiawellness/features/auth/viewmodel/auth_provider.dart';
 import 'package:afiawellness/features/settings/view/account_settings_screen.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -118,3 +118,4 @@ class LoadingScreenController {
     return false;
   }
 }
+

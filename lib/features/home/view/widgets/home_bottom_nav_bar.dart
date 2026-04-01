@@ -1,5 +1,5 @@
-// import 'package:afiawellness/features/home/viewmodel/home_provider.dart';
-import 'package:afiawellness/features/home/viewmodel/home_viewmodel.dart';
+// import 'package:afiawellness/features/dashboard/viewmodel/home_provider.dart';
+import 'package:afiawellness/features/dashboard/viewmodel/home_viewmodel.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -30,13 +30,13 @@ class HomeBottomNavBar extends StatelessWidget {
       child: Material(
         color: Colors.transparent,
         child: SizedBox(
-          height: 104.h,
+          height: 118.h,
           child: Stack(
             alignment: Alignment.bottomCenter,
             clipBehavior: Clip.none,
             children: [
               Container(
-                height: 76.h,
+                height: 86.h,
                 decoration: BoxDecoration(
                   color: AppColors.white,
                   boxShadow: [
@@ -80,11 +80,12 @@ class HomeBottomNavBar extends StatelessWidget {
                         },
                         child: SizedBox.expand(
                           child: Padding(
-                            padding: EdgeInsets.only(top: 10.h),
+                            padding: EdgeInsets.only(top: 8.h),
                             child: Column(
+                              mainAxisSize: MainAxisSize.min,
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                SizedBox(height: 16.h),
+                                SizedBox(height: 14.h),
                                 Text(
                                   AppStrings.home.tr(),
                                   style: AppTextStyles.bodySmall.copyWith(
@@ -124,7 +125,7 @@ class HomeBottomNavBar extends StatelessWidget {
               ),
 
               Positioned(
-                bottom: 44.h,
+                bottom: 48.h,
                 child: GestureDetector(
                   behavior: HitTestBehavior.translucent,
                   onTap: () {
@@ -177,6 +178,7 @@ class _NavItem extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           SvgPicture.asset(
@@ -186,12 +188,15 @@ class _NavItem extends StatelessWidget {
             colorFilter: ColorFilter.mode(color, BlendMode.srcIn),
           ),
           SizedBox(height: 4.h),
-          Text(
-            label,
-            style: AppTextStyles.bodySmall.copyWith(
-              fontSize: labelSize,
-              fontWeight: labelWeight,
-              color: color,
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              label,
+              style: AppTextStyles.bodySmall.copyWith(
+                fontSize: labelSize,
+                fontWeight: labelWeight,
+                color: color,
+              ),
             ),
           ),
         ],
@@ -199,3 +204,4 @@ class _NavItem extends StatelessWidget {
     );
   }
 }
+

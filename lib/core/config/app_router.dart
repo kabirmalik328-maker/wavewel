@@ -1,32 +1,8 @@
 import 'dart:async';
 
-import 'package:afiawellness/features/authentication/view/auth_callback_screen.dart';
-import 'package:afiawellness/features/authentication/viewmodel/auth_provider.dart';
-import 'package:afiawellness/features/authentication/view/email_verification_screen.dart';
-import 'package:afiawellness/features/authentication/view/forgot_password_screen.dart';
-import 'package:afiawellness/features/authentication/view/check_your_email_screen.dart';
-import 'package:afiawellness/features/authentication/view/language_selection_screen.dart';
+import 'package:afiawellness/app/routes/screens.dart';
+import 'package:afiawellness/features/auth/viewmodel/auth_provider.dart';
 import 'package:afiawellness/core/utils/language_screen_helper.dart';
-import 'package:afiawellness/features/authentication/view/loading_screen.dart';
-import 'package:afiawellness/features/authentication/view/onboarding_screen.dart';
-import 'package:afiawellness/features/authentication/view/signin_screen.dart';
-import 'package:afiawellness/features/authentication/view/signup_screen.dart';
-import 'package:afiawellness/features/authentication/view/splash_screen.dart';
-import 'package:afiawellness/features/authentication/view/update_password_screen.dart';
-import 'package:afiawellness/features/exercise/view/exercise_screen.dart';
-import 'package:afiawellness/features/home/view/home_screen.dart';
-import 'package:afiawellness/features/home/view/relatives_screen.dart';
-import 'package:afiawellness/features/profile/view/profile_screen.dart';
-import 'package:afiawellness/features/plans/view/plans_screen.dart';
-import 'package:afiawellness/features/wearables/view/wearables_screen.dart';
-import 'package:afiawellness/features/demographics/view/demographics_screen.dart';
-import 'package:afiawellness/features/sensors/view/sensors_screen.dart';
-import 'package:afiawellness/features/sensors/view/samples_screen.dart';
-import 'package:afiawellness/features/sensors/view/stats_screen.dart';
-import 'package:afiawellness/features/sensors/view/biomarkers_screen.dart';
-import 'package:afiawellness/features/sensors/view/scores_screen.dart';
-import 'package:afiawellness/features/sensors/view/webhooks_screen.dart';
-import 'package:afiawellness/features/authentication/view/sahha_profile_demo_screen.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
@@ -281,3 +257,4 @@ class AppRouter {
     },
   );
 }
+

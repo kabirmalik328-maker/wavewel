@@ -16,8 +16,9 @@ class SahhaDemographicService {
     if (d.gender != null) {
       final g = d.gender!.toLowerCase();
       final allowed = ['male', 'female', 'gender diverse'];
-      if (!allowed.contains(g))
+      if (!allowed.contains(g)) {
         return 'Gender must be male, female or gender diverse';
+      }
     }
 
     if (d.country != null) {

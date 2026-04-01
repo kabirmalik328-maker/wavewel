@@ -1,5 +1,5 @@
 import 'package:afiawellness/core/utils/app_images.dart';
-import 'package:afiawellness/features/home/viewmodel/home_provider.dart';
+import 'package:afiawellness/features/dashboard/viewmodel/home_provider.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import '../../../../core/utils/app_strings.dart';
@@ -21,7 +21,6 @@ class AiHealthTimelineSection extends StatefulWidget {
 
 class _AiHealthTimelineSectionState extends State<AiHealthTimelineSection> {
   late final PageController _pageController;
-  int _currentIndex = 1;
 
   @override
   void initState() {
@@ -40,9 +39,16 @@ class _AiHealthTimelineSectionState extends State<AiHealthTimelineSection> {
     return Consumer<HomeProvider>(
       builder: (context, viewModel, _) {
         final cards = _buildCards(viewModel);
+        final currentIndex = viewModel.aiHealthTimelineIndex;
 
-        if (_currentIndex >= cards.length) {
-          _currentIndex = cards.isEmpty ? 0 : cards.length - 1;
+        final safeIndex = currentIndex >= cards.length
+            ? (cards.isEmpty ? 0 : cards.length - 1)
+            : currentIndex;
+
+        if (safeIndex != currentIndex) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            viewModel.setAiHealthTimelineIndex(safeIndex);
+          });
         }
 
         return Column(
@@ -59,7 +65,7 @@ class _AiHealthTimelineSectionState extends State<AiHealthTimelineSection> {
                   ),
                   Row(
                     children: List.generate(cards.length, (index) {
-                      final active = index == _currentIndex;
+                      final active = index == safeIndex;
                       return GestureDetector(
                         onTap: () {
                           _pageController.animateToPage(
@@ -67,6 +73,7 @@ class _AiHealthTimelineSectionState extends State<AiHealthTimelineSection> {
                             duration: const Duration(milliseconds: 300),
                             curve: Curves.easeOutCubic,
                           );
+                          viewModel.setAiHealthTimelineIndex(index);
                         },
                         child: AnimatedContainer(
                           duration: const Duration(milliseconds: 220),
@@ -93,12 +100,14 @@ class _AiHealthTimelineSectionState extends State<AiHealthTimelineSection> {
               child: PageView.builder(
                 controller: _pageController,
                 itemCount: cards.length,
-                onPageChanged: (index) => setState(() => _currentIndex = index),
+                onPageChanged: (index) =>
+                    viewModel.setAiHealthTimelineIndex(index),
                 itemBuilder: (context, index) {
                   final card = cards[index];
-                  final isActive = index == _currentIndex;
+                  final currentIndex = viewModel.aiHealthTimelineIndex;
+                  final isActive = index == currentIndex;
 
-                  final offset = index - _currentIndex;
+                  final offset = index - currentIndex;
 
                   double rotationAngle = 0;
                   if (offset < 0) {
@@ -580,3 +589,4 @@ class _TimelineCardData {
   final String description;
   final List<String> insights;
 }
+

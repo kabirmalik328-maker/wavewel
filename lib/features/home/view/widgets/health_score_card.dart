@@ -1,4 +1,4 @@
-import 'package:afiawellness/features/home/viewmodel/home_provider.dart';
+import 'package:afiawellness/features/dashboard/viewmodel/home_provider.dart';
 import 'package:flutter/material.dart';
 import 'dart:math' as math;
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -195,3 +195,4 @@ class _ArcPainter extends CustomPainter {
         oldDelegate.strokeWidth != strokeWidth;
   }
 }
+

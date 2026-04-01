@@ -5,6 +5,31 @@ class WearableDeviceListProvider with ChangeNotifier {
   final Map<int, Animation<Offset>> _slideAnimations = {};
   final Map<int, Animation<double>> _fadeAnimations = {};
 
+  final List<Map<String, dynamic>> _devices = [
+    {
+      'deviceName': 'Apple Watch Series 8',
+      'deviceType': 'Series 8',
+      'connected': true,
+      'battery': 85,
+      'lastSync': '2 mins ago',
+    },
+    {
+      'deviceName': 'iPhone 14 Pro',
+      'deviceType': 'iPhone 14 Pro',
+      'connected': true,
+      'battery': 92,
+      'lastSync': '5 mins ago',
+    },
+  ];
+
+  List<Map<String, dynamic>> get devices => List.unmodifiable(_devices);
+
+  void removeDeviceAt(int index) {
+    if (index < 0 || index >= _devices.length) return;
+    _devices.removeAt(index);
+    notifyListeners();
+  }
+
   void registerController(
     int index,
     AnimationController controller,

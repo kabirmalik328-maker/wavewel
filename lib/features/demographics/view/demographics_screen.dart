@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:afiawellness/features/demographics/model/demographic_model.dart';
 import 'package:afiawellness/features/demographics/services/sahha_demographic_service.dart';
 import 'package:afiawellness/core/services/notification_service.dart';
+import 'package:afiawellness/features/dashboard/view/widgets/app_bottom_navigation.dart';
 
 class DemographicsPage extends StatefulWidget {
   const DemographicsPage({super.key});
@@ -16,7 +17,7 @@ class _DemographicsPageState extends State<DemographicsPage> {
   final _formKey = GlobalKey<FormState>();
 
   final _ageController = TextEditingController();
-  String? _gender;
+  final ValueNotifier<String?> _gender = ValueNotifier(null);
   final _countryController = TextEditingController();
   final _birthCountryController = TextEditingController();
   final _birthDateController = TextEditingController();
@@ -29,11 +30,12 @@ class _DemographicsPageState extends State<DemographicsPage> {
   final _localeController = TextEditingController();
   final _livingArrangementController = TextEditingController();
 
-  bool _saving = false;
+  final ValueNotifier<bool> _saving = ValueNotifier(false);
 
   @override
   void dispose() {
     _ageController.dispose();
+    _gender.dispose();
     _countryController.dispose();
     _birthCountryController.dispose();
     _birthDateController.dispose();
@@ -45,6 +47,7 @@ class _DemographicsPageState extends State<DemographicsPage> {
     _relationshipController.dispose();
     _localeController.dispose();
     _livingArrangementController.dispose();
+    _saving.dispose();
     super.dispose();
   }
 
@@ -55,7 +58,7 @@ class _DemographicsPageState extends State<DemographicsPage> {
 
     return Demographic(
       age: age,
-      gender: _gender,
+      gender: _gender.value,
       country: _countryController.text.trim().isEmpty
           ? null
           : _countryController.text.trim().toUpperCase(),
@@ -106,7 +109,7 @@ class _DemographicsPageState extends State<DemographicsPage> {
       return;
     }
 
-    setState(() => _saving = true);
+    _saving.value = true;
     try {
       final success = await SahhaDemographicService.postDemographic(
         demographic,
@@ -144,7 +147,7 @@ class _DemographicsPageState extends State<DemographicsPage> {
       debugPrint('❌ Demographic save error: $e');
     } finally {
       if (mounted) {
-        setState(() => _saving = false);
+        _saving.value = false;
       }
     }
   }
@@ -162,21 +165,19 @@ class _DemographicsPageState extends State<DemographicsPage> {
         return;
       }
 
-      setState(() {
-        _ageController.text = d.age?.toString() ?? '';
-        _gender = d.gender;
-        _countryController.text = d.country ?? '';
-        _birthCountryController.text = d.birthCountry ?? '';
-        _birthDateController.text = d.birthDate ?? '';
-        _ethnicityController.text = d.ethnicity ?? '';
-        _occupationController.text = d.occupation ?? '';
-        _industryController.text = d.industry ?? '';
-        _incomeRangeController.text = d.incomeRange ?? '';
-        _educationController.text = d.education ?? '';
-        _relationshipController.text = d.relationship ?? '';
-        _localeController.text = d.locale ?? '';
-        _livingArrangementController.text = d.livingArrangement ?? '';
-      });
+      _ageController.text = d.age?.toString() ?? '';
+      _gender.value = d.gender;
+      _countryController.text = d.country ?? '';
+      _birthCountryController.text = d.birthCountry ?? '';
+      _birthDateController.text = d.birthDate ?? '';
+      _ethnicityController.text = d.ethnicity ?? '';
+      _occupationController.text = d.occupation ?? '';
+      _industryController.text = d.industry ?? '';
+      _incomeRangeController.text = d.incomeRange ?? '';
+      _educationController.text = d.education ?? '';
+      _relationshipController.text = d.relationship ?? '';
+      _localeController.text = d.locale ?? '';
+      _livingArrangementController.text = d.livingArrangement ?? '';
 
       if (!mounted) return;
       NotificationService.show(
@@ -230,24 +231,31 @@ class _DemographicsPageState extends State<DemographicsPage> {
                 },
               ),
               const SizedBox(height: 8),
-              DropdownButtonFormField<String>(
-                initialValue: _gender,
-                items: [
-                  DropdownMenuItem(
-                    value: 'male',
-                    child: Text(AppStrings.male.tr()),
-                  ),
-                  DropdownMenuItem(
-                    value: 'female',
-                    child: Text(AppStrings.female.tr()),
-                  ),
-                  DropdownMenuItem(
-                    value: 'gender diverse',
-                    child: Text(AppStrings.genderDiverse.tr()),
-                  ),
-                ],
-                onChanged: (v) => setState(() => _gender = v),
-                decoration: InputDecoration(labelText: AppStrings.gender.tr()),
+              ValueListenableBuilder<String?>(
+                valueListenable: _gender,
+                builder: (context, genderValue, child) {
+                  return DropdownButtonFormField<String>(
+                    initialValue: genderValue,
+                    items: [
+                      DropdownMenuItem(
+                        value: 'male',
+                        child: Text(AppStrings.male.tr()),
+                      ),
+                      DropdownMenuItem(
+                        value: 'female',
+                        child: Text(AppStrings.female.tr()),
+                      ),
+                      DropdownMenuItem(
+                        value: 'gender diverse',
+                        child: Text(AppStrings.genderDiverse.tr()),
+                      ),
+                    ],
+                    onChanged: (v) => _gender.value = v,
+                    decoration: InputDecoration(
+                      labelText: AppStrings.gender.tr(),
+                    ),
+                  );
+                },
               ),
               const SizedBox(height: 8),
               TextFormField(
@@ -334,33 +342,42 @@ class _DemographicsPageState extends State<DemographicsPage> {
                 ),
               ),
               const SizedBox(height: 16),
-              Row(
-                children: [
-                  Expanded(
-                    child: ElevatedButton.icon(
-                      onPressed: _saving ? null : _save,
-                      icon: _saving
-                          ? const SizedBox(
-                              width: 16,
-                              height: 16,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            )
-                          : const Icon(Icons.save),
-                      label: Text(AppStrings.save.tr()),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  ElevatedButton.icon(
-                    onPressed: _load,
-                    icon: const Icon(Icons.download),
-                    label: Text(AppStrings.load.tr()),
-                  ),
-                ],
+              ValueListenableBuilder<bool>(
+                valueListenable: _saving,
+                builder: (context, isSaving, child) {
+                  return Row(
+                    children: [
+                      Expanded(
+                        child: ElevatedButton.icon(
+                          onPressed: isSaving ? null : _save,
+                          icon: isSaving
+                              ? const SizedBox(
+                                  width: 16,
+                                  height: 16,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                  ),
+                                )
+                              : const Icon(Icons.save),
+                          label: Text(AppStrings.save.tr()),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      ElevatedButton.icon(
+                        onPressed: _load,
+                        icon: const Icon(Icons.download),
+                        label: Text(AppStrings.load.tr()),
+                      ),
+                    ],
+                  );
+                },
               ),
             ],
           ),
         ),
       ),
+      bottomNavigationBar: const AppBottomNavigation(currentIndex: 1),
     );
   }
 }
+

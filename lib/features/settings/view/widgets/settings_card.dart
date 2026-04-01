@@ -17,9 +17,15 @@ class SettingsCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(18.r),
         boxShadow: [
           BoxShadow(
-            color: AppColors.shadowLight,
-            blurRadius: 20,
-            offset: const Offset(0, 10),
+            color: AppColors.shadowLight.withOpacity(0.18),
+            blurRadius: 6.r,
+            offset: Offset(0, 1.5.h),
+          ),
+          BoxShadow(
+            color: AppColors.shadowLight.withOpacity(0.1),
+            blurRadius: 12.r,
+            offset: Offset(0, 5.h),
+            spreadRadius: -8.r,
           ),
         ],
         border: Border.all(color: AppColors.cardBorderGray, width: 1),

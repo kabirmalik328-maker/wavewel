@@ -19,9 +19,43 @@ class SahhaDataService {
   static const String sahhaClientSecret =
       'HpX0JpFEF9PmSbIqG1QxzQCq0NfKxgEJjS86cf6AC51RhjIMJpEIWfwfeNrMqY3P';
 
+  // Avoid repeated SDK configure calls that can trigger redundant background work.
+  static bool _isConfigured = false;
+  static SahhaEnvironment? _configuredEnvironment;
+  static Future<bool>? _configureFuture;
+
   static Future<bool> configure({
     SahhaEnvironment environment = SahhaEnvironment.sandbox,
   }) async {
+    if (_isConfigured && _configuredEnvironment == environment) {
+      try {
+        await refreshAccountToken();
+      } catch (_) {}
+      return true;
+    }
+
+    final inFlight = _configureFuture;
+    if (inFlight != null) {
+      return inFlight;
+    }
+
+    final future = _configureInternal(environment);
+    _configureFuture = future;
+
+    final configured = await future;
+    if (configured) {
+      _isConfigured = true;
+      _configuredEnvironment = environment;
+    }
+
+    if (identical(_configureFuture, future)) {
+      _configureFuture = null;
+    }
+
+    return configured;
+  }
+
+  static Future<bool> _configureInternal(SahhaEnvironment environment) async {
     try {
       final res = await SahhaFlutter.configure(
         environment: environment,
@@ -112,8 +146,9 @@ class SahhaDataService {
 
       // If no user is signed in, skip extra token work.
       if (SupabaseService.currentUser == null) {
-        if (kDebugMode)
+        if (kDebugMode) {
           debugPrint('Sahha.isAuthenticated: no authenticated user');
+        }
         return false;
       }
 

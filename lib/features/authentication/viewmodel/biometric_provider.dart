@@ -35,13 +35,13 @@ class BiometricProvider extends ChangeNotifier {
     final v = await _storage.read(key: _keyEnabled);
     final storedFlag = v == 'true';
     final savedEmail = await getSavedEmail();
-    final storedValid = await validateStoredCredentials();
+    final hasCredentials = await hasSavedCredentials();
 
     // Enable biometrics when the user previously enabled it and valid stored
-    // credentials exist for some email. This allows the biometric sign-in
-    // button to appear on the sign-in screen even after the user logs out.
-    _enabled = storedFlag && storedValid && savedEmail != null;
-    _hasStoredCredentials = storedValid;
+    // credentials exist (persisted session, refresh token, or access token).
+    // This keeps the biometric login button visible after app restart.
+    _enabled = storedFlag && savedEmail != null && hasCredentials;
+    _hasStoredCredentials = hasCredentials;
 
     if (kDebugMode) {
       debugPrint(
@@ -96,8 +96,9 @@ class BiometricProvider extends ChangeNotifier {
 
     final user = SupabaseService.currentUser;
     if (user == null) {
-      if (kDebugMode)
+      if (kDebugMode) {
         debugPrint('BIOMETRIC: setEnabled called but user is null');
+      }
       return;
     }
 
@@ -127,8 +128,9 @@ class BiometricProvider extends ChangeNotifier {
         debugPrint('BIOMETRIC: saved to DB enabled=$value deviceId=$deviceId');
       }
     } catch (e) {
-      if (kDebugMode)
+      if (kDebugMode) {
         debugPrint('BIOMETRIC: Failed to save preference to DB: $e');
+      }
     }
   }
 
@@ -237,17 +239,15 @@ class BiometricProvider extends ChangeNotifier {
 
   Future<bool> validateStoredCredentials() async {
     final email = await getSavedEmail();
-    final persisted = await getPersistedSessionString();
+    final hasCredentials = await hasSavedCredentials();
 
     if (kDebugMode) {
       debugPrint('Validating stored credentials:');
       debugPrint('  - Email: ${email ?? 'null'}');
-      debugPrint(
-        '  - Persisted session: ${persisted != null ? 'present' : 'missing'}',
-      );
+      debugPrint('  - Has credentials: $hasCredentials');
     }
 
-    return email != null && persisted != null && persisted.isNotEmpty;
+    return email != null && hasCredentials;
   }
 
   Future<String?> getPersistedSessionString() async {
@@ -258,7 +258,13 @@ class BiometricProvider extends ChangeNotifier {
 
   Future<bool> hasSavedCredentials() async {
     final persisted = await getPersistedSessionString();
-    final hasValid = persisted != null && persisted.isNotEmpty;
+    final accessToken = await getSavedAccessToken();
+    final refreshToken = await getSavedRefreshToken();
+
+    final hasValid = (persisted != null && persisted.isNotEmpty) ||
+        (accessToken != null && accessToken.length >= 100) ||
+        (refreshToken != null && refreshToken.length >= 20);
+
     if (kDebugMode) {
       debugPrint('hasSavedCredentials: $hasValid');
     }

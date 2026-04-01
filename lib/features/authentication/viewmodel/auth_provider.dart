@@ -1,12 +1,13 @@
 // ViewModel Layer - State management and UI coordination
 // Location: lib/features/authentication/viewmodel/auth_provider.dart
 
-import 'package:afiawellness/features/authentication/services/auth_service.dart';
+import 'package:afiawellness/features/auth/services/auth_service.dart';
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/services/supabase_service.dart';
 import '../../../core/utils/app_strings.dart';
+import '../../settings/viewmodel/settings_viewmodel.dart';
 import '../model/auth_models.dart';
 import '../repository/auth_repository.dart';
 
@@ -107,8 +108,9 @@ class AuthProvider extends ChangeNotifier {
 
           if (event == AuthChangeEvent.signedIn) {
             oauthInProgress = false;
-            if (kDebugMode)
+            if (kDebugMode) {
               debugPrint('🔐 signedIn event → oauthInProgress = false');
+            }
           }
         }
       }
@@ -319,6 +321,7 @@ class AuthProvider extends ChangeNotifier {
       oauthInProgress = false;
       await _repository.clearLastRoute();
       await _repository.clearTokens();
+      await SettingsViewModel.clearCachedDemographics();
       _setLoading(false);
     } catch (_) {
       _errorMessage = AppStrings.failedToSignOut;
@@ -504,3 +507,4 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 }
+

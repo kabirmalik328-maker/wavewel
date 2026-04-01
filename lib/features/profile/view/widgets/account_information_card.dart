@@ -2,11 +2,18 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-
 import '../../../../core/utils/app_colors.dart';
 import '../../../../core/utils/app_text_styles.dart';
 import '../../../../core/utils/app_images.dart';
 import 'package:afiawellness/core/utils/app_strings.dart';
+
+String _capitalize(String text) {
+  if (text.isEmpty) return text;
+  final trimmed = text.trim();
+  if (trimmed.isEmpty) return text;
+  return '${trimmed[0].toUpperCase()}${trimmed.substring(1)}';
+}
+
 
 class AccountInformationCard extends StatelessWidget {
   final String afiaId;
@@ -55,7 +62,7 @@ class AccountInformationCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            AppStrings.accountInformation.tr(),
+            _capitalize(AppStrings.accountInformation.tr()),
             style: AppTextStyles.bodySmall.copyWith(
               color: AppColors.textSecondary,
               fontWeight: FontWeight.w700,

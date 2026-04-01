@@ -414,8 +414,9 @@ class NotificationViewModel with ChangeNotifier {
           _seenNotificationIds.toList(growable: false),
         );
       } catch (e) {
-        if (kDebugMode)
+        if (kDebugMode) {
           debugPrint('Failed to persist seen notification IDs: $e');
+        }
       }
 
       _notifications

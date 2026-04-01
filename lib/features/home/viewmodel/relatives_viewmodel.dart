@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
-import 'package:afiawellness/features/home/repository/home_repository.dart';
-import 'package:afiawellness/features/home/model/family_member.dart';
+import 'package:afiawellness/features/dashboard/repository/home_repository.dart';
+import 'package:afiawellness/features/dashboard/model/family_member.dart';
 
 class RelativesViewModel extends ChangeNotifier {
   final HomeRepository _repository;
@@ -24,3 +24,4 @@ class RelativesViewModel extends ChangeNotifier {
     notifyListeners();
   }
 }
+

@@ -83,8 +83,9 @@ class AuthService {
       const persistedKey = 'biometric_persisted_session';
       final persisted = await storage.read(key: persistedKey);
       if (persisted != null && persisted.isNotEmpty) {
-        if (kDebugMode)
+        if (kDebugMode) {
           debugPrint('✅ Found persisted session string for biometric restore');
+        }
         try {
           await SupabaseService.auth.recoverSession(persisted);
           final session = SupabaseService.auth.currentSession;
@@ -93,8 +94,9 @@ class AuthService {
             return true;
           }
         } catch (e) {
-          if (kDebugMode)
+          if (kDebugMode) {
             debugPrint('❌ Failed to recover session from persisted string: $e');
+          }
         }
       }
 
@@ -130,14 +132,16 @@ class AuthService {
 
         // Verify it's not a JWT (real refresh tokens aren't JWTs)
         if (isJwtToken(tokenData.refreshToken!)) {
-          if (kDebugMode)
+          if (kDebugMode) {
             debugPrint('❌ Stored "refresh token" is actually a JWT, clearing');
+          }
           await _repository.clearTokens();
           return false;
         }
 
-        if (kDebugMode)
+        if (kDebugMode) {
           debugPrint('Email user → attempting restore with refreshToken');
+        }
         return await _restoreWithRefreshToken(tokenData.refreshToken!);
       }
 
@@ -153,8 +157,9 @@ class AuthService {
         return false;
       }
 
-      if (kDebugMode)
+      if (kDebugMode) {
         debugPrint('❌ Unknown provider or no valid restoration path');
+      }
       return false;
     } catch (e) {
       if (kDebugMode) debugPrint('❌ restoreSessionFromBiometric error: $e');
@@ -195,8 +200,9 @@ class AuthService {
       if (currentSession?.refreshToken != null) {
         final rt = currentSession!.refreshToken!;
         if (isJwtToken(rt)) {
-          if (kDebugMode)
+          if (kDebugMode) {
             debugPrint('Refresh token is JWT, session needs re-auth');
+          }
           return false;
         }
 

@@ -1,24 +1,30 @@
 import 'package:flutter/foundation.dart';
 import 'package:sahha_flutter/sahha_flutter.dart';
 import 'package:afiawellness/core/services/sahha_scores_service.dart';
+import 'package:afiawellness/features/sensors/model/sahha_score_model.dart';
 
 class ScoresProvider with ChangeNotifier {
-  DateTime _start = DateTime.now().subtract(const Duration(days: 7));
-  DateTime _end = DateTime.now();
   final Map<SahhaScoreType, bool> _types = {
-    SahhaScoreType.activity: true,
-    SahhaScoreType.sleep: true,
-    SahhaScoreType.readiness: false,
-    SahhaScoreType.mental_wellbeing: false,
+    for (var t in SahhaScoreType.values) t: false,
   };
-  List<Map<String, dynamic>> _scores = [];
+  DateTime _start = DateTime.now();
+  DateTime _end = DateTime.now();
   bool _loading = false;
+  List<SahhaScore> _scores = [];
 
+  Map<SahhaScoreType, bool> get types => _types;
   DateTime get start => _start;
   DateTime get end => _end;
-  Map<SahhaScoreType, bool> get types => _types;
-  List<Map<String, dynamic>> get scores => _scores;
   bool get loading => _loading;
+  List<SahhaScore> get scores => _scores;
+
+  List<SahhaScoreType> get _chosenTypes =>
+      _types.entries.where((e) => e.value).map((e) => e.key).toList();
+
+  void toggleType(SahhaScoreType type, bool? value) {
+    _types[type] = value ?? false;
+    notifyListeners();
+  }
 
   void setStartDate(DateTime date) {
     _start = date;
@@ -30,38 +36,29 @@ class ScoresProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  void setTypeEnabled(SahhaScoreType type, bool enabled) {
-    _types[type] = enabled;
-    notifyListeners();
-  }
-
-  List<SahhaScoreType> get enabledTypes {
-    return _types.entries.where((e) => e.value).map((e) => e.key).toList();
-  }
-
   Future<void> fetchScores() async {
-    _loading = true;
-    notifyListeners();
+    if (_chosenTypes.isEmpty) {
+      return;
+    }
+    if (_start.isAfter(_end)) {
+      return;
+    }
 
+    _loading = true;
+    _scores = [];
+    notifyListeners();
     try {
       final res = await SahhaScoresService.getScores(
-        enabledTypes,
+        _chosenTypes,
         _start,
         _end,
       );
-      _scores = res.map((score) => score as Map<String, dynamic>).toList();
-      if (kDebugMode) debugPrint('Fetched ${res.length} scores');
+      _scores = res;
     } catch (e) {
-      if (kDebugMode) debugPrint('Error fetching scores: $e');
-      _scores = [];
+      rethrow;
     } finally {
       _loading = false;
       notifyListeners();
     }
-  }
-
-  void clearScores() {
-    _scores = [];
-    notifyListeners();
   }
 }

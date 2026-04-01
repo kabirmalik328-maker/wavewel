@@ -1,9 +1,9 @@
 import 'package:afiawellness/core/utils/app_images.dart';
-import 'package:afiawellness/features/authentication/view/widgets/app_logo_widget.dart';
-import 'package:afiawellness/features/authentication/viewmodel/auth_action_result.dart';
-import 'package:afiawellness/features/authentication/viewmodel/auth_provider.dart';
-import 'package:afiawellness/features/authentication/viewmodel/auth_view_model.dart';
-import 'package:afiawellness/features/authentication/viewmodel/biometric_provider.dart';
+import 'package:afiawellness/features/auth/view/widgets/app_logo_widget.dart';
+import 'package:afiawellness/features/auth/viewmodel/auth_action_result.dart';
+import 'package:afiawellness/features/auth/viewmodel/auth_provider.dart';
+import 'package:afiawellness/features/auth/viewmodel/auth_view_model.dart';
+import 'package:afiawellness/features/auth/viewmodel/biometric_provider.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -111,8 +111,9 @@ class _SignInScreenState extends State<SignInScreen> {
                               builder: (context, bio, _) {
                                 final canShowBiometric =
                                     bio.enabled && bio.hasStoredCredentials;
-                                if (!canShowBiometric)
+                                if (!canShowBiometric) {
                                   return const SizedBox.shrink();
+                                }
 
                                 return GestureDetector(
                                   onTap: bio.isLoading
@@ -240,6 +241,7 @@ class _SignInScreenState extends State<SignInScreen> {
                               obscureText: authProvider.obscurePasswordSignIn,
                               onToggleVisibility:
                                   authProvider.toggleObscurePasswordSignIn,
+                              validator: ValidationUtils.validatePassword,
                               prefixIcon: Padding(
                                 padding: EdgeInsets.all(12.w),
                                 child: SvgPicture.asset(
@@ -277,8 +279,9 @@ class _SignInScreenState extends State<SignInScreen> {
                                 isLoading: authProvider.isLoading,
                                 gradient: AppColors.signInGradient,
                                 onPressed: () async {
-                                  if (!_formKey.currentState!.validate())
+                                  if (!_formKey.currentState!.validate()) {
                                     return;
+                                  }
                                   final result = await viewModel
                                       .handleEmailSignIn(
                                         email: _emailController.text,
@@ -430,3 +433,4 @@ class _SignInScreenState extends State<SignInScreen> {
     );
   }
 }
+

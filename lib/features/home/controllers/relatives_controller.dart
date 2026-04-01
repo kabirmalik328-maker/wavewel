@@ -1,7 +1,7 @@
-import 'package:afiawellness/features/home/viewmodel/home_provider.dart';
+import 'package:afiawellness/features/dashboard/viewmodel/home_provider.dart';
 import 'package:flutter/material.dart';
-import 'package:afiawellness/features/home/viewmodel/relatives_viewmodel.dart';
-import 'package:afiawellness/features/home/repository/home_repository.dart';
+import 'package:afiawellness/features/dashboard/viewmodel/relatives_viewmodel.dart';
+import 'package:afiawellness/features/dashboard/repository/home_repository.dart';
 import 'package:afiawellness/core/services/supabase_service.dart';
 import 'package:afiawellness/core/services/notification_service.dart';
 import 'package:afiawellness/core/utils/app_strings.dart';
@@ -9,8 +9,8 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
-import 'package:afiawellness/features/home/model/family_member.dart';
-// import 'package:afiawellness/features/home/viewmodel/home_provider.dart';
+import 'package:afiawellness/features/dashboard/model/family_member.dart';
+// import 'package:afiawellness/features/dashboard/viewmodel/home_provider.dart';
 import 'package:provider/provider.dart';
 
 class RelativesController {
@@ -105,8 +105,9 @@ class RelativesController {
               },
             });
           } catch (e) {
-            if (kDebugMode)
+            if (kDebugMode) {
               debugPrint('Failed to send disconnect notification: $e');
+            }
           }
         }
       }
@@ -204,3 +205,4 @@ class RelativesController {
     } catch (_) {}
   }
 }
+

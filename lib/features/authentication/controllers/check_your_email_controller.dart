@@ -2,7 +2,7 @@
 // Location: lib/features/authentication/view/controllers/check_your_email_controller.dart
 
 import 'dart:async';
-import 'package:afiawellness/features/authentication/viewmodel/auth_provider.dart';
+import 'package:afiawellness/features/auth/viewmodel/auth_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:easy_localization/easy_localization.dart';
 
@@ -83,3 +83,4 @@ class CheckYourEmailController {
     return canResend ? AppColors.primaryGreen : AppColors.textSecondary;
   }
 }
+

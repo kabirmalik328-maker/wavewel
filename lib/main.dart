@@ -5,7 +5,7 @@ import 'package:afiawellness/core/services/sahha_service.dart';
 import 'package:afiawellness/core/services/sahha_sensors_service.dart';
 
 import 'package:afiawellness/core/services/session_refresh_service.dart';
-import 'package:afiawellness/features/home/viewmodel/home_provider.dart';
+import 'package:afiawellness/features/dashboard/viewmodel/home_provider.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -14,15 +14,15 @@ import 'package:provider/provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'package:afiawellness/core/services/supabase_service.dart';
-import 'package:afiawellness/core/config/app_router.dart';
-import 'package:afiawellness/features/authentication/viewmodel/auth_provider.dart';
-import 'package:afiawellness/features/authentication/viewmodel/language_provider.dart';
-import 'package:afiawellness/features/authentication/viewmodel/onboarding_provider.dart';
-import 'package:afiawellness/features/authentication/viewmodel/email_verification_provider.dart';
-import 'package:afiawellness/features/authentication/viewmodel/biometric_provider.dart';
-import 'package:afiawellness/features/authentication/viewmodel/splash_provider.dart';
-import 'package:afiawellness/features/authentication/viewmodel/loading_provider.dart';
-import 'package:afiawellness/features/home/repository/home_repository.dart';
+import 'package:afiawellness/app/routes/app_router.dart';
+import 'package:afiawellness/features/auth/viewmodel/auth_provider.dart';
+import 'package:afiawellness/features/auth/viewmodel/language_provider.dart';
+import 'package:afiawellness/features/auth/viewmodel/onboarding_provider.dart';
+import 'package:afiawellness/features/auth/viewmodel/email_verification_provider.dart';
+import 'package:afiawellness/features/auth/viewmodel/biometric_provider.dart';
+import 'package:afiawellness/features/auth/viewmodel/splash_provider.dart';
+import 'package:afiawellness/features/auth/viewmodel/loading_provider.dart';
+import 'package:afiawellness/features/dashboard/repository/home_repository.dart';
 import 'package:afiawellness/features/notifications/repository/notification_repository.dart';
 import 'package:afiawellness/features/notifications/viewmodel/notification_viewmodel.dart';
 import 'package:afiawellness/features/menu/repository/menu_repository.dart';
@@ -632,3 +632,4 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
     );
   }
 }
+

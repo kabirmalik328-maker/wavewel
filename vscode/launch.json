@@ -1,9 +1,0 @@
-{
-  "configurations": [
-    {
-      "name": "afiawellness (Flutter)",
-      "request": "launch",
-      "type": "dart"
-    }
-  ]
-}

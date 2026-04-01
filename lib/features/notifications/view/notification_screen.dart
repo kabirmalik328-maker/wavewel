@@ -8,6 +8,7 @@ import 'package:provider/provider.dart';
 import '../../../core/models/notification_item.dart';
 import '../../../core/utils/app_images.dart';
 import '../../../core/utils/app_strings.dart';
+import '../../home/view/widgets/app_bottom_navigation.dart';
 import '../controllers/notification_controller.dart';
 import '../viewmodel/notification_viewmodel.dart';
 
@@ -75,6 +76,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
             ),
           ],
         ),
+        bottomNavigationBar: const AppBottomNavigation(currentIndex: 1),
       ),
     );
   }

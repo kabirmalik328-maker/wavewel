@@ -1,4 +1,4 @@
-import 'package:afiawellness/core/config/app_routes.dart';
+import 'package:afiawellness/app/routes/app_routes.dart';
 import 'package:afiawellness/core/services/supabase_service.dart';
 import 'package:afiawellness/core/utils/app_strings.dart';
 import 'package:afiawellness/core/utils/last_auth_route_helper.dart';
@@ -202,3 +202,4 @@ class AuthViewModel extends ChangeNotifier {
     return savedEmail != null && storedValid;
   }
 }
+

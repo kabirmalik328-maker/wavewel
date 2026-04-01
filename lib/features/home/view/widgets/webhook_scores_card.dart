@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
@@ -14,8 +15,6 @@ class WebhookScoresCard extends StatefulWidget {
 }
 
 class _WebhookScoresCardState extends State<WebhookScoresCard> {
-  bool _loading = false;
-
   @override
   void initState() {
     super.initState();
@@ -26,26 +25,17 @@ class _WebhookScoresCardState extends State<WebhookScoresCard> {
   }
 
   Future<void> _loadWebhookData() async {
-    if (!mounted || _loading) return;
+    final webhookProvider = context.read<WebhookProvider>();
+    if (webhookProvider.loading) return;
 
     final user = SupabaseService.currentUser;
     if (user == null) return;
 
-    if (mounted) {
-      setState(() {
-        _loading = true;
-      });
-    }
-
     try {
       final webhookProvider = context.read<WebhookProvider>();
       await webhookProvider.fetchScoreEvents(user.id);
-    } finally {
-      if (mounted) {
-        setState(() {
-          _loading = false;
-        });
-      }
+    } catch (e) {
+      if (kDebugMode) debugPrint('Error in webhook fetch: $e');
     }
   }
 
@@ -90,7 +80,7 @@ class _WebhookScoresCardState extends State<WebhookScoresCard> {
                       color: AppColors.textPrimary,
                     ),
                   ),
-                  if (_loading)
+                  if (provider.loading)
                     SizedBox(
                       width: 16.w,
                       height: 16.h,
@@ -127,7 +117,7 @@ class _WebhookScoresCardState extends State<WebhookScoresCard> {
                   child: Padding(
                     padding: EdgeInsets.symmetric(vertical: 12.h),
                     child: Text(
-                      _loading
+                      provider.loading
                           ? 'Loading health data...'
                           : 'No health insights available yet',
                       style: AppTextStyles.bodyMedium.copyWith(

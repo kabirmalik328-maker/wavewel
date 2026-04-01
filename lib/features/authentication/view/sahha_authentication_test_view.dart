@@ -1,6 +1,7 @@
+import 'package:afiawellness/features/auth/viewmodel/sahha_authentication_test_viewmodel.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:sahha_flutter/sahha_flutter.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 class SahhaAuthenticationTestView extends StatefulWidget {
   const SahhaAuthenticationTestView({super.key});
@@ -10,70 +11,82 @@ class SahhaAuthenticationTestView extends StatefulWidget {
 }
 
 class SahhaAuthenticationTestState extends State<SahhaAuthenticationTestView> {
-  TextEditingController appIdController = TextEditingController();
-  TextEditingController appSecretController = TextEditingController();
-  TextEditingController externalIdController = TextEditingController();
-  String appId = '';
-  String appSecret = '';
-  String externalId = '';
+  late final SahhaAuthenticationTestViewModel _viewModel;
+  late final TextEditingController appIdController;
+  late final TextEditingController appSecretController;
+  late final TextEditingController externalIdController;
 
   @override
   void initState() {
     super.initState();
+    _viewModel = SahhaAuthenticationTestViewModel();
+    appIdController = TextEditingController();
+    appSecretController = TextEditingController();
+    externalIdController = TextEditingController();
 
-    getPrefs();
-  }
-
-  void getPrefs() async {
-    final prefs = await SharedPreferences.getInstance();
-    setState(() {
-      appId = (prefs.getString('appId') ?? '');
-      appIdController.text = appId;
-      appSecret = (prefs.getString('appSecret') ?? '');
-      appSecretController.text = appSecret;
-      externalId = (prefs.getString('externalId') ?? '');
-      externalIdController.text = externalId;
-    });
-
-    SahhaFlutter.isAuthenticated().then((success) {
-      if (mounted) {
-        showAlertDialog(context, 'AUTHENTICATED', success.toString());
-      }
-    }).catchError((error, stackTrace) { debugPrint(error.toString()); });
-  }
-
-  void setPrefs() async {
-    final prefs = await SharedPreferences.getInstance();
-    setState(() {
-      prefs.setString('appId', appId);
-      prefs.setString('appSecret', appSecret);
-      prefs.setString('externalId', externalId);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _viewModel.loadPrefs().then((_) {
+        appIdController.text = _viewModel.appId;
+        appSecretController.text = _viewModel.appSecret;
+        externalIdController.text = _viewModel.externalId;
+      });
     });
   }
 
-  void onTapSave(BuildContext context) {
-    if (appId.isEmpty) {
-      showAlertDialog(context, 'MISSING INFO', "You need to input an APP ID");
-    } else if (appSecret.isEmpty) {
-      showAlertDialog(
-          context, 'MISSING INFO', "You need to input an APP SECRET");
-    } else if (externalId.isEmpty) {
-      showAlertDialog(
-          context, 'MISSING INFO', "You need to input an EXTERNAL ID");
-    } else {
-      SahhaFlutter.authenticate(
-              appId: appId, appSecret: appSecret, externalId: externalId)
-          .then((success) {
-        if (mounted) {
-          showAlertDialog(context, 'AUTHENTICATED', success.toString());
-        }
-        setPrefs();
-      }).catchError((error, stackTrace) { debugPrint(error.toString()); });
+  @override
+  void dispose() {
+    appIdController.dispose();
+    appSecretController.dispose();
+    externalIdController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _checkAuthState() async {
+    final success = await SahhaFlutter.isAuthenticated();
+    if (!mounted) return;
+    showAlertDialog(context, 'AUTHENTICATED', success.toString());
+  }
+
+  Future<void> _authenticate() async {
+    final vm = _viewModel;
+
+    if (vm.appId.isEmpty) {
+      showAlertDialog(context, 'MISSING INFO', 'You need to input an APP ID');
+      return;
     }
+    if (vm.appSecret.isEmpty) {
+      showAlertDialog(context, 'MISSING INFO', 'You need to input an APP SECRET');
+      return;
+    }
+    if (vm.externalId.isEmpty) {
+      showAlertDialog(context, 'MISSING INFO', 'You need to input an EXTERNAL ID');
+      return;
+    }
+
+    final success = await SahhaFlutter.authenticate(
+      appId: vm.appId,
+      appSecret: vm.appSecret,
+      externalId: vm.externalId,
+    );
+
+    if (!mounted) return;
+    showAlertDialog(context, 'AUTHENTICATED', success.toString());
+    await vm.savePrefs();
+  }
+
+  Future<void> _deauthenticate() async {
+    final success = await SahhaFlutter.deauthenticate();
+    if (!mounted) return;
+    showAlertDialog(context, 'DEAUTHENTICATED', success.toString());
+
+    final vm = _viewModel;
+    vm.updateExternalId('');
+    externalIdController.text = '';
+    await vm.savePrefs();
   }
 
   void showAlertDialog(BuildContext context, String title, String message) {
-    AlertDialog alert = AlertDialog(
+    final alert = AlertDialog(
       title: Text(title),
       content: Text(message),
       actions: <Widget>[
@@ -96,94 +109,75 @@ class SahhaAuthenticationTestState extends State<SahhaAuthenticationTestView> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Authentication Test'),
-      ),
-      body: Padding(
-        padding: const EdgeInsets.all(40),
-        child: Center(
-          child: Column(
-            children: <Widget>[
-              const Spacer(),
-              const Icon(
-                Icons.lock,
-                size: 64,
-              ),
-              const SizedBox(height: 20),
-              TextField(
-                controller: appIdController,
-                autocorrect: false,
-                enableSuggestions: false,
-                decoration: const InputDecoration(labelText: "APP ID"),
-                onChanged: (text) {
-                  setState(() {
-                    appId = appIdController.text;
-                  });
-                },
-              ),
-              TextField(
-                controller: appSecretController,
-                autocorrect: false,
-                enableSuggestions: false,
-                decoration: const InputDecoration(labelText: "APP SECRET"),
-                onChanged: (text) {
-                  setState(() {
-                    appSecret = appSecretController.text;
-                  });
-                },
-              ),
-              TextField(
-                controller: externalIdController,
-                autocorrect: false,
-                enableSuggestions: false,
-                decoration: const InputDecoration(labelText: "EXTERNAL ID"),
-                onChanged: (text) {
-                  setState(() {
-                    externalId = externalIdController.text;
-                  });
-                },
-              ),
-              const SizedBox(height: 20),
-              ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  minimumSize: const Size.fromHeight(40),
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 40, vertical: 20),
-                  textStyle: const TextStyle(fontSize: 16),
-                ),
-                onPressed: () {
-                  onTapSave(context);
-                },
-                child: const Text('AUTHENTICATE'),
-              ),
-              const SizedBox(height: 20),
-              ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  minimumSize: const Size.fromHeight(40),
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 40, vertical: 20),
-                  textStyle: const TextStyle(fontSize: 16),
-                ),
-                onPressed: () {
-                  SahhaFlutter.deauthenticate().then((success) {
-                    if (mounted) {
-                      showAlertDialog(
-                          context, 'DEAUTHENTICATED', success.toString());
-                    }
-                    setState(() {
-                      externalIdController.text = '';
-                      externalId = '';
-                    });
-                    setPrefs();
-                  }).catchError((error, stackTrace) { debugPrint(error.toString()); });
-                },
-                child: const Text('DEAUTHENTICATE'),
-              ),
-            ],
+    return ChangeNotifierProvider<SahhaAuthenticationTestViewModel>.value(
+      value: _viewModel,
+      child: Consumer<SahhaAuthenticationTestViewModel>(
+        builder: (context, vm, child) {
+          return Scaffold(
+          appBar: AppBar(
+            title: const Text('Authentication Test'),
           ),
-        ),
-      ),
-    );
+          body: Padding(
+            padding: const EdgeInsets.all(40),
+            child: Center(
+              child: Column(
+                children: <Widget>[
+                  const Spacer(),
+                  const Icon(
+                    Icons.lock,
+                    size: 64,
+                  ),
+                  const SizedBox(height: 20),
+                  TextField(
+                    controller: appIdController,
+                    autocorrect: false,
+                    enableSuggestions: false,
+                    decoration: const InputDecoration(labelText: 'APP ID'),
+                    onChanged: (text) => vm.updateAppId(text),
+                  ),
+                  TextField(
+                    controller: appSecretController,
+                    autocorrect: false,
+                    enableSuggestions: false,
+                    decoration: const InputDecoration(labelText: 'APP SECRET'),
+                    onChanged: (text) => vm.updateAppSecret(text),
+                  ),
+                  TextField(
+                    controller: externalIdController,
+                    autocorrect: false,
+                    enableSuggestions: false,
+                    decoration: const InputDecoration(labelText: 'EXTERNAL ID'),
+                    onChanged: (text) => vm.updateExternalId(text),
+                  ),
+                  const SizedBox(height: 20),
+                  ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      minimumSize: const Size.fromHeight(40),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 40, vertical: 20),
+                      textStyle: const TextStyle(fontSize: 16),
+                    ),
+                    onPressed: _authenticate,
+                    child: const Text('AUTHENTICATE'),
+                  ),
+                  const SizedBox(height: 20),
+                  ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      minimumSize: const Size.fromHeight(40),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 40, vertical: 20),
+                      textStyle: const TextStyle(fontSize: 16),
+                    ),
+                    onPressed: _deauthenticate,
+                    child: const Text('DEAUTHENTICATE'),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    ));
   }
 }
+

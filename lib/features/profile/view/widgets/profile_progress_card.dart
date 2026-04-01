@@ -5,6 +5,13 @@ import '../../../../core/utils/app_colors.dart';
 import '../../../../core/utils/app_strings.dart';
 import '../../../../core/utils/app_text_styles.dart';
 
+String _capitalize(String text) {
+  if (text.isEmpty) return text;
+  final trimmed = text.trim();
+  if (trimmed.isEmpty) return text;
+  return '${trimmed[0].toUpperCase()}${trimmed.substring(1)}';
+}
+
 class ProfileProgressCard extends StatelessWidget {
   final double progress;
   final String subtitle;
@@ -44,7 +51,7 @@ class ProfileProgressCard extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                AppStrings.profileProgress.tr(),
+                _capitalize(AppStrings.profileProgress.tr()),
                 style: AppTextStyles.bodySmall.copyWith(
                   color: AppColors.textSecondary,
                   fontWeight: FontWeight.w700,

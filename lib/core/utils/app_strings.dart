@@ -115,6 +115,7 @@ class AppStrings {
   static const String pleaseEnterEmail = 'please_enter_email';
   static const String pleaseEnterValidEmail = 'please_enter_valid_email';
   static const String pleaseEnterPassword = 'please_enter_password';
+  static const String pleaseEnterValidPassword = 'please_enter_valid_password';
   static const String pleaseEnterFullName = 'please_enter_full_name';
   static const String pleaseEnterValidFullName = 'please_enter_valid_full_name';
   static const String pleaseAgreeToTerms = 'please_agree_to_terms';
@@ -370,6 +371,8 @@ class AppStrings {
   static const String changePassword = 'change_password';
   static const String deleteAccountConfirm = 'delete_account_confirm';
   static const String save = 'save';
+    static const String saveChanges = 'save_changes';
+    static const String savePreferences = 'save_preferences';
 
   static const String afiaPlans = 'afia_plans';
   static const String choosePerfectPlan = 'choose_perfect_plan';
@@ -547,6 +550,7 @@ class AppStrings {
   static const String notificationSound = 'notification_sound';
   static const String playSoundIncomingNotifications =
       'play_sound_incoming_notifications';
+  static const String receiveUpdatesAndAlerts = 'receive_updates_and_alerts';
   static const String notificationsEnabled = 'notifications_enabled';
   static const String hearSoundsForNotifications =
       'hear_sounds_for_notifications';

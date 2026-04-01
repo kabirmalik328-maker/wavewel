@@ -1,0 +1,1 @@
+export '../../menu/view/menu_drawer_screen.dart';

@@ -2,8 +2,7 @@ import 'package:afiawellness/core/components/animated_fade_slide.dart';
 import 'package:afiawellness/core/components/gradient_button.dart';
 import 'package:afiawellness/core/components/responsive_scaffold.dart';
 import 'package:afiawellness/core/services/notification_service.dart';
-import 'package:afiawellness/features/authentication/controllers/check_your_email_controller.dart';
-import 'package:afiawellness/features/authentication/view/widgets/back_button_widget.dart';
+import 'package:afiawellness/features/auth/view/widgets/back_button_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -15,6 +14,7 @@ import '../../../core/utils/app_strings.dart';
 import '../../../core/utils/app_icons.dart';
 // import '../view/controllers/check_your_email_controller.dart';
 import '../viewmodel/auth_provider.dart';
+import '../viewmodel/check_your_email_viewmodel.dart';
 import 'widgets/email_icon_widget.dart';
 
 class CheckYourEmailScreen extends StatefulWidget {
@@ -27,52 +27,47 @@ class CheckYourEmailScreen extends StatefulWidget {
 }
 
 class _CheckYourEmailScreenState extends State<CheckYourEmailScreen> {
-  late final CheckYourEmailController _controller;
+  late final CheckYourEmailViewModel _viewModel;
 
   @override
   void initState() {
     super.initState();
-
-    final authProvider = context.read<AuthProvider>();
-    _controller = CheckYourEmailController(
-      context: context,
-      authProvider: authProvider,
-      onTimerChanged: (value) {
-        if (!mounted) return;
-        setState(() {});
-      },
-    );
+    _viewModel = CheckYourEmailViewModel();
   }
 
   @override
   void dispose() {
-    _controller.dispose();
+    _viewModel.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      child: OrientationBuilder(
-        builder: (context, orientation) {
+    return ChangeNotifierProvider<CheckYourEmailViewModel>.value(
+      value: _viewModel,
+      child: Consumer<CheckYourEmailViewModel>(
+        builder: (context, vm, _) {
           return SafeArea(
-            child: ResponsiveScaffold(
-              backgroundColor: AppColors.backgroundColor,
-              body: LayoutBuilder(
-                builder: (context, constraints) {
-                  return SingleChildScrollView(
-                    padding: EdgeInsets.symmetric(horizontal: 24.w),
-                    child: ConstrainedBox(
-                      constraints: BoxConstraints(
-                        minHeight: constraints.maxHeight,
-                      ),
-                      child: Padding(
-                        padding: EdgeInsets.only(top: 24.h),
-                        child: ConstrainedBox(
-                          constraints: BoxConstraints(maxWidth: 360.w),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.center,
-                            children: [
+            child: OrientationBuilder(
+              builder: (context, orientation) {
+                return SafeArea(
+                  child: ResponsiveScaffold(
+                    backgroundColor: AppColors.backgroundColor,
+                    body: LayoutBuilder(
+                      builder: (context, constraints) {
+                        return SingleChildScrollView(
+                          padding: EdgeInsets.symmetric(horizontal: 24.w),
+                          child: ConstrainedBox(
+                            constraints: BoxConstraints(
+                              minHeight: constraints.maxHeight,
+                            ),
+                            child: Padding(
+                              padding: EdgeInsets.only(top: 24.h),
+                              child: ConstrainedBox(
+                                constraints: BoxConstraints(maxWidth: 360.w),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.center,
+                                  children: [
                               Align(
                                 alignment: Alignment.centerLeft,
                                 child: BackButtonWidget(
@@ -185,19 +180,21 @@ class _CheckYourEmailScreenState extends State<CheckYourEmailScreen> {
                                     ),
                                   ),
                                   TextButton(
-                                    onPressed: _controller.canResend
+                                    onPressed: vm.canResend
                                         ? () async {
-                                            await _controller
-                                                .resendPasswordResetEmail(
-                                                  widget.email,
-                                                );
+                                            final authProvider =
+                                                context.read<AuthProvider>();
+                                            await vm.resendPasswordResetEmail(
+                                              widget.email,
+                                              authProvider,
+                                              context,
+                                            );
                                           }
                                         : null,
                                     child: Text(
-                                      _controller.getResendButtonText(),
+                                      vm.resendButtonText,
                                       style: AppTextStyles.link.copyWith(
-                                        color: _controller
-                                            .getResendButtonColor(),
+                                        color: vm.resendButtonColor,
                                       ),
                                     ),
                                   ),
@@ -218,5 +215,7 @@ class _CheckYourEmailScreenState extends State<CheckYourEmailScreen> {
         },
       ),
     );
-  }
-}
+   } ));
+  }}
+
+

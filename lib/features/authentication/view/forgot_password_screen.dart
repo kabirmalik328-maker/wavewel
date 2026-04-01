@@ -7,7 +7,7 @@ import 'package:afiawellness/core/utils/app_images.dart';
 import 'package:afiawellness/core/utils/app_strings.dart';
 import 'package:afiawellness/core/utils/app_text_styles.dart';
 import 'package:afiawellness/core/utils/validation_utils.dart';
-import 'package:afiawellness/features/authentication/controllers/forgot_password_controller.dart';
+import 'package:afiawellness/features/auth/controllers/forgot_password_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -146,8 +146,9 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                                       ),
                                     ],
                                     onPressed: () async {
-                                      if (!_formKey.currentState!.validate())
+                                      if (!_formKey.currentState!.validate()) {
                                         return;
+                                      }
                                       await _controller.sendPasswordResetEmail(
                                         _emailController.text.trim(),
                                       );
@@ -191,3 +192,4 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     );
   }
 }
+

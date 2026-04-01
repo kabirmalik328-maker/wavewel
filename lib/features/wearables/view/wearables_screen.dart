@@ -1,4 +1,3 @@
-import 'package:afiawellness/features/home/viewmodel/home_provider.dart';
 import 'package:afiawellness/features/menu/view/menu_drawer_screen.dart';
 import 'package:afiawellness/features/wearables/controllers/wearables_controller.dart';
 import 'package:afiawellness/features/wearables/viewmodel/wearables_viewmodel.dart';
@@ -9,10 +8,7 @@ import 'package:afiawellness/core/utils/app_colors.dart';
 import 'package:afiawellness/core/utils/app_strings.dart';
 import 'widgets/link_wearable_button.dart';
 import 'widgets/wearables_app_bar.dart';
-import '../../home/view/widgets/home_bottom_nav_bar.dart';
-import 'package:go_router/go_router.dart';
-import 'package:afiawellness/core/config/app_routes.dart';
-// import '../../home/viewmodel/home_provider.dart';
+import '../../home/view/widgets/app_bottom_navigation.dart';
 import 'package:provider/provider.dart';
 
 class WearablesScreen extends StatelessWidget {
@@ -48,10 +44,6 @@ class _WearablesScreenContentState extends State<_WearablesScreenContent> {
 
   @override
   Widget build(BuildContext context) {
-    final HomeProvider homeProvider = Provider.of<HomeProvider>(
-      context,
-      listen: false,
-    );
     return Consumer<WearablesViewModel>(
       builder: (context, viewModel, child) {
         return SafeArea(
@@ -90,18 +82,7 @@ class _WearablesScreenContentState extends State<_WearablesScreenContent> {
                 ),
               ],
             ),
-            bottomNavigationBar: HomeBottomNavBar(
-              provider: homeProvider,
-              onIndexChanged: (index) {
-                if (index == 0) {
-                  context.push(AppRoutes.profile);
-                } else if (index == 1) {
-                  context.push(AppRoutes.home);
-                } else if (index == 2) {
-                  context.push(AppRoutes.exercise);
-                }
-              },
-            ),
+            bottomNavigationBar: const AppBottomNavigation(currentIndex: 1),
           ),
         );
       },

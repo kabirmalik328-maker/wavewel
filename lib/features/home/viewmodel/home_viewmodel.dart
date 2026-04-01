@@ -1,8 +1,8 @@
 import 'dart:async';
 import 'package:flutter/foundation.dart';
-import 'package:afiawellness/features/home/model/family_member.dart';
-import 'package:afiawellness/features/home/model/activity_metric.dart';
-import 'package:afiawellness/features/home/repository/home_repository.dart';
+import 'package:afiawellness/features/dashboard/model/family_member.dart';
+import 'package:afiawellness/features/dashboard/model/activity_metric.dart';
+import 'package:afiawellness/features/dashboard/repository/home_repository.dart';
 import 'package:afiawellness/core/utils/app_strings.dart';
 import 'package:easy_localization/easy_localization.dart';
 
@@ -160,3 +160,4 @@ class HomeViewModel extends HomeViewModelBase {
     super.dispose();
   }
 }
+

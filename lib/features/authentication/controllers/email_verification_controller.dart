@@ -2,8 +2,8 @@
 // Location: lib/features/authentication/view/controllers/email_verification_controller.dart
 
 import 'dart:async';
-import 'package:afiawellness/features/authentication/viewmodel/auth_provider.dart';
-import 'package:afiawellness/features/authentication/viewmodel/email_verification_provider.dart';
+import 'package:afiawellness/features/auth/viewmodel/auth_provider.dart';
+import 'package:afiawellness/features/auth/viewmodel/email_verification_provider.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -165,3 +165,4 @@ class EmailVerificationController {
     }
   }
 }
+

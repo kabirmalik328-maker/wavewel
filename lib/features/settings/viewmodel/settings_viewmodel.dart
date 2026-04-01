@@ -18,6 +18,12 @@ class SettingsViewModel with ChangeNotifier {
   static const String _kCachedLang = 'settings_cached_language';
   static const String _kProfileCompletion = 'settings_profile_completion';
 
+  static Future<void> clearCachedDemographics() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(_kCachedAge);
+    await prefs.remove(_kCachedWeight);
+  }
+
   String _userName = '';
   String _userEmail = '';
   String _userPhone = '';
@@ -30,6 +36,8 @@ class SettingsViewModel with ChangeNotifier {
   bool _profileComplete = false;
   bool _loading = false;
   bool _loaded = false;
+  String _dialCode = '+92';
+  String _isoCode = 'PK';
 
   bool _savingPersonalInfo = false;
   bool _savingPreferences = false;
@@ -48,6 +56,14 @@ class SettingsViewModel with ChangeNotifier {
   bool get notificationsEnabled => _notificationsEnabled;
   bool get notificationSound => _notificationSound;
   String get selectedLanguage => _selectedLanguage;
+  String get dialCode => _dialCode;
+  String get isoCode => _isoCode;
+
+  void setPhonePrefix(String dialCode, String isoCode) {
+    _dialCode = dialCode;
+    _isoCode = isoCode;
+    notifyListeners();
+  }
 
   String get languageLabel => _languageLabelFromCode(_selectedLanguage);
 
@@ -97,8 +113,20 @@ class SettingsViewModel with ChangeNotifier {
     _userEmail = _pickString(profile, const ['email']) ?? _userEmail;
     _userPhone =
         _pickString(profile, const ['phone_number', 'phone']) ?? _userPhone;
-    _age = _pickString(profile, const ['age']) ?? _age;
-    _weight = _pickString(profile, const ['weight']) ?? _weight;
+
+    // Prefer fresh profile values over stale cached values.
+    if (profile.containsKey('age')) {
+      _age = _pickString(profile, const ['age']);
+    } else {
+      _age = null;
+    }
+
+    if (profile.containsKey('weight')) {
+      _weight = _pickString(profile, const ['weight']);
+    } else {
+      _weight = null;
+    }
+
     _twoFactorEnabled = (profile['biometric_enabled'] == true);
     _selectedLanguage = _languageCodeFromLabel(
       _pickString(profile, const ['language_preference']) ?? 'en',

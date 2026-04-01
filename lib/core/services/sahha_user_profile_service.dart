@@ -263,12 +263,14 @@ class SahhaUserProfileService {
         debugPrint('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
       }
 
-      if (kDebugMode)
+      if (kDebugMode) {
         debugPrint('🔓 Step 1/2: Deauthenticating current user...');
+      }
       final deauthed = await deauthenticate();
       if (!deauthed) {
-        if (kDebugMode)
+        if (kDebugMode) {
           debugPrint('⚠️ Deauthentication failed, continuing anyway...');
+        }
       }
 
       if (kDebugMode) debugPrint('🔐 Step 2/2: Authenticating new user...');

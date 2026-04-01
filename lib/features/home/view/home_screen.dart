@@ -1,12 +1,12 @@
-import 'package:afiawellness/features/home/controllers/home_controller.dart';
-import 'package:afiawellness/features/home/repository/home_repository.dart';
-import 'package:afiawellness/features/home/services/home_service.dart';
-import 'package:afiawellness/features/home/view/widgets/ai_health_timeline_section.dart';
-import 'package:afiawellness/features/home/view/widgets/family_circle_section.dart';
-import 'package:afiawellness/features/home/view/widgets/home_bottom_nav_bar.dart';
-import 'package:afiawellness/features/home/view/widgets/todays_activity_section.dart';
-import 'package:afiawellness/features/home/view/widgets/top_bar.dart';
-import 'package:afiawellness/features/home/view/widgets/wellness_past_days_section.dart';
+import 'package:afiawellness/features/dashboard/controllers/home_controller.dart';
+import 'package:afiawellness/features/dashboard/repository/home_repository.dart';
+import 'package:afiawellness/features/dashboard/services/home_service.dart';
+import 'package:afiawellness/features/dashboard/view/widgets/ai_health_timeline_section.dart';
+import 'package:afiawellness/features/dashboard/view/widgets/family_circle_section.dart';
+import 'package:afiawellness/features/dashboard/view/widgets/home_bottom_nav_bar.dart';
+import 'package:afiawellness/features/dashboard/view/widgets/todays_activity_section.dart';
+import 'package:afiawellness/features/dashboard/view/widgets/top_bar.dart';
+import 'package:afiawellness/features/dashboard/view/widgets/wellness_past_days_section.dart';
 import 'package:afiawellness/features/notifications/view/notification_screen.dart';
 import 'package:afiawellness/features/profile/view/profile_screen.dart';
 import 'package:afiawellness/features/exercise/view/exercise_screen.dart';
@@ -16,7 +16,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:provider/provider.dart';
 import '../../../core/utils/app_colors.dart';
 import '../../../core/utils/app_strings.dart';
-import 'package:afiawellness/features/home/viewmodel/home_provider.dart';
+import 'package:afiawellness/features/dashboard/viewmodel/home_provider.dart';
 import '../../menu/view/menu_drawer_screen.dart';
 
 class HomeScreen extends StatelessWidget {
@@ -156,10 +156,10 @@ class _HomeScreenContentState extends State<_HomeScreenContent> {
     );
   }
 
-  Route _createNotificationRoute() {
-    return PageRouteBuilder(
+  Route<dynamic> _createNotificationRoute() {
+    return PageRouteBuilder<dynamic>(
       pageBuilder: (context, animation, secondaryAnimation) =>
-          NotificationScreen(),
+          const NotificationScreen(),
       transitionsBuilder: (context, animation, secondaryAnimation, child) {
         const begin = Offset(1.0, 0.0);
         const end = Offset.zero;
@@ -175,12 +175,12 @@ class _HomeScreenContentState extends State<_HomeScreenContent> {
   Widget _buildTabContent(HomeProvider viewModel) {
     switch (viewModel.selectedBottomNavIndex) {
       case 0:
-        return ProfileScreen(
-          key: const ValueKey('profile_tab'),
+        return const ProfileScreen(
           showHeader: true,
+          showBottomNavigation: false,
         );
       case 2:
-        return const ExerciseScreen(key: ValueKey('exercise_tab'));
+        return const ExerciseScreen(showBottomNavigation: false);
       case 1:
       default:
         return RefreshIndicator(
@@ -207,3 +207,4 @@ class _HomeScreenContentState extends State<_HomeScreenContent> {
     }
   }
 }
+

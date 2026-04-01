@@ -1,9 +1,9 @@
 // Controller for SignInScreen - All business logic and event handling
 // Location: lib/features/authentication/view/controllers/sign_in_controller.dart
 
-import 'package:afiawellness/features/authentication/model/auth_models.dart';
-import 'package:afiawellness/features/authentication/viewmodel/auth_provider.dart';
-import 'package:afiawellness/features/authentication/viewmodel/biometric_provider.dart';
+import 'package:afiawellness/features/auth/model/auth_models.dart';
+import 'package:afiawellness/features/auth/viewmodel/auth_provider.dart';
+import 'package:afiawellness/features/auth/viewmodel/biometric_provider.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:local_auth/local_auth.dart';
@@ -206,3 +206,4 @@ class SignInController {
     }
   }
 }
+

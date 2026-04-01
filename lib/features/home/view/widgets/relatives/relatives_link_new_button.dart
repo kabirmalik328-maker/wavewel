@@ -1,5 +1,5 @@
 import 'package:afiawellness/core/utils/app_strings.dart';
-import 'package:afiawellness/features/home/view/widgets/relatives/relatives_ui.dart';
+import 'package:afiawellness/features/dashboard/view/widgets/relatives/relatives_ui.dart';
 import 'package:dotted_border/dotted_border.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
@@ -60,3 +60,4 @@ class RelativesLinkNewButton extends StatelessWidget {
     );
   }
 }
+

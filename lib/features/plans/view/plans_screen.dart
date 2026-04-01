@@ -11,6 +11,7 @@ import 'widgets/plans_header.dart';
 import 'widgets/afia_plan_card.dart';
 import 'widgets/afia_why_choose_card.dart';
 import '../../menu/view/menu_drawer_screen.dart';
+import '../../home/view/widgets/app_bottom_navigation.dart';
 
 class PlansScreen extends StatelessWidget {
   const PlansScreen({super.key});
@@ -22,6 +23,7 @@ class PlansScreen extends StatelessWidget {
         backgroundColor: AppColors.backgroundColor,
         appBar: const PlansAppBar(),
         drawer: const MenuDrawer(),
+        bottomNavigationBar: const AppBottomNavigation(currentIndex: 1),
         body: SingleChildScrollView(
           padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 16.h),
           child: Column(

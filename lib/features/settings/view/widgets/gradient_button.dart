@@ -26,7 +26,11 @@ class GradientButton extends StatelessWidget {
       child: DecoratedBox(
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(16.r),
-          gradient: AppColors.primaryGradient,
+          gradient: LinearGradient(
+            colors: AppColors.primaryGradient.colors,
+            begin: Alignment.centerLeft,
+            end: Alignment.centerRight,
+          ),
           boxShadow: [
             BoxShadow(
               color: AppColors.signInShadow.withOpacity(0.20),

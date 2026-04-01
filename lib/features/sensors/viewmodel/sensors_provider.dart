@@ -1,43 +1,45 @@
 import 'package:flutter/foundation.dart';
 import 'package:sahha_flutter/sahha_flutter.dart';
 import 'package:afiawellness/core/services/sahha_sensors_service.dart';
+import 'package:afiawellness/core/services/sahha_service.dart';
+import 'package:afiawellness/core/services/supabase_service.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class SensorsProvider with ChangeNotifier {
-  final Map<SahhaSensor, bool> _selected = {};
-  bool _loading = false;
+  final Map<SahhaSensor, bool> _selected = {
+    SahhaSensor.steps: true,
+    SahhaSensor.sleep: true,
+    SahhaSensor.heart_rate: false,
+    SahhaSensor.blood_glucose: false,
+    SahhaSensor.oxygen_saturation: false,
+  };
+
   SahhaSensorStatus? _lastStatus;
+  bool _loading = false;
 
   Map<SahhaSensor, bool> get selected => _selected;
-  bool get loading => _loading;
   SahhaSensorStatus? get lastStatus => _lastStatus;
+  bool get loading => _loading;
 
-  void initializeSensors(List<SahhaSensor> sensors) {
-    for (var sensor in sensors) {
-      _selected[sensor] = false;
+  List<SahhaSensor> get _chosenSensors =>
+      _selected.entries.where((e) => e.value).map((e) => e.key).toList();
+
+  void toggleSensor(SahhaSensor sensor, bool? value) {
+    _selected[sensor] = value ?? false;
+    notifyListeners();
+  }
+
+  Future<void> checkStatus() async {
+    if (_chosenSensors.isEmpty) {
+      return;
     }
-    notifyListeners();
-  }
-
-  void setSensorSelected(SahhaSensor sensor, bool isSelected) {
-    _selected[sensor] = isSelected;
-    notifyListeners();
-  }
-
-  List<SahhaSensor> get selectedSensors {
-    return _selected.entries.where((e) => e.value).map((e) => e.key).toList();
-  }
-
-  Future<void> getSensorStatus() async {
     _loading = true;
     notifyListeners();
-
     try {
-      final status = await SahhaSensorsService.getSensorStatus(selectedSensors);
+      final status = await SahhaSensorsService.getSensorStatus(_chosenSensors);
       _lastStatus = status;
-      if (kDebugMode) debugPrint('Sensor status: $status');
     } catch (e) {
-      if (kDebugMode) debugPrint('Error getting sensor status: $e');
-      _lastStatus = null;
+      rethrow;
     } finally {
       _loading = false;
       notifyListeners();
@@ -45,38 +47,46 @@ class SensorsProvider with ChangeNotifier {
   }
 
   Future<void> enableSensors() async {
-    if (selectedSensors.isEmpty) {
-      if (kDebugMode) debugPrint('No sensors selected');
+    if (_chosenSensors.isEmpty) {
       return;
     }
-
     _loading = true;
     notifyListeners();
-
     try {
-      final success = await SahhaSensorsService.enableSensors(selectedSensors);
+      final u = SupabaseService.currentUser;
+      if (u != null) {
+        final prefs = await SharedPreferences.getInstance();
+        final key = 'sahha_prompt_shown_${u.id}';
+        if (prefs.getBool(key) != true) {
+          await prefs.setBool(key, true);
+          await SupabaseService.ensureSahhaProfile();
+        }
+      }
 
-      if (success == true) {
-        final status = await SahhaSensorsService.getSensorStatus([
-          selectedSensors.first,
-        ]);
-        _lastStatus = status;
-        if (kDebugMode) debugPrint('Sensors enabled successfully');
-      } else {
-        if (kDebugMode) debugPrint('Failed to enable sensors');
+      final isAuthNow = await SahhaDataService.isAuthenticated();
+      if (!isAuthNow) {
+        return;
+      }
+
+      final status = await SahhaSensorsService.enableSensors(_chosenSensors);
+      _lastStatus = status;
+
+      if (status == SahhaSensorStatus.enabled) {
+        await SahhaDataService.syncLiveData();
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('Error enabling sensors: $e');
+      rethrow;
     } finally {
       _loading = false;
       notifyListeners();
     }
   }
 
-  void clearSelection() {
-    for (var key in _selected.keys) {
-      _selected[key] = false;
+  Future<void> openSettings() async {
+    try {
+      await SahhaSensorsService.openAppSettings();
+    } catch (e) {
+      rethrow;
     }
-    notifyListeners();
   }
 }

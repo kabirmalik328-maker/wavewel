@@ -1,7 +1,7 @@
 // Controller for ForgotPasswordScreen - Password reset logic
 // Location: lib/features/authentication/view/controllers/forgot_password_controller.dart
 
-import 'package:afiawellness/features/authentication/viewmodel/auth_provider.dart';
+import 'package:afiawellness/features/auth/viewmodel/auth_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -61,3 +61,4 @@ class ForgotPasswordController {
     );
   }
 }
+

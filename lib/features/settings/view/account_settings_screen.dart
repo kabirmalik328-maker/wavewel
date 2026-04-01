@@ -14,7 +14,7 @@ import 'package:provider/provider.dart';
 import '../../../core/utils/app_colors.dart';
 import '../../../core/utils/app_images.dart';
 import '../../../core/utils/app_strings.dart';
-import 'package:afiawellness/features/authentication/view/language_selection_screen.dart'
+import 'package:afiawellness/features/auth/view/language_selection_screen.dart'
     as auth_language;
 import 'widgets/account_settings_app_bar.dart';
 import 'widgets/card_divider.dart';
@@ -25,6 +25,7 @@ import 'widgets/password_field_tile.dart';
 import 'widgets/section_title.dart';
 import 'widgets/settings_card.dart';
 import 'widgets/toggle_row.dart';
+import '../../home/view/widgets/app_bottom_navigation.dart';
 
 class AccountSettingsScreen extends StatelessWidget {
   const AccountSettingsScreen({super.key});
@@ -53,8 +54,6 @@ class _AccountSettingsScreenContentState
 
   final TextEditingController _nameController = TextEditingController();
   final TextEditingController _phoneController = TextEditingController();
-  String _dialCode = '+92';
-  String _isoCode = 'PK';
 
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _ageController = TextEditingController();
@@ -78,9 +77,8 @@ class _AccountSettingsScreenContentState
     super.initState();
     final viewModel = context.read<SettingsViewModel>();
     _controller = SettingsController(context: context, viewModel: viewModel);
-
-    _ageFocusNode.addListener(() => setState(() {}));
-    _weightFocusNode.addListener(() => setState(() {}));
+    _ageFocusNode.addListener(_onStepperFocusChanged);
+    _weightFocusNode.addListener(_onStepperFocusChanged);
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       viewModel.loadProfile();
@@ -89,6 +87,8 @@ class _AccountSettingsScreenContentState
 
   @override
   void dispose() {
+    _ageFocusNode.removeListener(_onStepperFocusChanged);
+    _weightFocusNode.removeListener(_onStepperFocusChanged);
     _nameController.dispose();
     _phoneController.dispose();
     _emailController.dispose();
@@ -100,6 +100,11 @@ class _AccountSettingsScreenContentState
     _newPassController.dispose();
     _confirmPassController.dispose();
     super.dispose();
+  }
+
+  void _onStepperFocusChanged() {
+    if (!mounted) return;
+    setState(() {});
   }
 
   void _initControllersIfNeeded(SettingsViewModel viewModel) {
@@ -115,7 +120,7 @@ class _AccountSettingsScreenContentState
     if (savedPhone.isNotEmpty) {
       final parsed = _splitPhone(savedPhone);
       if (parsed != null) {
-        _dialCode = parsed.key;
+        viewModel.setPhonePrefix(parsed.key, viewModel.isoCode);
         _phoneController.text = parsed.value;
       } else {
         _phoneController.text = savedPhone;
@@ -146,7 +151,8 @@ class _AccountSettingsScreenContentState
       '',
     );
     if (local.isEmpty) return '';
-    return '$_dialCode$local';
+    final viewModel = context.read<SettingsViewModel>();
+    return '${viewModel.dialCode}$local';
   }
 
   @override
@@ -199,7 +205,7 @@ class _AccountSettingsScreenContentState
                                 GradientButton(
                                   text: viewModel.savingPersonalInfo
                                       ? AppStrings.saving.tr()
-                                      : AppStrings.save.tr(),
+                                      : AppStrings.saveChanges.tr(),
                                   isLoading: viewModel.savingPersonalInfo,
                                   icon: SvgPicture.asset(
                                     AppImages.saved,
@@ -232,18 +238,33 @@ class _AccountSettingsScreenContentState
                             child: Column(
                               children: [
                                 _buildStepperField(
-                                  label: AppStrings.age.tr(),
+                                  label: AppStrings.ageYears.tr(),
                                   controller: _ageController,
                                   svgAsset: AppImages.caln,
                                   onIncrement: () => _incrementAge(),
                                   onDecrement: () => _decrementAge(),
                                   focusNode: _ageFocusNode,
                                   keyboardType: TextInputType.number,
+                                  inputFormatters: [
+                                    FilteringTextInputFormatter.digitsOnly,
+                                    TextInputFormatter.withFunction((
+                                      oldValue,
+                                      newValue,
+                                    ) {
+                                      final text = newValue.text;
+                                      if (text.isEmpty) return newValue;
+                                      final age = int.tryParse(text);
+                                      if (age == null) return oldValue;
+                                      if (age > _maxAge) return oldValue;
+                                      return newValue;
+                                    }),
+                                  ],
+                                  onChanged: _handleAgeChanged,
                                   hintText: '1-125',
                                 ),
                                 SizedBox(height: 14.h),
                                 _buildStepperField(
-                                  label: AppStrings.weight.tr(),
+                                  label: AppStrings.weightKg.tr(),
                                   controller: _weightController,
                                   svgAsset: AppImages.weightt,
                                   onIncrement: () => _incrementWeight(),
@@ -253,13 +274,34 @@ class _AccountSettingsScreenContentState
                                       const TextInputType.numberWithOptions(
                                         decimal: true,
                                       ),
+                                  inputFormatters: [
+                                    TextInputFormatter.withFunction((
+                                      oldValue,
+                                      newValue,
+                                    ) {
+                                      final text = newValue.text;
+                                      if (text.isEmpty) return newValue;
+                                      if (!RegExp(
+                                        r'^\d{0,3}(\.\d{0,1})?$',
+                                      ).hasMatch(text)) {
+                                        return oldValue;
+                                      }
+                                      final weight = double.tryParse(text);
+                                      if (weight == null) return oldValue;
+                                      if (weight > _maxWeightKg) {
+                                        return oldValue;
+                                      }
+                                      return newValue;
+                                    }),
+                                  ],
+                                  onChanged: _handleWeightChanged,
                                   hintText: '20-300 kg',
                                 ),
                                 SizedBox(height: 16.h),
                                 GradientButton(
                                   text: viewModel.savingPreferences
                                       ? AppStrings.saving.tr()
-                                      : AppStrings.save.tr(),
+                                      : AppStrings.savePreferences.tr(),
                                   isLoading: viewModel.savingPreferences,
                                   icon: SvgPicture.asset(
                                     AppImages.saved,
@@ -313,15 +355,6 @@ class _AccountSettingsScreenContentState
                                       ? AppStrings.changing.tr()
                                       : AppStrings.changePassword.tr(),
                                   isLoading: viewModel.loading,
-                                  icon: SvgPicture.asset(
-                                    AppImages.saved,
-                                    width: 18.w,
-                                    height: 18.h,
-                                    colorFilter: const ColorFilter.mode(
-                                      Colors.white,
-                                      BlendMode.srcIn,
-                                    ),
-                                  ),
                                   onPressed: viewModel.loading
                                       ? null
                                       : () => _controller.handleChangePassword(
@@ -352,9 +385,8 @@ class _AccountSettingsScreenContentState
                                 svgAsset: AppImages.bell,
                                 iconBg: const Color(0xFFFFF2D9),
                                 imageColor: AppColors.statusOrangeBrown,
-                                title: AppStrings.notificationSound.tr(),
-                                subtitle: AppStrings
-                                    .playSoundIncomingNotifications
+                                title: AppStrings.notifications.tr(),
+                                subtitle: AppStrings.receiveUpdatesAndAlerts
                                     .tr(),
                                 value: viewModel.notificationSound,
                                 onChanged: (v) => _handleNotificationSound(v),
@@ -382,6 +414,7 @@ class _AccountSettingsScreenContentState
                       ],
                     ),
                   ),
+            bottomNavigationBar: const AppBottomNavigation(currentIndex: 0),
           ),
         );
       },
@@ -510,14 +543,16 @@ class _AccountSettingsScreenContentState
           ),
           child: IntlPhoneField(
             controller: _phoneController,
-            initialCountryCode: _isoCode,
+            initialCountryCode: context.watch<SettingsViewModel>().isoCode,
             disableLengthCheck: true,
             dropdownIconPosition: IconPosition.trailing,
             decoration: const InputDecoration(border: InputBorder.none),
-            onCountryChanged: (c) => setState(() {
-              _dialCode = '+${c.dialCode}';
-              _isoCode = c.code;
-            }),
+            onCountryChanged: (c) {
+              context.read<SettingsViewModel>().setPhonePrefix(
+                '+${c.dialCode}',
+                c.code,
+              );
+            },
           ),
         ),
       ],
@@ -532,6 +567,8 @@ class _AccountSettingsScreenContentState
     required VoidCallback onDecrement,
     FocusNode? focusNode,
     TextInputType? keyboardType,
+    List<TextInputFormatter>? inputFormatters,
+    ValueChanged<String>? onChanged,
     String? hintText,
   }) {
     return Column(
@@ -570,7 +607,9 @@ class _AccountSettingsScreenContentState
                   controller: controller,
                   focusNode: focusNode,
                   keyboardType: keyboardType,
+                  inputFormatters: inputFormatters,
                   onTap: () => focusNode?.requestFocus(),
+                  onChanged: onChanged,
                   decoration: InputDecoration(
                     border: InputBorder.none,
                     hintText: hintText,
@@ -586,18 +625,35 @@ class _AccountSettingsScreenContentState
                 child: AnimatedOpacity(
                   duration: const Duration(milliseconds: 160),
                   opacity: focusNode?.hasFocus == true ? 1.0 : 0.0,
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      GestureDetector(
-                        onTap: onIncrement,
-                        child: const Icon(Icons.keyboard_arrow_up, size: 20),
-                      ),
-                      GestureDetector(
-                        onTap: onDecrement,
-                        child: const Icon(Icons.keyboard_arrow_down, size: 20),
-                      ),
-                    ],
+                  child: IgnorePointer(
+                    ignoring: focusNode?.hasFocus != true,
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        GestureDetector(
+                          onTap: () {
+                            onIncrement();
+                            focusNode?.requestFocus();
+                          },
+                          child: Icon(
+                            Icons.keyboard_arrow_up,
+                            size: 20,
+                            color: AppColors.slateText,
+                          ),
+                        ),
+                        GestureDetector(
+                          onTap: () {
+                            onDecrement();
+                            focusNode?.requestFocus();
+                          },
+                          child: Icon(
+                            Icons.keyboard_arrow_down,
+                            size: 20,
+                            color: AppColors.slateText,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -609,27 +665,71 @@ class _AccountSettingsScreenContentState
   }
 
   void _incrementAge() {
-    final v = int.tryParse(_ageController.text) ?? 0;
-    _ageController.text = (v + 1).clamp(_minAge, _maxAge).toString();
+    final current = int.tryParse(_ageController.text.trim()) ?? 0;
+    final next = (current < _minAge)
+        ? _minAge
+        : (current + 1).clamp(_minAge, _maxAge);
+    _ageController.text = next.toString();
+    _ageController.selection = TextSelection.fromPosition(
+      TextPosition(offset: _ageController.text.length),
+    );
   }
 
   void _decrementAge() {
-    final v = int.tryParse(_ageController.text) ?? _minAge;
-    _ageController.text = (v - 1).clamp(_minAge, _maxAge).toString();
+    final current = int.tryParse(_ageController.text.trim()) ?? _minAge;
+    final next = (current - 1).clamp(_minAge, _maxAge);
+    _ageController.text = next.toString();
+    _ageController.selection = TextSelection.fromPosition(
+      TextPosition(offset: _ageController.text.length),
+    );
   }
 
   void _incrementWeight() {
-    final v = double.tryParse(_weightController.text) ?? _minWeightKg;
-    _weightController.text = (v + 1)
-        .clamp(_minWeightKg, _maxWeightKg)
-        .toStringAsFixed(1);
+    final current =
+        double.tryParse(_weightController.text.trim()) ?? _minWeightKg;
+    final next = (current + 1).clamp(_minWeightKg, _maxWeightKg);
+    _weightController.text = next.toStringAsFixed((next % 1 == 0) ? 0 : 1);
+    _weightController.selection = TextSelection.fromPosition(
+      TextPosition(offset: _weightController.text.length),
+    );
   }
 
   void _decrementWeight() {
-    final v = double.tryParse(_weightController.text) ?? _minWeightKg;
-    _weightController.text = (v - 1)
-        .clamp(_minWeightKg, _maxWeightKg)
-        .toStringAsFixed(1);
+    final current =
+        double.tryParse(_weightController.text.trim()) ?? _minWeightKg;
+    final next = (current - 1).clamp(_minWeightKg, _maxWeightKg);
+    _weightController.text = next.toStringAsFixed((next % 1 == 0) ? 0 : 1);
+    _weightController.selection = TextSelection.fromPosition(
+      TextPosition(offset: _weightController.text.length),
+    );
+  }
+
+  void _handleAgeChanged(String value) {
+    if (value.isEmpty) return;
+
+    final parsed = int.tryParse(value);
+    if (parsed == null) return;
+
+    if (parsed > _maxAge) {
+      _ageController.text = _maxAge.toString();
+      _ageController.selection = TextSelection.fromPosition(
+        TextPosition(offset: _ageController.text.length),
+      );
+    }
+  }
+
+  void _handleWeightChanged(String value) {
+    if (value.isEmpty) return;
+
+    final parsed = double.tryParse(value);
+    if (parsed == null) return;
+
+    if (parsed > _maxWeightKg) {
+      _weightController.text = _maxWeightKg.toStringAsFixed(0);
+      _weightController.selection = TextSelection.fromPosition(
+        TextPosition(offset: _weightController.text.length),
+      );
+    }
   }
 
   Future<void> _handleNotificationSound(bool v) async {
@@ -671,3 +771,4 @@ class _AccountSettingsScreenContentState
     }
   }
 }
+

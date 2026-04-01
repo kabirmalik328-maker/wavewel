@@ -1,6 +1,6 @@
 import 'package:afiawellness/core/services/supabase_service.dart';
-import 'package:afiawellness/features/authentication/viewmodel/auth_provider.dart';
-import 'package:afiawellness/features/home/view/widgets/top_bar.dart';
+import 'package:afiawellness/features/auth/viewmodel/auth_provider.dart';
+import 'package:afiawellness/features/dashboard/view/widgets/top_bar.dart';
 import 'package:afiawellness/features/notifications/view/notification_screen.dart';
 import 'package:afiawellness/features/profile/view/widgets/account_information_card.dart';
 import 'package:afiawellness/features/profile/view/widgets/afia_memeber_card.dart';
@@ -8,6 +8,7 @@ import 'package:afiawellness/features/profile/view/widgets/profile_header.dart';
 import 'package:afiawellness/features/profile/view/widgets/profile_logout_tile.dart';
 import 'package:afiawellness/features/profile/view/widgets/profile_option_tile.dart';
 import 'package:afiawellness/features/profile/view/widgets/profile_progress_card.dart';
+import 'package:afiawellness/features/dashboard/view/widgets/app_bottom_navigation.dart';
 import 'package:afiawellness/features/profile/controllers/profile_controller.dart';
 import 'package:afiawellness/features/profile/viewmodel/profile_viewmodel.dart';
 import 'package:afiawellness/features/profile/repository/profile_repository.dart';
@@ -30,8 +31,13 @@ import '../../../core/utils/app_strings.dart';
 
 class ProfileScreen extends StatefulWidget {
   final bool showHeader;
+  final bool showBottomNavigation;
 
-  const ProfileScreen({super.key, this.showHeader = true});
+  const ProfileScreen({
+    super.key,
+    this.showHeader = true,
+    this.showBottomNavigation = true,
+  });
 
   @override
   State<ProfileScreen> createState() => _ProfileScreenState();
@@ -68,6 +74,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
     return Consumer<SettingsViewModel>(
       builder: (context, settingsProvider, _) {
         final profileFuture = SupabaseService.getProfile();
+        final hasParentScaffold = Scaffold.maybeOf(context) != null;
+        final shouldShowBottomNavigation =
+            widget.showBottomNavigation && !hasParentScaffold;
 
         return SafeArea(
           child: Scaffold(
@@ -345,9 +354,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
               ),
             ),
+            bottomNavigationBar: shouldShowBottomNavigation
+                ? const AppBottomNavigation(currentIndex: 0)
+                : null,
           ),
         );
       },
     );
   }
 }
+

@@ -1,4 +1,4 @@
-import 'package:afiawellness/features/home/view/widgets/relatives/relatives_ui.dart';
+import 'package:afiawellness/features/dashboard/view/widgets/relatives/relatives_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -28,3 +28,4 @@ class RelativesGroupCard extends StatelessWidget {
     );
   }
 }
+

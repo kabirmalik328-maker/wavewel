@@ -21,8 +21,9 @@ class LocalNotificationService {
     );
 
     try {} catch (e) {
-      if (kDebugMode)
+      if (kDebugMode) {
         debugPrint('Android notification permission request failed: $e');
+      }
     }
 
     try {
@@ -41,8 +42,9 @@ class LocalNotificationService {
         await androidImpl.createNotificationChannel(channel);
       }
     } catch (e) {
-      if (kDebugMode)
+      if (kDebugMode) {
         debugPrint('Failed to create Android notification channel: $e');
+      }
     }
   }
 

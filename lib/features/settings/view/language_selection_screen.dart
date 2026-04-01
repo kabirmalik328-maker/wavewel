@@ -5,6 +5,7 @@ import '../../../core/utils/app_strings.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:afiawellness/features/settings/viewmodel/settings_viewmodel.dart';
 import 'package:provider/provider.dart';
+import '../../home/view/widgets/app_bottom_navigation.dart';
 
 class LanguageSelectionScreen extends StatelessWidget {
   const LanguageSelectionScreen({super.key});
@@ -62,6 +63,7 @@ class LanguageSelectionScreen extends StatelessWidget {
           );
         },
       ),
+      bottomNavigationBar: const AppBottomNavigation(currentIndex: 0),
     );
   }
 }

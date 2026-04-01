@@ -6,9 +6,9 @@ import 'package:afiawellness/core/services/supabase_service.dart';
 import 'package:afiawellness/core/services/sahha_service.dart';
 import 'package:afiawellness/core/services/sahha_stats_service.dart';
 import 'package:afiawellness/core/services/sahha_sensors_service.dart';
-import 'package:afiawellness/features/home/model/family_member.dart';
+import 'package:afiawellness/features/dashboard/model/family_member.dart';
 import 'package:afiawellness/core/utils/app_strings.dart';
-import 'package:afiawellness/features/home/viewmodel/home_viewmodel.dart';
+import 'package:afiawellness/features/dashboard/viewmodel/home_viewmodel.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:sahha_flutter/sahha_flutter.dart';
 import 'package:afiawellness/core/services/sahha_scores_service.dart';
@@ -35,6 +35,7 @@ class HomeProvider extends HomeViewModel {
 
   Future<void> _init() async {
     await checkSahhaTables();
+    await checkSahhaConnectionStatus();
     await debugPrintDatabaseContents();
     await loadSahhaData();
 
@@ -118,6 +119,56 @@ class HomeProvider extends HomeViewModel {
     }
   }
 
+  bool sahhaConnectionChecking = true;
+  bool sahhaConnected = false;
+  bool wellnessPastDaysExpanded = false;
+  int aiHealthTimelineIndex = 1;
+
+  void toggleWellnessPastDaysExpanded() {
+    wellnessPastDaysExpanded = !wellnessPastDaysExpanded;
+    notifyListeners();
+  }
+
+  void setAiHealthTimelineIndex(int index) {
+    aiHealthTimelineIndex = index;
+    notifyListeners();
+  }
+
+  Future<void> checkSahhaConnectionStatus() async {
+    sahhaConnectionChecking = true;
+    notifyListeners();
+
+    try {
+      final user = SupabaseService.currentUser;
+      if (user == null) {
+        sahhaConnected = false;
+        return;
+      }
+
+      final profile = await SupabaseService.client
+          .from('profiles')
+          .select('sahha_profile_id, sahha_profile_token')
+          .eq('id', user.id)
+          .maybeSingle();
+
+      final profileId = profile?['sahha_profile_id']?.toString();
+      final profileToken = profile?['sahha_profile_token']?.toString();
+      final isAuth = await SahhaDataService.isAuthenticated();
+
+      sahhaConnected = profileId != null &&
+          profileId.trim().isNotEmpty &&
+          profileToken != null &&
+          profileToken.trim().isNotEmpty &&
+          isAuth;
+    } catch (e) {
+      sahhaConnected = false;
+      if (kDebugMode) debugPrint('checkSahhaConnectionStatus error: $e');
+    } finally {
+      sahhaConnectionChecking = false;
+      notifyListeners();
+    }
+  }
+
   Future<void> checkSahhaTables() async {
     final tables = await SahhaDataService.checkSahhaTablesExist();
     setSahhaMissing(tables);
@@ -183,11 +234,13 @@ class HomeProvider extends HomeViewModel {
           SahhaSensor.heart_rate,
           SahhaSensor.exercise,
         ]);
-        if (kDebugMode)
+        if (kDebugMode) {
           debugPrint('Individual sensor status (service): $status');
+        }
       } catch (e) {
-        if (kDebugMode)
+        if (kDebugMode) {
           debugPrint('Failed to get individual sensor status: $e');
+        }
       }
 
       if (kDebugMode) {
@@ -197,12 +250,14 @@ class HomeProvider extends HomeViewModel {
       }
 
       final syncResult = await SahhaDataService.syncLiveData();
-      if (kDebugMode)
+      if (kDebugMode) {
         debugPrint('SahhaDataService.syncLiveData result: $syncResult');
+      }
 
       if (!syncResult) {
-        if (kDebugMode)
+        if (kDebugMode) {
           debugPrint('⚠️ syncLiveData failed; waiting before retry');
+        }
       }
 
       await Future.delayed(const Duration(seconds: 15));
@@ -343,8 +398,9 @@ class HomeProvider extends HomeViewModel {
 
     final hasMetrics = activityMetricsInternal.any((m) => m.value != '--');
     if (!hasMetrics) {
-      if (kDebugMode)
+      if (kDebugMode) {
         debugPrint('refreshData: no metrics, trying sensor sync + reload...');
+      }
       await _attemptSensorSyncAndReload();
     }
 
@@ -811,3 +867,4 @@ class HomeProvider extends HomeViewModel {
     return;
   }
 }
+

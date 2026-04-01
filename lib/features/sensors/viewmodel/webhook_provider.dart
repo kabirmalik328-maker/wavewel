@@ -201,25 +201,29 @@ class WebhookProvider with ChangeNotifier {
                     await SahhaWebhookService.markEventAsProcessed(id);
                   }
                 } catch (e) {
-                  if (kDebugMode)
+                  if (kDebugMode) {
                     debugPrint('Failed to mark webhook row processed: $e');
+                  }
                 }
               } catch (e) {
-                if (kDebugMode)
+                if (kDebugMode) {
                   debugPrint('Realtime webhook handler error: $e');
+                }
               }
             },
             onError: (error) {
-              if (kDebugMode)
+              if (kDebugMode) {
                 debugPrint(
                   'Realtime subscription error (non-critical): $error',
                 );
+              }
             },
             cancelOnError: false,
           );
     } catch (e) {
-      if (kDebugMode)
+      if (kDebugMode) {
         debugPrint('Failed to start realtime webhook subscription: $e');
+      }
     }
   }
 

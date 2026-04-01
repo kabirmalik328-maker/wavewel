@@ -1,17 +1,24 @@
 import 'package:afiawellness/core/utils/app_colors.dart';
 import 'package:afiawellness/core/utils/app_text_styles.dart';
-import 'package:afiawellness/features/authentication/view/widgets/logo_with_glow_widget.dart';
+import 'package:afiawellness/features/auth/view/widgets/logo_with_glow_widget.dart';
 import 'package:afiawellness/features/exercise/view/widgets/exercise_preview.dart';
+import 'package:afiawellness/features/dashboard/view/widgets/app_bottom_navigation.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:afiawellness/core/utils/app_strings.dart';
 
 class ExerciseScreen extends StatelessWidget {
-  const ExerciseScreen({super.key});
+  final bool showBottomNavigation;
+
+  const ExerciseScreen({super.key, this.showBottomNavigation = true});
 
   @override
   Widget build(BuildContext context) {
+    final hasParentScaffold = Scaffold.maybeOf(context) != null;
+    final shouldShowBottomNavigation =
+        showBottomNavigation && !hasParentScaffold;
+
     return Scaffold(
       backgroundColor: AppColors.backgroundColor,
       body: SafeArea(
@@ -81,6 +88,10 @@ class ExerciseScreen extends StatelessWidget {
           ),
         ),
       ),
+      bottomNavigationBar: shouldShowBottomNavigation
+          ? const AppBottomNavigation(currentIndex: 2)
+          : null,
     );
   }
 }
+
