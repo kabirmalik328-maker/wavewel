@@ -1,1 +1,1 @@
-export '../../authentication/services/auth_service.dart';
+export 'auth_service.dart';

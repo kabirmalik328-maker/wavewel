@@ -1,1 +1,1 @@
-export '../../home/view/home_screen.dart';
+export 'home_screen.dart';

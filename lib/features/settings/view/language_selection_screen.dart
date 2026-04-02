@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../core/utils/app_colors.dart';
-import '../../../core/utils/app_strings.dart';
+import 'package:afiawellness/core/utils/app_strings.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:afiawellness/features/settings/viewmodel/settings_viewmodel.dart';
 import 'package:provider/provider.dart';
-import '../../home/view/widgets/app_bottom_navigation.dart';
+import 'package:afiawellness/features/dashboard/view/widgets/app_bottom_navigation.dart';
 
 class LanguageSelectionScreen extends StatelessWidget {
   const LanguageSelectionScreen({super.key});

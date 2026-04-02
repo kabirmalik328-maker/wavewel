@@ -1,19 +1,23 @@
 import 'dart:async';
 
-import 'package:afiawellness/core/components/app_page_transitions.dart';
-import 'package:afiawellness/core/services/sahha_service.dart';
-import 'package:afiawellness/core/services/sahha_sensors_service.dart';
-
-import 'package:afiawellness/core/services/session_refresh_service.dart';
+import 'package:afiawellness/features/dashboard/repository/menu_repository.dart';
+import 'package:afiawellness/features/dashboard/repository/wearables_repository.dart';
 import 'package:afiawellness/features/dashboard/viewmodel/home_provider.dart';
+import 'package:afiawellness/features/dashboard/viewmodel/menu_viewmodel.dart';
+import 'package:afiawellness/features/dashboard/viewmodel/wearables_viewmodel.dart';
+import 'package:afiawellness/features/dashboard/viewmodel/webhook_provider.dart';
+import 'package:afiawellness/shared/components/app_page_transitions.dart';
+import 'package:afiawellness/shared/services/local_notification_service.dart';
+import 'package:afiawellness/shared/services/sahha_sensors_service.dart';
+import 'package:afiawellness/shared/services/sahha_service.dart';
+import 'package:afiawellness/shared/services/session_refresh_service.dart';
+import 'package:afiawellness/shared/services/supabase_service.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-
-import 'package:afiawellness/core/services/supabase_service.dart';
 import 'package:afiawellness/app/routes/app_router.dart';
 import 'package:afiawellness/features/auth/viewmodel/auth_provider.dart';
 import 'package:afiawellness/features/auth/viewmodel/language_provider.dart';
@@ -25,16 +29,12 @@ import 'package:afiawellness/features/auth/viewmodel/loading_provider.dart';
 import 'package:afiawellness/features/dashboard/repository/home_repository.dart';
 import 'package:afiawellness/features/notifications/repository/notification_repository.dart';
 import 'package:afiawellness/features/notifications/viewmodel/notification_viewmodel.dart';
-import 'package:afiawellness/features/menu/repository/menu_repository.dart';
-import 'package:afiawellness/features/menu/viewmodel/menu_viewmodel.dart';
+
 import 'package:afiawellness/features/settings/repository/settings_repository.dart';
 import 'package:afiawellness/features/settings/viewmodel/settings_viewmodel.dart';
 import 'package:afiawellness/features/profile/repository/profile_repository.dart';
 import 'package:afiawellness/features/profile/viewmodel/profile_viewmodel.dart';
-import 'package:afiawellness/features/wearables/repository/wearables_repository.dart';
-import 'package:afiawellness/features/wearables/viewmodel/wearables_viewmodel.dart';
-import 'package:afiawellness/features/sensors/viewmodel/webhook_provider.dart';
-import 'package:afiawellness/core/services/local_notification_service.dart';
+
 
 void main() async {
   runZonedGuarded(

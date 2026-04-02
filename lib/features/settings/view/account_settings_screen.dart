@@ -1,7 +1,7 @@
-import 'package:afiawellness/core/services/local_notification_service.dart';
+import 'package:afiawellness/shared/services/local_notification_service.dart';
 import 'package:afiawellness/core/utils/app_text_styles.dart';
 import 'package:afiawellness/features/notifications/viewmodel/notification_viewmodel.dart';
-import 'package:afiawellness/features/settings/controllers/settings_controller.dart';
+import 'package:afiawellness/features/settings/viewmodel/settings_controller.dart';
 import 'package:afiawellness/features/settings/viewmodel/settings_viewmodel.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
@@ -13,7 +13,7 @@ import 'package:intl_phone_field/intl_phone_field.dart';
 import 'package:provider/provider.dart';
 import '../../../core/utils/app_colors.dart';
 import '../../../core/utils/app_images.dart';
-import '../../../core/utils/app_strings.dart';
+import 'package:afiawellness/core/utils/app_strings.dart';
 import 'package:afiawellness/features/auth/view/language_selection_screen.dart'
     as auth_language;
 import 'widgets/account_settings_app_bar.dart';
@@ -25,7 +25,7 @@ import 'widgets/password_field_tile.dart';
 import 'widgets/section_title.dart';
 import 'widgets/settings_card.dart';
 import 'widgets/toggle_row.dart';
-import '../../home/view/widgets/app_bottom_navigation.dart';
+import 'package:afiawellness/features/dashboard/view/widgets/app_bottom_navigation.dart';
 
 class AccountSettingsScreen extends StatelessWidget {
   const AccountSettingsScreen({super.key});
@@ -77,8 +77,6 @@ class _AccountSettingsScreenContentState
     super.initState();
     final viewModel = context.read<SettingsViewModel>();
     _controller = SettingsController(context: context, viewModel: viewModel);
-    _ageFocusNode.addListener(_onStepperFocusChanged);
-    _weightFocusNode.addListener(_onStepperFocusChanged);
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       viewModel.loadProfile();
@@ -87,8 +85,6 @@ class _AccountSettingsScreenContentState
 
   @override
   void dispose() {
-    _ageFocusNode.removeListener(_onStepperFocusChanged);
-    _weightFocusNode.removeListener(_onStepperFocusChanged);
     _nameController.dispose();
     _phoneController.dispose();
     _emailController.dispose();
@@ -100,11 +96,6 @@ class _AccountSettingsScreenContentState
     _newPassController.dispose();
     _confirmPassController.dispose();
     super.dispose();
-  }
-
-  void _onStepperFocusChanged() {
-    if (!mounted) return;
-    setState(() {});
   }
 
   void _initControllersIfNeeded(SettingsViewModel viewModel) {
@@ -622,40 +613,49 @@ class _AccountSettingsScreenContentState
               ),
               SizedBox(
                 width: 36.w,
-                child: AnimatedOpacity(
-                  duration: const Duration(milliseconds: 160),
-                  opacity: focusNode?.hasFocus == true ? 1.0 : 0.0,
-                  child: IgnorePointer(
-                    ignoring: focusNode?.hasFocus != true,
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        GestureDetector(
-                          onTap: () {
-                            onIncrement();
-                            focusNode?.requestFocus();
-                          },
-                          child: Icon(
-                            Icons.keyboard_arrow_up,
-                            size: 20,
-                            color: AppColors.slateText,
-                          ),
+                child: focusNode == null
+                    ? const SizedBox.shrink()
+                    : ListenableBuilder(
+                        listenable: focusNode,
+                        builder: (context, child) {
+                          final hasFocus = focusNode.hasFocus;
+                          return AnimatedOpacity(
+                            duration: const Duration(milliseconds: 160),
+                            opacity: hasFocus ? 1.0 : 0.0,
+                            child: IgnorePointer(
+                              ignoring: !hasFocus,
+                              child: child,
+                            ),
+                          );
+                        },
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            GestureDetector(
+                              onTap: () {
+                                onIncrement();
+                                focusNode.requestFocus();
+                              },
+                              child: Icon(
+                                Icons.keyboard_arrow_up,
+                                size: 20,
+                                color: AppColors.slateText,
+                              ),
+                            ),
+                            GestureDetector(
+                              onTap: () {
+                                onDecrement();
+                                focusNode.requestFocus();
+                              },
+                              child: Icon(
+                                Icons.keyboard_arrow_down,
+                                size: 20,
+                                color: AppColors.slateText,
+                              ),
+                            ),
+                          ],
                         ),
-                        GestureDetector(
-                          onTap: () {
-                            onDecrement();
-                            focusNode?.requestFocus();
-                          },
-                          child: Icon(
-                            Icons.keyboard_arrow_down,
-                            size: 20,
-                            color: AppColors.slateText,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
+                      ),
               ),
             ],
           ),
@@ -771,4 +771,3 @@ class _AccountSettingsScreenContentState
     }
   }
 }
-

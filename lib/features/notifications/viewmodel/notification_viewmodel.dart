@@ -1,9 +1,9 @@
 import 'dart:async';
 import 'dart:convert';
-import 'package:afiawellness/core/models/health_sharing_request.dart';
-import 'package:afiawellness/core/models/notification_item.dart';
-import 'package:afiawellness/core/services/supabase_service.dart';
-import 'package:afiawellness/core/services/local_notification_service.dart';
+import 'package:afiawellness/features/notifications/model/health_sharing_request.dart';
+import 'package:afiawellness/features/notifications/model/notification_item.dart';
+import 'package:afiawellness/shared/services/supabase_service.dart';
+import 'package:afiawellness/shared/services/local_notification_service.dart';
 import 'package:afiawellness/core/utils/app_colors.dart';
 import 'package:afiawellness/core/utils/app_icons.dart';
 import 'package:afiawellness/core/utils/app_strings.dart';
@@ -288,14 +288,14 @@ class NotificationViewModel with ChangeNotifier {
 
         if (item.type == NotificationType.healthSharingAccepted) {
           if (kDebugMode) {
-            debugPrint('🟢 UserA received healthSharingAccepted: ${item.id}');
+            debugPrint('ðŸŸ¢ UserA received healthSharingAccepted: ${item.id}');
           }
           final acceptorId = item.data?['acceptorId']?.toString();
           final acceptorName =
               item.data?['acceptorName']?.toString() ?? 'Relative';
 
           if (kDebugMode) {
-            debugPrint('🟢 Acceptor ID: $acceptorId, Name: $acceptorName');
+            debugPrint('ðŸŸ¢ Acceptor ID: $acceptorId, Name: $acceptorName');
           }
 
           if (acceptorId != null && userId.isNotEmpty) {
@@ -346,7 +346,7 @@ class NotificationViewModel with ChangeNotifier {
 
       if (shouldRefreshFamily) {
         if (kDebugMode) {
-          debugPrint('🟢 Triggering refresh callback for UserA');
+          debugPrint('ðŸŸ¢ Triggering refresh callback for UserA');
         }
         onMyRequestAccepted?.call();
         _acceptController.add(null); // ALSO trigger stream for all listeners
@@ -724,7 +724,7 @@ class NotificationViewModel with ChangeNotifier {
       final userId = SupabaseService.currentUser?.id;
       if (userId == null) return;
 
-      // 1. Update the DB row from 'pending' → 'stable'
+      // 1. Update the DB row from 'pending' â†’ 'stable'
       try {
         var query = SupabaseService.client
             .from('family_members')

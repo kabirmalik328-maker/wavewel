@@ -1,1 +1,1 @@
-export '../../authentication/view/signin_screen.dart';
+export 'signin_screen.dart';

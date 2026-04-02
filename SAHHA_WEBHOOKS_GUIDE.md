@@ -6,7 +6,7 @@ This guide explains how to implement Sahha webhooks in your Afia Wellness app. W
 ## Architecture
 
 ```
-Sahha API → Backend Webhook Endpoint → Supabase → Flutter App
+Sahha API â†’ Backend Webhook Endpoint â†’ Supabase â†’ Flutter App
 ```
 
 ## Part 1: Database Setup
@@ -230,10 +230,10 @@ if __name__ == '__main__':
 2. Click "Add Webhook"
 3. Enter your endpoint URL (from Part 2)
 4. Select event types:
-   - ✅ ScoreCreatedIntegrationEvent
-   - ✅ BiomarkerCreatedIntegrationEvent
-   - ✅ ArchetypeCreatedIntegrationEvent
-   - ✅ DataLogReceivedIntegrationEvent
+   - âœ… ScoreCreatedIntegrationEvent
+   - âœ… BiomarkerCreatedIntegrationEvent
+   - âœ… ArchetypeCreatedIntegrationEvent
+   - âœ… DataLogReceivedIntegrationEvent
 5. Copy your **Secret Key** and save it as `SAHHA_WEBHOOK_SECRET` environment variable
 6. Click "Save"
 7. Test using "Send Test Event" button
@@ -242,23 +242,23 @@ if __name__ == '__main__':
 
 The Flutter app is already set up with:
 
-### 1. Models (`lib/core/models/webhook_events.dart`)
+### 1. Models (`lib/features/dashboard/model/webhook_events.dart`)
 - `ScoreCreatedIntegrationEvent`
 - `BiomarkerCreatedIntegrationEvent`
 - `ArchetypeCreatedIntegrationEvent`
 - `DataLogReceivedIntegrationEvent`
 
-### 2. Service (`lib/core/services/sahha_webhook_service.dart`)
+### 2. Service (`lib/shared/services/sahha_webhook_service.dart`)
 - `verifySignature()` - Verify webhook signatures
 - `fetchScoreEvents()` - Get score events for a user
 - `fetchBiomarkerEvents()` - Get biomarker events
 - `fetchArchetypeEvents()` - Get archetype events
 - `fetchDataLogEvents()` - Get data log events
 
-### 3. Provider (`lib/features/sensors/viewmodel/webhook_provider.dart`)
+### 3. Provider (`lib/features/dashboard/viewmodel/webhook_provider.dart`)
 - State management for webhook data
 
-### 4. UI Screen (`lib/features/sensors/view/webhooks_screen.dart`)
+### 4. UI Screen (`lib/features/dashboard/view/webhooks_screen.dart`)
 - View all webhook events in tabs
 
 ### 5. Add Provider to main.dart
@@ -266,7 +266,7 @@ The Flutter app is already set up with:
 Update your `main.dart`:
 
 ```dart
-import 'package:afiawellness/features/sensors/viewmodel/webhook_provider.dart';
+import 'package:afiawellness/features/dashboard/viewmodel/webhook_provider.dart';
 
 // In your MultiProvider:
 MultiProvider(
@@ -316,27 +316,27 @@ curl -X POST https://YOUR_ENDPOINT_URL \
 ## Part 6: Production Considerations
 
 ### Security
-- ✅ Always verify signatures
-- ✅ Use HTTPS endpoints only
-- ✅ Store secrets in environment variables
-- ✅ Enable RLS on Supabase tables
+- âœ… Always verify signatures
+- âœ… Use HTTPS endpoints only
+- âœ… Store secrets in environment variables
+- âœ… Enable RLS on Supabase tables
 
 ### Performance
-- ✅ Use indexes on frequently queried columns
-- ✅ Process heavy operations asynchronously
-- ✅ Implement rate limiting on endpoints
-- ✅ Set up webhook interval in Sahha dashboard (e.g., 1 hour)
+- âœ… Use indexes on frequently queried columns
+- âœ… Process heavy operations asynchronously
+- âœ… Implement rate limiting on endpoints
+- âœ… Set up webhook interval in Sahha dashboard (e.g., 1 hour)
 
 ### Monitoring
-- ✅ Log all webhook events
-- ✅ Set up error alerting
-- ✅ Track retry failures
-- ✅ Monitor database growth
+- âœ… Log all webhook events
+- âœ… Set up error alerting
+- âœ… Track retry failures
+- âœ… Monitor database growth
 
 ### Scaling
-- ✅ Archive old processed webhooks
-- ✅ Use background jobs for processing
-- ✅ Implement caching where appropriate
+- âœ… Archive old processed webhooks
+- âœ… Use background jobs for processing
+- âœ… Implement caching where appropriate
 
 ## Troubleshooting
 
@@ -364,10 +364,10 @@ curl -X POST https://YOUR_ENDPOINT_URL \
 
 ## Next Steps
 
-1. ✅ Set up database table
-2. ✅ Deploy backend webhook endpoint
-3. ✅ Configure Sahha dashboard
-4. ✅ Test with sample events
-5. ✅ Add provider to app
-6. ✅ Navigate to webhooks screen
-7. ✅ Monitor and optimize
+1. âœ… Set up database table
+2. âœ… Deploy backend webhook endpoint
+3. âœ… Configure Sahha dashboard
+4. âœ… Test with sample events
+5. âœ… Add provider to app
+6. âœ… Navigate to webhooks screen
+7. âœ… Monitor and optimize

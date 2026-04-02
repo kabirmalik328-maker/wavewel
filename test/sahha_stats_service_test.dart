@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sahha_flutter/sahha_flutter.dart';
-import 'package:afiawellness/core/services/sahha_service.dart';
-import 'package:afiawellness/core/services/sahha_stats_service.dart';
-import 'package:afiawellness/features/sensors/model/sahha_stat_model.dart';
+import 'package:afiawellness/shared/services/sahha_service.dart';
+import 'package:afiawellness/shared/services/sahha_stats_service.dart';
+import 'package:afiawellness/features/dashboard/model/sahha_stat_model.dart';
 
 void main() {
   setUp(() {

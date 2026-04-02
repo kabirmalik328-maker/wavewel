@@ -3,7 +3,7 @@
 ## Overview
 This document outlines the complete localization setup for the Afia Wellness Flutter application with support for English (en), Arabic (ar), and Urdu (ur).
 
-## ✅ Implementation Summary
+## âœ… Implementation Summary
 
 ### 1. **Localization Files**
 All translation strings are stored in:
@@ -28,16 +28,16 @@ import '../../../core/utils/app_strings.dart';
 Text(AppStrings.signIn.tr())
 ```
 
-## 📝 Recently Added Localization Keys
+## ðŸ“ Recently Added Localization Keys
 
 ### Profile & Authentication
 | Key | English | Arabic | Urdu |
 |-----|---------|--------|------|
-| `biometric_auth` | Biometric Authentication | المصادقة البيومترية | بایومیٹرک تصدیق |
-| `enable_fingerprint_login` | Enable fingerprint login | تمكين تسجيل الدخول ببصمة الإصبع | فنگر پرنٹ لاگ ان فعال کریں |
-| `please_select_language` | Please select a language | يرجى اختيار لغة | براہ کرم ایک زبان منتخب کریں |
+| `biometric_auth` | Biometric Authentication | Ø§Ù„Ù…ØµØ§Ø¯Ù‚Ø© Ø§Ù„Ø¨ÙŠÙˆÙ…ØªØ±ÙŠØ© | Ø¨Ø§ÛŒÙˆÙ…ÛŒÙ¹Ø±Ú© ØªØµØ¯ÛŒÙ‚ |
+| `enable_fingerprint_login` | Enable fingerprint login | ØªÙ…ÙƒÙŠÙ† ØªØ³Ø¬ÙŠÙ„ Ø§Ù„Ø¯Ø®ÙˆÙ„ Ø¨Ø¨ØµÙ…Ø© Ø§Ù„Ø¥ØµØ¨Ø¹ | ÙÙ†Ú¯Ø± Ù¾Ø±Ù†Ù¹ Ù„Ø§Ú¯ Ø§Ù† ÙØ¹Ø§Ù„ Ú©Ø±ÛŒÚº |
+| `please_select_language` | Please select a language | ÙŠØ±Ø¬Ù‰ Ø§Ø®ØªÙŠØ§Ø± Ù„ØºØ© | Ø¨Ø±Ø§Û Ú©Ø±Ù… Ø§ÛŒÚ© Ø²Ø¨Ø§Ù† Ù…Ù†ØªØ®Ø¨ Ú©Ø±ÛŒÚº |
 
-## 🗂️ Complete Localization Categories
+## ðŸ—‚ï¸ Complete Localization Categories
 
 ### 1. Language Selection
 - `choose_language`, `select_your_language`
@@ -87,7 +87,7 @@ Text(AppStrings.signIn.tr())
 - `sign_in_failed`, `biometric_sign_in_failed`
 - `failed_to_sign_out`
 
-## 🔄 How to Add New Translations
+## ðŸ”„ How to Add New Translations
 
 ### Step 1: Add to app_strings.dart
 ```dart
@@ -107,14 +107,14 @@ class AppStrings {
 ### Step 3: Add to ar.json
 ```json
 {
-  "my_new_key": "نصي بالعربية"
+  "my_new_key": "Ù†ØµÙŠ Ø¨Ø§Ù„Ø¹Ø±Ø¨ÙŠØ©"
 }
 ```
 
 ### Step 4: Add to ur.json
 ```json
 {
-  "my_new_key": "میرا اردو متن"
+  "my_new_key": "Ù…ÛŒØ±Ø§ Ø§Ø±Ø¯Ùˆ Ù…ØªÙ†"
 }
 ```
 
@@ -123,22 +123,22 @@ class AppStrings {
 Text(AppStrings.myNewKey.tr())
 ```
 
-## 🎯 Best Practices
+## ðŸŽ¯ Best Practices
 
-### ✅ DO:
+### âœ… DO:
 - Always use `AppStrings` constants with `.tr()` for localized text
 - Add translations to ALL language files (en, ar, ur)
 - Use meaningful, descriptive key names (e.g., `sign_in_to_continue_wellness`)
 - Keep translation keys in snake_case
 - Group related translations in the same section
 
-### ❌ DON'T:
+### âŒ DON'T:
 - Never hardcode user-facing text directly in widgets
 - Don't use `.tr()` without importing `easy_localization`
 - Avoid duplicate keys across different sections
 - Don't forget to add keys to `app_strings.dart`
 
-## 📁 Files Updated for Localization
+## ðŸ“ Files Updated for Localization
 
 ### Core Files
 - `lib/core/utils/app_strings.dart` - All string constants
@@ -148,45 +148,45 @@ Text(AppStrings.myNewKey.tr())
 
 ### Feature Files (All using localized strings)
 - Authentication:
-  - `lib/features/authentication/view/signin_screen.dart`
-  - `lib/features/authentication/view/signup_screen.dart`
-  - `lib/features/authentication/view/forgot_password_screen.dart`
-  - `lib/features/authentication/view/update_password_screen.dart`
-  - `lib/features/authentication/view/language_selection_screen.dart`
+  - `lib/features/auth/view/signin_screen.dart`
+  - `lib/features/auth/view/signup_screen.dart`
+  - `lib/features/auth/view/forgot_password_screen.dart`
+  - `lib/features/auth/view/update_password_screen.dart`
+  - `lib/features/auth/view/language_selection_screen.dart`
 
 - Profile:
   - `lib/features/profile/view/profile_screen.dart`
   - `lib/features/profile/view/widgets/profile_bottom_sheet.dart`
 
 - Home:
-  - `lib/features/home/view/home_screen.dart`
-  - `lib/features/home/view/widgets/*`
+  - `lib/features/dashboard/view/home_screen.dart`
+  - `lib/features/dashboard/view/widgets/*`
 
 - Menu & Notifications:
-  - `lib/features/menu/view/menu_drawer.dart`
+  - `lib/features/dashboard/view/menu_drawer.dart`
   - `lib/features/notifications/view/notifications_drawer.dart`
 
-## 🌍 Supported Languages
+## ðŸŒ Supported Languages
 
 | Language | Code | Locale | Status |
 |----------|------|--------|--------|
-| English | `en` | `en_US` | ✅ Complete |
-| Arabic | `ar` | `ar_SA` | ✅ Complete |
-| Urdu | `ur` | `ur_PK` | ✅ Complete |
+| English | `en` | `en_US` | âœ… Complete |
+| Arabic | `ar` | `ar_SA` | âœ… Complete |
+| Urdu | `ur` | `ur_PK` | âœ… Complete |
 
-## 📊 Translation Coverage
+## ðŸ“Š Translation Coverage
 - **Total Translation Keys**: ~240+
 - **English Coverage**: 100%
 - **Arabic Coverage**: 100%
 - **Urdu Coverage**: 100%
 
-## 🚀 Testing Localization
+## ðŸš€ Testing Localization
 
 ### Change Language at Runtime
 Users can change language from:
 1. Language Selection Screen (first launch)
-2. Profile Bottom Sheet → Language option
-3. Account Settings → Language preference
+2. Profile Bottom Sheet â†’ Language option
+3. Account Settings â†’ Language preference
 
 ### Verify Translations
 ```dart
@@ -196,12 +196,12 @@ await context.setLocale(const Locale('ar')); // Arabic
 await context.setLocale(const Locale('ur')); // Urdu
 ```
 
-## 🔐 Database Integration
+## ðŸ” Database Integration
 
 ### User Language Preference
 Language preference is saved in:
 - Local: `SharedPreferences` via `LanguageProvider`
-- Database: `profiles` table → `language_preference` column
+- Database: `profiles` table â†’ `language_preference` column
 
 ### Profile Schema
 ```sql
@@ -212,11 +212,11 @@ CREATE TABLE profiles (
 );
 ```
 
-## 📱 RTL Support
+## ðŸ“± RTL Support
 The app automatically handles Right-to-Left (RTL) layout for Arabic:
 - Text direction switches automatically
 - UI elements mirror for RTL languages
 - Icons and images flip appropriately
 
-## ✨ Summary
+## âœ¨ Summary
 All user-facing text in the Afia Wellness app is now fully localized with support for English, Arabic, and Urdu. The implementation follows Flutter best practices using `easy_localization` package and provides a scalable foundation for adding more languages in the future.

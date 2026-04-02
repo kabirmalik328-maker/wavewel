@@ -5,7 +5,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../../../../core/utils/app_colors.dart';
 import '../../../../core/utils/app_text_styles.dart';
-import '../../../../core/utils/app_strings.dart';
+import 'package:afiawellness/core/utils/app_strings.dart';
 
 class ProfileHeader extends StatelessWidget {
   final String name;

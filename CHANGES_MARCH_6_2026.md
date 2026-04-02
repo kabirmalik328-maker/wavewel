@@ -6,14 +6,14 @@ This document summarizes all changes made to the Afia Wellness Flutter applicati
 ## Changes Implemented
 
 ### 1. Family Circle Section Improvements
-**File:** [lib/features/home/view/widgets/family_circle_section.dart](lib/features/home/view/widgets/family_circle_section.dart)
+**File:** [lib/features/dashboard/view/widgets/family_circle_section.dart](lib/features/dashboard/view/widgets/family_circle_section.dart)
 
 #### Changes:
-- ✅ Fixed label text from `{AppStrings.stable.tr()}` to `Stable` (hardcoded)
-- ✅ Fixed label text from `{AppStrings.attention.tr()}` to `Attention` (hardcoded)
-- ✅ "View All" button now only shows when there are family members (`if (provider.familyMembers.isNotEmpty)`)
-- ✅ Added centered "Add Relative" button when no family members exist
-- ✅ The add button navigates to `/relatives` screen
+- âœ… Fixed label text from `{AppStrings.stable.tr()}` to `Stable` (hardcoded)
+- âœ… Fixed label text from `{AppStrings.attention.tr()}` to `Attention` (hardcoded)
+- âœ… "View All" button now only shows when there are family members (`if (provider.familyMembers.isNotEmpty)`)
+- âœ… Added centered "Add Relative" button when no family members exist
+- âœ… The add button navigates to `/relatives` screen
 
 #### Benefits:
 - Cleaner UI without syntax errors in labels
@@ -23,16 +23,16 @@ This document summarizes all changes made to the Afia Wellness Flutter applicati
 ---
 
 ### 2. Supabase Realtime Stream Implementation
-**File:** [lib/core/services/realtime_stream_service.dart](lib/core/services/realtime_stream_service.dart) (NEW)
+**File:** [lib/shared/services/realtime_stream_service.dart](lib/shared/services/realtime_stream_service.dart) (NEW)
 **Documentation:** [SUPABASE_REALTIME_GUIDE.md](SUPABASE_REALTIME_GUIDE.md)
 
 #### Changes:
-- ✅ Created production-ready Supabase Realtime Stream service
-- ✅ Supports `webhook_events`, `family_members`, and `notifications` tables
-- ✅ Automatic connection management and error handling
-- ✅ Listens for INSERT, UPDATE, DELETE events
-- ✅ Type-safe stream handling
-- ✅ Clean architecture approach
+- âœ… Created production-ready Supabase Realtime Stream service
+- âœ… Supports `webhook_events`, `family_members`, and `notifications` tables
+- âœ… Automatic connection management and error handling
+- âœ… Listens for INSERT, UPDATE, DELETE events
+- âœ… Type-safe stream handling
+- âœ… Clean architecture approach
 
 #### Benefits:
 - **Eliminates "jerk" during auto-refresh** - UI updates smoothly only when data changes
@@ -55,20 +55,20 @@ stream.listen((members) {
 **File:** [lib/features/settings/view/account_settings_screen.dart](lib/features/settings/view/account_settings_screen.dart)
 
 #### Changes:
-- ✅ Email field is now **read-only** (cannot be edited)
+- âœ… Email field is now **read-only** (cannot be edited)
   - Displays in a grey background with `_buildReadOnlyField()` method
-- ✅ **Two-Factor Auth toggle commented out** in Security & Preferences section
-- ✅ Added `Form` widgets with validation for:
+- âœ… **Two-Factor Auth toggle commented out** in Security & Preferences section
+- âœ… Added `Form` widgets with validation for:
   - Personal Information section (`_personalInfoFormKey`)
   - Password Change section (`_passwordFormKey`)
-- ✅ Form validation checks before saving/submitting
+- âœ… Form validation checks before saving/submitting
 
 #### Password Field Updates
 **File:** [lib/features/settings/view/widgets/password_field_tile.dart](lib/features/settings/view/widgets/password_field_tile.dart)
 
-- ✅ Changed from `TextField` to `TextFormField`
-- ✅ Added `validator` parameter support
-- ✅ Password fields now validate:
+- âœ… Changed from `TextField` to `TextFormField`
+- âœ… Added `validator` parameter support
+- âœ… Password fields now validate:
   - Current password required
   - New password minimum 6 characters
   - Confirm password must match new password
@@ -76,12 +76,12 @@ stream.listen((members) {
 ---
 
 ### 4. Notification Badge Improvements
-**File:** [lib/features/home/view/widgets/top_bar.dart](lib/features/home/view/widgets/top_bar.dart)
+**File:** [lib/features/dashboard/view/widgets/top_bar.dart](lib/features/dashboard/view/widgets/top_bar.dart)
 
 #### Changes:
-- ✅ Imported `NotificationProvider`
-- ✅ Wrapped notification icon in `Consumer<NotificationProvider>`
-- ✅ Badge circle only shows when `notifications.isNotEmpty`
+- âœ… Imported `NotificationProvider`
+- âœ… Wrapped notification icon in `Consumer<NotificationProvider>`
+- âœ… Badge circle only shows when `notifications.isNotEmpty`
 
 #### Benefits:
 - Accurate notification indicator
@@ -93,9 +93,9 @@ stream.listen((members) {
 **File:** [lib/features/notifications/viewmodel/notification_provider.dart](lib/features/notifications/viewmodel/notification_provider.dart)
 
 #### Changes:
-- ✅ Commented out `_loadMockNotifications()` method call
-- ✅ Commented out the entire mock notification loading logic
-- ✅ Only real notifications from database will appear
+- âœ… Commented out `_loadMockNotifications()` method call
+- âœ… Commented out the entire mock notification loading logic
+- âœ… Only real notifications from database will appear
 
 #### Benefits:
 - Users see only actual notifications
@@ -105,12 +105,12 @@ stream.listen((members) {
 ---
 
 ### 6. Menu Drawer - Profile ID Hidden
-**File:** [lib/features/menu/view/widgets/drawer_user_section.dart](lib/features/menu/view/widgets/drawer_user_section.dart)
+**File:** [lib/features/dashboard/view/widgets/drawer_user_section.dart](lib/features/dashboard/view/widgets/drawer_user_section.dart)
 
 #### Changes:
-- ✅ Commented out Afia ID display section
-- ✅ Commented out Sahha ID display section
-- ✅ Commented out associated copy/share buttons
+- âœ… Commented out Afia ID display section
+- âœ… Commented out Sahha ID display section
+- âœ… Commented out associated copy/share buttons
 
 #### Benefits:
 - Cleaner menu drawer UI
@@ -119,12 +119,12 @@ stream.listen((members) {
 ---
 
 ### 7. Relatives Screen - Your IDs Card Hidden
-**File:** [lib/features/home/view/relatives_screen.dart](lib/features/home/view/relatives_screen.dart)
+**File:** [lib/features/dashboard/view/relatives_screen.dart](lib/features/dashboard/view/relatives_screen.dart)
 
 #### Changes:
-- ✅ Commented out `_buildProfileInfo()` method call
-- ✅ "Your IDs" card no longer appears on relatives screen
-- ✅ Added **Form validation** to "Link New Relative" dialog:
+- âœ… Commented out `_buildProfileInfo()` method call
+- âœ… "Your IDs" card no longer appears on relatives screen
+- âœ… Added **Form validation** to "Link New Relative" dialog:
   - Added `GlobalKey<FormState>`
   - Wrapped dialog content in `Form` widget
   - Changed `TextField` to `TextFormField` with validators
@@ -143,15 +143,15 @@ stream.listen((members) {
 Applied form validation throughout the project:
 
 #### Existing Validations (Verified):
-- ✅ **Signup Screen** - Email, password, name validation
-- ✅ **Signin Screen** - Email and password validation
-- ✅ **Demographics Screen** - Required field validation
-- ✅ **Forgot Password Screen** - Email validation
-- ✅ **Update Password Screen** - Password validation
+- âœ… **Signup Screen** - Email, password, name validation
+- âœ… **Signin Screen** - Email and password validation
+- âœ… **Demographics Screen** - Required field validation
+- âœ… **Forgot Password Screen** - Email validation
+- âœ… **Update Password Screen** - Password validation
 
 #### New Validations Added:
-- ✅ **Account Settings** - Personal info and password validation
-- ✅ **Link Relative Dialog** - Afia ID and relationship validation
+- âœ… **Account Settings** - Personal info and password validation
+- âœ… **Link Relative Dialog** - Afia ID and relationship validation
 
 #### Validation Features:
 - Required field checks
@@ -200,18 +200,18 @@ Applied form validation throughout the project:
 ## Files Modified
 
 ### Created Files:
-1. `lib/core/services/realtime_stream_service.dart` - Realtime service
+1. `lib/shared/services/realtime_stream_service.dart` - Realtime service
 2. `SUPABASE_REALTIME_GUIDE.md` - Comprehensive documentation
 3. `CHANGES_MARCH_6_2026.md` - This file
 
 ### Modified Files:
-1. `lib/features/home/view/widgets/family_circle_section.dart`
-2. `lib/features/home/view/widgets/top_bar.dart`
-3. `lib/features/home/view/relatives_screen.dart`
+1. `lib/features/dashboard/view/widgets/family_circle_section.dart`
+2. `lib/features/dashboard/view/widgets/top_bar.dart`
+3. `lib/features/dashboard/view/relatives_screen.dart`
 4. `lib/features/settings/view/account_settings_screen.dart`
 5. `lib/features/settings/view/widgets/password_field_tile.dart`
 6. `lib/features/notifications/viewmodel/notification_provider.dart`
-7. `lib/features/menu/view/widgets/drawer_user_section.dart`
+7. `lib/features/dashboard/view/widgets/drawer_user_section.dart`
 
 ---
 

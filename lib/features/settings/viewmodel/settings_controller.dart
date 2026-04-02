@@ -1,0 +1,111 @@
+import 'package:afiawellness/shared/services/notification_service.dart';
+import 'package:afiawellness/features/settings/viewmodel/settings_viewmodel.dart';
+import 'package:flutter/material.dart';
+import 'package:easy_localization/easy_localization.dart';
+import 'package:afiawellness/core/utils/app_strings.dart';
+import 'package:afiawellness/core/utils/app_colors.dart';
+import 'package:afiawellness/features/profile/view/widgets/delete_confirm_dialog.dart';
+
+class SettingsController {
+  final BuildContext context;
+  final SettingsViewModel viewModel;
+
+  SettingsController({required this.context, required this.viewModel});
+
+  Future<void> handleSavePersonalInfo({
+    required GlobalKey<FormState> formKey,
+    required String name,
+    required String phone,
+  }) async {
+    if (!formKey.currentState!.validate()) return;
+
+    if (name == viewModel.userName && phone == viewModel.userPhone) {
+      NotificationService.show(context, AppStrings.noChangesToSave.tr());
+      return;
+    }
+
+    final ok = await viewModel.savePersonalInfo(name: name, phone: phone);
+    if (ok) {
+      NotificationService.show(
+        context,
+        AppStrings.profileUpdated.tr(),
+        backgroundColor: AppColors.primaryGreen,
+      );
+    } else {
+      NotificationService.showError(context, AppStrings.saveFailed.tr());
+    }
+  }
+
+  Future<void> handleSavePreferences({
+    required GlobalKey<FormState> formKey,
+    required String age,
+    required String weight,
+  }) async {
+    if (!formKey.currentState!.validate()) return;
+
+    final ok = await viewModel.savePreferences(age: age, weight: weight);
+    if (ok) {
+      NotificationService.show(
+        context,
+        AppStrings.profileUpdated.tr(),
+        backgroundColor: AppColors.primaryGreen,
+      );
+    } else {
+      NotificationService.showError(context, AppStrings.saveFailed.tr());
+    }
+  }
+
+  Future<void> handleChangePassword({
+    required GlobalKey<FormState> formKey,
+    required String oldPassword,
+    required String newPassword,
+    required VoidCallback onSuccess,
+  }) async {
+    if (!formKey.currentState!.validate()) return;
+
+    final ok = await viewModel.updatePassword(oldPassword, newPassword);
+    if (ok) {
+      NotificationService.show(
+        context,
+        AppStrings.passwordUpdated.tr(),
+        backgroundColor: AppColors.primaryGreen,
+      );
+      onSuccess();
+    } else {
+      NotificationService.showError(
+        context,
+        AppStrings.passwordUpdateFailed.tr(),
+      );
+    }
+  }
+
+  Future<void> handleDeleteAccount() async {
+    final shouldDelete = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => DeleteConfirmDialog(
+        title: AppStrings.deleteAccount.tr(),
+        message: AppStrings.deleteAccountConfirm.tr(),
+        onDelete: () async {
+          await Future.delayed(const Duration(milliseconds: 500));
+        },
+        onCancel: () => Navigator.of(ctx).pop(false),
+      ),
+    );
+
+    if (shouldDelete == true) {
+      final ok = await viewModel.deleteAccount();
+      if (!ok) {
+        if (context.mounted) {
+          NotificationService.showError(
+            context,
+            AppStrings.deleteAccountFailed.tr(),
+          );
+        }
+      }
+    }
+  }
+
+  void handleLanguageSelection() {
+    // Navigation to language selection screen if needed
+  }
+}

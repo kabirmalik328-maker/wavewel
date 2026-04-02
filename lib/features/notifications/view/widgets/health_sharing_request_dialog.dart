@@ -1,4 +1,4 @@
-import 'package:afiawellness/core/services/notification_service.dart';
+import 'package:afiawellness/shared/services/notification_service.dart';
 import 'package:afiawellness/features/dashboard/viewmodel/home_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -7,11 +7,11 @@ import 'package:provider/provider.dart';
 
 import '../../../../core/utils/app_colors.dart';
 import '../../../../core/utils/app_text_styles.dart';
-import '../../../../core/utils/app_strings.dart';
+import 'package:afiawellness/core/utils/app_strings.dart';
 import '../../../../core/utils/app_icons.dart';
 import '../../viewmodel/notification_viewmodel.dart';
 import 'health_sharing_request_ui.dart';
-// import '../../../../features/home/viewmodel/home_provider.dart';
+// import '../../../../features/dashboard/viewmodel/home_provider.dart';
 
 class HealthSharingRequestDialog extends StatefulWidget {
   const HealthSharingRequestDialog({super.key});

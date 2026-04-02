@@ -4,7 +4,7 @@ import 'package:easy_localization/easy_localization.dart';
 
 import '../../../../core/utils/app_colors.dart';
 import '../../../../core/utils/app_text_styles.dart';
-import '../../../../core/utils/app_strings.dart';
+import 'package:afiawellness/core/utils/app_strings.dart';
 import 'round_back_button.dart';
 
 class AccountSettingsAppBar extends StatelessWidget

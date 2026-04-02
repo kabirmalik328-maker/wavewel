@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-import 'package:afiawellness/core/config/app_config.dart';
+import 'package:afiawellness/app/config/app_config.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();

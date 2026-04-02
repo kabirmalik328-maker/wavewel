@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import 'package:afiawellness/core/services/supabase_service.dart';
+import 'package:afiawellness/shared/services/supabase_service.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 class NotificationRepository {

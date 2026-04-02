@@ -1,13 +1,10 @@
-export 'account_settings_screen.dart';
 export 'biomarkers_screen.dart';
 export 'dashboard_screen.dart';
 export 'demographics_screen.dart';
 export 'exercise_screen.dart';
 export 'home_screen.dart';
 export 'menu_drawer_screen.dart';
-export 'notification_screen.dart';
 export 'plans_screen.dart';
-export 'profile_screen.dart';
 export 'relatives_screen.dart';
 export 'samples_screen.dart';
 export 'scores_screen.dart';

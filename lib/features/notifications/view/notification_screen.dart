@@ -5,11 +5,11 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
 
-import '../../../core/models/notification_item.dart';
+import '../../../features/notifications/model/notification_item.dart';
 import '../../../core/utils/app_images.dart';
-import '../../../core/utils/app_strings.dart';
-import '../../home/view/widgets/app_bottom_navigation.dart';
-import '../controllers/notification_controller.dart';
+import 'package:afiawellness/core/utils/app_strings.dart';
+import 'package:afiawellness/features/dashboard/view/widgets/app_bottom_navigation.dart';
+import '../viewmodel/notification_controller.dart';
 import '../viewmodel/notification_viewmodel.dart';
 
 class NotificationScreen extends StatefulWidget {

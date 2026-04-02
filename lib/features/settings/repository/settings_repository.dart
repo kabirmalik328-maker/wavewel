@@ -1,5 +1,5 @@
-import 'package:afiawellness/core/services/supabase_service.dart';
-import 'package:afiawellness/core/config/app_config.dart';
+import 'package:afiawellness/shared/services/supabase_service.dart';
+import 'package:afiawellness/app/config/app_config.dart';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:supabase_flutter/supabase_flutter.dart';

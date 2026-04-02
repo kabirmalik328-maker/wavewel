@@ -1,9 +1,9 @@
 # Structure Update Summary
 
-## ✅ Changes Completed
+## âœ… Changes Completed
 
 ### 1. **Route Names Configuration**
-Created `lib/core/config/app_routes.dart` with all route names defined as constants:
+Created `lib/app/routes/app_routes.dart` with all route names defined as constants:
 ```dart
 class AppRoutes {
   static const String language = '/language';
@@ -21,67 +21,67 @@ class AppRoutes {
 - All screen imports added to router file
 
 ### 3. **Moved Custom Widgets to Core Components**
-Moved the following widgets from `features/authentication/view/widgets/` to `lib/core/components/`:
-- ✅ `custom_text_field.dart` - Reusable text input field
-- ✅ `gradient_button.dart` - Primary gradient button
-- ✅ `social_button.dart` - Social login buttons
+Moved the following widgets from `features/auth/view/widgets/` to `lib/shared/components/`:
+- âœ… `custom_text_field.dart` - Reusable text input field
+- âœ… `gradient_button.dart` - Primary gradient button
+- âœ… `social_button.dart` - Social login buttons
 
 ### 4. **Updated All Screen Imports**
 Updated imports in all screens to use:
-- Components from `core/components/` instead of local widgets
+- Components from `shared/components/` instead of local widgets
 - `AppRoutes` for navigation instead of hardcoded strings
 
 **Screens Updated:**
-- ✅ `language_selection_screen.dart`
-- ✅ `loading_screen.dart`
-- ✅ `onboarding_screen.dart`
-- ✅ `signin_screen.dart`
-- ✅ `signup_screen.dart`
+- âœ… `language_selection_screen.dart`
+- âœ… `loading_screen.dart`
+- âœ… `onboarding_screen.dart`
+- âœ… `signin_screen.dart`
+- âœ… `signup_screen.dart`
 
 ### 5. **Created Components Export File**
-Created `lib/core/components/components.dart` to export all components in one place:
+Created `lib/shared/components/components.dart` to export all components in one place:
 ```dart
 export 'custom_text_field.dart';
 export 'gradient_button.dart';
 export 'social_button.dart';
 ```
 
-## 📁 New Project Structure
+## ðŸ“ New Project Structure
 
 ```
 lib/
-├── core/
-│   ├── components/              # ✨ NEW - Global reusable widgets
-│   │   ├── components.dart      # Export file
-│   │   ├── custom_text_field.dart
-│   │   ├── gradient_button.dart
-│   │   └── social_button.dart
-│   ├── config/
-│   │   ├── app_router.dart      # ✨ UPDATED - Uses AppRoutes
-│   │   └── app_routes.dart      # ✨ NEW - Route name constants
-│   ├── services/
-│   │   └── supabase_service.dart
-│   └── utils/
-│       ├── app_colors.dart
-│       ├── app_strings.dart
-│       └── app_text_styles.dart
-├── features/
-│   └── authentication/
-│       ├── view/
-│       │   ├── home_screen.dart
-│       │   ├── language_selection_screen.dart
-│       │   ├── loading_screen.dart
-│       │   ├── onboarding_screen.dart
-│       │   ├── signin_screen.dart
-│       │   └── signup_screen.dart
-│       └── viewmodel/
-│           ├── auth_provider.dart
-│           ├── language_provider.dart
-│           └── onboarding_provider.dart
-└── main.dart
+â”œâ”€â”€ core/
+â”‚   â”œâ”€â”€ components/              # âœ¨ NEW - Global reusable widgets
+â”‚   â”‚   â”œâ”€â”€ components.dart      # Export file
+â”‚   â”‚   â”œâ”€â”€ custom_text_field.dart
+â”‚   â”‚   â”œâ”€â”€ gradient_button.dart
+â”‚   â”‚   â””â”€â”€ social_button.dart
+â”‚   â”œâ”€â”€ config/
+â”‚   â”‚   â”œâ”€â”€ app_router.dart      # âœ¨ UPDATED - Uses AppRoutes
+â”‚   â”‚   â””â”€â”€ app_routes.dart      # âœ¨ NEW - Route name constants
+â”‚   â”œâ”€â”€ services/
+â”‚   â”‚   â””â”€â”€ supabase_service.dart
+â”‚   â””â”€â”€ utils/
+â”‚       â”œâ”€â”€ app_colors.dart
+â”‚       â”œâ”€â”€ app_strings.dart
+â”‚       â””â”€â”€ app_text_styles.dart
+â”œâ”€â”€ features/
+â”‚   â””â”€â”€ authentication/
+â”‚       â”œâ”€â”€ view/
+â”‚       â”‚   â”œâ”€â”€ home_screen.dart
+â”‚       â”‚   â”œâ”€â”€ language_selection_screen.dart
+â”‚       â”‚   â”œâ”€â”€ loading_screen.dart
+â”‚       â”‚   â”œâ”€â”€ onboarding_screen.dart
+â”‚       â”‚   â”œâ”€â”€ signin_screen.dart
+â”‚       â”‚   â””â”€â”€ signup_screen.dart
+â”‚       â””â”€â”€ viewmodel/
+â”‚           â”œâ”€â”€ auth_provider.dart
+â”‚           â”œâ”€â”€ language_provider.dart
+â”‚           â””â”€â”€ onboarding_provider.dart
+â””â”€â”€ main.dart
 ```
 
-## 🎯 Benefits
+## ðŸŽ¯ Benefits
 
 ### **Centralized Route Management**
 - All routes defined in one place (`app_routes.dart`)
@@ -98,23 +98,23 @@ lib/
 ### **Clean Imports**
 Before:
 ```dart
-import '../widgets/gradient_button.dart';  // ❌ Relative path
-context.push('/signin');  // ❌ Hardcoded string
+import '../widgets/gradient_button.dart';  // âŒ Relative path
+context.push('/signin');  // âŒ Hardcoded string
 ```
 
 After:
 ```dart
-import '../../../core/components/gradient_button.dart';  // ✅ From core
+import '../../../shared/components/gradient_button.dart';  // âœ… From core
 context.push
-(AppRoutes.signin);  // ✅ Named constant
+(AppRoutes.signin);  // âœ… Named constant
 ```
 
-## 🔄 How to Use
+## ðŸ”„ How to Use
 
 ### **Navigation**
 ```dart
 // Import the routes
-import 'package:afiawellness/core/config/app_routes.dart';
+import 'package:afiawellness/app/routes/app_routes.dart';
 
 // Use in navigation
 context.push(AppRoutes.signin);
@@ -124,10 +124,10 @@ context.push(AppRoutes.signup);
 ### **Using Components**
 ```dart
 // Option 1: Import individual component
-import 'package:afiawellness/core/components/gradient_button.dart';
+import 'package:afiawellness/shared/components/gradient_button.dart';
 
 // Option 2: Import all components
-import 'package:afiawellness/core/components/components.dart';
+import 'package:afiawellness/shared/components/components.dart';
 
 // Then use
 GradientButton(
@@ -136,7 +136,7 @@ GradientButton(
 )
 ```
 
-## ✅ No Errors
+## âœ… No Errors
 All files compiled successfully with no errors!
 
 ---

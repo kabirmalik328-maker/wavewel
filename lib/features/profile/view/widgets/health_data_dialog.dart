@@ -1,4 +1,4 @@
-import 'package:afiawellness/core/components/afia_button.dart';
+import 'package:afiawellness/shared/components/afia_button.dart';
 import 'package:afiawellness/core/utils/app_colors.dart';
 import 'package:afiawellness/core/utils/app_images.dart';
 import 'package:afiawellness/core/utils/app_strings.dart';
@@ -10,9 +10,9 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
 
-import '../../../../core/services/notification_service.dart';
+import '../../../../shared/services/notification_service.dart';
 
-import 'package:afiawellness/features/profile/controllers/profile_controller.dart';
+import 'package:afiawellness/features/profile/viewmodel/profile_controller.dart';
 import 'package:afiawellness/features/profile/viewmodel/health_data_provider.dart';
 import 'package:afiawellness/features/settings/viewmodel/settings_viewmodel.dart';
 

@@ -1,4 +1,4 @@
-import 'package:afiawellness/core/services/supabase_service.dart';
+import 'package:afiawellness/shared/services/supabase_service.dart';
 import 'package:afiawellness/features/auth/viewmodel/auth_provider.dart';
 import 'package:afiawellness/features/dashboard/view/widgets/top_bar.dart';
 import 'package:afiawellness/features/notifications/view/notification_screen.dart';
@@ -9,7 +9,7 @@ import 'package:afiawellness/features/profile/view/widgets/profile_logout_tile.d
 import 'package:afiawellness/features/profile/view/widgets/profile_option_tile.dart';
 import 'package:afiawellness/features/profile/view/widgets/profile_progress_card.dart';
 import 'package:afiawellness/features/dashboard/view/widgets/app_bottom_navigation.dart';
-import 'package:afiawellness/features/profile/controllers/profile_controller.dart';
+import 'package:afiawellness/features/profile/viewmodel/profile_controller.dart';
 import 'package:afiawellness/features/profile/viewmodel/profile_viewmodel.dart';
 import 'package:afiawellness/features/profile/repository/profile_repository.dart';
 import 'package:afiawellness/features/settings/view/account_settings_screen.dart';
@@ -22,12 +22,12 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'widgets/logout_confirm_dialog.dart';
 import 'widgets/health_data_dialog.dart';
-import 'package:afiawellness/features/menu/view/menu_drawer_screen.dart';
+import 'package:afiawellness/features/dashboard/view/menu_drawer_screen.dart';
 
-import '../../../core/config/app_routes.dart';
+import '../../../app/routes/app_routes.dart';
 import '../../../core/utils/app_colors.dart';
 import '../../../core/utils/app_icons.dart';
-import '../../../core/utils/app_strings.dart';
+import 'package:afiawellness/core/utils/app_strings.dart';
 
 class ProfileScreen extends StatefulWidget {
   final bool showHeader;

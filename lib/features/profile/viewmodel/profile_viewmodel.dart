@@ -1,4 +1,4 @@
-import 'package:afiawellness/core/services/supabase_service.dart';
+import 'package:afiawellness/shared/services/supabase_service.dart';
 import 'package:afiawellness/core/utils/app_strings.dart';
 import 'package:afiawellness/features/profile/repository/profile_repository.dart';
 import 'package:afiawellness/features/settings/viewmodel/settings_viewmodel.dart';

@@ -1,2 +1,2 @@
-export '../../core/components/animated_fade_slide.dart';
-export '../../core/components/responsive_scaffold.dart';
+export '../components/animated_fade_slide.dart';
+export '../components/responsive_scaffold.dart';

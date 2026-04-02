@@ -1,6 +1,6 @@
 # Sahha + BigQuery Final Working Solution
 
-## 🎯 Problem Statement
+## ðŸŽ¯ Problem Statement
 
 **Original Issue**: 
 ```
@@ -12,13 +12,13 @@ Multiple concurrent BigQuery queries from webhook processing caused rate limit e
 
 ---
 
-## ✅ Final Working Architecture
+## âœ… Final Working Architecture
 
 ### Reality Check: What Actually Works
 
 After testing, here's what we discovered about Sahha SDK:
 
-| Feature | ❌ Doesn't Exist | ✓ Actually Works |
+| Feature | âŒ Doesn't Exist | âœ“ Actually Works |
 |---------|------------------|------------------|
 | **Trigger Endpoint** | `/analyze/insights/` API (404 error) | - |
 | **SDK Method** | `SahhaFlutter.analyze()` (method not found) | - |
@@ -31,53 +31,53 @@ After testing, here's what we discovered about Sahha SDK:
 **Best Approach** = Direct Fetch + Background BigQuery Processing
 
 ```
-┌─────────────────────────────────────────────────────────────┐
-│                  WORKING SOLUTION                           │
-└─────────────────────────────────────────────────────────────┘
+â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”
+â”‚                  WORKING SOLUTION                           â”‚
+â””â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”˜
 
 1. USER CLICKS "FETCH" BUTTON
-   │
-   └─→ SahhaService.fetchAndSaveAll()
-       ├─→ await SahhaFlutter.getScores(...)      ✓ Works
-       ├─→ await SahhaFlutter.getBiomarkers(...)  ✓ Works
-       ├─→ await SahhaFlutter.getSamples(...)     ✓ Works
-       └─→ Stores data in Supabase database       ✓ Works
+   â”‚
+   â””â”€â†’ SahhaService.fetchAndSaveAll()
+       â”œâ”€â†’ await SahhaFlutter.getScores(...)      âœ“ Works
+       â”œâ”€â†’ await SahhaFlutter.getBiomarkers(...)  âœ“ Works
+       â”œâ”€â†’ await SahhaFlutter.getSamples(...)     âœ“ Works
+       â””â”€â†’ Stores data in Supabase database       âœ“ Works
 
 2. (OPTIONAL) PASSIVE WEBHOOKS FOR BACKGROUND UPDATES
-   │
-   ├─→ Configure webhook in Sahha Dashboard
-   │   URL: https://your-project.supabase.co/functions/v1/sahha-webhook
-   │
-   ├─→ Sahha automatically sends webhooks when new data ready
-   │   (No manual trigger - happens automatically)
-   │
-   └─→ Webhook handler receives and stores data
+   â”‚
+   â”œâ”€â†’ Configure webhook in Sahha Dashboard
+   â”‚   URL: https://your-project.supabase.co/functions/v1/sahha-webhook
+   â”‚
+   â”œâ”€â†’ Sahha automatically sends webhooks when new data ready
+   â”‚   (No manual trigger - happens automatically)
+   â”‚
+   â””â”€â†’ Webhook handler receives and stores data
        (Same as before)
 
 3. BIGQUERY PROCESSING (PREVENTS RATE LIMITS)
-   │
-   ├─→ When data is stored, optionally queue for BigQuery
-   │   INSERT INTO bigquery_queue (event_type, payload, ...)
-   │
-   ├─→ Background worker processes queue SERIALLY
-   │   (One at a time - NO concurrent queries)
-   │
-   └─→ Stores BigQuery results in database
+   â”‚
+   â”œâ”€â†’ When data is stored, optionally queue for BigQuery
+   â”‚   INSERT INTO bigquery_queue (event_type, payload, ...)
+   â”‚
+   â”œâ”€â†’ Background worker processes queue SERIALLY
+   â”‚   (One at a time - NO concurrent queries)
+   â”‚
+   â””â”€â†’ Stores BigQuery results in database
        (No rate limit errors!)
 
-┌─────────────────────────────────────────────────────────────┐
-│  ✅ RESULT: Data loads immediately + No BigQuery errors    │
-└─────────────────────────────────────────────────────────────┘
+â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”
+â”‚  âœ… RESULT: Data loads immediately + No BigQuery errors    â”‚
+â””â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”˜
 ```
 
 ---
 
-## 📋 Implementation Guide
+## ðŸ“‹ Implementation Guide
 
-### Step 1: Current Working Code (Already Done ✓)
+### Step 1: Current Working Code (Already Done âœ“)
 
 #### Home Screen FAB Button
-**File**: `lib/features/home/view/home_screen.dart`
+**File**: `lib/features/dashboard/view/home_screen.dart`
 
 ```dart
 floatingActionButton: FloatingActionButton(
@@ -111,7 +111,7 @@ floatingActionButton: FloatingActionButton(
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('✓ Health data fetched and loaded'),
+            content: Text('âœ“ Health data fetched and loaded'),
           ),
         );
       }
@@ -125,7 +125,7 @@ floatingActionButton: FloatingActionButton(
 ),
 ```
 
-**Status**: ✓ This works perfectly! Data loads immediately from Sahha SDK.
+**Status**: âœ“ This works perfectly! Data loads immediately from Sahha SDK.
 
 ---
 
@@ -135,7 +135,7 @@ If you need to process data in BigQuery (for analytics, warehousing, etc.), foll
 
 #### 2.1 Deploy Database Tables
 
-Run in **Supabase Dashboard → SQL Editor**:
+Run in **Supabase Dashboard â†’ SQL Editor**:
 
 ```sql
 -- Create queue table
@@ -167,7 +167,7 @@ CREATE TABLE IF NOT EXISTS bigquery_lock (
 
 #### 2.2 Deploy PostgreSQL Functions
 
-Run in **Supabase Dashboard → SQL Editor** (from `sql/bigquery_queue_functions.sql`):
+Run in **Supabase Dashboard â†’ SQL Editor** (from `sql/bigquery_queue_functions.sql`):
 
 ```sql
 -- Function to acquire lock (prevents concurrent BigQuery queries)
@@ -311,17 +311,17 @@ supabase secrets set BIGQUERY_CREDENTIALS='{"type":"service_account",...}'
 
 **Option B: Manual Deployment via Supabase Dashboard**
 
-1. Go to **Supabase Dashboard → Edge Functions**
+1. Go to **Supabase Dashboard â†’ Edge Functions**
 2. Click **"New Function"**
 3. Name: `sahha-webhook`
 4. Copy code from `supabase/functions/sahha-webhook/index.ts`
 5. Deploy
 6. Repeat for `bigquery-worker`
-7. Set secrets in **Settings → Edge Functions**
+7. Set secrets in **Settings â†’ Edge Functions**
 
 #### 2.4 Setup Cron Job
 
-Run in **Supabase Dashboard → SQL Editor**:
+Run in **Supabase Dashboard â†’ SQL Editor**:
 
 ```sql
 -- Enable pg_cron extension
@@ -349,7 +349,7 @@ SELECT * FROM cron.job;
 
 #### 2.5 Modify fetchAndSaveAll to Queue BigQuery Jobs
 
-**File**: `lib/core/services/sahha_service.dart`
+**File**: `lib/shared/services/sahha_service.dart`
 
 Add this after storing data in Supabase:
 
@@ -377,11 +377,11 @@ static Future<void> fetchAndSaveAll({
     });
     
     if (kDebugMode) {
-      debugPrint('✓ Queued for BigQuery processing');
+      debugPrint('âœ“ Queued for BigQuery processing');
     }
   } catch (e) {
     if (kDebugMode) {
-      debugPrint('⚠️  Failed to queue BigQuery job: $e');
+      debugPrint('âš ï¸  Failed to queue BigQuery job: $e');
     }
     // Don't fail the whole fetch if queueing fails
   }
@@ -390,36 +390,36 @@ static Future<void> fetchAndSaveAll({
 
 ---
 
-## 🔍 How This Solves the BigQuery Rate Limit Problem
+## ðŸ” How This Solves the BigQuery Rate Limit Problem
 
 ### Before (Broken)
 ```
 Webhook arrives
-   ↓
+   â†“
 Multiple concurrent BigQuery queries
-   ↓
-❌ ERROR: "Job exceeded rate limits: concurrent reads"
+   â†“
+âŒ ERROR: "Job exceeded rate limits: concurrent reads"
 ```
 
 ### After (Fixed)
 ```
 Data arrives (via direct fetch or webhook)
-   ↓
+   â†“
 Queued in bigquery_queue table
-   ↓
+   â†“
 Worker runs every minute (cron job)
-   ↓
+   â†“
 Acquires GLOBAL LOCK (only one worker can run)
-   ↓
+   â†“
 Processes 5 jobs at a time, ONE AT A TIME
-   ↓
+   â†“
 500ms delay between each query
-   ↓
+   â†“
 2 second delay between batches
-   ↓
+   â†“
 Releases lock
-   ↓
-✅ NO CONCURRENT QUERIES = NO RATE LIMITS
+   â†“
+âœ… NO CONCURRENT QUERIES = NO RATE LIMITS
 ```
 
 ### Key Protections
@@ -466,7 +466,7 @@ Releases lock
 
 ---
 
-## 📊 Monitoring
+## ðŸ“Š Monitoring
 
 ### Check Queue Status
 
@@ -517,17 +517,17 @@ LIMIT 20;
 
 ### Worker Execution Logs
 
-Go to **Supabase Dashboard → Edge Functions → bigquery-worker → Logs**
+Go to **Supabase Dashboard â†’ Edge Functions â†’ bigquery-worker â†’ Logs**
 
 Look for:
-- ✅ "Acquired lock successfully"
-- ✅ "Processed 5 jobs in batch"
-- ❌ "Lock already held by another worker"
-- ❌ "BigQuery query failed"
+- âœ… "Acquired lock successfully"
+- âœ… "Processed 5 jobs in batch"
+- âŒ "Lock already held by another worker"
+- âŒ "BigQuery query failed"
 
 ---
 
-## 🧪 Testing
+## ðŸ§ª Testing
 
 ### Test 1: Direct Fetch (Should Work Immediately)
 
@@ -540,11 +540,11 @@ Look for:
    I/flutter: fetchAndSaveAll START
    I/flutter: Sahha GET score 200: {...}
    I/flutter: Sahha GET biomarker 200: {...}
-   I/flutter: ✓ Saved 5 scores to database
-   I/flutter: ✓ Saved 12 biomarkers to database
-   I/flutter: ✓ Queued for BigQuery processing
+   I/flutter: âœ“ Saved 5 scores to database
+   I/flutter: âœ“ Saved 12 biomarkers to database
+   I/flutter: âœ“ Queued for BigQuery processing
    ```
-6. UI updates immediately ✓
+6. UI updates immediately âœ“
 
 ### Test 2: Verify Queue
 
@@ -569,7 +569,7 @@ SELECT net.http_post(
 );
 ```
 
-Then check logs in Supabase Dashboard → Edge Functions → bigquery-worker → Logs.
+Then check logs in Supabase Dashboard â†’ Edge Functions â†’ bigquery-worker â†’ Logs.
 
 ### Test 4: Verify Processing
 
@@ -586,7 +586,7 @@ Should see jobs marked as `completed` with `processed_at` timestamp.
 
 ---
 
-## 🚀 Production Deployment Checklist
+## ðŸš€ Production Deployment Checklist
 
 ### Required Steps
 
@@ -620,21 +620,21 @@ Should see jobs marked as `completed` with `processed_at` timestamp.
 
 ---
 
-## 🎯 Final Summary
+## ðŸŽ¯ Final Summary
 
 ### What Actually Works
 
-✅ **Direct Fetch**: `fetchAndSaveAll()` using Sahha SDK methods  
-✅ **Immediate Results**: Data loads in 2-5 seconds  
-✅ **No Rate Limits**: BigQuery processing serialized via queue  
-✅ **Retry Logic**: Exponential backoff for failed jobs  
-✅ **Monitoring**: Complete visibility into queue status  
+âœ… **Direct Fetch**: `fetchAndSaveAll()` using Sahha SDK methods  
+âœ… **Immediate Results**: Data loads in 2-5 seconds  
+âœ… **No Rate Limits**: BigQuery processing serialized via queue  
+âœ… **Retry Logic**: Exponential backoff for failed jobs  
+âœ… **Monitoring**: Complete visibility into queue status  
 
 ### What Doesn't Exist
 
-❌ Sahha `/analyze/insights/` API endpoint  
-❌ `SahhaFlutter.analyze()` SDK method  
-❌ Manual webhook trigger mechanism  
+âŒ Sahha `/analyze/insights/` API endpoint  
+âŒ `SahhaFlutter.analyze()` SDK method  
+âŒ Manual webhook trigger mechanism  
 
 ### Architecture Decision
 
@@ -644,19 +644,19 @@ Should see jobs marked as `completed` with `processed_at` timestamp.
 
 ---
 
-## 📝 Next Steps
+## ðŸ“ Next Steps
 
-1. **For Immediate Data**: Current implementation (`fetchAndSaveAll()`) works perfectly ✓
+1. **For Immediate Data**: Current implementation (`fetchAndSaveAll()`) works perfectly âœ“
 2. **For BigQuery Analytics**: Deploy queue infrastructure (tables, functions, worker)
 3. **For Background Updates**: Configure passive webhooks in Sahha Dashboard (optional)
 
-**Current Status**: ✅ App works and loads data successfully!
+**Current Status**: âœ… App works and loads data successfully!
 
 **BigQuery Queue**: Optional - only add if you need large-scale analytics processing.
 
 ---
 
-## 📚 Related Files
+## ðŸ“š Related Files
 
 - `SAHHA_WEBHOOK_CORRECT_FLOW.md` - Original webhook flow documentation (incorrect assumptions)
 - `BIGQUERY_DEPLOYMENT_GUIDE.md` - Complete BigQuery queue deployment guide
@@ -669,4 +669,4 @@ Should see jobs marked as `completed` with `processed_at` timestamp.
 ---
 
 **Last Updated**: March 3, 2026  
-**Status**: ✅ Working Solution Implemented
+**Status**: âœ… Working Solution Implemented

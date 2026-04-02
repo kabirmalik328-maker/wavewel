@@ -5,7 +5,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../../../core/utils/app_colors.dart';
 import '../../../../core/utils/app_text_styles.dart';
-import '../../../../core/utils/app_strings.dart';
+import 'package:afiawellness/core/utils/app_strings.dart';
 import '../../../../core/utils/app_images.dart';
 
 class AfiaMemberCard extends StatelessWidget {

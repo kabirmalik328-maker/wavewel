@@ -15,8 +15,8 @@ Jab user email verify karta hai to kabhi kabhi:
 Email verification callback:
 afiawellness://login-callback?code=xxxxx
 
-❌ type=signup parameter NAHI hota
-✅ Sirf code hota hai
+âŒ type=signup parameter NAHI hota
+âœ… Sirf code hota hai
 ```
 
 #### 2. **OAuth Flag Contamination**
@@ -41,23 +41,23 @@ _pendingEmail / _pendingPassword
 // Email verification detect hote hi reset
 if (isEmailVerificationCallback) {
   AuthProvider.oauthInProgress = false;
-  debugPrint('🔗 Email verification detected → reset oauthInProgress');
+  debugPrint('ðŸ”— Email verification detected â†’ reset oauthInProgress');
 }
 ```
 
 **Reset Points:**
-- ✅ Email verification detection
-- ✅ Successful authentication
-- ✅ Password recovery
-- ✅ Signin redirect
-- ✅ Error cases
-- ✅ OAuth completion
+- âœ… Email verification detection
+- âœ… Successful authentication
+- âœ… Password recovery
+- âœ… Signin redirect
+- âœ… Error cases
+- âœ… OAuth completion
 
 ### 2. **Enhanced Debug Logging**
 ```dart
-debugPrint('🔗 Auth event in callback: $event, user: ${user?.email}');
-debugPrint('🔗 Starting getSessionFromUrl...');
-debugPrint('🔗 Waiting for auth state change...');
+debugPrint('ðŸ”— Auth event in callback: $event, user: ${user?.email}');
+debugPrint('ðŸ”— Starting getSessionFromUrl...');
+debugPrint('ðŸ”— Waiting for auth state change...');
 ```
 
 **Benefits:**
@@ -76,8 +76,8 @@ Future<void> clearPendingCredentials() async {
 ```
 
 **Called After:**
-- ✅ Successful email verification
-- ✅ Successful signInPending()
+- âœ… Successful email verification
+- âœ… Successful signInPending()
 
 ### 4. **Improved Timeout & Error Handling**
 ```dart
@@ -86,7 +86,7 @@ user = await completer.future.timeout(const Duration(seconds: 10));
 
 // Better error logging
 } catch (timeoutError) {
-  debugPrint('🔗 Timeout waiting for auth state');
+  debugPrint('ðŸ”— Timeout waiting for auth state');
   sub.cancel();
   user = SupabaseService.auth.currentUser; // Fallback
 }
@@ -97,63 +97,63 @@ user = await completer.future.timeout(const Duration(seconds: 10));
 ### Email Verification (PKCE)
 ```
 User clicks "Confirm Email" link
-          ↓
+          â†“
 afiawellness://login-callback?code=xxxxx
-          ↓
-ensurePendingCredentialsLoaded() ✓
-          ↓
+          â†“
+ensurePendingCredentialsLoaded() âœ“
+          â†“
 isEmailVerificationCallback = true
-          ↓
-oauthInProgress = false 🎯 (RESET)
-          ↓
+          â†“
+oauthInProgress = false ðŸŽ¯ (RESET)
+          â†“
 Subscribe to onAuthStateChange
-          ↓
-getSessionFromUrl(uri) → code exchange
-          ↓
+          â†“
+getSessionFromUrl(uri) â†’ code exchange
+          â†“
 Wait for signedIn event (10 seconds)
-          ↓
-User object received ✓
-          ↓
-clearPendingCredentials() 🎯 (CLEANUP)
-          ↓
-oauthInProgress = false 🎯 (FINAL RESET)
-          ↓
-Navigate to HOME ✅
+          â†“
+User object received âœ“
+          â†“
+clearPendingCredentials() ðŸŽ¯ (CLEANUP)
+          â†“
+oauthInProgress = false ðŸŽ¯ (FINAL RESET)
+          â†“
+Navigate to HOME âœ…
 ```
 
 ### OAuth Flow (Google/Apple)
 ```
 User clicks "Sign in with Google"
-          ↓
+          â†“
 oauthInProgress = true
-          ↓
+          â†“
 Browser opens Google auth
-          ↓
+          â†“
 User approves
-          ↓
+          â†“
 afiawellness://login-callback?access_token=xxxxx
-          ↓
-getSessionFromUrl(uri) → token exchange
-          ↓
-onAuthStateChange → signedIn event
-          ↓
-User object received ✓
-          ↓
-oauthInProgress = false 🎯 (RESET)
-          ↓
-Navigate to HOME ✅
+          â†“
+getSessionFromUrl(uri) â†’ token exchange
+          â†“
+onAuthStateChange â†’ signedIn event
+          â†“
+User object received âœ“
+          â†“
+oauthInProgress = false ðŸŽ¯ (RESET)
+          â†“
+Navigate to HOME âœ…
 ```
 
 ## Key Improvements Summary
 
-### Before ❌
+### Before âŒ
 1. `oauthInProgress` kabhi reset nahi hota tha
 2. Pending credentials stored rehte the
 3. Limited debug logging
 4. Short timeout (8 seconds)
 5. Error handling me flag reset missing
 
-### After ✅
+### After âœ…
 1. `oauthInProgress` har case me reset hota hai
 2. Pending credentials clear ho jate hain
 3. Detailed debug logging har step pe
@@ -167,7 +167,7 @@ Navigate to HOME ✅
 - [ ] Click "Confirm Email" in inbox
 - [ ] App opens to home screen (NOT signin)
 - [ ] No Google auth popup
-- [ ] Debug logs show: "Email verification detected → reset oauthInProgress"
+- [ ] Debug logs show: "Email verification detected â†’ reset oauthInProgress"
 - [ ] Debug logs show: "Cleared pending credentials"
 
 ### Google OAuth
@@ -175,7 +175,7 @@ Navigate to HOME ✅
 - [ ] Browser opens Google auth
 - [ ] Select account
 - [ ] App opens to home screen
-- [ ] Debug logs show: "OAuth successful → home"
+- [ ] Debug logs show: "OAuth successful â†’ home"
 
 ### Edge Cases
 - [ ] Slow network (timeout handling)
@@ -186,23 +186,23 @@ Navigate to HOME ✅
 ## Debug Log Sample (Successful Email Verification)
 
 ```
-🔗 AuthCallback URI: afiawellness://login-callback?code=abc123
-🔗 hasCode=true hasToken=false isEmailVerification=true pendingEmail=true
-🔗 Email verification detected → reset oauthInProgress
-🔗 Starting getSessionFromUrl...
-🔗 getSessionFromUrl completed
-🔗 Waiting for auth state change...
-🔗 Auth event in callback: signedIn, user: user@example.com
-🔗 User received: user@example.com
-🔗 User authenticated → navigating to home
-✅ Cleared pending credentials
-🔗 → HOME
+ðŸ”— AuthCallback URI: afiawellness://login-callback?code=abc123
+ðŸ”— hasCode=true hasToken=false isEmailVerification=true pendingEmail=true
+ðŸ”— Email verification detected â†’ reset oauthInProgress
+ðŸ”— Starting getSessionFromUrl...
+ðŸ”— getSessionFromUrl completed
+ðŸ”— Waiting for auth state change...
+ðŸ”— Auth event in callback: signedIn, user: user@example.com
+ðŸ”— User received: user@example.com
+ðŸ”— User authenticated â†’ navigating to home
+âœ… Cleared pending credentials
+ðŸ”— â†’ HOME
 ```
 
 ## Technical Details
 
 ### AuthProvider Changes
-**File:** `lib/features/authentication/viewmodel/auth_provider.dart`
+**File:** `lib/features/auth/viewmodel/auth_provider.dart`
 
 **Added:**
 ```dart
@@ -215,7 +215,7 @@ Future<void> clearPendingCredentials() async {
 ```
 
 ### AuthCallbackScreen Changes
-**File:** `lib/features/authentication/view/auth_callback_screen.dart`
+**File:** `lib/features/auth/view/auth_callback_screen.dart`
 
 **Added:**
 1. Early OAuth flag reset for email verification
@@ -257,12 +257,12 @@ Race condition avoid karne ke liye listener pehle set karte hain.
 ## Conclusion
 
 Ye solution address karta hai:
-✅ OAuth flag contamination
-✅ Pending credentials interference
-✅ PKCE flow detection
-✅ Timing issues (increased timeout)
-✅ Error handling gaps
-✅ Debug visibility
+âœ… OAuth flag contamination
+âœ… Pending credentials interference
+âœ… PKCE flow detection
+âœ… Timing issues (increased timeout)
+âœ… Error handling gaps
+âœ… Debug visibility
 
 **Result:**
-Email verification ab seedha home screen par jayega WITHOUT Google auth popup! 🎉
+Email verification ab seedha home screen par jayega WITHOUT Google auth popup! ðŸŽ‰

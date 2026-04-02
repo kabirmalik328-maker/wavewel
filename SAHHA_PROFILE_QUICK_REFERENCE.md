@@ -4,10 +4,10 @@ Ye quick reference card hai jo aapko Sahha authentication methods ka fast overvi
 
 ---
 
-## 🚀 Quick Start
+## ðŸš€ Quick Start
 
 ```dart
-import 'package:afiawellness/core/services/sahha_user_profile_service.dart';
+import 'package:afiawellness/shared/services/sahha_user_profile_service.dart';
 
 // Step 1: Authenticate current user
 final result = await SahhaUserProfileService.authenticateCurrentUser();
@@ -23,9 +23,9 @@ if (isAuth) {
 
 ---
 
-## 📖 Method Reference
+## ðŸ“– Method Reference
 
-### 1️⃣ authenticateWithSDK()
+### 1ï¸âƒ£ authenticateWithSDK()
 
 **Purpose:** External ID se authenticate karein
 
@@ -43,7 +43,7 @@ final success = await SahhaUserProfileService.authenticateWithSDK(
 
 ---
 
-### 2️⃣ authenticateWithToken()
+### 2ï¸âƒ£ authenticateWithToken()
 
 **Purpose:** Server-generated tokens se authenticate karein
 
@@ -62,7 +62,7 @@ final success = await SahhaUserProfileService.authenticateWithToken(
 
 ---
 
-### 3️⃣ authenticateCurrentUser()
+### 3ï¸âƒ£ authenticateCurrentUser()
 
 **Purpose:** Current Supabase user ko automatically authenticate karein
 
@@ -78,7 +78,7 @@ final result = await SahhaUserProfileService.authenticateCurrentUser();
 
 ---
 
-### 4️⃣ isAuthenticated()
+### 4ï¸âƒ£ isAuthenticated()
 
 **Purpose:** Check karein kya user authenticated hai
 
@@ -94,7 +94,7 @@ final isAuth = await SahhaUserProfileService.isAuthenticated();
 
 ---
 
-### 5️⃣ getProfileToken()
+### 5ï¸âƒ£ getProfileToken()
 
 **Purpose:** Current profile token retrieve karein
 
@@ -110,7 +110,7 @@ final token = await SahhaUserProfileService.getProfileToken();
 
 ---
 
-### 6️⃣ deauthenticate()
+### 6ï¸âƒ£ deauthenticate()
 
 **Purpose:** Current user ko logout karein
 
@@ -126,7 +126,7 @@ final success = await SahhaUserProfileService.deauthenticate();
 
 ---
 
-### 7️⃣ switchUser()
+### 7ï¸âƒ£ switchUser()
 
 **Purpose:** Ek user se doosre pe switch karein
 
@@ -144,7 +144,7 @@ final result = await SahhaUserProfileService.switchUser(
 
 ---
 
-## 🔥 Common Patterns
+## ðŸ”¥ Common Patterns
 
 ### Login Flow
 
@@ -186,16 +186,16 @@ Future<void> useSahhaFeature() async {
 
 ---
 
-## ⚠️ Important Rules
+## âš ï¸ Important Rules
 
 ### External ID
 
-✅ **DO:**
+âœ… **DO:**
 - Use anonymous UUIDs
 - Keep it unique per user
 - Same ID across devices for same user
 
-❌ **DON'T:**
+âŒ **DON'T:**
 - Use email addresses
 - Use usernames
 - Use phone numbers
@@ -203,13 +203,13 @@ Future<void> useSahhaFeature() async {
 
 ### Security
 
-✅ **DO:**
+âœ… **DO:**
 - Check authentication before accessing features
 - Handle errors properly
 - Store credentials securely
 - Use server for sensitive operations
 
-❌ **DON'T:**
+âŒ **DON'T:**
 - Hardcode App ID/Secret in production
 - Assume user is authenticated
 - Ignore error handling
@@ -217,35 +217,35 @@ Future<void> useSahhaFeature() async {
 
 ---
 
-## 🎯 Decision Tree
+## ðŸŽ¯ Decision Tree
 
 **When to use which method?**
 
 ```
 Need to authenticate?
-├─ Have server tokens?
-│  └─ Use authenticateWithToken()
-├─ Have custom External ID?
-│  └─ Use authenticateWithSDK()
-└─ Want automatic setup?
-   └─ Use authenticateCurrentUser()
+â”œâ”€ Have server tokens?
+â”‚  â””â”€ Use authenticateWithToken()
+â”œâ”€ Have custom External ID?
+â”‚  â””â”€ Use authenticateWithSDK()
+â””â”€ Want automatic setup?
+   â””â”€ Use authenticateCurrentUser()
 
 Need to check status?
-└─ Use isAuthenticated()
+â””â”€ Use isAuthenticated()
 
 Need token for API?
-└─ Use getProfileToken()
+â””â”€ Use getProfileToken()
 
 Need to logout?
-├─ Single user?
-│  └─ Use deauthenticate()
-└─ Switching users?
-   └─ Use switchUser()
+â”œâ”€ Single user?
+â”‚  â””â”€ Use deauthenticate()
+â””â”€ Switching users?
+   â””â”€ Use switchUser()
 ```
 
 ---
 
-## 🧪 Testing
+## ðŸ§ª Testing
 
 ### Access Demo Screen
 
@@ -260,15 +260,15 @@ context.push('/sahha-profile-demo');
 ### Test All Methods
 
 Demo screen provides interactive testing for:
-- ✅ All authentication methods
-- ✅ Real-time status display
-- ✅ Token retrieval
-- ✅ User switching
-- ✅ Deauthentication
+- âœ… All authentication methods
+- âœ… Real-time status display
+- âœ… Token retrieval
+- âœ… User switching
+- âœ… Deauthentication
 
 ---
 
-## 📊 Return Values Reference
+## ðŸ“Š Return Values Reference
 
 | Method | Success | Failure |
 |--------|---------|---------|
@@ -282,7 +282,7 @@ Demo screen provides interactive testing for:
 
 ---
 
-## 🐛 Quick Troubleshooting
+## ðŸ› Quick Troubleshooting
 
 | Problem | Solution |
 |---------|----------|
@@ -293,11 +293,11 @@ Demo screen provides interactive testing for:
 
 ---
 
-## 📞 Quick Support
+## ðŸ“ž Quick Support
 
 **Files:**
-- Service: `lib/core/services/sahha_user_profile_service.dart`
-- Demo: `lib/features/authentication/view/sahha_profile_demo_screen.dart`
+- Service: `lib/shared/services/sahha_user_profile_service.dart`
+- Demo: `lib/features/auth/view/sahha_profile_demo_screen.dart`
 - Guide: `SAHHA_USER_PROFILE_GUIDE.md`
 
 **External Resources:**
@@ -307,7 +307,7 @@ Demo screen provides interactive testing for:
 
 ---
 
-## 💡 Pro Tips
+## ðŸ’¡ Pro Tips
 
 1. **Always check authentication** before accessing Sahha features
 2. **Use try-catch** for error handling
@@ -324,7 +324,7 @@ Demo screen provides interactive testing for:
 
 ---
 
-## ⚡ One-Liners
+## âš¡ One-Liners
 
 ```dart
 // Quick authenticate
@@ -345,4 +345,4 @@ final token = await SahhaUserProfileService.getProfileToken();
 
 ---
 
-**Happy Coding!** 🚀
+**Happy Coding!** ðŸš€

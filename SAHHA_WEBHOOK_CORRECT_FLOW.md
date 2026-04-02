@@ -1,20 +1,20 @@
 # Sahha Webhook Correct Flow Implementation
 
-## ❌ What Was Wrong
+## âŒ What Was Wrong
 
 ### Incorrect Approach (That Caused 404 Error)
 Previously tried to manually POST to `/analyze/insights/` endpoint:
 ```dart
 final uri = Uri.parse('$_base/analyze/insights/$sahhaId');
 final res = await http.post(uri, ...);
-// ❌ ERROR: 404 - This endpoint doesn't exist!
+// âŒ ERROR: 404 - This endpoint doesn't exist!
 ```
 
 **Problem**: Sahha API doesn't have an `/analyze/insights/` endpoint. This was a wrong assumption.
 
 ---
 
-## ✅ Correct Approach: Using Sahha SDK
+## âœ… Correct Approach: Using Sahha SDK
 
 ### How Sahha Webhooks Actually Work
 
@@ -37,7 +37,7 @@ The SDK runs in background and collects:
 
 #### 2. **Trigger Analysis with SDK Method**
 ```dart
-// ✅ CORRECT: Use SDK's built-in analyze() method
+// âœ… CORRECT: Use SDK's built-in analyze() method
 final result = await SahhaFlutter.analyze();
 
 // Returns: true/false or 'success'/'error'
@@ -116,32 +116,32 @@ await provider.loadSahhaData(); // Fetches from database
 ## Complete Flow Diagram
 
 ```
-┌──────────────────────────────────────────────────────────────┐
-│                  SAHHA WEBHOOK FLOW                          │
-└──────────────────────────────────────────────────────────────┘
+â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”
+â”‚                  SAHHA WEBHOOK FLOW                          â”‚
+â””â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”˜
 
 1. USER CLICKS "ANALYZE" BUTTON (FAB)
-   │
-   ├─→ [home_screen.dart]
-   │   FloatingActionButton.onPressed()
-   │
-   └─→ SahhaService.triggerAnalyze()
-       │
-       ├─→ await SahhaFlutter.analyze()
-       │   │
-       │   └─→ ✓ Sahha SDK processes local sensor data
-       │       ✓ Sends to Sahha backend for analysis
-       │       ✓ Returns true if triggered successfully
-       │
-       └─→ UI shows: "Analysis triggered! Webhook arriving in 10-60s..."
+   â”‚
+   â”œâ”€â†’ [home_screen.dart]
+   â”‚   FloatingActionButton.onPressed()
+   â”‚
+   â””â”€â†’ SahhaService.triggerAnalyze()
+       â”‚
+       â”œâ”€â†’ await SahhaFlutter.analyze()
+       â”‚   â”‚
+       â”‚   â””â”€â†’ âœ“ Sahha SDK processes local sensor data
+       â”‚       âœ“ Sends to Sahha backend for analysis
+       â”‚       âœ“ Returns true if triggered successfully
+       â”‚
+       â””â”€â†’ UI shows: "Analysis triggered! Webhook arriving in 10-60s..."
 
-                            ⏱️ 10-60 seconds delay...
+                            â±ï¸ 10-60 seconds delay...
 
 2. SAHHA BACKEND COMPLETES ANALYSIS
-   │
-   └─→ Sends HTTPS POST to webhook URL:
+   â”‚
+   â””â”€â†’ Sends HTTPS POST to webhook URL:
        https://riecxbsnasrfsatbuvfb.supabase.co/functions/v1/sahha-webhook
-       │
+       â”‚
        Body: {
          "eventType": "ScoreCreatedIntegrationEvent",
          "externalId": "8ba41a43-867a-4bd6-a308-7645c4a319d6",
@@ -150,77 +150,77 @@ await provider.loadSahhaData(); // Fetches from database
        }
 
 3. WEBHOOK HANDLER RECEIVES EVENT
-   │
-   ├─→ [supabase/functions/sahha-webhook/index.ts]
-   │   │
-   │   ├─→ Verify HMAC signature (security)
-   │   │   const signature = req.headers.get('sahha-signature')
-   │   │   verifySignature(body, signature, SAHHA_WEBHOOK_SECRET)
-   │   │
-   │   ├─→ Store raw webhook (for audit trail)
-   │   │   INSERT INTO sahha_responses (event_type, payload, ...)
-   │   │
-   │   ├─→ Queue for BigQuery processing
-   │   │   INSERT INTO bigquery_queue (status='pending', ...)
-   │   │
-   │   └─→ Return 200 OK immediately (no heavy processing in webhook)
-   │
-   └─→ Response: { "success": true, "message": "Webhook queued" }
+   â”‚
+   â”œâ”€â†’ [supabase/functions/sahha-webhook/index.ts]
+   â”‚   â”‚
+   â”‚   â”œâ”€â†’ Verify HMAC signature (security)
+   â”‚   â”‚   const signature = req.headers.get('sahha-signature')
+   â”‚   â”‚   verifySignature(body, signature, SAHHA_WEBHOOK_SECRET)
+   â”‚   â”‚
+   â”‚   â”œâ”€â†’ Store raw webhook (for audit trail)
+   â”‚   â”‚   INSERT INTO sahha_responses (event_type, payload, ...)
+   â”‚   â”‚
+   â”‚   â”œâ”€â†’ Queue for BigQuery processing
+   â”‚   â”‚   INSERT INTO bigquery_queue (status='pending', ...)
+   â”‚   â”‚
+   â”‚   â””â”€â†’ Return 200 OK immediately (no heavy processing in webhook)
+   â”‚
+   â””â”€â†’ Response: { "success": true, "message": "Webhook queued" }
 
 4. CRON JOB TRIGGERS WORKER (every minute)
-   │
-   ├─→ pg_cron executes:
-   │   SELECT net.http_post(
-   │     'https://.../functions/v1/bigquery-worker',
-   │     ...
-   │   )
-   │
-   └─→ [supabase/functions/bigquery-worker/index.ts]
-       │
-       ├─→ Acquire global lock (prevent concurrent BigQuery queries)
-       │   const locked = await supabase.rpc('acquire_bq_lock', ...)
-       │   if (!locked) return; // Another worker is running
-       │
-       ├─→ Fetch pending jobs (batch of 5)
-       │   const jobs = await supabase.rpc('fetch_and_lock_batch', {
-       │     p_batch_size: 5
-       │   })
-       │
-       ├─→ Process each job SERIALLY (one at a time)
-       │   for (const job of jobs) {
-       │     // Query BigQuery (no concurrency - prevents rate limits)
-       │     const [rows] = await bigquery.query(...)
-       │     await delay(500ms) // Rate limiting
-       │     
-       │     // Store results
-       │     await supabase.from('sahha_score').insert(rows)
-       │     
-       │     // Mark complete
-       │     await supabase.rpc('mark_job_completed', { p_job_id: job.id })
-       │   }
-       │
-       └─→ Release lock
+   â”‚
+   â”œâ”€â†’ pg_cron executes:
+   â”‚   SELECT net.http_post(
+   â”‚     'https://.../functions/v1/bigquery-worker',
+   â”‚     ...
+   â”‚   )
+   â”‚
+   â””â”€â†’ [supabase/functions/bigquery-worker/index.ts]
+       â”‚
+       â”œâ”€â†’ Acquire global lock (prevent concurrent BigQuery queries)
+       â”‚   const locked = await supabase.rpc('acquire_bq_lock', ...)
+       â”‚   if (!locked) return; // Another worker is running
+       â”‚
+       â”œâ”€â†’ Fetch pending jobs (batch of 5)
+       â”‚   const jobs = await supabase.rpc('fetch_and_lock_batch', {
+       â”‚     p_batch_size: 5
+       â”‚   })
+       â”‚
+       â”œâ”€â†’ Process each job SERIALLY (one at a time)
+       â”‚   for (const job of jobs) {
+       â”‚     // Query BigQuery (no concurrency - prevents rate limits)
+       â”‚     const [rows] = await bigquery.query(...)
+       â”‚     await delay(500ms) // Rate limiting
+       â”‚     
+       â”‚     // Store results
+       â”‚     await supabase.from('sahha_score').insert(rows)
+       â”‚     
+       â”‚     // Mark complete
+       â”‚     await supabase.rpc('mark_job_completed', { p_job_id: job.id })
+       â”‚   }
+       â”‚
+       â””â”€â†’ Release lock
            await supabase.rpc('release_bq_lock', ...)
 
 5. APP POLLS FOR NEW DATA (after 12 second delay)
-   │
-   ├─→ [home_screen.dart]
-   │   await Future.delayed(Duration(seconds: 12))
-   │   await provider.loadSahhaData()
-   │   │
-   │   └─→ [health_data_provider.dart]
-   │       ├─→ SELECT * FROM sahha_score WHERE user_id = ?
-   │       ├─→ SELECT * FROM sahha_biomarkers WHERE user_id = ?
-   │       └─→ SELECT * FROM sahha_insight_trend WHERE user_id = ?
-   │
-   └─→ UI updates automatically via notifyListeners()
-       ✓ New scores displayed
-       ✓ Charts updated
-       ✓ "Data refreshed from database" message shown
+   â”‚
+   â”œâ”€â†’ [home_screen.dart]
+   â”‚   await Future.delayed(Duration(seconds: 12))
+   â”‚   await provider.loadSahhaData()
+   â”‚   â”‚
+   â”‚   â””â”€â†’ [health_data_provider.dart]
+   â”‚       â”œâ”€â†’ SELECT * FROM sahha_score WHERE user_id = ?
+   â”‚       â”œâ”€â†’ SELECT * FROM sahha_biomarkers WHERE user_id = ?
+   â”‚       â””â”€â†’ SELECT * FROM sahha_insight_trend WHERE user_id = ?
+   â”‚
+   â””â”€â†’ UI updates automatically via notifyListeners()
+       âœ“ New scores displayed
+       âœ“ Charts updated
+       âœ“ "Data refreshed from database" message shown
 
-┌──────────────────────────────────────────────────────────────┐
-│  ✅ COMPLETE - User sees updated health data on screen      │
-└──────────────────────────────────────────────────────────────┘
+â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”
+â”‚  âœ… COMPLETE - User sees updated health data on screen      â”‚
+â””â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”˜
 ```
 
 ---
@@ -229,14 +229,14 @@ await provider.loadSahhaData(); // Fetches from database
 
 ### Step 1: SahhaService.triggerAnalyze() Method
 
-**File**: `lib/core/services/sahha_service.dart`
+**File**: `lib/shared/services/sahha_service.dart`
 
 ```dart
 static Future<bool> triggerAnalyze() async {
   if (kDebugMode) {
-    debugPrint('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
-    debugPrint('🔄 Triggering Sahha SDK Analyze (Webhook Mode)');
-    debugPrint('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+    debugPrint('â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”');
+    debugPrint('ðŸ”„ Triggering Sahha SDK Analyze (Webhook Mode)');
+    debugPrint('â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”');
   }
 
   try {
@@ -249,9 +249,9 @@ static Future<bool> triggerAnalyze() async {
 
     if (result == true || result == 'success') {
       if (kDebugMode) {
-        debugPrint('✓ Analyze triggered successfully');
-        debugPrint('📡 Webhook will be sent when analysis completes');
-        debugPrint('⏱️  This may take 10-60 seconds');
+        debugPrint('âœ“ Analyze triggered successfully');
+        debugPrint('ðŸ“¡ Webhook will be sent when analysis completes');
+        debugPrint('â±ï¸  This may take 10-60 seconds');
       }
       
       // Log the analyze request
@@ -271,14 +271,14 @@ static Future<bool> triggerAnalyze() async {
       return true;
     } else {
       if (kDebugMode) {
-        debugPrint('⚠️  Analyze returned: $result');
-        debugPrint('ℹ️  No sensor data available yet, or already analyzed recently');
+        debugPrint('âš ï¸  Analyze returned: $result');
+        debugPrint('â„¹ï¸  No sensor data available yet, or already analyzed recently');
       }
       return false;
     }
   } catch (e, st) {
     if (kDebugMode) {
-      debugPrint('❌ Sahha analyze error: $e');
+      debugPrint('âŒ Sahha analyze error: $e');
       debugPrintStack(stackTrace: st);
     }
     
@@ -301,7 +301,7 @@ static Future<bool> triggerAnalyze() async {
 
 ### Step 2: Home Screen FAB Button
 
-**File**: `lib/features/home/view/home_screen.dart`
+**File**: `lib/features/dashboard/view/home_screen.dart`
 
 ```dart
 floatingActionButton: FloatingActionButton(
@@ -325,7 +325,7 @@ floatingActionButton: FloatingActionButton(
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text(
-              '🔄 Analysis triggered! Webhook will arrive in 10-60 seconds. Checking for data...',
+              'ðŸ”„ Analysis triggered! Webhook will arrive in 10-60 seconds. Checking for data...',
             ),
             duration: Duration(seconds: 4),
           ),
@@ -341,7 +341,7 @@ floatingActionButton: FloatingActionButton(
           if (context.mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(
-                content: Text('✓ Data refreshed from database'),
+                content: Text('âœ“ Data refreshed from database'),
                 duration: Duration(seconds: 2),
               ),
             );
@@ -351,7 +351,7 @@ floatingActionButton: FloatingActionButton(
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text(
-              'ℹ️ No new data to analyze right now. '
+              'â„¹ï¸ No new data to analyze right now. '
               'Sahha SDK may need more time to collect sensor data.',
             ),
             duration: Duration(seconds: 5),
@@ -381,7 +381,7 @@ floatingActionButton: FloatingActionButton(
 
 ## Configuration Checklist
 
-### ✅ 1. Deploy Database Tables
+### âœ… 1. Deploy Database Tables
 
 Run in Supabase SQL Editor:
 
@@ -406,7 +406,7 @@ CREATE INDEX idx_bq_queue_external_id ON bigquery_queue(external_id);
 -- (paste all functions from file)
 ```
 
-### ✅ 2. Deploy Edge Functions
+### âœ… 2. Deploy Edge Functions
 
 ```powershell
 # Install Supabase CLI if not installed
@@ -428,10 +428,10 @@ supabase secrets set BIGQUERY_PROJECT_ID="your-gcp-project-id"
 supabase secrets set BIGQUERY_CREDENTIALS='{"type":"service_account",...}'
 ```
 
-### ✅ 3. Configure Sahha Webhooks
+### âœ… 3. Configure Sahha Webhooks
 
 1. Go to Sahha Dashboard: https://dashboard.sahha.ai/
-2. Navigate to **Integrations** → **Webhooks**
+2. Navigate to **Integrations** â†’ **Webhooks**
 3. Add new webhook:
    - **URL**: `https://riecxbsnasrfsatbuvfb.supabase.co/functions/v1/sahha-webhook`
    - **Secret**: `6zHQLyX4hdG8PJaEs3cEzwwNJMzq47cWmwrcyCa6O1o=`
@@ -442,7 +442,7 @@ supabase secrets set BIGQUERY_CREDENTIALS='{"type":"service_account",...}'
      - ArchetypeCreatedIntegrationEvent
 4. Save and test webhook
 
-### ✅ 4. Setup Cron Job
+### âœ… 4. Setup Cron Job
 
 Run in Supabase SQL Editor:
 
@@ -464,7 +464,7 @@ SELECT cron.schedule(
 );
 ```
 
-### ✅ 5. Disable JWT Verification (for public webhook)
+### âœ… 5. Disable JWT Verification (for public webhook)
 
 **File**: `supabase/config.toml`
 
@@ -508,19 +508,19 @@ Should show pending jobs.
 
 ### 3. Test in App (Android Emulator)
 
-1. Open app → Sign in → Go to Home screen
+1. Open app â†’ Sign in â†’ Go to Home screen
 2. Click FAB button (Analytics icon)
 3. Watch logs:
    ```
-   I/flutter: 🔄 Triggering Sahha SDK Analyze (Webhook Mode)
+   I/flutter: ðŸ”„ Triggering Sahha SDK Analyze (Webhook Mode)
    I/flutter: Sahha.analyze result: true
-   I/flutter: ✓ Analyze triggered successfully
-   I/flutter: 📡 Webhook will be sent when analysis completes
-   I/flutter: ⏱️  This may take 10-60 seconds
+   I/flutter: âœ“ Analyze triggered successfully
+   I/flutter: ðŸ“¡ Webhook will be sent when analysis completes
+   I/flutter: â±ï¸  This may take 10-60 seconds
    ```
 4. UI shows: "Analysis triggered! Webhook will arrive in 10-60 seconds..."
 5. After 12 seconds: App polls database
-6. UI shows: "✓ Data refreshed from database"
+6. UI shows: "âœ“ Data refreshed from database"
 
 ### 4. Monitor Webhook Arrival
 
@@ -605,7 +605,7 @@ SELECT * FROM bigquery_lock WHERE lock_name = 'bigquery_processing';
 **Cause**: Webhook not configured in Sahha Dashboard.
 
 **Solution**:
-1. Go to Sahha Dashboard → Integrations → Webhooks
+1. Go to Sahha Dashboard â†’ Integrations â†’ Webhooks
 2. Add webhook URL: `https://riecxbsnasrfsatbuvfb.supabase.co/functions/v1/sahha-webhook`
 3. Select all event types
 4. Test webhook with manual curl command first
@@ -626,7 +626,7 @@ SELECT net.http_post(
   '{"Content-Type":"application/json"}'
 );
 
--- Check worker logs in Supabase Dashboard → Functions → bigquery-worker → Logs
+-- Check worker logs in Supabase Dashboard â†’ Functions â†’ bigquery-worker â†’ Logs
 ```
 
 ### Problem: BigQuery rate limit errors
@@ -695,11 +695,11 @@ floatingActionButton: Column(
 
 ### Key Differences
 
-| Aspect | ❌ Wrong (404 Error) | ✅ Correct |
+| Aspect | âŒ Wrong (404 Error) | âœ… Correct |
 |--------|---------------------|-----------|
 | **Method** | Manual HTTP POST to `/analyze/insights/` | `SahhaFlutter.analyze()` SDK method |
 | **Endpoint** | Non-existent API endpoint | SDK handles communication |
-| **Flow** | Direct API call → 404 error | SDK → Sahha backend → Webhook |
+| **Flow** | Direct API call â†’ 404 error | SDK â†’ Sahha backend â†’ Webhook |
 | **Result** | Fails immediately | Succeeds, webhook arrives in 10-60s |
 
 ### Why This Works
@@ -712,13 +712,13 @@ floatingActionButton: Column(
 
 ### Next Steps
 
-1. ✅ Code is updated correctly (triggerAnalyze method added)
-2. ✅ Home screen uses webhook flow
-3. ⏳ Deploy database tables (sql files)
-4. ⏳ Deploy edge functions (supabase CLI)
-5. ⏳ Configure Sahha webhooks (dashboard)
-6. ⏳ Setup cron job (SQL editor)
-7. ⏳ Test end-to-end flow
-8. ⏳ Monitor queue and logs
+1. âœ… Code is updated correctly (triggerAnalyze method added)
+2. âœ… Home screen uses webhook flow
+3. â³ Deploy database tables (sql files)
+4. â³ Deploy edge functions (supabase CLI)
+5. â³ Configure Sahha webhooks (dashboard)
+6. â³ Setup cron job (SQL editor)
+7. â³ Test end-to-end flow
+8. â³ Monitor queue and logs
 
 Refer to `BIGQUERY_DEPLOYMENT_GUIDE.md` for detailed deployment steps.

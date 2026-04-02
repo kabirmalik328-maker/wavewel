@@ -1,4 +1,4 @@
-import 'package:afiawellness/core/services/supabase_service.dart';
+import 'package:afiawellness/shared/services/supabase_service.dart';
 import 'package:afiawellness/features/settings/repository/settings_repository.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:shared_preferences/shared_preferences.dart';

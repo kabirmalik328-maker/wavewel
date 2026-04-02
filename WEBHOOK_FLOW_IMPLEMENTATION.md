@@ -1,12 +1,12 @@
-# 🔄 Sahha Webhook & Data Flow - CORRECT Implementation
+# ðŸ”„ Sahha Webhook & Data Flow - CORRECT Implementation
 
-> ⚠️ **IMPORTANT**: This document describes the WORKING solution after fixing the 404 errors.
+> âš ï¸ **IMPORTANT**: This document describes the WORKING solution after fixing the 404 errors.
 
-## ❌ What Was Wrong (404 Error)
+## âŒ What Was Wrong (404 Error)
 
 The previous approach tried to manually trigger webhooks via a non-existent endpoint:
 ```dart
-// ❌ WRONG - This endpoint doesn't exist!
+// âŒ WRONG - This endpoint doesn't exist!
 POST https://sandbox-api.sahha.ai/api/v1/analyze/insights/ID
 // Result: 404 Not Found
 ```
@@ -15,13 +15,13 @@ POST https://sandbox-api.sahha.ai/api/v1/analyze/insights/ID
 
 ---
 
-## ✅ Correct Implementation (Working Now)
+## âœ… Correct Implementation (Working Now)
 
-### 1. **Direct Fetch Approach** ([sahha_service.dart](lib/core/services/sahha_service.dart))
+### 1. **Direct Fetch Approach** ([sahha_service.dart](lib/shared/services/sahha_service.dart))
 
 **Current Working Code**:
 ```dart
-// ✅ CORRECT: Direct fetch using SDK methods
+// âœ… CORRECT: Direct fetch using SDK methods
 await SahhaService.fetchAndSaveAll(
   startDate: '2026-02-25',
   endDate: '2026-03-03',
@@ -36,9 +36,9 @@ This uses actual SDK methods:
 
 ---
 
-### 2. **Home Screen FAB Button** ([home_screen.dart](lib/features/home/view/home_screen.dart))
+### 2. **Home Screen FAB Button** ([home_screen.dart](lib/features/dashboard/view/home_screen.dart))
 
-**Current Implementation** (✅ Correct):
+**Current Implementation** (âœ… Correct):
 ```dart
 FloatingActionButton(
   onPressed: () async {
@@ -51,7 +51,7 @@ FloatingActionButton(
     await provider.loadSahhaData();
     
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('✓ Health data fetched and loaded')),
+      const SnackBar(content: Text('âœ“ Health data fetched and loaded')),
     );
   },
   child: Icon(Icons.cloud_download),
@@ -62,187 +62,187 @@ FloatingActionButton(
 
 ---
 
-## 📊 Complete Working Flow
+## ðŸ“Š Complete Working Flow
 
 ```
-┌─────────────────────────────────────────────────────────────────────┐
-│                  1. USER CLICKS FETCH BUTTON                         │
-└─────────────────────────────────────────────────────────────────────┘
-                              │
-                              ▼
-┌─────────────────────────────────────────────────────────────────────┐
-│                    Flutter App (AfiaWellness)                        │
-│  ┌────────────────────────────────────────────────────────────────┐ │
-│  │ SahhaService.fetchAndSaveAll()                                 │ │
-│  │                                                                 │ │
-│  │ ✓ Uses SDK methods (getScores, getBiomarkers, getStats)       │ │
-│  │ ✓ Fetches last 7 days of health data                          │ │
-│  │ ✓ Stores in Supabase database tables:                         │ │
-│  │   - sahha_score                                                │ │
-│  │   - sahha_biomarkers                                           │ │
-│  │   - sahha_stats                                                │ │
-│  │   - sahha_activity                                             │ │
-│  └────────────────────────────────────────────────────────────────┘ │
-└─────────────────────────────────────────────────────────────────────┘
-                              │
-                              ▼
-┌─────────────────────────────────────────────────────────────────────┐
-│                  2. DATA STORED IN DATABASE                          │
-│                                                                       │
-│  Table: sahha_score                                                  │
-│  - user_id: 8ba41a43-867a-4bd6-a308-7645c4a319d6 (Supabase UUID)   │
-│  - score_type: activity                                              │
-│  - score_value: 85                                                   │
-│  - fetched_at: 2026-03-03 10:30:00                                  │
-│                                                                       │
-│  Table: sahha_biomarkers                                             │
-│  - user_id: 8ba41a43-867a-4bd6-a308-7645c4a319d6                    │
-│  - category: sleep                                                   │
-│  - biomarker_type: sleep_duration                                    │
-│  - biomarker_value: 7.5                                              │
-└─────────────────────────────────────────────────────────────────────┘
-                              │
-                              ▼
-┌─────────────────────────────────────────────────────────────────────┐
-│                  3. UI UPDATES IMMEDIATELY                           │
-│                                                                       │
-│  provider.loadSahhaData()                                            │
-│  - Fetches from database                                             │
-│  - Updates UI with latest health scores                              │
-│  - Shows success message                                             │
-└─────────────────────────────────────────────────────────────────────┘
+â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”
+â”‚                  1. USER CLICKS FETCH BUTTON                         â”‚
+â””â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”˜
+                              â”‚
+                              â–¼
+â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”
+â”‚                    Flutter App (AfiaWellness)                        â”‚
+â”‚  â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â” â”‚
+â”‚  â”‚ SahhaService.fetchAndSaveAll()                                 â”‚ â”‚
+â”‚  â”‚                                                                 â”‚ â”‚
+â”‚  â”‚ âœ“ Uses SDK methods (getScores, getBiomarkers, getStats)       â”‚ â”‚
+â”‚  â”‚ âœ“ Fetches last 7 days of health data                          â”‚ â”‚
+â”‚  â”‚ âœ“ Stores in Supabase database tables:                         â”‚ â”‚
+â”‚  â”‚   - sahha_score                                                â”‚ â”‚
+â”‚  â”‚   - sahha_biomarkers                                           â”‚ â”‚
+â”‚  â”‚   - sahha_stats                                                â”‚ â”‚
+â”‚  â”‚   - sahha_activity                                             â”‚ â”‚
+â”‚  â””â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”˜ â”‚
+â””â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”˜
+                              â”‚
+                              â–¼
+â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”
+â”‚                  2. DATA STORED IN DATABASE                          â”‚
+â”‚                                                                       â”‚
+â”‚  Table: sahha_score                                                  â”‚
+â”‚  - user_id: 8ba41a43-867a-4bd6-a308-7645c4a319d6 (Supabase UUID)   â”‚
+â”‚  - score_type: activity                                              â”‚
+â”‚  - score_value: 85                                                   â”‚
+â”‚  - fetched_at: 2026-03-03 10:30:00                                  â”‚
+â”‚                                                                       â”‚
+â”‚  Table: sahha_biomarkers                                             â”‚
+â”‚  - user_id: 8ba41a43-867a-4bd6-a308-7645c4a319d6                    â”‚
+â”‚  - category: sleep                                                   â”‚
+â”‚  - biomarker_type: sleep_duration                                    â”‚
+â”‚  - biomarker_value: 7.5                                              â”‚
+â””â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”˜
+                              â”‚
+                              â–¼
+â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”
+â”‚                  3. UI UPDATES IMMEDIATELY                           â”‚
+â”‚                                                                       â”‚
+â”‚  provider.loadSahhaData()                                            â”‚
+â”‚  - Fetches from database                                             â”‚
+â”‚  - Updates UI with latest health scores                              â”‚
+â”‚  - Shows success message                                             â”‚
+â””â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”˜
 ```
 
 ---
 
-## 🔄 Optional: Passive Webhooks (Background Updates)
+## ðŸ”„ Optional: Passive Webhooks (Background Updates)
 
 Sahha can send webhooks automatically when new data is available:
 
 ```
-┌─────────────────────────────────────────────────────────────────────┐
-│              SAHHA BACKEND (Automatic Processing)                    │
-│                                                                       │
-│  - Sahha processes health data in background                         │
-│  - When new scores/biomarkers ready → sends webhook                  │
-│                                                                       │
-┌─────────────────────────────────────────────────────────────────────┐
-│               Supabase Edge Function: sahha-webhook                  │
-│  ┌────────────────────────────────────────────────────────────────┐ │
-│  │ 1. Receives webhook from Sahha                                  │ │
-│  │    Headers:                                                     │ │
-│  │      X-Signature: <hmac>                                        │ │
-│  │      X-External-Id: user123                                     │ │
-│  │      X-Event-Type: ScoreCreatedIntegrationEvent                │ │
-│  │                                                                 │ │
-│  │ 2. Verifies signature (optional)                                │ │
-│  │ 3. Stores in sahha_webhooks table                               │ │
-│  │ 4. Queues in bigquery_queue table ◄─── NEW!                    │ │
-│  │ 5. Returns 200 OK immediately (<100ms)                          │ │
-│  └────────────────────────────────────────────────────────────────┘ │
-└─────────────────────────────────────────────────────────────────────┘
-                              │
-                              │ 5. Data queued
-                              ▼
-┌─────────────────────────────────────────────────────────────────────┐
-│                    Database: bigquery_queue Table                    │
-│                                                                       │
-│  id         | 9c82a631-a182-4bcb-a3c0-76f5aeca7bca                  │
-│  status     | pending                                                │
-│  event_type | ScoreCreatedIntegrationEvent                          │
-│  external_id| user123                                                │
-│  payload    | { scores: [...], biomarkers: [...] }                  │
-│  retry_count| 0                                                      │
-│  created_at | 2026-03-03 09:58:53                                     │
-│                                                                       │
-└─────────────────────────────────────────────────────────────────────┘
-                              │
-                              │ 6. Cron job triggers worker (every minute)
-                              ▼
-┌─────────────────────────────────────────────────────────────────────┐
-│           Supabase Edge Function: bigquery-worker                    │
-│  ┌────────────────────────────────────────────────────────────────┐ │
-│  │ 1. Acquires global lock (ensures serial processing)            │ │
-│  │ 2. Fetches batch (5 jobs) from bigquery_queue                   │ │
-│  │ 3. For each job:                                                │ │
-│  │    a. Query BigQuery (optional - customize this)                │ │
-│  │    b. Process webhook data                                      │ │
-│  │    c. Store in sahha_score, sahha_biomarkers, etc.             │ │
-│  │    d. Mark job as completed                                    │ │
-│  │    e. Delay 500ms (rate limiting)                               │ │
-│  │ 4. Delay 2 seconds between batches                             │ │
-│  │ 5. Release lock                                                 │ │
-│  └────────────────────────────────────────────────────────────────┘ │
-└─────────────────────────────────────────────────────────────────────┘
-                              │
-                              │ 7. Data stored
-                              ▼
-┌─────────────────────────────────────────────────────────────────────┐
-│                    Database: Sahha Tables                            │
-│                                                                       │
-│  sahha_score:                                                        │
-│    - user_id: user123                                                │
-│    - score_type: activity                                            │
-│    - score_value: 85                                                 │
-│    - fetched_at: 2026-03-03 09:59:10                                │
-│                                                                       │
-│  sahha_biomarkers:                                                   │
-│    - user_id: user123                                                │
-│    - category: sleep                                                 │
-│    - biomarker_type: sleep_duration                                  │
-│    - biomarker_value: 7.5                                            │
-│                                                                       │
-└─────────────────────────────────────────────────────────────────────┘
-                              │
-                              │ 8. App polls for updates
-                              │    (after 10s delay)
-                              ▼
-┌─────────────────────────────────────────────────────────────────────┐
-│                    Flutter App (AfiaWellness)                        │
-│  ┌────────────────────────────────────────────────────────────────┐ │
-│  │ provider.loadSahhaData()                                        │ │
-│  │                                                                 │ │
-│  │ SELECT * FROM sahha_score                                       │ │
-│  │ WHERE user_id = 'user123'                                       │ │
-│  │ ORDER BY fetched_at DESC                                        │ │
-│  └────────────────────────────────────────────────────────────────┘ │
-└─────────────────────────────────────────────────────────────────────┘
-                              │
-                              │ 9. Data rendered
-                              ▼
-┌─────────────────────────────────────────────────────────────────────┐
-│                       Home Screen (UI)                               │
-│                                                                       │
-│  ┌─────────────────────────────────────────────────────────┐        │
-│  │  Activity Score: 85 ↑                                    │        │
-│  │  Sleep Quality: 7.5 hours                                │        │
-│  │  Wellbeing: Good                                         │        │
-│  └─────────────────────────────────────────────────────────┘        │
-│                                                                       │
-│  [✓ Analysis complete!]  ← Snackbar shows                           │
-│                                                                       │
-└─────────────────────────────────────────────────────────────────────┘
+â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”
+â”‚              SAHHA BACKEND (Automatic Processing)                    â”‚
+â”‚                                                                       â”‚
+â”‚  - Sahha processes health data in background                         â”‚
+â”‚  - When new scores/biomarkers ready â†’ sends webhook                  â”‚
+â”‚                                                                       â”‚
+â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”
+â”‚               Supabase Edge Function: sahha-webhook                  â”‚
+â”‚  â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â” â”‚
+â”‚  â”‚ 1. Receives webhook from Sahha                                  â”‚ â”‚
+â”‚  â”‚    Headers:                                                     â”‚ â”‚
+â”‚  â”‚      X-Signature: <hmac>                                        â”‚ â”‚
+â”‚  â”‚      X-External-Id: user123                                     â”‚ â”‚
+â”‚  â”‚      X-Event-Type: ScoreCreatedIntegrationEvent                â”‚ â”‚
+â”‚  â”‚                                                                 â”‚ â”‚
+â”‚  â”‚ 2. Verifies signature (optional)                                â”‚ â”‚
+â”‚  â”‚ 3. Stores in sahha_webhooks table                               â”‚ â”‚
+â”‚  â”‚ 4. Queues in bigquery_queue table â—„â”€â”€â”€ NEW!                    â”‚ â”‚
+â”‚  â”‚ 5. Returns 200 OK immediately (<100ms)                          â”‚ â”‚
+â”‚  â””â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”˜ â”‚
+â””â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”˜
+                              â”‚
+                              â”‚ 5. Data queued
+                              â–¼
+â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”
+â”‚                    Database: bigquery_queue Table                    â”‚
+â”‚                                                                       â”‚
+â”‚  id         | 9c82a631-a182-4bcb-a3c0-76f5aeca7bca                  â”‚
+â”‚  status     | pending                                                â”‚
+â”‚  event_type | ScoreCreatedIntegrationEvent                          â”‚
+â”‚  external_id| user123                                                â”‚
+â”‚  payload    | { scores: [...], biomarkers: [...] }                  â”‚
+â”‚  retry_count| 0                                                      â”‚
+â”‚  created_at | 2026-03-03 09:58:53                                     â”‚
+â”‚                                                                       â”‚
+â””â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”˜
+                              â”‚
+                              â”‚ 6. Cron job triggers worker (every minute)
+                              â–¼
+â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”
+â”‚           Supabase Edge Function: bigquery-worker                    â”‚
+â”‚  â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â” â”‚
+â”‚  â”‚ 1. Acquires global lock (ensures serial processing)            â”‚ â”‚
+â”‚  â”‚ 2. Fetches batch (5 jobs) from bigquery_queue                   â”‚ â”‚
+â”‚  â”‚ 3. For each job:                                                â”‚ â”‚
+â”‚  â”‚    a. Query BigQuery (optional - customize this)                â”‚ â”‚
+â”‚  â”‚    b. Process webhook data                                      â”‚ â”‚
+â”‚  â”‚    c. Store in sahha_score, sahha_biomarkers, etc.             â”‚ â”‚
+â”‚  â”‚    d. Mark job as completed                                    â”‚ â”‚
+â”‚  â”‚    e. Delay 500ms (rate limiting)                               â”‚ â”‚
+â”‚  â”‚ 4. Delay 2 seconds between batches                             â”‚ â”‚
+â”‚  â”‚ 5. Release lock                                                 â”‚ â”‚
+â”‚  â””â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”˜ â”‚
+â””â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”˜
+                              â”‚
+                              â”‚ 7. Data stored
+                              â–¼
+â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”
+â”‚                    Database: Sahha Tables                            â”‚
+â”‚                                                                       â”‚
+â”‚  sahha_score:                                                        â”‚
+â”‚    - user_id: user123                                                â”‚
+â”‚    - score_type: activity                                            â”‚
+â”‚    - score_value: 85                                                 â”‚
+â”‚    - fetched_at: 2026-03-03 09:59:10                                â”‚
+â”‚                                                                       â”‚
+â”‚  sahha_biomarkers:                                                   â”‚
+â”‚    - user_id: user123                                                â”‚
+â”‚    - category: sleep                                                 â”‚
+â”‚    - biomarker_type: sleep_duration                                  â”‚
+â”‚    - biomarker_value: 7.5                                            â”‚
+â”‚                                                                       â”‚
+â””â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”˜
+                              â”‚
+                              â”‚ 8. App polls for updates
+                              â”‚    (after 10s delay)
+                              â–¼
+â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”
+â”‚                    Flutter App (AfiaWellness)                        â”‚
+â”‚  â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â” â”‚
+â”‚  â”‚ provider.loadSahhaData()                                        â”‚ â”‚
+â”‚  â”‚                                                                 â”‚ â”‚
+â”‚  â”‚ SELECT * FROM sahha_score                                       â”‚ â”‚
+â”‚  â”‚ WHERE user_id = 'user123'                                       â”‚ â”‚
+â”‚  â”‚ ORDER BY fetched_at DESC                                        â”‚ â”‚
+â”‚  â””â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”˜ â”‚
+â””â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”˜
+                              â”‚
+                              â”‚ 9. Data rendered
+                              â–¼
+â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”
+â”‚                       Home Screen (UI)                               â”‚
+â”‚                                                                       â”‚
+â”‚  â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”        â”‚
+â”‚  â”‚  Activity Score: 85 â†‘                                    â”‚        â”‚
+â”‚  â”‚  Sleep Quality: 7.5 hours                                â”‚        â”‚
+â”‚  â”‚  Wellbeing: Good                                         â”‚        â”‚
+â”‚  â””â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”˜        â”‚
+â”‚                                                                       â”‚
+â”‚  [âœ“ Analysis complete!]  â† Snackbar shows                           â”‚
+â”‚                                                                       â”‚
+â””â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”˜
 ```
 
 ---
 
-## 🔑 Key Differences
+## ðŸ”‘ Key Differences
 
-### ❌ Old Flow (Direct API - Wrong)
+### âŒ Old Flow (Direct API - Wrong)
 ```
-App → Direct Sahha API GET → Database → UI
+App â†’ Direct Sahha API GET â†’ Database â†’ UI
      (Slow, NOT webhook-based)
 ```
 
-### ✅ New Flow (Webhook-Based - Correct)
+### âœ… New Flow (Webhook-Based - Correct)
 ```
-App → Trigger Analyze → Sahha Processing → Webhook → Queue → Worker → Database → UI
+App â†’ Trigger Analyze â†’ Sahha Processing â†’ Webhook â†’ Queue â†’ Worker â†’ Database â†’ UI
      (Async, scalable, prevents rate limits)
 ```
 
 ---
 
-## 📝 What Happens When User Clicks "Analyze" Button
+## ðŸ“ What Happens When User Clicks "Analyze" Button
 
 ### Step-by-Step Timeline:
 
@@ -250,7 +250,7 @@ App → Trigger Analyze → Sahha Processing → Webhook → Queue → Worker �
 - `triggerAnalyzeInsights()` called
 - POST request sent to Sahha
 - Sahha returns 202 Accepted immediately
-- User sees: "✓ Analysis triggered!"
+- User sees: "âœ“ Analysis triggered!"
 
 **T=5-30s**: Sahha processes data
 - Sahha runs analysis on health data
@@ -278,16 +278,16 @@ App → Trigger Analyze → Sahha Processing → Webhook → Queue → Worker �
 
 ---
 
-## 🛠️ Implementation Checklist
+## ðŸ› ï¸ Implementation Checklist
 
-### ✅ Completed:
+### âœ… Completed:
 - [x] Added `triggerAnalyzeInsights()` to SahhaService
 - [x] Updated home screen FAB to use webhook flow
 - [x] Created BigQuery queue infrastructure
 - [x] Created webhook handler (sahha-webhook)
 - [x] Created background worker (bigquery-worker)
 
-### ⏳ Required Next Steps:
+### â³ Required Next Steps:
 
 1. **Deploy Database Tables**
    ```sql
@@ -303,10 +303,10 @@ App → Trigger Analyze → Sahha Processing → Webhook → Queue → Worker �
    ```
 
 3. **Configure Webhook in Sahha Dashboard**
-   - Go to Sahha Dashboard → Settings → Webhooks
+   - Go to Sahha Dashboard â†’ Settings â†’ Webhooks
    - Add webhook URL: `https://riecxbsnasrfsatbuvfb.supabase.co/functions/v1/sahha-webhook`
    - Select events: `ScoreCreatedIntegrationEvent`, `BiomarkerCreatedIntegrationEvent`, etc.
-   - Copy webhook secret → Set as `SAHHA_WEBHOOK_SECRET` in Supabase
+   - Copy webhook secret â†’ Set as `SAHHA_WEBHOOK_SECRET` in Supabase
 
 4. **Setup Cron Job**
    ```sql
@@ -333,36 +333,36 @@ https://riecxbsnasrfsatbuvfb.supabase.co/functions/v1/bigquery-worker',
 
 ---
 
-## 🎯 Benefits of Webhook-Based Flow
+## ðŸŽ¯ Benefits of Webhook-Based Flow
 
-1. **✅ Prevents BigQuery Rate Limits**
+1. **âœ… Prevents BigQuery Rate Limits**
    - Serial processing (one query at a time)
    - Rate limiting (delays between queries)
    - No concurrent reads
 
-2. **✅ Asynchronous Processing**
+2. **âœ… Asynchronous Processing**
    - App doesn't wait for Sahha
    - User gets immediate feedback
    - Processing happens in background
 
-3. **✅ Automatic Retry**
+3. **âœ… Automatic Retry**
    - Failed jobs retry with exponential backoff
    - Eventual consistency guaranteed
    - Dead letter queue for permanent failures
 
-4. **✅ Scalable**
+4. **âœ… Scalable**
    - Can handle high volumes
    - Queue prevents overload
    - Worker processes at controlled rate
 
-5. **✅ Observable**
+5. **âœ… Observable**
    - Track status in database
    - Monitor queue statistics
    - View worker logs
 
 ---
 
-## 📊 Monitoring Queries
+## ðŸ“Š Monitoring Queries
 
 ```sql
 -- Check if webhook was received
@@ -389,7 +389,7 @@ SELECT * FROM queue_dashboard;
 
 ---
 
-## 🆘 Troubleshooting
+## ðŸ†˜ Troubleshooting
 
 ### Webhook not received?
 1. Check Sahha Dashboard webhook configuration
@@ -411,7 +411,7 @@ SELECT * FROM queue_dashboard;
 
 ---
 
-## 📚 Further Reading
+## ðŸ“š Further Reading
 
 - [BIGQUERY_DEPLOYMENT_GUIDE.md](BIGQUERY_DEPLOYMENT_GUIDE.md) - Complete deployment guide
 - [BIGQUERY_QUICK_REFERENCE.md](BIGQUERY_QUICK_REFERENCE.md) - Command reference
@@ -419,4 +419,4 @@ SELECT * FROM queue_dashboard;
 
 ---
 
-**Summary**: User click karta hai → App Sahha ko trigger karta hai → Sahha webhook bhejta hai → Queue mein jata hai → Worker process karta hai → Database mein save hota hai → App UI update hota hai. Simple! 🚀
+**Summary**: User click karta hai â†’ App Sahha ko trigger karta hai â†’ Sahha webhook bhejta hai â†’ Queue mein jata hai â†’ Worker process karta hai â†’ Database mein save hota hai â†’ App UI update hota hai. Simple! ðŸš€

@@ -2,7 +2,7 @@
 
 ## Issues Fixed
 
-### 1. ✅ Profile Name Not Syncing Between Screens
+### 1. âœ… Profile Name Not Syncing Between Screens
 
 **Problem**: When updating the profile name in account settings, the change appeared in the profile screen header but NOT in the "Account Information" card or the account settings text fields when navigating back.
 
@@ -26,7 +26,7 @@
 
 ---
 
-### 2. ✅ Supabase Realtime Subscription Error
+### 2. âœ… Supabase Realtime Subscription Error
 
 **Problem**: Red error messages appearing in console for Supabase realtime subscription timeouts/failures.
 
@@ -79,7 +79,7 @@
 2. **lib/features/profile/view/profile_screen.dart**  
    - Updated `AccountInformationCard` FutureBuilder to use settingsProvider
 
-3. **lib/features/sensors/viewmodel/webhook_provider.dart**
+3. **lib/features/dashboard/viewmodel/webhook_provider.dart**
    - Added error handling to realtime subscription (onError + cancelOnError)
 
 ---
@@ -88,7 +88,7 @@
 
 If you want realtime webhook updates to work perfectly:
 
-1. **Supabase Dashboard** → Database → Replication
+1. **Supabase Dashboard** â†’ Database â†’ Replication
 2. Find `sahha_webhooks` table
 3. Enable "Insert", "Update", "Delete" events
 4. Click Save
@@ -104,9 +104,9 @@ If you want realtime webhook updates to work perfectly:
 
 ## Summary
 
-✅ Profile name now syncs across all screens instantly  
-✅ Account settings text fields update when returning to screen  
-✅ No more red Supabase realtime errors  
-✅ App continues working even if realtime fails
+âœ… Profile name now syncs across all screens instantly  
+âœ… Account settings text fields update when returning to screen  
+âœ… No more red Supabase realtime errors  
+âœ… App continues working even if realtime fails
 
 Both issues are now resolved!
