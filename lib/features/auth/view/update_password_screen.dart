@@ -16,6 +16,7 @@ import '../../../app/routes/app_routes.dart';
 import '../../../core/utils/app_colors.dart';
 import 'package:afiawellness/core/utils/app_strings.dart';
 import '../../../core/utils/app_icons.dart';
+import '../../../core/utils/validation_utils.dart';
 import '../viewmodel/auth_provider.dart';
 import 'widgets/app_logo_widget.dart';
 import 'widgets/auth_header_widget.dart';
@@ -153,15 +154,9 @@ class _UpdatePasswordScreenState extends State<UpdatePasswordScreen> {
                                           .toggleObscurePasswordSignUp,
                                     ),
                                     validator: (v) {
-                                      if (v == null || v.trim().isEmpty) {
-                                        return AppStrings.pleaseEnterPassword
-                                            .tr();
-                                      }
-                                      if (v.length < 8) {
-                                        return AppStrings.minEightCharacters
-                                            .tr();
-                                      }
-                                      return null;
+                                      return ValidationUtils.validatePassword(
+                                        v,
+                                      );
                                     },
                                   ),
 

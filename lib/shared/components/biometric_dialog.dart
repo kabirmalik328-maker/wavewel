@@ -180,7 +180,7 @@ class BiometricDialog extends StatelessWidget {
               width: double.infinity,
               height: 56.h,
               decoration: BoxDecoration(
-                gradient: AppColors.primaryGradient,
+                gradient: AppColors.biometricGradient,
                 borderRadius: BorderRadius.circular(12.r),
               ),
               child: ElevatedButton(
@@ -188,6 +188,14 @@ class BiometricDialog extends StatelessWidget {
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.transparent,
                   shadowColor: Colors.transparent,
+                  backgroundBuilder: (context, states, child) {
+                    return DecoratedBox(
+                      decoration: const BoxDecoration(
+                        gradient: AppColors.biometricGradient,
+                      ),
+                      child: child ?? const SizedBox.shrink(),
+                    );
+                  },
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12.r),
                   ),

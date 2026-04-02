@@ -6,25 +6,94 @@ class NotificationRepository {
   final SupabaseClient _client = SupabaseService.client;
 
   Future<List<Map<String, dynamic>>> fetchNotifications(String userId) async {
-    final res = await _client
-        .from('notifications')
-        .select()
-        .eq('user_id', userId)
-        .eq('is_read', false)
-        .order('created_at', ascending: false);
+    try {
+      final res = await _client
+          .from('notifications')
+          .select()
+          .eq('user_id', userId)
+          .order('created_at', ascending: false);
 
-    return List<Map<String, dynamic>>.from(res);
+      return List<Map<String, dynamic>>.from(res);
+    } catch (e) {
+      if (kDebugMode) {
+        debugPrint('fetchNotifications primary query failed: $e');
+      }
+
+      // Compatibility fallback for environments where created_at ordering
+      // or strict query operators are unavailable.
+      try {
+        final res = await _client
+            .from('notifications')
+            .select()
+            .eq('user_id', userId);
+
+        return List<Map<String, dynamic>>.from(res);
+      } catch (fallbackError) {
+        if (kDebugMode) {
+          debugPrint(
+            'fetchNotifications fallback failed: $fallbackError',
+          );
+        }
+        return [];
+      }
+    }
   }
 
   Future<List<Map<String, dynamic>>> fetchUserAgreements(String userId) async {
-    final res = await _client
-        .from('user_agreements')
-        .select()
-        .eq('user_id', userId)
-        .eq('accepted', false)
-        .order('created_at', ascending: false);
+    try {
+      final res = await _client
+          .from('user_agreements')
+          .select()
+          .eq('user_id', userId)
+          .eq('accepted', false)
+          .order('created_at', ascending: false);
 
-    return List<Map<String, dynamic>>.from(res);
+      return List<Map<String, dynamic>>.from(res);
+    } catch (e) {
+      if (kDebugMode) {
+        debugPrint('fetchUserAgreements primary query failed: $e');
+      }
+
+      // Compatibility fallback for environments that differ on accepted/
+      // created_at columns. We fetch by user and filter in memory.
+      try {
+        final res = await _client
+            .from('user_agreements')
+            .select()
+            .eq('user_id', userId);
+
+        final rows = List<Map<String, dynamic>>.from(res);
+        final pending = rows.where((row) {
+          final accepted = row['accepted'];
+          if (accepted == true) return false;
+          if (accepted is String && accepted.toLowerCase() == 'true') {
+            return false;
+          }
+          return true;
+        }).toList();
+
+        pending.sort((a, b) {
+          final aTs =
+              DateTime.tryParse(a['created_at']?.toString() ?? '')
+                  ?.millisecondsSinceEpoch ??
+              0;
+          final bTs =
+              DateTime.tryParse(b['created_at']?.toString() ?? '')
+                  ?.millisecondsSinceEpoch ??
+              0;
+          return bTs.compareTo(aTs);
+        });
+
+        return pending;
+      } catch (fallbackError) {
+        if (kDebugMode) {
+          debugPrint(
+            'fetchUserAgreements fallback failed: $fallbackError',
+          );
+        }
+        return [];
+      }
+    }
   }
 
   Future<List<Map<String, dynamic>>> fetchRecentlyAcceptedAgreements(
@@ -76,32 +145,48 @@ class NotificationRepository {
     required String requesterId,
   }) async {
     try {
-      final rows = await _client
+      // Fast path: single query update using JSON filter.
+      await _client
           .from('notifications')
-          .select()
+          .update({'is_read': true})
           .eq('user_id', userId)
           .eq('type', 'healthSharingRequest')
-          .eq('is_read', false);
+          .eq('is_read', false)
+          .filter('data->>requesterId', 'eq', requesterId);
+    } catch (e) {
+      // Compatibility fallback for environments where JSON filter update is limited.
+      try {
+        final rows = await _client
+            .from('notifications')
+            .select()
+            .eq('user_id', userId)
+            .eq('type', 'healthSharingRequest')
+            .eq('is_read', false);
 
-      for (final row in List<Map<String, dynamic>>.from(rows)) {
-        final data = row['data'] is Map
-            ? Map<String, dynamic>.from(row['data'])
-            : <String, dynamic>{};
+        for (final row in List<Map<String, dynamic>>.from(rows)) {
+          final data = row['data'] is Map
+              ? Map<String, dynamic>.from(row['data'])
+              : <String, dynamic>{};
 
-        final rqId =
-            data['requesterId']?.toString() ??
-            data['requester_id']?.toString() ??
-            '';
+          final rqId =
+              data['requesterId']?.toString() ??
+              data['requester_id']?.toString() ??
+              '';
 
-        if (rqId == requesterId) {
-          await _client
-              .from('notifications')
-              .update({'is_read': true})
-              .eq('id', row['id']);
+          if (rqId == requesterId) {
+            await _client
+                .from('notifications')
+                .update({'is_read': true})
+                .eq('id', row['id']);
+          }
+        }
+      } catch (fallbackError) {
+        if (kDebugMode) {
+          debugPrint(
+            'markHealthSharingRequestsRead failed: $e; fallback failed: $fallbackError',
+          );
         }
       }
-    } catch (e) {
-      if (kDebugMode) debugPrint('markHealthSharingRequestsRead failed: $e');
     }
   }
 
@@ -116,10 +201,7 @@ class NotificationRepository {
   }
 
   Future<void> clearAll(String userId) async {
-    await _client
-        .from('notifications')
-        .update({'is_read': true})
-        .eq('user_id', userId);
+    await _client.from('notifications').delete().eq('user_id', userId);
   }
 
   RealtimeChannel createNotificationChannel(

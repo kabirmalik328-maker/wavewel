@@ -169,6 +169,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                       label: AppStrings.password.tr(),
                       hint: AppStrings.createPassword.tr(),
                       controller: _passwordController,
+                      validator: ValidationUtils.validatePassword,
                       isPassword: true,
                       obscureText: authProvider.obscurePasswordSignUp,
                       onToggleVisibility:
@@ -465,4 +466,3 @@ class _SignUpScreenState extends State<SignUpScreen> {
     );
   }
 }
-

@@ -42,7 +42,23 @@ class AfiaButton extends StatelessWidget {
           gradient: isEnabled ? (gradient ?? AppColors.primaryGradient) : null,
           color: isEnabled ? null : AppColors.backgroundLight,
           borderRadius: borderRadius ?? BorderRadius.circular(12.r),
-          boxShadow: boxShadow,
+          boxShadow: isEnabled
+              ? (boxShadow ??
+                    [
+                      BoxShadow(
+                        color: AppColors.signInShadow.withOpacity(0.20),
+                        offset: Offset(0, 4.h),
+                        blurRadius: 6.r,
+                        spreadRadius: -4.r,
+                      ),
+                      BoxShadow(
+                        color: AppColors.signInShadow.withOpacity(0.20),
+                        offset: Offset(0, 10.h),
+                        blurRadius: 15.r,
+                        spreadRadius: -3.r,
+                      ),
+                    ])
+              : null,
         ),
         child: ElevatedButton(
           onPressed: (isLoading || !isEnabled) ? null : onPressed,

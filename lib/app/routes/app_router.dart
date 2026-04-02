@@ -22,11 +22,16 @@ class _AuthRefresh extends ChangeNotifier {
     _attachListenerOrPoll();
   }
 
+  String? _currentAuthUserId() {
+    return SupabaseService.currentUser?.id ??
+        SupabaseService.auth.currentSession?.user.id;
+  }
+
   void _attachListenerOrPoll() {
     try {
       _sub = Supabase.instance.client.auth.onAuthStateChange.listen((event) {
         try {
-          final uid = SupabaseService.currentUser?.id;
+          final uid = _currentAuthUserId();
           if (uid != _lastUserId) {
             _lastUserId = uid;
             notifyListeners();
@@ -36,7 +41,7 @@ class _AuthRefresh extends ChangeNotifier {
     } catch (_) {
       _pollTimer ??= Timer.periodic(const Duration(seconds: 1), (_) {
         try {
-          final uid = SupabaseService.currentUser?.id;
+          final uid = _currentAuthUserId();
           if (uid != _lastUserId) {
             _lastUserId = uid;
             notifyListeners();
@@ -57,6 +62,23 @@ class _AuthRefresh extends ChangeNotifier {
 class AppRouter {
   static final _authRefresh = _AuthRefresh();
 
+  static User? _activeUser() {
+    return SupabaseService.auth.currentUser ??
+        SupabaseService.auth.currentSession?.user;
+  }
+
+  static Future<bool> _restoreSessionIfPossible() async {
+    if (_activeUser() != null) {
+      return true;
+    }
+
+    try {
+      await SupabaseService.auth.refreshSession();
+    } catch (_) {}
+
+    return _activeUser() != null;
+  }
+
   static final GoRouter router = GoRouter(
     initialLocation: '/',
     refreshListenable: _authRefresh,
@@ -69,13 +91,18 @@ class AppRouter {
             return AppRoutes.loginCallback;
           }
 
-          final lastAuth = await LastAuthRouteHelper.getLastAuthRoute();
-          if (lastAuth == AppRoutes.signin || lastAuth == AppRoutes.signup) {
-            return lastAuth;
+          final isAuthenticated = await _restoreSessionIfPossible();
+          if (isAuthenticated) {
+            return AppRoutes.home;
           }
 
           final seen = await LanguageScreenHelper.hasSeenLanguageScreen();
           if (!seen) return AppRoutes.language;
+
+          final lastAuth = await LastAuthRouteHelper.getLastAuthRoute();
+          if (lastAuth == AppRoutes.signin || lastAuth == AppRoutes.signup) {
+            return lastAuth;
+          }
 
           return AppRoutes.signin;
         },
@@ -190,8 +217,16 @@ class AppRouter {
     redirect: (context, state) async {
       final currentPath = state.matchedLocation;
 
-      final user = SupabaseService.auth.currentUser;
-      final isAuthenticated = user != null;
+      var user = _activeUser();
+      var isAuthenticated = user != null;
+
+      if (!isAuthenticated && currentPath != AppRoutes.loginCallback) {
+        final restored = await _restoreSessionIfPossible();
+        if (restored) {
+          user = _activeUser();
+          isAuthenticated = user != null;
+        }
+      }
 
       if (currentPath == AppRoutes.loginCallback) {
         return null;
@@ -223,7 +258,7 @@ class AppRouter {
       }
 
       if (isAuthenticated) {
-        final provider = (user.appMetadata['provider']?.toString() ?? '')
+        final provider = (user!.appMetadata['provider']?.toString() ?? '')
             .toLowerCase();
         final isEmailProvider = provider.isEmpty || provider == 'email';
         final isVerified = user.emailConfirmedAt != null;

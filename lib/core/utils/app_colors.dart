@@ -56,9 +56,9 @@ class AppColors {
   static const Color onboardingInnerBlueEnd = Color(0xFF615FFF);
 
   static const LinearGradient primaryGradient = LinearGradient(
-    colors: [buttonGradientStart, buttonGradientEnd],
-    begin: Alignment.topCenter,
-    end: Alignment.bottomCenter,
+    begin: Alignment.centerLeft,
+    end: Alignment.centerRight,
+    colors: [signInGradientStart, signInGradientEnd],
   );
 
   static const LinearGradient globeGradient = LinearGradient(
@@ -126,9 +126,9 @@ class AppColors {
   static const Color wearableBtnGradientStart = Color(0xFF20C182);
   static const Color wearableBtnGradientEnd = Color(0xFF2A79FF);
   static const LinearGradient wearableButtonGradient = LinearGradient(
-    begin: Alignment.topLeft,
-    end: Alignment.bottomRight,
-    colors: [wearableBtnGradientStart, wearableBtnGradientEnd],
+    begin: Alignment.centerLeft,
+    end: Alignment.centerRight,
+    colors: [signInGradientStart, signInGradientEnd],
   );
   static const Color wearableDialogBg = Color(0xFFF6FBFF);
   static const Color wearableTitle = Color(0xFF1F2937);

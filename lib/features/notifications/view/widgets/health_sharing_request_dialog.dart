@@ -465,24 +465,30 @@ class _HealthSharingRequestDialogState
                                                   requestId: request.id,
                                                 );
 
+                                                if (mounted) {
+                                                  Navigator.pop(context);
+                                                }
+
                                                 try {
                                                   final homeVM =
                                                       Provider.of<HomeProvider>(
                                                     parentContext,
                                                     listen: false,
                                                   );
-                                                  await homeVM.loadFamilyMembers();
+                                                  // Non-blocking refresh to keep accept UX responsive.
+                                                  homeVM.loadFamilyMembers();
                                                 } catch (_) {}
 
-                                                if (mounted) Navigator.pop(context);
-
-                                                NotificationService.show(
-                                                  parentContext,
-                                                  AppStrings.healthSharingAccepted
-                                                      .tr(),
-                                                  backgroundColor:
-                                                      AppColors.stableGreen,
-                                                );
+                                                try {
+                                                  NotificationService.show(
+                                                    parentContext,
+                                                    AppStrings
+                                                        .healthSharingAccepted
+                                                        .tr(),
+                                                    backgroundColor:
+                                                        AppColors.stableGreen,
+                                                  );
+                                                } catch (_) {}
                                               } finally {
                                                 if (mounted) {
                                                   _isAccepting.value = false;

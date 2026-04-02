@@ -10,15 +10,18 @@ class NotificationController {
   NotificationController({required this.context, required this.viewModel});
 
   void handleNotificationTap(NotificationItem notification) {
-    viewModel.markAsRead(notification.id);
-    viewModel.onNotificationTap(notification);
-
     if (notification.type == NotificationType.healthSharingRequest) {
+      if (notification.isRead) return;
+      viewModel.onNotificationTap(notification);
       showDialog(
         context: context,
         builder: (context) => const HealthSharingRequestDialog(),
       );
+      return;
     }
+
+    if (notification.isRead) return;
+    viewModel.onNotificationTap(notification);
   }
 
   void handleClearAll() {

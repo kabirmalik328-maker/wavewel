@@ -10,6 +10,7 @@ class RelativesProvider with ChangeNotifier {
   bool _loading = true;
   RealtimeChannel? _familyChannel;
   RealtimeChannel? _agreementsChannel;
+  RealtimeChannel? _incomingAgreementsChannel;
   final Set<String> _existingIdSet = {};
   final Set<String> _existingNameSet = {};
 
@@ -73,6 +74,29 @@ class RelativesProvider with ChangeNotifier {
       },
     );
     _agreementsChannel!.subscribe();
+
+    _incomingAgreementsChannel = SupabaseService.client.channel(
+      'incoming_agreements_${user.id}',
+    );
+    _incomingAgreementsChannel!.onPostgresChanges(
+      event: PostgresChangeEvent.all,
+      schema: 'public',
+      table: 'user_agreements',
+      filter: PostgresChangeFilter(
+        type: PostgresChangeFilterType.eq,
+        column: 'user_id',
+        value: user.id,
+      ),
+      callback: (payload) {
+        if (kDebugMode) {
+          debugPrint(
+            'Incoming relatives agreement update: ${payload.eventType}',
+          );
+        }
+        _loadMembers();
+      },
+    );
+    _incomingAgreementsChannel!.subscribe();
   }
 
   void _cleanupChannel() {
@@ -88,6 +112,12 @@ class RelativesProvider with ChangeNotifier {
       } catch (_) {}
       _agreementsChannel = null;
     }
+    if (_incomingAgreementsChannel != null) {
+      try {
+        SupabaseService.client.removeChannel(_incomingAgreementsChannel!);
+      } catch (_) {}
+      _incomingAgreementsChannel = null;
+    }
   }
 
   Future<void> _loadMembers() async {
@@ -102,6 +132,9 @@ class RelativesProvider with ChangeNotifier {
     }
 
     try {
+      _existingIdSet.clear();
+      _existingNameSet.clear();
+
       final res = await SupabaseService.client
           .from('family_members')
           .select()
@@ -139,7 +172,7 @@ class RelativesProvider with ChangeNotifier {
         }),
       );
 
-      // Fetch pending requests from notifications and agreements to avoid "disappearing" data
+      // Build identity sets from actual family members only.
       try {
         for (final m in list) {
           final mid = (m['member_user_id'] ?? '').toString();
@@ -147,178 +180,10 @@ class RelativesProvider with ChangeNotifier {
           final mname = (m['member_name'] ?? '').toString();
           if (mname.isNotEmpty) _existingNameSet.add(mname);
         }
-
-        final pendingByRequester = <String, Map<String, dynamic>>{};
-        final pendingByName = <String, Map<String, dynamic>>{};
-
-        // 1. Fetch notifications
-        final notifs = await SupabaseService.client
-            .from('notifications')
-            .select()
-            .eq('user_id', user.id)
-            .eq('is_read', false)
-            .eq('type', 'healthSharingRequest');
-
-        for (final n in List<Map<String, dynamic>>.from(notifs)) {
-          final data = n['data'] is Map
-              ? Map<String, dynamic>.from(n['data'])
-              : {};
-          final name = data['requesterName']?.toString() ?? 'Relative';
-          final rId = data['requesterId']?.toString();
-
-          if (rId != null && rId.isNotEmpty && _existingIdSet.contains(rId)) {
-            // Existing relationship already known, skip duplication
-            continue;
-          }
-
-          if (name.isNotEmpty &&
-              _existingNameSet.contains(name) &&
-              (rId == null ||
-                  rId.isEmpty ||
-                  !pendingByRequester.containsKey(rId))) {
-            continue;
-          }
-
-          final entry = {
-            'id': 'pending_notif_${n['id']}',
-            'member_name': name,
-            'relationship': data['relationship']?.toString() ?? 'Other',
-            'health_status': 'pending',
-            'member_avatar_url': data['requesterAvatar']?.toString(),
-            'is_active': false,
-            'member_user_id': rId,
-            'requester_afia_id': data['requesterAfiaId']?.toString() ?? '',
-          };
-
-          if (rId != null && rId.isNotEmpty) {
-            pendingByRequester[rId] = entry;
-            _existingIdSet.add(rId);
-          } else {
-            pendingByName[name] = entry;
-          }
-          _existingNameSet.add(name);
-        }
-
-        // 2. Fetch user_agreements (The reliable path)
-        final agreements = await SupabaseService.client
-            .from('user_agreements')
-            .select()
-            .eq('user_id', user.id)
-            .eq('accepted', false);
-
-        if (agreements.isNotEmpty) {
-          final requesterIds = agreements
-              .map((ag) => ag['requester_id']?.toString())
-              .whereType<String>()
-              .toList();
-
-          final profilesRes = await SupabaseService.client
-              .from('profiles')
-              .select()
-              .inFilter('id', requesterIds);
-
-          final profilesMap = {
-            for (var p in List<Map<String, dynamic>>.from(profilesRes))
-              p['id']: p,
-          };
-
-          for (final ag in List<Map<String, dynamic>>.from(agreements)) {
-            final requesterId = ag['requester_id']?.toString();
-            if (requesterId == null || requesterId.isEmpty) continue;
-
-            final name = ag['requester_name']?.toString() ?? 'Relative';
-            final prof = profilesMap[requesterId];
-            String? avatar;
-            String effectiveName = name;
-
-            if (prof != null) {
-              effectiveName =
-                  prof['full_name']?.toString() ??
-                  prof['name']?.toString() ??
-                  prof['display_name']?.toString() ??
-                  name;
-              avatar =
-                  prof['avatar_url']?.toString() ??
-                  prof['avatarUrl']?.toString() ??
-                  prof['profile_image']?.toString();
-            }
-
-            final entry = {
-              'id': 'pending_ag_${ag['id']}',
-              'member_name': effectiveName,
-              'health_status': 'pending',
-              'member_avatar_url': avatar,
-              'is_active': false,
-              'member_user_id': requesterId,
-              'requester_afia_id': ag['requester_afia_id']?.toString() ?? '',
-            };
-
-            pendingByRequester[requesterId] = entry;
-            _existingIdSet.add(requesterId);
-            _existingNameSet.add(effectiveName);
-          }
-        }
-
-        list.addAll(pendingByRequester.values);
-
-        for (final entry in pendingByName.values) {
-          final rId = (entry['member_user_id'] ?? '').toString();
-          if (rId.isNotEmpty && pendingByRequester.containsKey(rId)) continue;
-          list.add(entry);
-        }
-
-        // 3. Merge local SharedPreferences pending requests (for instant UI after send)
-        try {
-          final prefs = await SharedPreferences.getInstance();
-          final key = 'pending_relatives_${user.id}';
-          final raw = prefs.getString(key);
-
-          if (raw != null && raw.isNotEmpty) {
-            final decoded = jsonDecode(raw);
-            if (decoded is List) {
-              for (final item in decoded) {
-                if (item is! Map<String, dynamic>) continue;
-
-                final memberUserId = (item['member_user_id'] ?? '').toString();
-                final memberName = (item['member_name'] ?? '').toString();
-
-                if (memberUserId.isNotEmpty &&
-                    _existingIdSet.contains(memberUserId)) {
-                  continue;
-                }
-
-                if (memberName.isNotEmpty &&
-                    _existingNameSet.contains(memberName)) {
-                  continue;
-                }
-
-                final temp = {
-                  'id':
-                      item['id'] ??
-                      'temp_${DateTime.now().millisecondsSinceEpoch}',
-                  'member_name': memberName,
-                  'relationship': item['relationship'] ?? 'Other',
-                  'health_status': item['health_status'] ?? 'pending',
-                  'member_avatar_url': item['member_avatar_url'],
-                  'is_active': false,
-                  'member_user_id': memberUserId,
-                  'requester_afia_id': item['requester_afia_id'] ?? '',
-                };
-
-                if (memberUserId.isNotEmpty) _existingIdSet.add(memberUserId);
-                if (memberName.isNotEmpty) _existingNameSet.add(memberName);
-
-                list.insert(0, temp);
-              }
-            }
-          }
-        } catch (e) {
-          if (kDebugMode) {
-            debugPrint('Failed to merge local pending relatives: $e');
-          }
-        }
       } catch (e) {
-        if (kDebugMode) debugPrint('Failed to load pending requests: $e');
+        if (kDebugMode) {
+          debugPrint('Failed to build member identity sets: $e');
+        }
       }
 
       // Sync accepted requests from notifications so User A updates to
@@ -326,27 +191,48 @@ class RelativesProvider with ChangeNotifier {
       try {
         final acceptedNotifs = await SupabaseService.client
             .from('notifications')
-            .select()
+            .select('id, data')
             .eq('user_id', user.id)
             .eq('type', 'healthSharingAccepted')
+            .eq('is_read', false)
             .order('created_at', ascending: false)
             .limit(20);
 
+        final processedAcceptorIds = <String>{};
+
         for (final n in List<Map<String, dynamic>>.from(acceptedNotifs)) {
+          final notifId = n['id']?.toString() ?? '';
           final data = n['data'] is Map
               ? Map<String, dynamic>.from(n['data'])
               : {};
 
           final acceptorId = data['acceptorId']?.toString();
           if (acceptorId == null || acceptorId.isEmpty) continue;
+          if (processedAcceptorIds.contains(acceptorId)) {
+            if (notifId.isNotEmpty) {
+              try {
+                await SupabaseService.client
+                    .from('notifications')
+                    .update({'is_read': true})
+                    .eq('id', notifId);
+              } catch (_) {}
+            }
+            continue;
+          }
+
+          processedAcceptorIds.add(acceptorId);
 
           final acceptorName = data['acceptorName']?.toString() ?? 'Relative';
           final relationship = data['relationship']?.toString() ?? 'Other';
+
+          var foundInList = false;
 
           for (int i = 0; i < list.length; i++) {
             final m = list[i];
             final memberUserId = (m['member_user_id'] ?? '').toString();
             if (memberUserId != acceptorId) continue;
+
+            foundInList = true;
 
             list[i] = {
               ...m,
@@ -356,6 +242,20 @@ class RelativesProvider with ChangeNotifier {
               'is_active': true,
               'updated_at': DateTime.now().toIso8601String(),
             };
+          }
+
+          if (!foundInList) {
+            list.insert(0, {
+              'id': 'accepted_notif_${notifId.isEmpty ? acceptorId : notifId}',
+              'member_user_id': acceptorId,
+              'member_name': acceptorName,
+              'relationship': relationship,
+              'health_status': 'stable',
+              'is_active': true,
+              'updated_at': DateTime.now().toIso8601String(),
+            });
+            _existingIdSet.add(acceptorId);
+            _existingNameSet.add(acceptorName);
           }
 
           // Best-effort DB upsert (for consistency with other widgets).
@@ -370,6 +270,15 @@ class RelativesProvider with ChangeNotifier {
               'updated_at': DateTime.now().toIso8601String(),
             }, onConflict: 'user_id,member_user_id');
           } catch (_) {}
+
+          if (notifId.isNotEmpty) {
+            try {
+              await SupabaseService.client
+                  .from('notifications')
+                  .update({'is_read': true})
+                  .eq('id', notifId);
+            } catch (_) {}
+          }
         }
       } catch (e) {
         if (kDebugMode) debugPrint('Accepted notification sync failed: $e');
@@ -440,7 +349,8 @@ class RelativesProvider with ChangeNotifier {
                 continue;
               }
 
-              if (memberName.isNotEmpty && _existingNameSet.contains(memberName)) {
+              if (memberName.isNotEmpty &&
+                  _existingNameSet.contains(memberName)) {
                 prefsChanged = true;
                 continue;
               }

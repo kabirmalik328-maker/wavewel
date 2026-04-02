@@ -94,15 +94,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 bottom: false,
                 child: Column(
                   children: [
-                    TopBar(
-                      onMenuTap: () => Scaffold.of(context).openDrawer(),
-                      onNotificationTap: () {
-                        Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (_) => NotificationScreen(),
-                          ),
-                        );
-                      },
+                    Builder(
+                      builder: (scaffoldContext) => TopBar(
+                        onMenuTap: () =>
+                            Scaffold.of(scaffoldContext).openDrawer(),
+                        onNotificationTap: () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (_) => NotificationScreen(),
+                            ),
+                          );
+                        },
+                      ),
                     ),
                     Expanded(
                       child: SingleChildScrollView(
@@ -363,4 +366,3 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 }
-

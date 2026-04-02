@@ -65,13 +65,6 @@ class AuthViewModel extends ChangeNotifier {
   }
 
   Future<AuthActionResult> handleBiometricSignIn() async {
-    if (!biometricProvider.enabled) {
-      return AuthActionResult(
-        success: false,
-        message: AppStrings.pleaseEnableBiometricLoginFirst,
-      );
-    }
-
     final hasCredentials = await biometricProvider.hasSavedCredentials();
     if (!hasCredentials) {
       return AuthActionResult(
@@ -123,10 +116,9 @@ class AuthViewModel extends ChangeNotifier {
         );
       }
 
-      await biometricProvider.clearSavedCredentials();
       return AuthActionResult(
         success: false,
-        message: AppStrings.sessionExpiredPleaseSignInPassword,
+        message: AppStrings.biometricSignInFailed,
       );
     } catch (e) {
       if (kDebugMode) debugPrint('Biometric error: $e');
@@ -196,10 +188,7 @@ class AuthViewModel extends ChangeNotifier {
   }
 
   Future<bool> canShowBiometricButton() async {
-    if (!biometricProvider.enabled) return false;
-    final savedEmail = await biometricProvider.getSavedEmail();
-    final storedValid = await biometricProvider.validateStoredCredentials();
-    return savedEmail != null && storedValid;
+    return await biometricProvider.validateStoredCredentials();
   }
 }
 

@@ -110,7 +110,7 @@ class _SignInScreenState extends State<SignInScreen> {
                             Consumer<BiometricProvider>(
                               builder: (context, bio, _) {
                                 final canShowBiometric =
-                                    bio.enabled && bio.hasStoredCredentials;
+                                    bio.hasStoredCredentials;
                                 if (!canShowBiometric) {
                                   return const SizedBox.shrink();
                                 }

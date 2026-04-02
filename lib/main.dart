@@ -35,7 +35,6 @@ import 'package:afiawellness/features/settings/viewmodel/settings_viewmodel.dart
 import 'package:afiawellness/features/profile/repository/profile_repository.dart';
 import 'package:afiawellness/features/profile/viewmodel/profile_viewmodel.dart';
 
-
 void main() async {
   runZonedGuarded(
     () async {
@@ -95,10 +94,15 @@ void main() async {
         }
       });
 
+      if (SupabaseService.auth.currentSession != null) {
+        SessionRefreshService.start();
+      }
+
       runApp(
         EasyLocalization(
           supportedLocales: const [Locale('en'), Locale('ar')],
           path: 'assets/translations',
+          startLocale: const Locale('en'),
           fallbackLocale: const Locale('en'),
           child: const MyApp(),
         ),
@@ -327,13 +331,17 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    
+
     // Initialize Sahha SDK early to match demo app implementation
-    SahhaDataService.configure().then((success) {
-      if (kDebugMode) debugPrint('Sahha SDK early configure result: $success');
-    }).catchError((e) {
-      if (kDebugMode) debugPrint('Sahha SDK early configure error: $e');
-    });
+    SahhaDataService.configure()
+        .then((success) {
+          if (kDebugMode) {
+            debugPrint('Sahha SDK early configure result: $success');
+          }
+        })
+        .catchError((e) {
+          if (kDebugMode) debugPrint('Sahha SDK early configure error: $e');
+        });
   }
 
   @override
@@ -632,4 +640,3 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
     );
   }
 }
-

@@ -52,7 +52,7 @@ class ProfileProgressCard extends StatelessWidget {
             children: [
               Text(
                 _capitalize(AppStrings.profileProgress.tr()),
-                style: AppTextStyles.bodySmall.copyWith(
+                style: AppTextStyles.heading4.copyWith(
                   color: AppColors.textSecondary,
                   fontWeight: FontWeight.w700,
                   letterSpacing: 0.4,

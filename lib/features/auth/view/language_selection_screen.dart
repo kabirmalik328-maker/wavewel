@@ -1,6 +1,7 @@
 import 'package:afiawellness/core/utils/app_icons.dart';
 import 'package:afiawellness/core/utils/app_images.dart';
 import 'package:afiawellness/core/utils/app_responsive.dart';
+import 'package:afiawellness/core/utils/app_strings.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -10,7 +11,6 @@ import 'package:flutter_svg/flutter_svg.dart';
 import '../../../core/utils/app_colors.dart';
 import '../../../shared/services/notification_service.dart';
 import '../../../core/utils/app_text_styles.dart';
-import 'package:afiawellness/core/utils/app_strings.dart';
 import '../../../app/routes/app_routes.dart';
 import '../../../shared/components/animated_fade_slide.dart';
 import '../../../shared/components/responsive_scaffold.dart';
@@ -28,22 +28,46 @@ class LanguageSelectionScreen extends StatefulWidget {
 }
 
 class _LanguageSelectionScreenState extends State<LanguageSelectionScreen> {
+  @override
+  void initState() {
+    super.initState();
+    _ensureIntroDefaults();
+  }
+
+  Future<void> _ensureIntroDefaults() async {
+    final hasSeenScreen = await LanguageScreenHelper.hasSeenLanguageScreen();
+    if (!mounted || hasSeenScreen) return;
+
+    final languageProvider = context.read<LanguageProvider>();
+    if (languageProvider.selectedLanguage != 'en') {
+      await languageProvider.setLanguage('en');
+    }
+
+    if (!mounted) return;
+    if (context.locale.languageCode != 'en') {
+      await context.setLocale(const Locale('en'));
+    }
+  }
+
+  String _screenTitle() => AppStrings.chooseLanguage.tr();
+
+  String _screenSubtitle() =>
+      '\u0627\u062E\u062A\u0631 \u0644\u063A\u062A\u0643 \u0627\u0644\u0645\u0641\u0636\u0644\u0629';
+
   String _languageTitle(String code) {
     if (code == 'en') return AppStrings.english.tr();
-    if (code == 'ar') return AppStrings.arabic.tr();
+    if (code == 'ar') return AppStrings.arabic_native.tr();
     return '';
   }
 
   String _languageSubtitle(String code) {
     if (code == 'en') return AppStrings.international.tr();
-    if (code == 'ar') return AppStrings.arabic_native.tr();
+    if (code == 'ar') return AppStrings.arabic_in_english.tr();
     return '';
   }
 
   @override
   Widget build(BuildContext context) {
-    final selectedLanguage = context.watch<LanguageProvider>().selectedLanguage;
-
     return OrientationBuilder(
       builder: (context, orientation) {
         return SafeArea(
@@ -59,7 +83,7 @@ class _LanguageSelectionScreenState extends State<LanguageSelectionScreen> {
                       const GlobeIconWidget(),
                       SizedBox(height: 30.h),
                       Text(
-                        AppStrings.chooseLanguage.tr(),
+                        _screenTitle(),
                         style: AppTextStyles.languageScreenTitle,
                         textAlign: TextAlign.center,
                       ),
@@ -67,7 +91,7 @@ class _LanguageSelectionScreenState extends State<LanguageSelectionScreen> {
                       SizedBox(height: 6.h),
 
                       Text(
-                        AppStrings.selectYourLanguage.tr(),
+                        _screenSubtitle(),
                         style: AppTextStyles.subtitle,
                         textAlign: TextAlign.center,
                       ),
@@ -84,6 +108,7 @@ class _LanguageSelectionScreenState extends State<LanguageSelectionScreen> {
                                 languageProvider.selectedLanguage == 'en',
                             onTap: () async {
                               await languageProvider.setLanguage('en');
+                              if (!mounted) return;
                               await context.setLocale(const Locale('en'));
                             },
                           );
@@ -102,6 +127,7 @@ class _LanguageSelectionScreenState extends State<LanguageSelectionScreen> {
                                 languageProvider.selectedLanguage == 'ar',
                             onTap: () async {
                               await languageProvider.setLanguage('ar');
+                              if (!mounted) return;
                               await context.setLocale(const Locale('ar'));
                             },
                           );
@@ -144,6 +170,11 @@ class _LanguageSelectionScreenState extends State<LanguageSelectionScreen> {
                                 final selected =
                                     languageProvider.selectedLanguage;
                                 if (selected == 'en' || selected == 'ar') {
+                                  await context.setLocale(
+                                    selected == 'ar'
+                                        ? const Locale('ar')
+                                        : const Locale('en'),
+                                  );
                                   await LanguageScreenHelper.setLanguageScreenSeen();
                                   if (!mounted) return;
                                   if (Navigator.canPop(context)) {

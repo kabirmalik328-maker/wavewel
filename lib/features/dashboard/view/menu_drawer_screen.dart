@@ -64,111 +64,126 @@ class _MenuDrawerState extends State<MenuDrawer> {
             final afiaId = viewModel.afiaId;
             final sahhaId = viewModel.sahhaId;
 
-            return ListView(
-              padding: EdgeInsets.zero,
+            return Column(
               children: [
-                DrawerHeaderBar(onClose: () => Navigator.pop(context)),
-                Divider(height: 1.h, color: AppColors.borderLight),
-                SizedBox(height: 18.h),
+                Expanded(
+                  child: ListView(
+                    padding: EdgeInsets.zero,
+                    children: [
+                      DrawerHeaderBar(onClose: () => Navigator.pop(context)),
+                      Divider(height: 1.h, color: AppColors.borderLight),
+                      SizedBox(height: 18.h),
 
-                DrawerUserSection(
-                  displayName: displayName,
-                  email: email,
-                  avatarUrl: avatar?.toString(),
-                  afiaId: afiaId,
-                  sahhaId: sahhaId,
-                  afiaLabel: afiaId == null
-                      ? (viewModel.isLoading ? 'Generating Afia IDÃ¢â‚¬Â¦' : null)
-                      : null,
-                  onShare: afiaId == null
-                      ? null
-                      : () => _controller.handleShareAfiaId(afiaId),
-                  onCopy: afiaId == null
-                      ? null
-                      : () => _controller.handleCopyAfiaId(afiaId),
-                  onTap: () => _controller.handleNavigation(AppRoutes.profile),
+                      DrawerUserSection(
+                        displayName: displayName,
+                        email: email,
+                        avatarUrl: avatar?.toString(),
+                        afiaId: afiaId,
+                        sahhaId: sahhaId,
+                        afiaLabel: afiaId == null
+                            ? (viewModel.isLoading
+                                  ? 'Generating Afia IDÃ¢â‚¬Â¦'
+                                  : null)
+                            : null,
+                        onShare: afiaId == null
+                            ? null
+                            : () => _controller.handleShareAfiaId(afiaId),
+                        onCopy: afiaId == null
+                            ? null
+                            : () => _controller.handleCopyAfiaId(afiaId),
+                        onTap: () =>
+                            _controller.handleNavigation(AppRoutes.profile),
+                      ),
+
+                      SizedBox(height: 26.h),
+
+                      DrawerMenuItem(
+                        svgAsset: 'assets/images/plans.svg',
+                        label: AppStrings.plans.tr(),
+                        onTap: () =>
+                            _controller.handleNavigation(AppRoutes.plans),
+                      ),
+                      DrawerMenuItem(
+                        svgAsset: 'assets/images/relative.svg',
+                        label: AppStrings.relatives.tr(),
+                        onTap: () =>
+                            _controller.handleNavigation(AppRoutes.relatives),
+                      ),
+                      DrawerMenuItem(
+                        svgAsset: 'assets/images/device.svg',
+                        label: AppStrings.Wearables.tr(),
+                        onTap: () =>
+                            _controller.handleNavigation(AppRoutes.wearables),
+                      ),
+                      // DrawerMenuItem(
+                      //   svgAsset: 'assets/images/device.svg',
+                      //   label: AppStrings.sensors.tr(),
+                      //   onTap: () => _controller.handleNavigation(AppRoutes.sensors),
+                      // ),
+                      // DrawerMenuItem(
+                      //   svgAsset: 'assets/images/device.svg',
+                      //   label: AppStrings.samples.tr(),
+                      //   onTap: () => _controller.handleNavigation(AppRoutes.samples),
+                      // ),
+                      // DrawerMenuItem(
+                      //   svgAsset: 'assets/images/device.svg',
+                      //   label: AppStrings.stats.tr(),
+                      //   onTap: () => _controller.handleNavigation(AppRoutes.stats),
+                      // ),
+                      // DrawerMenuItem(
+                      //   svgAsset: 'assets/images/device.svg',
+                      //   label: AppStrings.biomarkers.tr(),
+                      //   onTap: () => _controller.handleNavigation(AppRoutes.biomarkers),
+                      // ),
+                      // DrawerMenuItem(
+                      //   svgAsset: 'assets/images/device.svg',
+                      //   label: AppStrings.scores.tr(),
+                      //   onTap: () => _controller.handleNavigation(AppRoutes.scores),
+                      // ),
+                      // DrawerMenuItem(
+                      //   svgAsset: 'assets/images/pers.svg',
+                      //   label: AppStrings.demographics.tr(),
+                      //   onTap: () => _controller.handleNavigation(AppRoutes.demographics),
+                      // ),
+                      DrawerMenuItem(
+                        svgAsset: 'assets/images/market.svg',
+                        label: AppStrings.AfiaStore.tr(),
+                        onTap: () {
+                          Navigator.pop(context);
+                          // Show the same Ã¢â‚¬Å“Coming SoonÃ¢â‚¬Â preview used on the Exercise tab
+                          Future.microtask(() {
+                            showDialog(
+                              context: context,
+                              barrierDismissible: true,
+                              barrierColor: AppColors.black.withOpacity(0.55),
+                              builder: (_) => ExercisePreview(
+                                subtitle: AppStrings.afiaStorePreviewText.tr(),
+                              ),
+                            );
+                          });
+                        },
+                      ),
+
+                      DrawerBiometricSwitchRow(
+                        onEnableRequested: () =>
+                            _controller.handleEnableBiometric(),
+                      ),
+
+                      SizedBox(height: 15.h),
+                      Divider(height: 1.h, color: AppColors.borderLight),
+                      SizedBox(height: 2.h),
+
+                      DrawerLogoutButton(
+                        onLogout: () => _controller.handleLogout(),
+                      ),
+                      SizedBox(height: 10.h),
+                    ],
+                  ),
                 ),
-
-                SizedBox(height: 26.h),
-
-                DrawerMenuItem(
-                  svgAsset: 'assets/images/plans.svg',
-                  label: AppStrings.plans.tr(),
-                  onTap: () => _controller.handleNavigation(AppRoutes.plans),
-                ),
-                DrawerMenuItem(
-                  svgAsset: 'assets/images/relative.svg',
-                  label: AppStrings.relatives.tr(),
-                  onTap: () =>
-                      _controller.handleNavigation(AppRoutes.relatives),
-                ),
-                DrawerMenuItem(
-                  svgAsset: 'assets/images/device.svg',
-                  label: AppStrings.Wearables.tr(),
-                  onTap: () =>
-                      _controller.handleNavigation(AppRoutes.wearables),
-                ),
-                // DrawerMenuItem(
-                //   svgAsset: 'assets/images/device.svg',
-                //   label: AppStrings.sensors.tr(),
-                //   onTap: () => _controller.handleNavigation(AppRoutes.sensors),
+                // Padding(
+                //   padding: EdgeInsets.fromLTRB(16.w, 0, 16.w, 12.h),
+                 const DrawerVersionTile(),
                 // ),
-                // DrawerMenuItem(
-                //   svgAsset: 'assets/images/device.svg',
-                //   label: AppStrings.samples.tr(),
-                //   onTap: () => _controller.handleNavigation(AppRoutes.samples),
-                // ),
-                // DrawerMenuItem(
-                //   svgAsset: 'assets/images/device.svg',
-                //   label: AppStrings.stats.tr(),
-                //   onTap: () => _controller.handleNavigation(AppRoutes.stats),
-                // ),
-                // DrawerMenuItem(
-                //   svgAsset: 'assets/images/device.svg',
-                //   label: AppStrings.biomarkers.tr(),
-                //   onTap: () => _controller.handleNavigation(AppRoutes.biomarkers),
-                // ),
-                // DrawerMenuItem(
-                //   svgAsset: 'assets/images/device.svg',
-                //   label: AppStrings.scores.tr(),
-                //   onTap: () => _controller.handleNavigation(AppRoutes.scores),
-                // ),
-                // DrawerMenuItem(
-                //   svgAsset: 'assets/images/pers.svg',
-                //   label: AppStrings.demographics.tr(),
-                //   onTap: () => _controller.handleNavigation(AppRoutes.demographics),
-                // ),
-                DrawerMenuItem(
-                  svgAsset: 'assets/images/market.svg',
-                  label: AppStrings.AfiaStore.tr(),
-                  onTap: () {
-                    Navigator.pop(context);
-                    // Show the same Ã¢â‚¬Å“Coming SoonÃ¢â‚¬Â preview used on the Exercise tab
-                    Future.microtask(() {
-                      showDialog(
-                        context: context,
-                        barrierDismissible: true,
-                        barrierColor: AppColors.black.withOpacity(0.55),
-                        builder: (_) => ExercisePreview(
-                          subtitle: AppStrings.afiaStorePreviewText.tr(),
-                        ),
-                      );
-                    });
-                  },
-                ),
-
-                DrawerBiometricSwitchRow(
-                  onEnableRequested: () => _controller.handleEnableBiometric(),
-                ),
-
-                SizedBox(height: 15.h),
-                Divider(height: 1.h, color: AppColors.borderLight),
-                SizedBox(height: 2.h),
-
-                DrawerLogoutButton(onLogout: () => _controller.handleLogout()),
-
-                SizedBox(height: 10.h),
-                const DrawerVersionTile(),
               ],
             );
           },

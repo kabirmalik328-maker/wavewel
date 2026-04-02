@@ -17,6 +17,43 @@ class SahhaStatsService {
   statsFetcher = SahhaFlutter.getStats;
 
   static const Duration _minimumRange = Duration(seconds: 1);
+  static const Duration _minimumExerciseRange = Duration(minutes: 1);
+
+  static ({DateTime start, DateTime end}) _normalizeRange(
+    DateTime start,
+    DateTime end, {
+    SahhaSensor? sensor,
+  }) {
+    var normalizedStart = start.toUtc();
+    var normalizedEnd = end.toUtc();
+
+    if (!normalizedStart.isBefore(normalizedEnd)) {
+      normalizedEnd = normalizedStart.add(_minimumRange);
+    }
+
+    // Some native SDK paths compare with second precision, so force end to be
+    // at least the next second when timestamps collapse after truncation.
+    final startSecond = normalizedStart.millisecondsSinceEpoch ~/ 1000;
+    final endSecond = normalizedEnd.millisecondsSinceEpoch ~/ 1000;
+    if (endSecond <= startSecond) {
+      normalizedEnd = DateTime.fromMillisecondsSinceEpoch(
+        (startSecond + _minimumRange.inSeconds) * 1000,
+        isUtc: true,
+      );
+    }
+
+    // Exercise requests can be validated with minute-level granularity by the
+    // platform SDK, so ensure end lands in a later minute bucket.
+    if (sensor == SahhaSensor.exercise) {
+      final startMinute = normalizedStart.millisecondsSinceEpoch ~/ 60000;
+      final endMinute = normalizedEnd.millisecondsSinceEpoch ~/ 60000;
+      if (endMinute <= startMinute) {
+        normalizedEnd = normalizedStart.add(_minimumExerciseRange);
+      }
+    }
+
+    return (start: normalizedStart, end: normalizedEnd);
+  }
 
   static List<SahhaStat> parseStatsFromResponse(dynamic result) {
     return _parseResult(result);
@@ -87,8 +124,9 @@ class SahhaStatsService {
     DateTime start,
     DateTime end,
   ) async {
-    final retryStart = start.toUtc();
-    final retryEnd = end.toUtc();
+    final normalized = _normalizeRange(start, end, sensor: sensor);
+    final retryStart = normalized.start;
+    final retryEnd = normalized.end;
 
     try {
       final fallbackRes = await statsFetcher(
@@ -121,17 +159,9 @@ class SahhaStatsService {
       throw Exception('Sahha not authenticated');
     }
 
-    var utcStart = start.toUtc();
-    var utcEnd = end.toUtc();
-
-    if (!utcStart.isBefore(utcEnd)) {
-      if (kDebugMode) {
-        debugPrint(
-          'âš ï¸ Provided range invalid (start >= end). Forcing minimum +1s to avoid Sahha SDK error.',
-        );
-      }
-      utcEnd = utcStart.add(_minimumRange);
-    }
+    final normalized = _normalizeRange(start, end, sensor: sensor);
+    final utcStart = normalized.start;
+    final utcEnd = normalized.end;
 
     if (kDebugMode) {
       debugPrint('ðŸ“¡ REQUEST: ${sensor.name}');

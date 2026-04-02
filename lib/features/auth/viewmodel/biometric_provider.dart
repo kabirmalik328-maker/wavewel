@@ -40,7 +40,9 @@ class BiometricProvider extends ChangeNotifier {
     // Enable biometrics when the user previously enabled it and valid stored
     // credentials exist (persisted session, refresh token, or access token).
     // This keeps the biometric login button visible after app restart.
-    _enabled = storedFlag && savedEmail != null && hasCredentials;
+    // If credentials are present, keep biometric entry available even when
+    // local flag was lost (e.g., after reinstall/migration).
+    _enabled = storedFlag || hasCredentials;
     _hasStoredCredentials = hasCredentials;
 
     if (kDebugMode) {
@@ -93,6 +95,10 @@ class BiometricProvider extends ChangeNotifier {
     notifyListeners();
 
     await _storage.write(key: _keyEnabled, value: value ? 'true' : 'false');
+
+    if (!value) {
+      await clearSavedCredentials();
+    }
 
     final user = SupabaseService.currentUser;
     if (user == null) {
@@ -247,7 +253,7 @@ class BiometricProvider extends ChangeNotifier {
       debugPrint('  - Has credentials: $hasCredentials');
     }
 
-    return email != null && hasCredentials;
+    return hasCredentials;
   }
 
   Future<String?> getPersistedSessionString() async {
@@ -261,7 +267,8 @@ class BiometricProvider extends ChangeNotifier {
     final accessToken = await getSavedAccessToken();
     final refreshToken = await getSavedRefreshToken();
 
-    final hasValid = (persisted != null && persisted.isNotEmpty) ||
+    final hasValid =
+        (persisted != null && persisted.isNotEmpty) ||
         (accessToken != null && accessToken.length >= 100) ||
         (refreshToken != null && refreshToken.length >= 20);
 

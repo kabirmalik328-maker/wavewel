@@ -154,6 +154,22 @@ class _RelativesScreenState extends State<RelativesScreen>
     return 'pending';
   }
 
+  String _memberIdentityKey(Map<String, dynamic> member) {
+    final memberUserId = (member['member_user_id'] ?? '').toString().trim();
+    if (memberUserId.isNotEmpty) {
+      return 'id:$memberUserId';
+    }
+
+    final name =
+        (member['member_name'] ?? '').toString().trim().toLowerCase();
+    if (name.isNotEmpty) {
+      return 'name:$name';
+    }
+
+    final rawId = (member['id'] ?? '').toString().trim();
+    return rawId.isNotEmpty ? 'row:$rawId' : 'row:${member.hashCode}';
+  }
+
   @override
   Widget build(BuildContext context) {
     return ChangeNotifierProvider<RelativesProvider>.value(
@@ -166,8 +182,18 @@ class _RelativesScreenState extends State<RelativesScreen>
             return _getHealthStatus(m) == 'stable' && active;
           }).toList();
 
+          final stableIdentityKeys = stableMembers
+              .map(_memberIdentityKey)
+              .toSet();
+
           final attentionMembers = relativesProv.members.where((m) {
-            return _getHealthStatus(m) == 'pending';
+            if (_getHealthStatus(m) != 'pending') {
+              return false;
+            }
+
+            // Do not show a member in Attention if the same member already
+            // exists in Stable.
+            return !stableIdentityKeys.contains(_memberIdentityKey(m));
           }).toList();
 
           final declinedMembers = relativesProv.members
@@ -468,6 +494,8 @@ class _RelativesScreenState extends State<RelativesScreen>
   }
 
   Future<void> _showAddRelativeDialogImageLike(BuildContext context) async {
+    final relativesProvider = context.read<RelativesProvider>();
+    final homeProvider = context.read<HomeProvider>();
     final formKey = GlobalKey<FormState>();
     final idController = TextEditingController();
     final selectedRelationship = ValueNotifier<String?>(null);
@@ -899,16 +927,11 @@ class _RelativesScreenState extends State<RelativesScreen>
                                                     Navigator.pop(dialogCtx);
 
                                                     if (!mounted) return;
-                                                    context
-                                                        .read<
-                                                          RelativesProvider
-                                                        >()
-                                                        .insertTemp(
-                                                          Map<
-                                                            String,
-                                                            dynamic
-                                                          >.from(tempRow),
-                                                        );
+                                                    relativesProvider.insertTemp(
+                                                      Map<String, dynamic>.from(
+                                                        tempRow,
+                                                      ),
+                                                    );
 
                                                     try {
                                                       final afiaNormalized =
@@ -1005,10 +1028,7 @@ class _RelativesScreenState extends State<RelativesScreen>
 
                                                       if (target == null) {
                                                         if (mounted) {
-                                                          context
-                                                              .read<
-                                                                RelativesProvider
-                                                              >()
+                                                          relativesProvider
                                                               .removeWhere(
                                                                 (m) =>
                                                                     m['id'] ==
@@ -1027,10 +1047,7 @@ class _RelativesScreenState extends State<RelativesScreen>
                                                       if (target['id'] ==
                                                           user.id) {
                                                         if (mounted) {
-                                                          context
-                                                              .read<
-                                                                RelativesProvider
-                                                              >()
+                                                          relativesProvider
                                                               .removeWhere(
                                                                 (m) =>
                                                                     m['id'] ==
@@ -1067,10 +1084,7 @@ class _RelativesScreenState extends State<RelativesScreen>
                                                         if (existingFamily !=
                                                             null) {
                                                           if (mounted) {
-                                                            context
-                                                                .read<
-                                                                  RelativesProvider
-                                                                >()
+                                                            relativesProvider
                                                                 .removeWhere(
                                                                   (m) =>
                                                                       m['id'] ==
@@ -1113,10 +1127,7 @@ class _RelativesScreenState extends State<RelativesScreen>
                                                         if (existingNotif !=
                                                             null) {
                                                           if (mounted) {
-                                                            context
-                                                                .read<
-                                                                  RelativesProvider
-                                                                >()
+                                                            relativesProvider
                                                                 .removeWhere(
                                                                   (m) =>
                                                                       m['id'] ==
@@ -1161,17 +1172,13 @@ class _RelativesScreenState extends State<RelativesScreen>
                                                       }
 
                                                       if (mounted) {
-                                                        context
-                                                            .read<
-                                                              RelativesProvider
-                                                            >()
-                                                            .updateMemberById(tempId, (
-                                                              m,
-                                                            ) {
-                                                              m['member_name'] =
-                                                                  fullName;
-                                                              m['member_user_id'] =
-                                                                  target!['id'];
+                                                        relativesProvider.updateMemberById(
+                                                          tempId,
+                                                          (m) {
+                                                            m['member_name'] =
+                                                                fullName;
+                                                            m['member_user_id'] =
+                                                                target!['id'];
                                                               if (resolvedAvatar !=
                                                                       null &&
                                                                   resolvedAvatar
@@ -1224,12 +1231,143 @@ class _RelativesScreenState extends State<RelativesScreen>
                                                       final notifId = DateTime.now()
                                                           .millisecondsSinceEpoch
                                                           .toString();
+                                                      final agreementPayloadBase = {
+                                                        'user_id': target['id'],
+                                                        'requester_id': user.id,
+                                                        'agreement_type':
+                                                            'health_sharing_request',
+                                                        'accepted': false,
+                                                      };
+                                                      final agreementPayload = {
+                                                        ...agreementPayloadBase,
+                                                        'requester_name':
+                                                            requesterName,
+                                                        'requester_afia_id':
+                                                            myProfile?['afia_id']
+                                                                    ?.toString() ??
+                                                                '',
+                                                        'relationship':
+                                                            relationship,
+                                                      };
+
                                                       try {
                                                         await SupabaseService
                                                             .client
                                                             .from(
-                                                              'notifications',
+                                                              'user_agreements',
                                                             )
+                                                            .insert(
+                                                              agreementPayload,
+                                                            );
+                                                      } catch (e) {
+                                                        final lower = e
+                                                            .toString()
+                                                            .toLowerCase();
+                                                        final duplicateAgreement =
+                                                            lower.contains(
+                                                              '23505',
+                                                            ) ||
+                                                            lower.contains(
+                                                              'duplicate key',
+                                                            ) ||
+                                                            lower.contains(
+                                                              'unique_user_requester_pair',
+                                                            );
+                                                        final missingExtendedColumns =
+                                                            lower.contains(
+                                                              '42703',
+                                                            ) ||
+                                                            lower.contains(
+                                                                  'column',
+                                                                ) &&
+                                                                (lower.contains(
+                                                                      'requester_name',
+                                                                    ) ||
+                                                                    lower.contains(
+                                                                      'requester_afia_id',
+                                                                    ) ||
+                                                                    lower.contains(
+                                                                      'relationship',
+                                                                    ));
+
+                                                        if (duplicateAgreement) {
+                                                          if (mounted) {
+                                                            relativesProvider
+                                                                .removeWhere(
+                                                                  (m) =>
+                                                                      m['id'] ==
+                                                                      tempId,
+                                                                );
+                                                            NotificationService.show(
+                                                              context,
+                                                              AppStrings
+                                                                  .requestAlreadySent
+                                                                  .tr(),
+                                                            );
+                                                          }
+                                                          return;
+                                                        }
+
+                                                        if (missingExtendedColumns) {
+                                                          try {
+                                                            await SupabaseService
+                                                                .client
+                                                                .from(
+                                                                  'user_agreements',
+                                                                )
+                                                                .insert(
+                                                                  agreementPayloadBase,
+                                                                );
+                                                          } catch (fallbackError) {
+                                                            final fallbackLower =
+                                                                fallbackError
+                                                                    .toString()
+                                                                    .toLowerCase();
+                                                            final duplicateFallback =
+                                                                fallbackLower
+                                                                    .contains(
+                                                                      '23505',
+                                                                    ) ||
+                                                                fallbackLower
+                                                                    .contains(
+                                                                      'duplicate key',
+                                                                    ) ||
+                                                                fallbackLower
+                                                                    .contains(
+                                                                      'unique_user_requester_pair',
+                                                                    );
+
+                                                            if (duplicateFallback) {
+                                                              if (mounted) {
+                                                                relativesProvider
+                                                                    .removeWhere(
+                                                                      (m) =>
+                                                                          m['id'] ==
+                                                                          tempId,
+                                                                    );
+                                                                NotificationService.show(
+                                                                  context,
+                                                                  AppStrings
+                                                                      .requestAlreadySent
+                                                                      .tr(),
+                                                                );
+                                                              }
+                                                              return;
+                                                            }
+
+                                                            rethrow;
+                                                          }
+
+                                                          // Fallback insert succeeded, continue with the flow.
+                                                        } else {
+                                                          rethrow;
+                                                        }
+                                                      }
+
+                                                      try {
+                                                        await SupabaseService
+                                                            .client
+                                                            .from('notifications')
                                                             .insert({
                                                               'user_id':
                                                                   target['id'],
@@ -1258,27 +1396,61 @@ class _RelativesScreenState extends State<RelativesScreen>
                                                                     requesterAvatar,
                                                               },
                                                             });
-
-                                                        await SupabaseService
-                                                            .client
-                                                            .from(
-                                                              'user_agreements',
-                                                            )
-                                                            .insert({
-                                                              'user_id':
-                                                                  target['id'],
-                                                              'requester_id':
-                                                                  user.id,
-                                                              'agreement_type':
-                                                                  'health_sharing_request',
-                                                              'accepted': false,
-                                                            });
                                                       } catch (e) {
                                                         if (kDebugMode) {
                                                           debugPrint(
-                                                            'Failed to send health sharing request: $e',
+                                                            'Notifications insert failed for request (agreement row exists): $e',
                                                           );
                                                         }
+
+                                                        try {
+                                                          await SupabaseService
+                                                              .client
+                                                              .from(
+                                                                'notifications',
+                                                              )
+                                                              .update({
+                                                                'title': AppStrings
+                                                                    .healthSharingRequest
+                                                                    .tr(),
+                                                                'body':
+                                                                    '$requesterName ${AppStrings.wantsToMonitorHealth.tr()}',
+                                                                'is_read':
+                                                                    false,
+                                                                'data': {
+                                                                  'requestId':
+                                                                      notifId,
+                                                                  'requesterId':
+                                                                      user.id,
+                                                                  'requesterName':
+                                                                      requesterName,
+                                                                  'requesterAfiaId':
+                                                                      myProfile?['afia_id']
+                                                                              ?.toString() ??
+                                                                          '',
+                                                                  'relationship':
+                                                                      relationship,
+                                                                  'requesterAvatar':
+                                                                      requesterAvatar,
+                                                                },
+                                                                'updated_at':
+                                                                    DateTime.now()
+                                                                        .toIso8601String(),
+                                                              })
+                                                              .eq(
+                                                                'user_id',
+                                                                target['id'],
+                                                              )
+                                                              .eq(
+                                                                'type',
+                                                                'healthSharingRequest',
+                                                              )
+                                                              .filter(
+                                                                'data->>requesterId',
+                                                                'eq',
+                                                                user.id,
+                                                              );
+                                                        } catch (_) {}
                                                       }
 
                                                       try {
@@ -1386,14 +1558,8 @@ class _RelativesScreenState extends State<RelativesScreen>
                                                           );
 
                                                           try {
-                                                            final relProv =
-                                                                Provider.of<
-                                                                  RelativesProvider
-                                                                >(
-                                                                  context,
-                                                                  listen: false,
-                                                                );
-                                                            relProv.insertTemp(
+                                                            relativesProvider
+                                                                .insertTemp(
                                                               Map<
                                                                 String,
                                                                 dynamic
@@ -1402,18 +1568,11 @@ class _RelativesScreenState extends State<RelativesScreen>
                                                           } catch (_) {}
 
                                                           try {
-                                                            final homeProv =
-                                                                Provider.of<
-                                                                  HomeProvider
-                                                                >(
-                                                                  context,
-                                                                  listen: false,
-                                                                );
                                                             final fam =
                                                                 FamilyMember.fromJson(
                                                                   sentTemp,
                                                                 );
-                                                            homeProv
+                                                            homeProvider
                                                                 .insertTempFamilyMember(
                                                                   fam,
                                                                 );
@@ -1442,15 +1601,9 @@ class _RelativesScreenState extends State<RelativesScreen>
 
                                                       if (!mounted) return;
 
-                                                      context
-                                                          .read<
-                                                            RelativesProvider
-                                                          >()
-                                                          .removeWhere(
-                                                            (m) =>
-                                                                m['id'] ==
-                                                                tempId,
-                                                          );
+                                                      relativesProvider.removeWhere(
+                                                        (m) => m['id'] == tempId,
+                                                      );
 
                                                       NotificationService.show(
                                                         context,
@@ -1499,6 +1652,7 @@ class _RelativesScreenState extends State<RelativesScreen>
     String id, {
     String? memberUserId,
   }) async {
+    final relativesProvider = _relativesProvider;
     final isDisconnecting = ValueNotifier<bool>(false);
 
     try {
@@ -1536,14 +1690,56 @@ class _RelativesScreenState extends State<RelativesScreen>
                         ),
                       ),
                       SizedBox(height: 16.h),
-                      Text(
-                        AppStrings.disconnectConfirmation.tr(args: [name]),
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontSize: 16.sp,
-                          fontWeight: FontWeight.w500,
-                          color: const Color(0xFF1C1D22),
-                        ),
+                      Builder(
+                        builder: (_) {
+                          final confirmationText =
+                              AppStrings.disconnectConfirmation.tr(
+                            namedArgs: {'name': name},
+                          );
+                          final highlightedName = name.trim();
+                          final nameIndex = highlightedName.isEmpty
+                              ? -1
+                              : confirmationText.indexOf(highlightedName);
+
+                          final baseStyle = TextStyle(
+                            fontSize: 16.sp,
+                            fontWeight: FontWeight.w400,
+                            color: const Color(0xFF1C1D22),
+                          );
+
+                          if (nameIndex < 0) {
+                            return Text(
+                              confirmationText,
+                              textAlign: TextAlign.center,
+                              style: baseStyle,
+                            );
+                          }
+
+                          final beforeText = confirmationText.substring(
+                            0,
+                            nameIndex,
+                          );
+                          final afterText = confirmationText.substring(
+                            nameIndex + highlightedName.length,
+                          );
+
+                          return Text.rich(
+                            TextSpan(
+                              style: baseStyle,
+                              children: [
+                                TextSpan(text: beforeText),
+                                TextSpan(
+                                  text: highlightedName,
+                                  style: baseStyle.copyWith(
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                                TextSpan(text: afterText),
+                              ],
+                            ),
+                            textAlign: TextAlign.center,
+                          );
+                        },
                       ),
                       SizedBox(height: 24.h),
                       Row(
@@ -1624,18 +1820,61 @@ class _RelativesScreenState extends State<RelativesScreen>
                                             } catch (_) {}
 
                                             if (mounted) {
-                                              context
-                                                  .read<RelativesProvider>()
-                                                  .removeWhere(
-                                                    (m) => m['id'] == id,
+                                              relativesProvider.removeWhere(
+                                                (m) => m['id'] == id,
+                                              );
+
+                                              try {
+                                                final homeProvider =
+                                                    context.read<HomeProvider>();
+                                                final nextMembers = homeProvider
+                                                    .familyMembers
+                                                    .where((m) {
+                                                      final sameId = m.id == id;
+                                                      final sameMemberUser =
+                                                          memberUserId !=
+                                                              null &&
+                                                          memberUserId
+                                                              .isNotEmpty &&
+                                                          m.memberUserId ==
+                                                              memberUserId;
+                                                      return
+                                                          !sameId &&
+                                                          !sameMemberUser;
+                                                    })
+                                                    .toList();
+
+                                                if (nextMembers.length !=
+                                                    homeProvider
+                                                        .familyMembers
+                                                        .length) {
+                                                  homeProvider.setFamilyMembers(
+                                                    nextMembers,
                                                   );
+                                                }
+                                              } catch (_) {}
+
+                                              try {
+                                                await context
+                                                    .read<HomeProvider>()
+                                                    .loadFamilyMembers();
+                                              } catch (e) {
+                                                if (kDebugMode) {
+                                                  debugPrint(
+                                                    'Non-critical home family refresh failed after temp disconnect: $e',
+                                                  );
+                                                }
+                                              }
                                             }
 
                                             Navigator.pop(ctx);
                                             return;
                                           }
 
-                                          if (user == null) return;
+                                          if (user == null) {
+                                            Navigator.pop(ctx);
+                                            return;
+                                          }
 
                                           await SupabaseService.client
                                               .from('family_members')
@@ -1657,6 +1896,19 @@ class _RelativesScreenState extends State<RelativesScreen>
                                             } catch (_) {}
 
                                             try {
+                                              final myProfile =
+                                                await SupabaseService
+                                                  .getProfile();
+                                              final disconnectorName =
+                                                myProfile?['full_name']
+                                                  ?.toString() ??
+                                                myProfile?['name']
+                                                  ?.toString() ??
+                                                myProfile?['display_name']
+                                                  ?.toString() ??
+                                                user.email ??
+                                                'Relative';
+
                                               await SupabaseService.client
                                                   .from('notifications')
                                                   .insert({
@@ -1665,15 +1917,18 @@ class _RelativesScreenState extends State<RelativesScreen>
                                                         .requestDisconnected
                                                         .tr(),
                                                     'body':
-                                                        '${user.email ?? 'Relative'} ${AppStrings.disconnectedYou.tr()}',
+                                                  '$disconnectorName ${AppStrings.disconnectedYou.tr()}',
                                                     'is_read': false,
                                                     'type':
                                                         'healthSharingDisconnected',
                                                     'data': {
                                                       'memberId': user.id,
-                                                      'memberName':
-                                                          user.email ??
-                                                          'Relative',
+                                                  'memberName':
+                                                    disconnectorName,
+                                                  'disconnectorId':
+                                                    user.id,
+                                                  'disconnectorName':
+                                                    disconnectorName,
                                                     },
                                                   });
                                             } catch (_) {}
@@ -1699,24 +1954,54 @@ class _RelativesScreenState extends State<RelativesScreen>
                                             } catch (_) {}
 
                                             try {
-                                              final userIds = <String>[user.id];
-                                              if (memberUserId != user.id) {
-                                                userIds.add(memberUserId);
-                                              }
+                                              final mine =
+                                                  await SupabaseService.client
+                                                      .from('notifications')
+                                                      .select('id,data')
+                                                      .eq('user_id', user.id)
+                                                      .inFilter('type', [
+                                                        'healthSharingRequest',
+                                                        'healthSharingAccepted',
+                                                        'healthSharingDeclined',
+                                                      ]);
 
-                                              await SupabaseService.client
-                                                  .from('notifications')
-                                                  .delete()
-                                                  .filter(
-                                                    'user_id',
-                                                    'in',
-                                                    userIds,
-                                                  )
-                                                  .filter('type', 'in', [
-                                                    'healthSharingRequest',
-                                                    'healthSharingAccepted',
-                                                    'healthSharingDeclined',
-                                                  ]);
+                                              for (final n
+                                                  in List<
+                                                    Map<String, dynamic>
+                                                  >.from(mine)) {
+                                                final data =
+                                                    n['data'] is Map
+                                                    ? Map<
+                                                        String,
+                                                        dynamic
+                                                      >.from(n['data'])
+                                                    : <String, dynamic>{};
+                                                final requesterId =
+                                                    data['requesterId']
+                                                        ?.toString();
+                                                final acceptorId =
+                                                    data['acceptorId']
+                                                        ?.toString();
+                                                final memberId = data['memberId']
+                                                    ?.toString();
+
+                                                final isRelated =
+                                                    requesterId ==
+                                                        memberUserId ||
+                                                    acceptorId ==
+                                                        memberUserId ||
+                                                    memberId ==
+                                                        memberUserId;
+
+                                                if (!isRelated) continue;
+
+                                                try {
+                                                  await SupabaseService.client
+                                                      .from('notifications')
+                                                      .delete()
+                                                      .eq('id', n['id']);
+                                                } catch (_) {}
+                                              }
                                             } catch (_) {}
                                           }
 
@@ -1750,17 +2035,62 @@ class _RelativesScreenState extends State<RelativesScreen>
                                           } catch (_) {}
 
                                           if (mounted) {
-                                            context
-                                                .read<RelativesProvider>()
-                                                .removeWhere(
-                                                  (m) => m['id'] == id,
+                                            relativesProvider.removeWhere(
+                                              (m) => m['id'] == id,
+                                            );
+
+                                            try {
+                                              final homeProvider =
+                                                  context.read<HomeProvider>();
+                                              final nextMembers = homeProvider
+                                                  .familyMembers
+                                                  .where((m) {
+                                                    final sameId = m.id == id;
+                                                    final sameMemberUser =
+                                                        memberUserId != null &&
+                                                        memberUserId.isNotEmpty &&
+                                                        m.memberUserId ==
+                                                            memberUserId;
+                                                    return
+                                                        !sameId &&
+                                                        !sameMemberUser;
+                                                  })
+                                                  .toList();
+
+                                              if (nextMembers.length !=
+                                                  homeProvider
+                                                      .familyMembers
+                                                      .length) {
+                                                homeProvider.setFamilyMembers(
+                                                  nextMembers,
                                                 );
+                                              }
+                                            } catch (_) {}
                                           }
 
                                           if (mounted) {
-                                            await _loadMembers();
-                                          }
+                                            try {
+                                              await _loadMembers();
+                                            } catch (e) {
+                                              if (kDebugMode) {
+                                                debugPrint(
+                                                  'Non-critical relatives refresh failed after disconnect: $e',
+                                                );
+                                              }
+                                            }
 
+                                            try {
+                                              await context
+                                                  .read<HomeProvider>()
+                                                  .loadFamilyMembers();
+                                            } catch (e) {
+                                              if (kDebugMode) {
+                                                debugPrint(
+                                                  'Non-critical home family refresh failed after disconnect: $e',
+                                                );
+                                              }
+                                            }
+                                          }
                                           if (!mounted) return;
                                           Navigator.pop(ctx);
                                         } catch (e) {
@@ -1826,4 +2156,3 @@ class UpperCaseTextFormatter extends TextInputFormatter {
     );
   }
 }
-

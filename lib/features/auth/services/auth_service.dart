@@ -10,6 +10,10 @@ import '../model/auth_models.dart';
 import '../repository/auth_repository.dart';
 
 class AuthService {
+  static const _biometricSavedEmailKey = 'biometric_saved_email';
+  static const _biometricSavedAccessKey = 'biometric_saved_access_token';
+  static const _biometricSavedRefreshKey = 'biometric_saved_refresh_token';
+
   final AuthRepository _repository;
 
   AuthService(this._repository);
@@ -63,11 +67,39 @@ class AuthService {
     final tokenData = createTokenDataFromSession(session, user);
 
     if (tokenData.accessToken == null || tokenData.accessToken!.isEmpty) {
-      if (kDebugMode) debugPrint('âš ï¸ Empty access token, skipping save');
+      if (kDebugMode) debugPrint('Empty access token, skipping save');
       return;
     }
 
     await _repository.saveTokens(tokenData);
+  }
+
+  Future<TokenData?> _getStoredBiometricTokenData() async {
+    try {
+      final storage = const FlutterSecureStorage();
+      final email = await storage.read(key: _biometricSavedEmailKey);
+      final accessToken = await storage.read(key: _biometricSavedAccessKey);
+      final refreshToken = await storage.read(key: _biometricSavedRefreshKey);
+
+      if ((email == null || email.trim().isEmpty) &&
+          (accessToken == null || accessToken.trim().isEmpty) &&
+          (refreshToken == null || refreshToken.trim().isEmpty)) {
+        return null;
+      }
+
+      return TokenData(
+        email: email?.trim(),
+        accessToken: accessToken?.trim(),
+        refreshToken: refreshToken?.trim(),
+        provider: await _repository.getSavedProviderType(),
+        savedAt: DateTime.now(),
+      );
+    } catch (e) {
+      if (kDebugMode) {
+        debugPrint('Failed to read stored biometric token data: $e');
+      }
+      return null;
+    }
   }
 
   // ==================== Session Restoration ====================
@@ -77,14 +109,15 @@ class AuthService {
     try {
       if (kDebugMode) debugPrint('=== restoreSessionFromBiometric START ===');
 
-      // First, try to restore from the persisted Supabase session string that
-      // is stored by the biometric provider.
+      // First, try the persisted Supabase session snapshot saved by the
+      // biometric provider. This is the most reliable path, especially for
+      // OAuth users.
       final storage = const FlutterSecureStorage();
       const persistedKey = 'biometric_persisted_session';
       final persisted = await storage.read(key: persistedKey);
       if (persisted != null && persisted.isNotEmpty) {
         if (kDebugMode) {
-          debugPrint('âœ… Found persisted session string for biometric restore');
+          debugPrint('Found persisted session string for biometric restore');
         }
         try {
           await SupabaseService.auth.recoverSession(persisted);
@@ -95,74 +128,83 @@ class AuthService {
           }
         } catch (e) {
           if (kDebugMode) {
-            debugPrint('âŒ Failed to recover session from persisted string: $e');
+            debugPrint('Failed to recover session from persisted string: $e');
           }
         }
       }
 
-      final tokenData = await _repository.getStoredTokens();
-
-      if (tokenData == null) {
-        if (kDebugMode) debugPrint('âŒ No stored tokens found');
-        return false;
-      }
-
-      // Check if tokens are too old
-      if (tokenData.isExpired) {
-        if (kDebugMode) debugPrint('âŒ Stored tokens too old, clearing');
-        await _repository.clearTokens();
-        return false;
-      }
-
-      // Check if we already have a valid session
       final currentSession = _repository.getCurrentSession();
       if (currentSession != null && _repository.getCurrentUser() != null) {
-        if (kDebugMode) debugPrint('âœ… Session still alive in memory');
+        if (kDebugMode) debugPrint('Session still alive in memory');
         return true;
       }
 
-      if (kDebugMode) debugPrint('Stored provider: ${tokenData.provider}');
+      final candidates = <TokenData>[];
+      final biometricTokenData = await _getStoredBiometricTokenData();
+      final repositoryTokenData = await _repository.getStoredTokens();
 
-      // Email users - only restore with real refresh tokens
-      if (tokenData.provider == AuthProviderType.email) {
-        if (!tokenData.hasValidRefreshToken) {
-          if (kDebugMode) debugPrint('âŒ Email user but no valid refresh token');
-          return false;
+      if (biometricTokenData != null) {
+        candidates.add(biometricTokenData);
+      }
+      if (repositoryTokenData != null) {
+        final alreadyAdded = candidates.any(
+          (candidate) =>
+              candidate.refreshToken == repositoryTokenData.refreshToken &&
+              candidate.accessToken == repositoryTokenData.accessToken,
+        );
+        if (!alreadyAdded) {
+          candidates.add(repositoryTokenData);
         }
-
-        // Verify it's not a JWT (real refresh tokens aren't JWTs)
-        if (isJwtToken(tokenData.refreshToken!)) {
-          if (kDebugMode) {
-            debugPrint('âŒ Stored "refresh token" is actually a JWT, clearing');
-          }
-          await _repository.clearTokens();
-          return false;
-        }
-
-        if (kDebugMode) {
-          debugPrint('Email user â†’ attempting restore with refreshToken');
-        }
-        return await _restoreWithRefreshToken(tokenData.refreshToken!);
       }
 
-      // OAuth users - require re-authentication
-      if (tokenData.provider == AuthProviderType.google ||
-          tokenData.provider == AuthProviderType.apple) {
-        if (kDebugMode) {
-          debugPrint('â„¹ï¸ OAuth user detected (${tokenData.provider})');
-          debugPrint('   OAuth sessions cannot be restored from stored tokens');
-          debugPrint('   User will need to re-authenticate');
-        }
-        await _repository.clearTokens();
+      if (candidates.isEmpty) {
+        if (kDebugMode) debugPrint('No stored tokens found');
         return false;
       }
 
+      for (final tokenData in candidates) {
+        if (kDebugMode) {
+          debugPrint('Stored provider: ${tokenData.provider}');
+          if (tokenData.isExpired) {
+            debugPrint(
+              'Stored tokens are older than 7 days, but restore will still be attempted.',
+            );
+          }
+        }
+
+        if (tokenData.hasValidRefreshToken &&
+            tokenData.refreshToken != null &&
+            !isJwtToken(tokenData.refreshToken!)) {
+          if (kDebugMode) {
+            debugPrint('Attempting restore with a saved refresh token');
+          }
+          final restored = await _restoreWithRefreshToken(
+            tokenData.refreshToken!,
+          );
+          if (restored) {
+            return true;
+          }
+        }
+
+        if (tokenData.provider == AuthProviderType.google ||
+            tokenData.provider == AuthProviderType.apple) {
+          if (kDebugMode) {
+            debugPrint('OAuth user detected (${tokenData.provider})');
+            debugPrint(
+              'Biometric restore for OAuth still depends on the persisted session snapshot.',
+            );
+          }
+        }
+      }
+
       if (kDebugMode) {
-        debugPrint('âŒ Unknown provider or no valid restoration path');
+        debugPrint('No valid restoration path succeeded');
       }
       return false;
     } catch (e) {
-      if (kDebugMode) debugPrint('âŒ restoreSessionFromBiometric error: $e');
+      if (kDebugMode) {
+        debugPrint('restoreSessionFromBiometric error: $e');
+      }
       await _repository.clearTokens();
       return false;
     }
@@ -170,21 +212,21 @@ class AuthService {
 
   /// Restore session using refresh token
   Future<bool> _restoreWithRefreshToken(String refreshToken) async {
-    if (kDebugMode) debugPrint('Restoring with refreshTokenâ€¦');
+    if (kDebugMode) debugPrint('Restoring with refresh token...');
     try {
       final response = await _repository.refreshSessionWithToken(refreshToken);
       await Future.delayed(const Duration(milliseconds: 500));
 
       final user = response.user;
       if (user != null) {
-        if (kDebugMode) debugPrint('âœ… Restored session for ${user.email}');
+        if (kDebugMode) debugPrint('Restored session for ${user.email}');
         if (response.session != null) {
           await saveSessionTokens(response.session!);
         }
         return true;
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('âŒ refreshToken restore failed: $e');
+      if (kDebugMode) debugPrint('Refresh token restore failed: $e');
       await _repository.clearTokens();
     }
     return false;
@@ -234,6 +276,21 @@ class AuthService {
         } else if (kDebugMode) {
           debugPrint('No refresh token, skipping auto-refresh');
         }
+        return;
+      }
+
+      // SDK has no live session in memory; try restoring from securely saved
+      // refresh token so returning users stay signed in after app reopen.
+      final stored = await _repository.getStoredTokens();
+      final storedRefresh = stored?.refreshToken;
+
+      if (storedRefresh != null &&
+          storedRefresh.length >= 20 &&
+          !isJwtToken(storedRefresh)) {
+        if (kDebugMode) {
+          debugPrint('Restoring session on start from stored refresh token...');
+        }
+        await _restoreWithRefreshToken(storedRefresh);
       }
     } catch (e) {
       if (kDebugMode) debugPrint('Session sync failed: $e');
@@ -337,7 +394,7 @@ class AuthService {
       if (user != null && session != null) {
         consecutiveChecks++;
         if (consecutiveChecks >= 2) {
-          if (kDebugMode) debugPrint('âœ… User authenticated and stable');
+          if (kDebugMode) debugPrint('User authenticated and stable');
           return true;
         }
         await Future.delayed(const Duration(milliseconds: 200));
@@ -348,7 +405,7 @@ class AuthService {
 
       if (!isOAuthInProgress() && user == null) {
         if (kDebugMode) {
-          debugPrint('âš ï¸ OAuth not in progress and no user - aborting wait');
+          debugPrint('OAuth not in progress and no user - aborting wait');
         }
         return false;
       }
@@ -356,7 +413,7 @@ class AuthService {
       await Future.delayed(const Duration(milliseconds: 300));
     }
 
-    if (kDebugMode) debugPrint('â±ï¸ waitForSignedInUser timeout');
+    if (kDebugMode) debugPrint('waitForSignedInUser timeout');
     return false;
   }
 
@@ -379,17 +436,29 @@ class AuthService {
 
       // Prefer real refresh tokens
       if (rt != null && rt.length >= 20 && !isJwtToken(rt)) {
-        if (kDebugMode) debugPrint('âœ… Using real refreshToken from session');
+        if (kDebugMode) debugPrint('Using real refresh token from session');
         await saveSessionTokens(currentSession);
         return rt;
       }
 
       // For OAuth, return access token
       if (at.length >= 100) {
-        if (kDebugMode) debugPrint('âœ… Using accessToken from session (OAuth)');
+        if (kDebugMode) debugPrint('Using access token from session (OAuth)');
         await saveSessionTokens(currentSession);
         return at;
       }
+    }
+
+    final biometricTokenData = await _getStoredBiometricTokenData();
+    if (biometricTokenData != null &&
+        biometricTokenData.hasValidRefreshToken &&
+        biometricTokenData.refreshToken != null) {
+      if (kDebugMode) {
+        debugPrint(
+          'Using stored biometric refresh token, length: ${biometricTokenData.refreshToken!.length}',
+        );
+      }
+      return biometricTokenData.refreshToken;
     }
 
     // Try stored refresh token
@@ -397,13 +466,13 @@ class AuthService {
     if (tokenData != null && tokenData.hasValidRefreshToken) {
       if (kDebugMode) {
         debugPrint(
-          'âœ… Using stored refresh token, length: ${tokenData.refreshToken!.length}',
+          'Using stored refresh token, length: ${tokenData.refreshToken!.length}',
         );
       }
       return tokenData.refreshToken;
     }
 
-    if (kDebugMode) debugPrint('âŒ No valid token available for biometric');
+    if (kDebugMode) debugPrint('No valid token available for biometric');
     return null;
   }
 }

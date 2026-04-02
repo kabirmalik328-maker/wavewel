@@ -33,7 +33,7 @@ class RelativesGradientButton extends StatelessWidget {
           BoxShadow(
             color: AppColors.signInShadow.withOpacity(0.20),
             offset: Offset(0, 10.h),
-            blurRadius: 15.h,
+            blurRadius: 15.r,
             spreadRadius: -3.r,
           ),
         ],

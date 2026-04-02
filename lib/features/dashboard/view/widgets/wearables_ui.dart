@@ -15,6 +15,8 @@ class WearablesUi {
   static const Color darkTitle = Color(0xFF111827);
 
   static const LinearGradient agreeBtnGradient = LinearGradient(
-    colors: [Color(0xFF20C182), Color(0xFF2A79FF)],
+    begin: Alignment.centerLeft,
+    end: Alignment.centerRight,
+    colors: [Color(0xFF27AE60), Color(0xFF2D9CDB)],
   );
 }
