@@ -21,7 +21,6 @@ class AiHealthTimelineSection extends StatefulWidget {
 
 class _AiHealthTimelineSectionState extends State<AiHealthTimelineSection> {
   late final PageController _pageController;
-  int _currentIndex = 1;
 
   @override
   void initState() {
@@ -40,7 +39,7 @@ class _AiHealthTimelineSectionState extends State<AiHealthTimelineSection> {
     return Consumer<HomeProvider>(
       builder: (context, viewModel, _) {
         final cards = _buildCards(viewModel);
-        final currentIndex = _currentIndex;
+        final currentIndex = viewModel.aiHealthTimelineIndex;
 
         final safeIndex = currentIndex >= cards.length
             ? (cards.isEmpty ? 0 : cards.length - 1)
@@ -49,9 +48,7 @@ class _AiHealthTimelineSectionState extends State<AiHealthTimelineSection> {
         if (safeIndex != currentIndex) {
           WidgetsBinding.instance.addPostFrameCallback((_) {
             if (!mounted) return;
-            setState(() {
-              _currentIndex = safeIndex;
-            });
+            viewModel.setAiHealthTimelineIndex(safeIndex);
             if (_pageController.hasClients) {
               _pageController.jumpToPage(safeIndex);
             }
@@ -107,14 +104,14 @@ class _AiHealthTimelineSectionState extends State<AiHealthTimelineSection> {
                 controller: _pageController,
                 itemCount: cards.length,
                 onPageChanged: (index) {
-                  if (!mounted || _currentIndex == index) return;
-                  setState(() {
-                    _currentIndex = index;
-                  });
+                  if (!mounted || viewModel.aiHealthTimelineIndex == index) {
+                    return;
+                  }
+                  viewModel.setAiHealthTimelineIndex(index);
                 },
                 itemBuilder: (context, index) {
                   final card = cards[index];
-                  final currentIndex = _currentIndex;
+                  final currentIndex = safeIndex;
                   final isActive = index == currentIndex;
 
                   return AnimatedPadding(
