@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:afiawellness/core/utils/app_strings.dart';
 import 'package:afiawellness/core/utils/app_colors.dart';
+import 'package:afiawellness/core/utils/validation_utils.dart';
 import 'package:afiawellness/features/profile/view/widgets/delete_confirm_dialog.dart';
 
 class SettingsController {
@@ -19,12 +20,28 @@ class SettingsController {
   }) async {
     if (!formKey.currentState!.validate()) return;
 
-    if (name == viewModel.userName && phone == viewModel.userPhone) {
-      NotificationService.show(context, AppStrings.noChangesToSave.tr());
+    final normalizedName = name.trim();
+    final normalizedPhone = phone.trim();
+
+    final nameError = ValidationUtils.validateFullName(normalizedName);
+    if (nameError != null) {
+      NotificationService.showWarning(context, nameError);
       return;
     }
 
-    final ok = await viewModel.savePersonalInfo(name: name, phone: phone);
+    final phoneError = ValidationUtils.validatePhoneNumber(
+      normalizedPhone,
+      required: true,
+    );
+    if (phoneError != null) {
+      NotificationService.showWarning(context, phoneError);
+      return;
+    }
+
+    final ok = await viewModel.savePersonalInfo(
+      name: normalizedName,
+      phone: normalizedPhone,
+    );
     if (ok) {
       NotificationService.show(
         context,
@@ -43,7 +60,31 @@ class SettingsController {
   }) async {
     if (!formKey.currentState!.validate()) return;
 
-    final ok = await viewModel.savePreferences(age: age, weight: weight);
+    final normalizedAge = age.trim();
+    final normalizedWeight = weight.trim();
+
+    final ageError = ValidationUtils.validateAge(normalizedAge);
+    if (ageError != null) {
+      NotificationService.showWarning(context, ageError);
+      return;
+    }
+
+    final weightError = ValidationUtils.validateWeight(normalizedWeight);
+    if (weightError != null) {
+      NotificationService.showWarning(context, weightError);
+      return;
+    }
+
+    if (normalizedAge == (viewModel.age ?? '').trim() &&
+        normalizedWeight == (viewModel.weight ?? '').trim()) {
+      NotificationService.show(context, AppStrings.noChangesToSave.tr());
+      return;
+    }
+
+    final ok = await viewModel.savePreferences(
+      age: normalizedAge,
+      weight: normalizedWeight,
+    );
     if (ok) {
       NotificationService.show(
         context,
@@ -63,7 +104,27 @@ class SettingsController {
   }) async {
     if (!formKey.currentState!.validate()) return;
 
-    final ok = await viewModel.updatePassword(oldPassword, newPassword);
+    final currentPassword = oldPassword.trim();
+    final updatedPassword = newPassword.trim();
+
+    if (currentPassword.isEmpty || updatedPassword.isEmpty) {
+      NotificationService.showWarning(
+        context,
+        AppStrings.enterCurrentAndNewPassword.tr(),
+      );
+      return;
+    }
+
+    final passwordError = ValidationUtils.validateNewPassword(
+      currentPassword: currentPassword,
+      newPassword: updatedPassword,
+    );
+    if (passwordError != null) {
+      NotificationService.showWarning(context, passwordError);
+      return;
+    }
+
+    final ok = await viewModel.updatePassword(currentPassword, updatedPassword);
     if (ok) {
       NotificationService.show(
         context,

@@ -1,6 +1,9 @@
 class AppImages {
   static const google = "assets/images/google.png";
   static const target = "assets/images/target.svg";
+  static const stepsActivity = 'assets/images/fot.svg';
+  static const sleepActivity = 'assets/images/mon.svg';
+  static const caloriesActivity = 'assets/images/fire.svg';
 
   static const gbFlag = 'assets/images/gbflag.png';
   static const saFlag = 'assets/images/saflag.png';

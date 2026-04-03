@@ -27,7 +27,7 @@ class ForgotPasswordController {
     if (ok) {
       context.push('${AppRoutes.checkYourEmail}?email=$email');
     } else {
-      _showSnackBar(
+      _showFeedback(
         authProvider.errorMessage ?? AppStrings.failed.tr(),
         bgColor: AppColors.error,
       );
@@ -53,7 +53,7 @@ class ForgotPasswordController {
 
   // ==================== Helper Methods ====================
 
-  void _showSnackBar(String message, {Color? bgColor}) {
+  void _showFeedback(String message, {Color? bgColor}) {
     NotificationService.show(
       context,
       message,
@@ -61,4 +61,3 @@ class ForgotPasswordController {
     );
   }
 }
-

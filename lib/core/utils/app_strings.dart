@@ -129,6 +129,8 @@ class AppStrings {
   static const String pleaseEnableBiometricLoginFirst =
       'please_enable_biometric_login_first';
   static const String biometricAuthReason = 'biometric_auth_reason';
+  static const String biometricLoginEnabledSuccessfully =
+      'biometric_login_enabled_successfully';
   static const String reauthenticatingWithGoogle =
       'reauthenticating_with_google';
   static const String reauthenticatingWithApple = 'reauthenticating_with_apple';
@@ -199,6 +201,11 @@ class AppStrings {
       'biometric_no_saved_credentials';
   static const String biometricSignInFailed = 'biometric_sign_in_failed';
   static const String loginSucceededNoSession = 'login_succeeded_no_session';
+  static const String biometricSuccessTitle = 'biometric_success_title';
+  static const String biometricSuccessDescription =
+      'biometric_success_description';
+  static const String biometricSessionUnavailable =
+      'biometric_session_unavailable';
 
   static const String errorOccurred = 'error_occurred';
   static const String tryAgain = 'try_again';
@@ -371,8 +378,8 @@ class AppStrings {
   static const String changePassword = 'change_password';
   static const String deleteAccountConfirm = 'delete_account_confirm';
   static const String save = 'save';
-    static const String saveChanges = 'save_changes';
-    static const String savePreferences = 'save_preferences';
+  static const String saveChanges = 'save_changes';
+  static const String savePreferences = 'save_preferences';
 
   static const String afiaPlans = 'afia_plans';
   static const String choosePerfectPlan = 'choose_perfect_plan';
@@ -385,8 +392,11 @@ class AppStrings {
   static const String sportPlanDesc = 'sport_plan_desc';
   static const String familyPlanDesc = 'family_plan_desc';
   static const String premiumPlanDesc = 'premium_plan_desc';
+  static const String sportPlanPriceMonthly = 'sport_plan_price_monthly';
+  static const String familyPlanPriceMonthly = 'family_plan_price_monthly';
+  static const String premiumPlanPriceMonthly = 'premium_plan_price_monthly';
   static const String free = 'free';
-  static const String comingSoon = 'coming_soon...';
+  static const String comingSoon = 'coming_soon';
   static const String wearablesConsentTitle = 'wearables_consent_title';
   static const String wearablesConsentScopes = 'wearables_consent_scopes';
   static const String wearablesConsentScope = 'wearables_consent_scope';
@@ -434,6 +444,12 @@ class AppStrings {
   static const String makeSureBluetoothEnabled = 'make_sure_bluetooth_enabled';
   static const String noNearbyDevices = 'no_nearby_devices';
   static const String scanAgain = 'scan_again';
+  static const String bluetoothPermissionsRequired =
+      'bluetooth_permissions_required';
+  static const String bluetoothNotSupported = 'bluetooth_not_supported';
+  static const String bluetoothLocationServicesRequired =
+      'bluetooth_location_services_required';
+  static const String bluetoothScanFailed = 'bluetooth_scan_failed';
   static const String activateNow = 'activate_now';
   static const String currentPlan = 'current_plan';
   static const String whyChooseAfia = 'why_choose_afia';
@@ -543,6 +559,7 @@ class AppStrings {
   static const String pleaseEnterNewPassword = 'please_enter_new_password';
   static const String passwordMinSixCharacters = 'password_min_six_characters';
   static const String pleaseConfirmNewPassword = 'please_confirm_new_password';
+  static const String newPasswordMustDiffer = 'new_password_must_differ';
   static const String changing = 'changing';
   static const String currentPasswordIncorrectTryAgain =
       'current_password_incorrect_try_again';
@@ -685,4 +702,8 @@ class AppStrings {
   static const String connectionFailed = 'connection_failed';
   static const String deviceRemoved = 'device_removed';
   static const String removeFailed = 'remove_failed';
+  static const String guestUser = 'guest_user';
+  static const String noEmailAvailable = 'no_email_available';
+  static const String generatingAfiaId = 'generating_afia_id';
+  static const String shareAfiaIdMessage = 'share_afia_id_message';
 }

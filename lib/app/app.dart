@@ -12,7 +12,7 @@ class AfiaApp extends StatelessWidget {
     super.key,
     required this.routerConfig,
     this.locale,
-    this.supportedLocales = const [Locale('en')],
+    this.supportedLocales = const [Locale('en'), Locale('ar')],
     this.localizationsDelegates,
   });
 

@@ -40,7 +40,7 @@ class _UpdatePasswordScreenState extends State<UpdatePasswordScreen> {
     super.dispose();
   }
 
-  void _showSnackBar(String message, {Color? bgColor}) {
+  void _showFeedback(String message, {Color? bgColor}) {
     NotificationService.show(
       context,
       message,
@@ -58,7 +58,7 @@ class _UpdatePasswordScreenState extends State<UpdatePasswordScreen> {
     if (!context.mounted) return;
 
     if (ok) {
-      _showSnackBar(
+      _showFeedback(
         AppStrings.passwordUpdated.tr(),
         bgColor: AppColors.primaryGreen,
       );
@@ -73,7 +73,7 @@ class _UpdatePasswordScreenState extends State<UpdatePasswordScreen> {
 
       context.go(AppRoutes.signin);
     } else {
-      _showSnackBar(authProvider.errorMessage ?? AppStrings.failed.tr());
+      _showFeedback(authProvider.errorMessage ?? AppStrings.failed.tr());
     }
   }
 
@@ -190,9 +190,11 @@ class _UpdatePasswordScreenState extends State<UpdatePasswordScreen> {
                                     ),
                                     validator: (v) {
                                       if (v == null || v.trim().isEmpty) {
-                                        return AppStrings.confirmPassword.tr();
+                                        return AppStrings
+                                            .pleaseConfirmNewPassword
+                                            .tr();
                                       }
-                                      if (v != _pass1.text) {
+                                      if (v.trim() != _pass1.text.trim()) {
                                         return AppStrings.passwordsDoNotMatch
                                             .tr();
                                       }

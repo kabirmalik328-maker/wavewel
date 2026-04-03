@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:another_flushbar/flushbar.dart';
+import 'package:afiawellness/core/utils/app_colors.dart';
+import 'package:afiawellness/core/utils/app_icons.dart';
 
 class NotificationService {
   NotificationService._();
@@ -12,36 +14,48 @@ class NotificationService {
     IconData? icon,
     Color? iconColor,
   }) {
+    if (message.trim().isEmpty) return;
+
+    final bg = backgroundColor ?? AppColors.textPrimary;
+    final resolvedIcon = icon;
+    final resolvedIconColor = iconColor ?? AppColors.white;
+    final rootContext =
+        Navigator.maybeOf(context, rootNavigator: true)?.context ?? context;
+
+    ScaffoldMessenger.maybeOf(rootContext)?.hideCurrentSnackBar();
+
     Flushbar(
       message: message,
-      backgroundColor: backgroundColor ?? Colors.black87,
+      backgroundColor: bg,
       duration: duration ?? const Duration(seconds: 3),
       margin: const EdgeInsets.all(16),
-      borderRadius: BorderRadius.circular(12),
-      icon: icon != null ? Icon(icon, color: iconColor ?? Colors.white) : null,
-      messageColor: Colors.white,
+      borderRadius: BorderRadius.circular(16),
+      icon: resolvedIcon != null
+          ? Icon(resolvedIcon, color: resolvedIconColor)
+          : null,
+      messageColor: AppColors.white,
       messageSize: 14,
       boxShadows: [
         BoxShadow(
-          color: Colors.black.withOpacity(0.2),
-          blurRadius: 8,
-          offset: const Offset(0, 4),
+          color: AppColors.black.withValues(alpha: 0.14),
+          blurRadius: 18,
+          offset: const Offset(0, 8),
         ),
       ],
       flushbarPosition: FlushbarPosition.TOP,
-      animationDuration: const Duration(milliseconds: 300),
-      forwardAnimationCurve: Curves.easeOutBack,
-      reverseAnimationCurve: Curves.easeInBack,
-    ).show(context);
+      animationDuration: const Duration(milliseconds: 220),
+      forwardAnimationCurve: Curves.easeOutCubic,
+      reverseAnimationCurve: Curves.easeInCubic,
+    ).show(rootContext);
   }
 
   static void showSuccess(BuildContext context, String message) {
     show(
       context,
       message,
-      backgroundColor: const Color(0xFF4CAF50),
-      icon: Icons.check_circle,
-      iconColor: Colors.white,
+      backgroundColor: AppColors.notificationSuccess,
+      icon: AppIcons.checkCircle,
+      iconColor: AppColors.white,
     );
   }
 
@@ -49,9 +63,9 @@ class NotificationService {
     show(
       context,
       message,
-      backgroundColor: const Color(0xFFF44336),
-      icon: Icons.error,
-      iconColor: Colors.white,
+      backgroundColor: AppColors.notificationError,
+      icon: AppIcons.errorOutline,
+      iconColor: AppColors.white,
     );
   }
 
@@ -59,9 +73,9 @@ class NotificationService {
     show(
       context,
       message,
-      backgroundColor: const Color(0xFFFF9800),
-      icon: Icons.warning,
-      iconColor: Colors.white,
+      backgroundColor: AppColors.notificationWarning,
+      icon: AppIcons.warningAmber,
+      iconColor: AppColors.white,
     );
   }
 
@@ -69,9 +83,9 @@ class NotificationService {
     show(
       context,
       message,
-      backgroundColor: const Color(0xFF2196F3),
-      icon: Icons.info,
-      iconColor: Colors.white,
+      backgroundColor: AppColors.notificationInfo,
+      icon: AppIcons.infoOutline,
+      iconColor: AppColors.white,
     );
   }
 }

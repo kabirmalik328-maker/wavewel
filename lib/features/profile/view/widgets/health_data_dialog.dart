@@ -3,6 +3,7 @@ import 'package:afiawellness/core/utils/app_colors.dart';
 import 'package:afiawellness/core/utils/app_images.dart';
 import 'package:afiawellness/core/utils/app_strings.dart';
 import 'package:afiawellness/core/utils/app_text_styles.dart';
+import 'package:afiawellness/core/utils/validation_utils.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -126,13 +127,14 @@ class _HealthDataDialogState extends State<HealthDataDialog> {
     if (!valid) return;
 
     _healthDataProvider.setLoading(true);
+    final feedbackContext = Navigator.of(context, rootNavigator: true).context;
 
     try {
       final bool ok;
       if (widget.controller != null) {
         ok = await widget.controller!.saveHealthData(
-          age: _ageController.text,
-          weight: _weightController.text,
+          age: _ageController.text.trim(),
+          weight: _weightController.text.trim(),
         );
       } else {
         // Fallback to direct provider usage
@@ -164,7 +166,7 @@ class _HealthDataDialogState extends State<HealthDataDialog> {
         widget.onSaved();
         Navigator.of(context).pop(true);
         NotificationService.show(
-          context,
+          feedbackContext,
           AppStrings.profileUpdated.tr(),
           backgroundColor: AppColors.primaryGreen,
         );
@@ -183,46 +185,15 @@ class _HealthDataDialogState extends State<HealthDataDialog> {
   bool _validateFields() {
     _healthDataProvider.clearErrors();
 
-    const int minAge = 1;
-    const int maxAge = 125;
-    const double minWeightKg = 20.0;
-    const double maxWeightKg = 300.0;
-
     final ageText = _ageController.text.trim();
     final weightText = _weightController.text.trim();
 
-    if (ageText.isEmpty) {
-      _healthDataProvider.setAgeError(null);
-    } else {
-      final age = int.tryParse(ageText);
-      if (age == null) {
-        _healthDataProvider.setAgeError(AppStrings.pleaseEnterValidAge.tr());
-      } else if (age < minAge || age > maxAge) {
-        _healthDataProvider.setAgeError(
-          AppStrings.ageMustBeBetween.tr(
-            namedArgs: {'min': '$minAge', 'max': '$maxAge'},
-          ),
-        );
-      }
-    }
-
-    if (weightText.isEmpty) {
-      _healthDataProvider.setWeightError(null);
-    } else {
-      final weight = double.tryParse(weightText);
-      if (weight == null) {
-        _healthDataProvider.setWeightError(AppStrings.pleaseEnterValidWeight.tr());
-      } else if (weight < minWeightKg || weight > maxWeightKg) {
-        _healthDataProvider.setWeightError(
-          AppStrings.weightMustBeBetween.tr(
-            namedArgs: {
-              'min': minWeightKg.toStringAsFixed(0),
-              'max': maxWeightKg.toStringAsFixed(0),
-            },
-          ),
-        );
-      }
-    }
+    _healthDataProvider.setAgeError(
+      ValidationUtils.validateAge(ageText, required: true),
+    );
+    _healthDataProvider.setWeightError(
+      ValidationUtils.validateWeight(weightText, required: true),
+    );
 
     return _healthDataProvider.ageError == null &&
         _healthDataProvider.weightError == null;
@@ -569,6 +540,18 @@ class _HealthDataDialogState extends State<HealthDataDialog> {
                                 keyboardType: TextInputType.number,
                                 inputFormatters: [
                                   FilteringTextInputFormatter.digitsOnly,
+                                  TextInputFormatter.withFunction((
+                                    oldValue,
+                                    newValue,
+                                  ) {
+                                    final text = newValue.text;
+                                    if (text.isEmpty) return newValue;
+                                    final age = int.tryParse(text);
+                                    if (age == null || age > 125) {
+                                      return oldValue;
+                                    }
+                                    return newValue;
+                                  }),
                                 ],
                                 onTap: () => _ageFocusNode.requestFocus(),
                                 onChanged: (v) {
@@ -701,6 +684,25 @@ class _HealthDataDialogState extends State<HealthDataDialog> {
                                     const TextInputType.numberWithOptions(
                                       decimal: true,
                                     ),
+                                inputFormatters: [
+                                  TextInputFormatter.withFunction((
+                                    oldValue,
+                                    newValue,
+                                  ) {
+                                    final text = newValue.text;
+                                    if (text.isEmpty) return newValue;
+                                    if (!RegExp(
+                                      r'^\d{0,3}(\.\d{0,1})?$',
+                                    ).hasMatch(text)) {
+                                      return oldValue;
+                                    }
+                                    final weight = double.tryParse(text);
+                                    if (weight == null || weight > 300) {
+                                      return oldValue;
+                                    }
+                                    return newValue;
+                                  }),
+                                ],
                                 onTap: () => _weightFocusNode.requestFocus(),
                                 onChanged: (v) {
                                   const double minWeightKg = 20.0;

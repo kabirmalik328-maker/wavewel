@@ -23,9 +23,16 @@ class WearablesRepository {
       final resp = await SupabaseService.client
           .from('asu_watch_devices')
           .upsert(data, onConflict: 'user_id, bluetooth_device_id')
-          .select('id')
+          .select(
+            'id, user_id, bluetooth_device_id, device_name, device_type, vendor, battery_percent, rssi, last_sync, meta',
+          )
           .single();
-      return resp;
+
+      final row = Map<String, dynamic>.from(resp);
+      if (kDebugMode) {
+        debugPrint('[wearables] repository upsert response: $row');
+      }
+      return row;
     } catch (e) {
       if (kDebugMode) debugPrint('Error upserting device: $e');
       return null;

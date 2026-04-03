@@ -14,38 +14,53 @@ import '../../../../core/utils/app_images.dart';
 class HomeBottomNavBar extends StatelessWidget {
   final HomeViewModelBase provider;
   final ValueChanged<int>? onIndexChanged;
+  final bool transparentBackground;
+  final int? selectedIndexOverride;
 
   const HomeBottomNavBar({
     super.key,
     required this.provider,
     this.onIndexChanged,
+    this.transparentBackground = false,
+    this.selectedIndexOverride,
   });
 
   @override
   Widget build(BuildContext context) {
-    final selectedIndex = provider.selectedBottomNavIndex;
+    context.locale;
+    final selectedIndex =
+        selectedIndexOverride ?? provider.selectedBottomNavIndex;
+    final navBackgroundColor = transparentBackground
+        ? AppColors.transparent
+        : AppColors.white;
+    final navShadow = transparentBackground
+        ? const <BoxShadow>[]
+        : <BoxShadow>[
+            BoxShadow(
+              color: AppColors.shadowLight,
+              blurRadius: 10,
+              offset: const Offset(0, -2),
+            ),
+          ];
 
     return SafeArea(
       top: false,
       child: Material(
-        color: Colors.transparent,
+        color: AppColors.transparent,
         child: SizedBox(
           height: 118.h,
           child: Stack(
             alignment: Alignment.bottomCenter,
             clipBehavior: Clip.none,
             children: [
+              const Positioned.fill(
+                child: ColoredBox(color: AppColors.transparent),
+              ),
               Container(
                 height: 86.h,
                 decoration: BoxDecoration(
-                  color: AppColors.white,
-                  boxShadow: [
-                    BoxShadow(
-                      color: AppColors.shadowLight,
-                      blurRadius: 10,
-                      offset: const Offset(0, -2),
-                    ),
-                  ],
+                  color: navBackgroundColor,
+                  boxShadow: navShadow,
                 ),
                 child: Row(
                   children: [
@@ -204,4 +219,3 @@ class _NavItem extends StatelessWidget {
     );
   }
 }
-

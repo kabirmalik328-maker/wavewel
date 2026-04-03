@@ -7,8 +7,8 @@ class WearableDeviceListProvider with ChangeNotifier {
 
   final List<Map<String, dynamic>> _devices = [
     {
-      'deviceName': 'Apple Watch Series 8',
-      'deviceType': 'Series 8',
+      'deviceName': 'Apple Watch',
+      'deviceType': 'Watch',
       'connected': true,
       'battery': 85,
       'lastSync': '2 mins ago',

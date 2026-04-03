@@ -34,14 +34,17 @@ class SignInController {
     if (!biometricProvider.enabled) {
       _showSnack(
         AppStrings.pleaseEnableBiometricLoginFirst.tr(),
-        Colors.orange,
+        AppColors.warning,
       );
       return;
     }
 
     final hasCredentials = await biometricProvider.hasSavedCredentials();
     if (!hasCredentials) {
-      _showSnack(AppStrings.biometricNoSavedCredentials.tr(), Colors.orange);
+      _showSnack(
+        AppStrings.biometricNoSavedCredentials.tr(),
+        AppColors.warning,
+      );
       return;
     }
 
@@ -51,7 +54,7 @@ class SignInController {
       final localAuth = LocalAuthentication();
       if (!await localAuth.canCheckBiometrics ||
           !await localAuth.isDeviceSupported()) {
-        _showSnack(AppStrings.biometricNotAvailable.tr(), Colors.red);
+        _showSnack(AppStrings.biometricNotAvailable.tr(), AppColors.error);
         return;
       }
 
@@ -63,50 +66,58 @@ class SignInController {
         ),
       );
 
-      if (!authenticated || !context.mounted) return;
+      if (!authenticated || !context.mounted) {
+        return;
+      }
 
       final ok = await authProvider.restoreSessionFromBiometric();
-      if (!context.mounted) return;
+      if (!context.mounted) {
+        return;
+      }
 
       if (ok) {
-        if (kDebugMode) debugPrint('ÃƒÂ¢Ã…â€œÃ¢â‚¬Â¦ Biometric session restored ÃƒÂ¢Ã¢â‚¬Â Ã¢â‚¬â„¢ home');
+        if (kDebugMode) {
+          debugPrint('Biometric session restored; navigating to home');
+        }
         await LastAuthRouteHelper.clearLastAuthRoute();
         context.go(AppRoutes.home);
         return;
       }
 
       final provider = await authProvider.getSavedProviderType();
-      if (kDebugMode) debugPrint('JWT expired, re-auth via ${provider.name}');
+      if (kDebugMode) {
+        debugPrint('JWT expired, re-auth via ${provider.name}');
+      }
 
       if (provider == AuthProviderType.google) {
         _showSnack(
           AppStrings.reauthenticatingWithGoogle.tr(),
-          Colors.blue,
+          AppColors.primaryBlue,
           seconds: 3,
         );
         await launchOAuth(isGoogle: true);
       } else if (provider == AuthProviderType.apple) {
         _showSnack(
           AppStrings.reauthenticatingWithApple.tr(),
-          Colors.blue,
+          AppColors.primaryBlue,
           seconds: 3,
         );
         await launchOAuth(isGoogle: false);
       } else {
-        await biometricProvider.clearSavedCredentials();
-        _showSnack(
-          AppStrings.sessionExpiredPleaseSignInPassword.tr(),
-          Colors.orange,
-        );
+        _showSnack(AppStrings.biometricSignInFailed.tr(), AppColors.warning);
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('Biometric error: $e');
+      if (kDebugMode) {
+        debugPrint('Biometric error: $e');
+      }
       _showSnack(
         '${AppStrings.errorOccurred.tr()}: ${e.toString()}',
-        Colors.red,
+        AppColors.error,
       );
     } finally {
-      if (context.mounted) biometricProvider.setLoading(false);
+      if (context.mounted) {
+        biometricProvider.setLoading(false);
+      }
     }
   }
 
@@ -119,7 +130,7 @@ class SignInController {
 
     if (!ok || !context.mounted) {
       if (!ok && authProvider.errorMessage != null) {
-        _showSnack(authProvider.errorMessage!, Colors.red);
+        _showSnack(authProvider.errorMessage!, AppColors.error);
       }
       return;
     }
@@ -206,4 +217,3 @@ class SignInController {
     }
   }
 }
-

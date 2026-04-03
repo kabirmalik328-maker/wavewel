@@ -4,7 +4,6 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
-
 import '../../../../core/utils/app_colors.dart';
 import '../../../../core/utils/app_text_styles.dart';
 
@@ -123,8 +122,22 @@ class _WellnessPastDaysSectionState extends State<WellnessPastDaysSection> {
                           ),
                         ],
                       ),
-                      SizedBox(height: 8.h),
-                      _CollapsedWellnessBars(viewModel: viewModel),
+                      AnimatedSwitcher(
+                        duration: const Duration(milliseconds: 220),
+                        switchInCurve: Curves.easeInOut,
+                        switchOutCurve: Curves.easeInOut,
+                        child: expanded
+                            ? const SizedBox.shrink(
+                                key: ValueKey('wellness-bars-hidden'),
+                              )
+                            : Padding(
+                                key: const ValueKey('wellness-bars-visible'),
+                                padding: EdgeInsets.only(top: 8.h),
+                                child: _CollapsedWellnessBars(
+                                  viewModel: viewModel,
+                                ),
+                              ),
+                      ),
                     ],
                   ),
                 ),
@@ -374,7 +387,7 @@ extension on _WellnessPastDaysSectionState {
       decimals: 0,
     );
 
-    return '$steps  •  $sleep  •  $hr';
+    return '$steps  |  $sleep  |  $hr';
   }
 
   String _adjustCompact(

@@ -19,6 +19,12 @@ class SahhaStatsService {
   static const Duration _minimumRange = Duration(seconds: 1);
   static const Duration _minimumExerciseRange = Duration(minutes: 1);
 
+  static bool _isInvalidTimeRangeMessage(String message) {
+    final lower = message.toLowerCase();
+    return lower.contains('end time needs be after start time') ||
+        lower.contains('end time needs be after start');
+  }
+
   static ({DateTime start, DateTime end}) _normalizeRange(
     DateTime start,
     DateTime end, {
@@ -135,10 +141,14 @@ class SahhaStatsService {
         endDateTime: retryEnd,
       ).timeout(const Duration(seconds: 20));
       return _parseResult(fallbackRes);
-    } catch (e, stack) {
-      if (kDebugMode) {
-        debugPrint('âŒ Retry failed for ${sensor.name}: $e');
-        debugPrint('ðŸ“ STACK: $stack');
+    } catch (e) {
+      if (_isInvalidTimeRangeMessage(e.toString())) {
+        _trackEvent('sahha_stats_invalid_range', {
+          'sensor': sensor.name,
+          'start': retryStart.toIso8601String(),
+          'end': retryEnd.toIso8601String(),
+        });
+        return [];
       }
       return [];
     }
@@ -236,6 +246,15 @@ class SahhaStatsService {
       return parsed;
     } catch (e, stack) {
       final message = e.toString();
+      if (_isInvalidTimeRangeMessage(message)) {
+        _trackEvent('sahha_stats_invalid_range', {
+          'sensor': sensor.name,
+          'start': utcStart.toIso8601String(),
+          'end': utcEnd.toIso8601String(),
+        });
+        return [];
+      }
+
       if (message.contains('getZoneOffset')) {
         if (kDebugMode) {
           debugPrint('âš ï¸ Device Health Connect outdated: $message');

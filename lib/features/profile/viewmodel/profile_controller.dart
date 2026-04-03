@@ -24,10 +24,9 @@ class ProfileController {
   Future<void> handleSignOut() async {
     showDialog(
       context: context,
-      barrierDismissible: true,
+      barrierDismissible: false,
       builder: (ctx) => LogoutConfirmDialog(
         onLogout: () async {
-          Navigator.of(ctx).pop();
           final auth = context.read<AuthProvider>();
           await auth.signOut();
           if (context.mounted) {
@@ -95,4 +94,3 @@ class ProfileController {
     Navigator.maybePop(context);
   }
 }
-

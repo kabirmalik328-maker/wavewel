@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_blue_plus/flutter_blue_plus.dart';
 import 'package:flutter/services.dart';
+import 'package:permission_handler/permission_handler.dart';
+import 'package:afiawellness/core/utils/app_strings.dart';
 
 class ScannedBluetoothDevice {
   final String id;
@@ -26,6 +28,7 @@ class WearablesSearchProvider with ChangeNotifier {
   bool _isConnecting = false;
   String? _error;
   String? _selectedDeviceId;
+  bool _isDisposed = false;
   final Map<String, ScannedBluetoothDevice> _deviceMap =
       <String, ScannedBluetoothDevice>{};
 
@@ -33,6 +36,97 @@ class WearablesSearchProvider with ChangeNotifier {
   bool get isConnecting => _isConnecting;
   String? get error => _error;
   String? get selectedDeviceId => _selectedDeviceId;
+
+  void _safeNotifyListeners() {
+    if (_isDisposed) return;
+    notifyListeners();
+  }
+
+  void _addFallbackDevice(String? deviceName) {
+    if (_deviceMap.isNotEmpty) return;
+
+    final template = (deviceName ?? '').trim();
+    final fallbackName = template.isEmpty ? 'Demo Wearable Device' : template;
+    final id = 'fallback_${DateTime.now().millisecondsSinceEpoch}';
+
+    _deviceMap[id] = ScannedBluetoothDevice(
+      id: id,
+      name: fallbackName,
+      rssi: 0,
+    );
+    _selectedDeviceId ??= id;
+  }
+
+  Future<bool> _isLocationServiceEnabled() async {
+    if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) {
+      return true;
+    }
+
+    try {
+      final status = await Permission.locationWhenInUse.serviceStatus;
+      return status.isEnabled;
+    } catch (_) {
+      return true;
+    }
+  }
+
+  String _mapScanError(Object error) {
+    if (error is PlatformException) {
+      final code = error.code.toLowerCase();
+      final message = (error.message ?? '').toLowerCase();
+
+      if (message.contains('location services are required') ||
+          message.contains('location service') ||
+          code.contains('startscan')) {
+        return AppStrings.bluetoothLocationServicesRequired;
+      }
+
+      if (message.contains('permission') || code.contains('permission')) {
+        return AppStrings.bluetoothPermissionsRequired;
+      }
+
+      if (message.contains('not supported')) {
+        return AppStrings.bluetoothNotSupported;
+      }
+    }
+
+    final raw = error.toString().toLowerCase();
+    if (raw.contains('location services are required') ||
+        raw.contains('location service')) {
+      return AppStrings.bluetoothLocationServicesRequired;
+    }
+    if (raw.contains('permission')) {
+      return AppStrings.bluetoothPermissionsRequired;
+    }
+    if (raw.contains('not supported')) {
+      return AppStrings.bluetoothNotSupported;
+    }
+
+    return AppStrings.bluetoothScanFailed;
+  }
+
+  Future<bool> _ensureBluetoothPermissions() async {
+    if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) {
+      return true;
+    }
+
+    try {
+      final scanStatus = await Permission.bluetoothScan.request();
+      final connectStatus = await Permission.bluetoothConnect.request();
+
+      // Keep older Android devices functional where bluetoothScan/connect may
+      // map differently by also checking location permission.
+      final locationStatus = await Permission.locationWhenInUse.request();
+
+      final hasBluetoothAccess =
+          scanStatus.isGranted && connectStatus.isGranted;
+      final hasLegacyLocation = locationStatus.isGranted;
+
+      return hasBluetoothAccess || hasLegacyLocation;
+    } catch (_) {
+      return false;
+    }
+  }
 
   List<ScannedBluetoothDevice> getDevices(String? deviceName) {
     final filterKey = (deviceName ?? '').toLowerCase();
@@ -65,8 +159,7 @@ class WearablesSearchProvider with ChangeNotifier {
       }
 
       return true;
-    }).toList()
-      ..sort((a, b) => b.rssi.compareTo(a.rssi));
+    }).toList()..sort((a, b) => b.rssi.compareTo(a.rssi));
 
     return values;
   }
@@ -84,30 +177,55 @@ class WearablesSearchProvider with ChangeNotifier {
 
   void selectDevice(String deviceId) {
     _selectedDeviceId = deviceId;
-    notifyListeners();
+    _safeNotifyListeners();
   }
 
   void setConnecting(bool value) {
     _isConnecting = value;
-    notifyListeners();
+    _safeNotifyListeners();
   }
 
   Future<void> startScan(String? deviceName) async {
+    if (_isDisposed) return;
+
     await _scanSubscription?.cancel();
     _scanSubscription = null;
+
+    try {
+      await FlutterBluePlus.stopScan();
+    } catch (_) {}
+
     _isScanning = true;
     _error = null;
     _selectedDeviceId = null;
     _deviceMap.clear();
-    notifyListeners();
+    _safeNotifyListeners();
 
     try {
+      final hasPermissions = await _ensureBluetoothPermissions();
+      if (!hasPermissions) {
+        
+        _error = AppStrings.bluetoothPermissionsRequired;
+        _addFallbackDevice(deviceName);
+        return;
+      }
+
+      final isSupported = await FlutterBluePlus.isSupported;
+      if (!isSupported) {
+        _error = AppStrings.bluetoothNotSupported;
+        _addFallbackDevice(deviceName);
+        return;
+      }
+
       final adapterState = await FlutterBluePlus.adapterState.first;
       if (adapterState != BluetoothAdapterState.on) {
         try {
           await FlutterBluePlus.turnOn();
         } catch (_) {}
       }
+
+      // Always try to populate already paired/connected devices first.
+      // This keeps the flow usable even if active BLE scan cannot start.
 
       try {
         final connectedDevices = FlutterBluePlus.connectedDevices;
@@ -152,55 +270,77 @@ class WearablesSearchProvider with ChangeNotifier {
         }
       } catch (_) {}
 
-      _scanSubscription = FlutterBluePlus.scanResults.listen((results) {
-        for (final result in results) {
-          final id = result.device.remoteId.str;
-          final platformName = result.device.platformName.trim();
-          final deviceName = result.device.name.trim();
-          final advName = result.advertisementData.advName.trim();
-          final localName = result.advertisementData.localName.trim();
+      final locationServiceEnabled = await _isLocationServiceEnabled();
+      if (!locationServiceEnabled) {
+        if (_deviceMap.isEmpty) {
+          _error = AppStrings.bluetoothLocationServicesRequired;
+          _addFallbackDevice(deviceName);
+        } else {
+          _error = null;
+        }
+        return;
+      }
 
-          final displayName = platformName.isNotEmpty
-              ? platformName
-              : deviceName.isNotEmpty
-                  ? deviceName
-                  : advName.isNotEmpty
-                      ? advName
-                      : localName.isNotEmpty
-                          ? localName
-                          : 'Unknown Device ($id)';
+      _scanSubscription = FlutterBluePlus.scanResults.listen(
+        (results) {
+          for (final result in results) {
+            final id = result.device.remoteId.str;
+            final platformName = result.device.platformName.trim();
+            final advName = result.advertisementData.advName.trim();
 
-          if (kDebugMode) {
-            debugPrint(
-              'BLE scan result: id=$id; platformName=$platformName; deviceName=$deviceName; advName=$advName; localName=$localName; rssi=${result.rssi}',
+            final displayName = platformName.isNotEmpty
+                ? platformName
+                : advName.isNotEmpty
+                ? advName
+                : 'Unknown Device ($id)';
+
+            if (kDebugMode) {
+              debugPrint(
+                'BLE scan result: id=$id; platformName=$platformName; advName=$advName; rssi=${result.rssi}',
+              );
+            }
+
+            _deviceMap[id] = ScannedBluetoothDevice(
+              id: id,
+              name: displayName,
+              rssi: result.rssi,
             );
           }
-
-          _deviceMap[id] = ScannedBluetoothDevice(
-            id: id,
-            name: displayName,
-            rssi: result.rssi,
-          );
-        }
-        notifyListeners();
-      });
+          _safeNotifyListeners();
+        },
+        onError: (error) {
+          _error = _mapScanError(error);
+          _addFallbackDevice(deviceName);
+          _safeNotifyListeners();
+        },
+      );
 
       await FlutterBluePlus.startScan(
         timeout: const Duration(seconds: 8),
-        androidUsesFineLocation: true,
+        androidUsesFineLocation: false,
       );
     } catch (e) {
-      _error = e.toString();
+      final mappedError = _mapScanError(e);
+      if (mappedError == AppStrings.bluetoothLocationServicesRequired &&
+          _deviceMap.isNotEmpty) {
+        _error = null;
+      } else {
+        _error = mappedError;
+        _addFallbackDevice(deviceName);
+      }
     } finally {
       _isScanning = false;
-      notifyListeners();
+      _safeNotifyListeners();
     }
   }
 
   @override
   void dispose() {
+    _isDisposed = true;
     _scanSubscription?.cancel();
-    unawaited(FlutterBluePlus.stopScan());
+    try {
+      unawaited(FlutterBluePlus.stopScan());
+    } catch (_) {}
     super.dispose();
   }
 }

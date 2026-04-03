@@ -94,7 +94,7 @@ class BiometricDialog extends StatelessWidget {
         title = AppStrings.scanning.tr();
         break;
       case BiometricState.success:
-        title = AppStrings.authenticated.tr();
+        title = AppStrings.biometricSuccessTitle.tr();
         break;
       case BiometricState.failed:
         title = AppStrings.authenticationFailed.tr();
@@ -115,7 +115,7 @@ class BiometricDialog extends StatelessWidget {
         description = AppStrings.scanningDescription.tr();
         break;
       case BiometricState.success:
-        description = AppStrings.authenticatedDescription.tr();
+        description = AppStrings.biometricSuccessDescription.tr();
         break;
       case BiometricState.failed:
         description = AppStrings.authenticationFailedDescription.tr();

@@ -35,7 +35,7 @@ class HomeRepository {
     try {
       var query = SupabaseService.client
           .from('sahha_score')
-          .select('score_value, score_type, fetched_at')
+          .select('score:score_value, score_type, fetched_at')
           .eq('user_id', userId);
 
       if (types != null && types.isNotEmpty) {

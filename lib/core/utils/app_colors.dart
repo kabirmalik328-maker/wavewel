@@ -159,6 +159,19 @@ class AppColors {
   static const Color consentCheckmarkColor = Color(0xFFBFEED4);
   static const Color consentDialogTextGray = Color(0xFF7A7A7A);
 
+  static const Color notificationSuccess = Color(0xFF17985D);
+  static const Color notificationError = Color(0xFFE25555);
+  static const Color notificationWarning = Color(0xFFF2A43A);
+  static const Color notificationInfo = Color(0xFF3182F6);
+
+  static const Color profileAvatarOuterStart = Color(0xFFF0F8F5);
+  static const Color profileAvatarOuterEnd = Color(0xFFE7EEF9);
+  static const Color profileAvatarPlaceholderStart = Color(0xFFF8FCFA);
+  static const Color profileAvatarPlaceholderEnd = Color(0xFFEDF4FF);
+  static const Color profileAvatarShadow = Color(0x24111C2D);
+  static const Color profileAvatarText = Color(0xFF2B2B2B);
+  static const Color profileSecondaryText = Color(0xFF6B7280);
+
   static const Color activityStepsIconColor = Color(0xFF1E5BFF);
   static const Color activityStepsIconBg = Color(0xFFEAF1FF);
   static const Color activitySleepIconColor = Color(0xFF5A67FF);

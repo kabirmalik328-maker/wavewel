@@ -34,9 +34,10 @@ class HomeProvider extends HomeViewModel {
   String? _subscribedUserId;
 
   Future<void> _init() async {
-    await checkSahhaTables();
-    await checkSahhaConnectionStatus();
-    await debugPrintDatabaseContents();
+    await Future.wait([checkSahhaTables(), checkSahhaConnectionStatus()]);
+    if (kDebugMode) {
+      unawaited(debugPrintDatabaseContents());
+    }
     await loadSahhaData();
 
     var hasData = activityMetricsInternal.any((m) => m.value != '--');
@@ -181,20 +182,26 @@ class HomeProvider extends HomeViewModel {
     try {
       final scores = await repository.fetchSahhaScores(userId);
       final biomarkers = await repository.fetchSahhaBiomarkers(userId);
+      final normalizedScores = _normalizeWellnessScores(scores);
 
-      if (scores.isNotEmpty) {
-        final score = scores.first;
-        final scoreVal = (score['score'] as num?)?.toDouble() ?? 0.0;
-        healthScoreInternal = scoreVal * 100;
+      wellnessHistoryInternal
+        ..clear()
+        ..addAll(normalizedScores.take(15));
+
+      if (normalizedScores.isNotEmpty) {
+        final score = normalizedScores.first;
+        healthScoreInternal = score.score;
         _setHealthLabelFromScore(healthScoreInternal);
 
-        wellnessChartDataInternal.clear();
-        wellnessChartDataInternal.addAll(
-          scores.reversed
-              .take(7)
-              .map((e) => ((e['score'] as num?)?.toDouble() ?? 0.0) * 100)
-              .toList(),
-        );
+        wellnessChartDataInternal
+          ..clear()
+          ..addAll(
+            normalizedScores
+                .take(7)
+                .toList()
+                .reversed
+                .map((entry) => entry.score),
+          );
       }
 
       if (biomarkers.isNotEmpty) {
@@ -202,7 +209,7 @@ class HomeProvider extends HomeViewModel {
       }
 
       // Fallback to local (real-time) sensor stats if backend data is empty.
-      if (scores.isEmpty && biomarkers.isEmpty) {
+      if (normalizedScores.isEmpty && biomarkers.isEmpty) {
         if (kDebugMode) {
           debugPrint('No Sahha DB data â€” falling back to local stats.');
         }
@@ -282,16 +289,126 @@ class HomeProvider extends HomeViewModel {
       final m = activityMetricsInternal[i];
       try {
         final b = biomarkers.firstWhere(
-          (element) =>
-              element['category'] == m.iconType ||
-              element['name'] == m.iconType,
+          (element) => _matchesBiomarkerType(
+            element['biomarker_type']?.toString(),
+            m.iconType,
+          ),
           orElse: () => {},
         );
         if (b.isNotEmpty) {
-          final val = b['value']?.toString() ?? '--';
+          final val = _formatBiomarkerValue(
+            b['value']?.toString() ?? '--',
+            m.iconType,
+          );
           activityMetricsInternal[i] = m.copyWith(value: val);
         }
       } catch (_) {}
+    }
+  }
+
+  List<WellnessHistoryPoint> _normalizeWellnessScores(
+    List<Map<String, dynamic>> rows,
+  ) {
+    if (rows.isEmpty) return const [];
+
+    final preferred = rows.where((row) {
+      final type = (row['score_type']?.toString() ?? '').toLowerCase();
+      return type.contains('wellbeing') ||
+          type.contains('wellness') ||
+          type.contains('health');
+    }).toList();
+
+    final sourceRows = preferred.isNotEmpty ? preferred : rows;
+    final sortedRows = List<Map<String, dynamic>>.from(sourceRows)
+      ..sort((a, b) {
+        final aDate = DateTime.tryParse(a['fetched_at']?.toString() ?? '') ??
+            DateTime.fromMillisecondsSinceEpoch(0);
+        final bDate = DateTime.tryParse(b['fetched_at']?.toString() ?? '') ??
+            DateTime.fromMillisecondsSinceEpoch(0);
+        return bDate.compareTo(aDate);
+      });
+
+    final latestPerDay = <String, WellnessHistoryPoint>{};
+    for (final row in sortedRows) {
+      final fetchedAt = DateTime.tryParse(row['fetched_at']?.toString() ?? '');
+      if (fetchedAt == null) continue;
+
+      final rawScore =
+          (row['score'] as num?)?.toDouble() ??
+          (row['score_value'] as num?)?.toDouble();
+      if (rawScore == null) continue;
+
+      final normalizedScore = rawScore <= 1.5 ? rawScore * 100 : rawScore;
+      final localDate = fetchedAt.toLocal();
+      final dayKey =
+          '${localDate.year.toString().padLeft(4, '0')}-'
+          '${localDate.month.toString().padLeft(2, '0')}-'
+          '${localDate.day.toString().padLeft(2, '0')}';
+
+      latestPerDay.putIfAbsent(
+        dayKey,
+        () => WellnessHistoryPoint(
+          date: localDate,
+          score: normalizedScore.clamp(0, 100).toDouble(),
+          type: row['score_type']?.toString() ?? '',
+        ),
+      );
+    }
+
+    final points = latestPerDay.values.toList()
+      ..sort((a, b) => b.date.compareTo(a.date));
+    return points;
+  }
+
+  bool _matchesBiomarkerType(String? rawType, String metricType) {
+    final biomarkerType = (rawType ?? '').toLowerCase();
+    final metric = metricType.toLowerCase();
+
+    if (metric == 'steps') {
+      return biomarkerType.contains('steps');
+    }
+    if (metric == 'sleep') {
+      return biomarkerType.contains('sleep');
+    }
+    if (metric == 'heart_rate') {
+      return biomarkerType.contains('heart') || biomarkerType.contains('hr');
+    }
+    if (metric == 'calories') {
+      return biomarkerType.contains('calor') ||
+          biomarkerType.contains('energy') ||
+          biomarkerType.contains('active_energy');
+    }
+
+    return biomarkerType.contains(metric);
+  }
+
+  String _formatBiomarkerValue(String rawValue, String metricType) {
+    final numericValue = double.tryParse(rawValue);
+    if (numericValue == null) {
+      return rawValue.trim().isEmpty ? '--' : rawValue;
+    }
+
+    switch (metricType) {
+      case 'steps':
+        if (numericValue >= 1000) {
+          return '${(numericValue / 1000).toStringAsFixed(1)}k';
+        }
+        return numericValue.round().toString();
+      case 'sleep':
+        final hours = numericValue / 60;
+        if (hours >= 1) {
+          final wholeHours = hours.floor();
+          final minutes = ((hours - wholeHours) * 60).round();
+          return minutes == 0 ? '${wholeHours}h' : '${wholeHours}h ${minutes}m';
+        }
+        return '${numericValue.round()}m';
+      case 'heart_rate':
+      case 'calories':
+        return numericValue.round().toString();
+      default:
+        return numericValue.toStringAsFixed(
+          numericValue == numericValue.roundToDouble() ? 0 : 1,
+        );
     }
   }
 
@@ -325,14 +442,43 @@ class HomeProvider extends HomeViewModel {
       );
 
       if (pluginScores.isNotEmpty) {
-        // Use latest wellbeing as healthScore and set metrics
-        final wellbeing = pluginScores.firstWhere(
+        final wellbeingEntries = pluginScores
+            .where((e) => e.type.toLowerCase() == 'wellbeing')
+            .toList()
+          ..sort((a, b) => b.scoreDateTime.compareTo(a.scoreDateTime));
+
+        final chartSource = wellbeingEntries.isNotEmpty
+            ? wellbeingEntries
+            : List.of(pluginScores)
+              ..sort((a, b) => b.scoreDateTime.compareTo(a.scoreDateTime));
+
+        final wellbeing = chartSource.firstWhere(
           (e) => e.type.toLowerCase() == 'wellbeing',
-          orElse: () => pluginScores.first,
+          orElse: () => chartSource.first,
         );
 
         healthScoreInternal = (wellbeing.score * 100).clamp(0.0, 100.0);
-        healthScoreLabelKeyInternal = AppStrings.loading;
+        _setHealthLabelFromScore(healthScoreInternal);
+        wellnessHistoryInternal
+          ..clear()
+          ..addAll(
+            chartSource.take(15).map(
+              (entry) => WellnessHistoryPoint(
+                date: entry.scoreDateTime.toLocal(),
+                score: (entry.score * 100).clamp(0.0, 100.0),
+                type: entry.type,
+              ),
+            ),
+          );
+        wellnessChartDataInternal
+          ..clear()
+          ..addAll(
+            chartSource
+                .take(7)
+                .toList()
+                .reversed
+                .map((entry) => (entry.score * 100).clamp(0.0, 100.0)),
+          );
 
         final sleepScore = pluginScores.firstWhere(
           (e) => e.type.toLowerCase() == 'sleep',
@@ -787,6 +933,7 @@ class HomeProvider extends HomeViewModel {
   }
 
   Future<void> debugPrintDatabaseContents() async {
+    if (!kDebugMode) return;
     final user = SupabaseService.client.auth.currentUser;
     if (user == null) return;
 

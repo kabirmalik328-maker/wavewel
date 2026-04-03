@@ -6,6 +6,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
 
 import '../../../features/notifications/model/notification_item.dart';
+import '../../../core/utils/app_icons.dart';
 import '../../../core/utils/app_images.dart';
 import 'package:afiawellness/core/utils/app_strings.dart';
 import 'package:afiawellness/features/dashboard/view/widgets/app_bottom_navigation.dart';
@@ -113,13 +114,13 @@ class _NotificationScreenState extends State<NotificationScreen> {
               style: TextStyle(
                 fontWeight: FontWeight.w700,
                 fontSize: 20.sp,
-                color: Colors.black,
+                color: AppColors.black,
               ),
             ),
             const Spacer(),
             GestureDetector(
               onTap: () => _controller.handleClose(),
-              child: Icon(Icons.close, size: 22.sp, color: Colors.black),
+              child: Icon(AppIcons.close, size: 22.sp, color: AppColors.black),
             ),
           ],
         ),
@@ -202,43 +203,43 @@ class _NotificationItemTile extends StatelessWidget {
     switch (notification.type) {
       case NotificationType.healthSharingRequest:
         svgAsset = AppImages.like;
-        iconColor = const Color(0xFF9757D7);
-        iconBg = const Color(0xFFF4EEFC);
+        iconColor = AppColors.purpleAccent;
+        iconBg = AppColors.purpleLightBg;
         break;
       case NotificationType.healthSharingAccepted:
         svgAsset = AppImages.check;
-        iconColor = const Color(0xFF009966);
-        iconBg = const Color(0xFFD0FAE5);
+        iconColor = AppColors.globeIconGreen;
+        iconBg = AppColors.greenSuccessBg;
         break;
       case NotificationType.healthSharingDisconnected:
         svgAsset = AppImages.invalid;
-        iconColor = const Color(0xFFDC2626);
-        iconBg = const Color(0xFFFEE2E2);
+        iconColor = AppColors.errorDark;
+        iconBg = AppColors.redLightBg;
         break;
       case NotificationType.goalAchieved:
         svgAsset = AppImages.check;
-        iconColor = const Color(0xFF009966);
-        iconBg = const Color(0xFFD0FAE5);
+        iconColor = AppColors.globeIconGreen;
+        iconBg = AppColors.greenSuccessBg;
         break;
       case NotificationType.healthAlert:
         svgAsset = AppImages.invalid;
-        iconColor = const Color(0xFFE17100);
-        iconBg = const Color(0xFFFEF3C6);
+        iconColor = AppColors.amberAccent;
+        iconBg = AppColors.orangeWarningBg;
         break;
       case NotificationType.weeklyReport:
         svgAsset = AppImages.flow;
-        iconColor = const Color(0xFF155DFC);
-        iconBg = const Color(0xFFDBEAFE);
+        iconColor = AppColors.bluePrimary;
+        iconBg = AppColors.blueLightBg;
         break;
       case NotificationType.deviceConnected:
         svgAsset = AppImages.device;
-        iconColor = const Color(0xFFEC003F);
-        iconBg = const Color(0xFFFFE4E6);
+        iconColor = AppColors.redError;
+        iconBg = AppColors.lightRedBg;
         break;
       case NotificationType.healthSharingDeclined:
         svgAsset = AppImages.invalid;
-        iconColor = const Color(0xFFDC2626);
-        iconBg = const Color(0xFFFEE2E2);
+        iconColor = AppColors.errorDark;
+        iconBg = AppColors.redLightBg;
         break;
     }
 
@@ -249,7 +250,7 @@ class _NotificationItemTile extends StatelessWidget {
         decoration: BoxDecoration(
           color: AppColors.white,
           borderRadius: BorderRadius.circular(16.r),
-          border: Border.all(color: const Color(0xFFE6E8EC), width: 1),
+          border: Border.all(color: AppColors.wearableBorderLight, width: 1),
           boxShadow: [
             BoxShadow(
               color: AppColors.black.withOpacity(0.10),
@@ -326,24 +327,7 @@ class _NotificationItemTile extends StatelessWidget {
                   if (notification.type ==
                       NotificationType.healthSharingRequest) ...[
                     SizedBox(height: 6.h),
-                    Row(
-                      children: [
-                        Text(
-                          AppStrings.tapToRespond.tr(),
-                          style: TextStyle(
-                            fontWeight: FontWeight.w600,
-                            fontSize: 13.sp,
-                            color: const Color(0xFF9757D7),
-                          ),
-                        ),
-                        SizedBox(width: 4.w),
-                        Icon(
-                          Icons.arrow_forward,
-                          size: 16.sp,
-                          color: const Color(0xFF9757D7),
-                        ),
-                      ],
-                    ),
+                    _TapToRespondRow(),
                   ],
                 ],
               ),
@@ -351,6 +335,32 @@ class _NotificationItemTile extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+class _TapToRespondRow extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final isRtl = context.locale.languageCode.toLowerCase() == 'ar';
+
+    return Row(
+      children: [
+        Text(
+          AppStrings.tapToRespond.tr(),
+          style: TextStyle(
+            fontWeight: FontWeight.w600,
+            fontSize: 13.sp,
+            color: AppColors.purpleAccent,
+          ),
+        ),
+        SizedBox(width: 4.w),
+        Icon(
+          isRtl ? AppIcons.arrowBack : AppIcons.arrowForward,
+          size: 18.sp,
+          color: AppColors.purpleAccent,
+        ),
+      ],
     );
   }
 }

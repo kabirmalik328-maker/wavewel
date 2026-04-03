@@ -45,7 +45,7 @@ class PlansScreen extends StatelessWidget {
                 ],
                 isCurrent: true,
                 buttonText: AppStrings.activateNow.tr(),
-                iconBgColor: Color(0xFFFFF4E6),
+                iconBgColor: AppColors.lightOrangeBackground,
                 onPressed: () {},
               ),
 
@@ -55,7 +55,7 @@ class PlansScreen extends StatelessWidget {
                 type: AfiaPlanType.sport,
                 title: AppStrings.afiaSport.tr(),
                 description: AppStrings.sportPlanDesc.tr(),
-                price: '\$9.99/mo',
+                price: AppStrings.sportPlanPriceMonthly.tr(),
                 features: [
                   AppStrings.sportPlanFeature1.tr(),
                   AppStrings.sportPlanFeature2.tr(),
@@ -65,7 +65,7 @@ class PlansScreen extends StatelessWidget {
                 ],
                 isComingSoon: true,
                 buttonText: AppStrings.comingSoon.tr(),
-                iconBgColor: Color(0xFFEAF7FF),
+                iconBgColor: AppColors.lightBlueBackground,
                 onPressed: () {},
               ),
 
@@ -75,7 +75,7 @@ class PlansScreen extends StatelessWidget {
                 type: AfiaPlanType.family,
                 title: AppStrings.afiaFamily.tr(),
                 description: AppStrings.familyPlanDesc.tr(),
-                price: '\$24.99/mo',
+                price: AppStrings.familyPlanPriceMonthly.tr(),
                 features: [
                   AppStrings.familyPlanFeature1.tr(),
                   AppStrings.familyPlanFeature2.tr(),
@@ -86,7 +86,7 @@ class PlansScreen extends StatelessWidget {
                 ],
                 isComingSoon: true,
                 buttonText: AppStrings.comingSoon.tr(),
-                iconBgColor: Color(0xFFFFEEF2),
+                iconBgColor: AppColors.lightPinkBackground,
                 onPressed: () {},
               ),
 
@@ -96,7 +96,7 @@ class PlansScreen extends StatelessWidget {
                 type: AfiaPlanType.premium,
                 title: AppStrings.afiaPremium.tr(),
                 description: AppStrings.premiumPlanDesc.tr(),
-                price: '\$49.99/mo',
+                price: AppStrings.premiumPlanPriceMonthly.tr(),
                 features: [
                   AppStrings.premiumPlanFeature1.tr(),
                   AppStrings.premiumPlanFeature2.tr(),
@@ -107,7 +107,7 @@ class PlansScreen extends StatelessWidget {
                 ],
                 isComingSoon: true,
                 buttonText: AppStrings.comingSoon.tr(),
-                iconBgColor: Color(0xFFEAF7F0),
+                iconBgColor: AppColors.lightGreenBg,
                 onPressed: () {},
               ),
 

@@ -7,7 +7,9 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 class SettingsRepository {
   Future<Map<String, dynamic>?> getProfile() async {
     try {
-      return await SupabaseService.getProfile();
+      return await SupabaseService.getProfile().timeout(
+        const Duration(seconds: 15),
+      );
     } catch (e) {
       if (kDebugMode) debugPrint('Error fetching profile: $e');
       return null;
@@ -25,7 +27,8 @@ class SettingsRepository {
             .from('profiles')
             .upsert(data, onConflict: 'id')
             .select()
-            .single();
+            .single()
+            .timeout(const Duration(seconds: 20));
       } catch (e) {
         final msg = e.toString();
         final missingColumnMatch =
@@ -48,7 +51,9 @@ class SettingsRepository {
 
   Future<void> updateAuthMetadata(Map<String, dynamic> metadata) async {
     try {
-      await SupabaseService.auth.updateUser(UserAttributes(data: metadata));
+      await SupabaseService.auth
+          .updateUser(UserAttributes(data: metadata))
+          .timeout(const Duration(seconds: 10));
     } catch (e) {
       if (kDebugMode) debugPrint('Failed to sync auth metadata: $e');
     }

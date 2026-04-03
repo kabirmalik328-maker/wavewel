@@ -1,5 +1,4 @@
 import 'package:afiawellness/features/dashboard/viewmodel/home_controller.dart';
-import 'package:afiawellness/features/dashboard/repository/home_repository.dart';
 import 'package:afiawellness/features/dashboard/services/home_service.dart';
 import 'package:afiawellness/features/dashboard/view/widgets/ai_health_timeline_section.dart';
 import 'package:afiawellness/features/dashboard/view/widgets/family_circle_section.dart';
@@ -15,6 +14,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:provider/provider.dart';
 import '../../../core/utils/app_colors.dart';
+import '../../../core/utils/app_icons.dart';
 import 'package:afiawellness/core/utils/app_strings.dart';
 import 'package:afiawellness/features/dashboard/viewmodel/home_provider.dart';
 import 'package:afiawellness/features/dashboard/view/menu_drawer_screen.dart';
@@ -45,7 +45,6 @@ class _HomeScreenContentState extends State<_HomeScreenContent> {
     _controller = HomeController(
       context: context,
       viewModel: viewModel,
-      repository: HomeRepository(),
       service: HomeService(),
     );
     _controller.initialize();
@@ -64,23 +63,30 @@ class _HomeScreenContentState extends State<_HomeScreenContent> {
               children: [
                 Column(
                   children: [
-                    if (viewModel.selectedBottomNavIndex != 0)
-                      Builder(
-                        builder: (context) => TopBar(
-                          onMenuTap: () => Scaffold.of(context).openDrawer(),
-                          onNotificationTap: () {
-                            Navigator.of(
-                              context,
-                            ).push(_createNotificationRoute());
-                          },
-                        ),
+                    Builder(
+                      builder: (context) => TopBar(
+                        onMenuTap: () => Scaffold.of(context).openDrawer(),
+                        onNotificationTap: () {
+                          Navigator.of(
+                            context,
+                          ).push(_createNotificationRoute());
+                        },
                       ),
+                    ),
                     if (viewModel.sahhaTablesMissing)
                       _buildSahhaMissingBanner(viewModel),
                     Expanded(
-                      child: AnimatedSwitcher(
-                        duration: const Duration(milliseconds: 350),
-                        child: _buildTabContent(viewModel),
+                      child: IndexedStack(
+                        index: viewModel.selectedBottomNavIndex,
+                        children: [
+                          const ProfileScreen(
+                            showHeader: true,
+                            showBottomNavigation: false,
+                            showTopBar: false,
+                          ),
+                          _buildHomeTab(viewModel),
+                          const ExerciseScreen(showBottomNavigation: false),
+                        ],
                       ),
                     ),
                   ],
@@ -96,7 +102,7 @@ class _HomeScreenContentState extends State<_HomeScreenContent> {
                 borderRadius: BorderRadius.circular(16),
               ),
               child: const Icon(
-                Icons.cloud_download,
+                AppIcons.cloudDownload,
                 color: AppColors.stableGreen,
                 size: 28,
               ),
@@ -139,7 +145,7 @@ class _HomeScreenContentState extends State<_HomeScreenContent> {
   Widget _buildLoadingOverlay() {
     return Positioned.fill(
       child: Container(
-        color: AppColors.black.withOpacity(0.35),
+        color: AppColors.black.withValues(alpha: 0.35),
         alignment: Alignment.center,
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -172,39 +178,27 @@ class _HomeScreenContentState extends State<_HomeScreenContent> {
     );
   }
 
-  Widget _buildTabContent(HomeProvider viewModel) {
-    switch (viewModel.selectedBottomNavIndex) {
-      case 0:
-        return const ProfileScreen(
-          showHeader: true,
-          showBottomNavigation: false,
-        );
-      case 2:
-        return const ExerciseScreen(showBottomNavigation: false);
-      case 1:
-      default:
-        return RefreshIndicator(
-          onRefresh: () => _controller.loadData(),
-          color: AppColors.stableGreen,
-          child: SingleChildScrollView(
-            key: ValueKey('home_tab_${viewModel.dataVersion}'),
-            padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const AiHealthTimelineSection(),
-                SizedBox(height: 16.h),
-                const TodaysActivitySection(),
-                SizedBox(height: 20.h),
-                const WellnessPastDaysSection(),
-                SizedBox(height: 20.h),
-                FamilyCircleSection(provider: viewModel),
-                SizedBox(height: 90.h), // Bottom padding for FAB and nav bar
-              ],
-            ),
-          ),
-        );
-    }
+  Widget _buildHomeTab(HomeProvider viewModel) {
+    return RefreshIndicator(
+      onRefresh: () => _controller.loadData(),
+      color: AppColors.stableGreen,
+      child: SingleChildScrollView(
+        key: ValueKey('home_tab_${viewModel.dataVersion}'),
+        padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const AiHealthTimelineSection(),
+            SizedBox(height: 16.h),
+            const TodaysActivitySection(),
+            SizedBox(height: 20.h),
+            const WellnessPastDaysSection(),
+            SizedBox(height: 20.h),
+            FamilyCircleSection(provider: viewModel),
+            SizedBox(height: 90.h),
+          ],
+        ),
+      ),
+    );
   }
 }
-

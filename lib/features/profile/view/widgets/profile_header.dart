@@ -156,7 +156,9 @@ class ProfileHeader extends StatelessWidget {
                         ),
                         boxShadow: [
                           BoxShadow(
-                            color: AppColors.primaryGreen.withOpacity(0.25),
+                            color: AppColors.primaryGreen.withValues(
+                              alpha: 0.25,
+                            ),
                             blurRadius: 22,
                             offset: const Offset(0, 10),
                           ),
@@ -299,7 +301,7 @@ class ProfileHeader extends StatelessWidget {
                     borderRadius: BorderRadius.circular(40.r),
                     color: AppColors.lightGreenBackground,
                     border: Border.all(
-                      color: AppColors.primaryGreen.withOpacity(0.25),
+                      color: AppColors.primaryGreen.withValues(alpha: 0.25),
                     ),
                   ),
                   child: Row(

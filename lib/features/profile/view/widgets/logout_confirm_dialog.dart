@@ -29,7 +29,7 @@ class LogoutConfirmDialog extends StatelessWidget {
             borderRadius: BorderRadius.circular(24.r),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(0.08),
+                color: Colors.black.withValues(alpha: 0.08),
                 blurRadius: 32,
                 offset: const Offset(0, 8),
               ),
@@ -82,7 +82,9 @@ class LogoutConfirmDialog extends StatelessWidget {
                         backgroundColor: Colors.white,
                         foregroundColor: AppColors.textPrimary,
                         elevation: 0,
-                        side: BorderSide(color: Colors.black.withOpacity(0.08)),
+                        side: BorderSide(
+                          color: Colors.black.withValues(alpha: 0.08),
+                        ),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12.r),
                         ),

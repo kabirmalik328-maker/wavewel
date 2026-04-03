@@ -30,9 +30,7 @@ class NotificationRepository {
         return List<Map<String, dynamic>>.from(res);
       } catch (fallbackError) {
         if (kDebugMode) {
-          debugPrint(
-            'fetchNotifications fallback failed: $fallbackError',
-          );
+          debugPrint('fetchNotifications fallback failed: $fallbackError');
         }
         return [];
       }
@@ -74,12 +72,14 @@ class NotificationRepository {
 
         pending.sort((a, b) {
           final aTs =
-              DateTime.tryParse(a['created_at']?.toString() ?? '')
-                  ?.millisecondsSinceEpoch ??
+              DateTime.tryParse(
+                a['created_at']?.toString() ?? '',
+              )?.millisecondsSinceEpoch ??
               0;
           final bTs =
-              DateTime.tryParse(b['created_at']?.toString() ?? '')
-                  ?.millisecondsSinceEpoch ??
+              DateTime.tryParse(
+                b['created_at']?.toString() ?? '',
+              )?.millisecondsSinceEpoch ??
               0;
           return bTs.compareTo(aTs);
         });
@@ -87,9 +87,7 @@ class NotificationRepository {
         return pending;
       } catch (fallbackError) {
         if (kDebugMode) {
-          debugPrint(
-            'fetchUserAgreements fallback failed: $fallbackError',
-          );
+          debugPrint('fetchUserAgreements fallback failed: $fallbackError');
         }
         return [];
       }
@@ -186,6 +184,83 @@ class NotificationRepository {
             'markHealthSharingRequestsRead failed: $e; fallback failed: $fallbackError',
           );
         }
+      }
+    }
+  }
+
+  Future<void> deleteHealthSharingRequestNotifications({
+    required String userId,
+    String? requesterId,
+    String? requestId,
+    String? agreementId,
+  }) async {
+    final normalizedRequester = requesterId?.trim() ?? '';
+    final normalizedRequest = requestId?.trim() ?? '';
+    final normalizedAgreement = agreementId?.trim() ?? '';
+
+    try {
+      if (normalizedRequester.isNotEmpty) {
+        await _client
+            .from('notifications')
+            .delete()
+            .eq('user_id', userId)
+            .eq('type', 'healthSharingRequest')
+            .filter('data->>requesterId', 'eq', normalizedRequester);
+        return;
+      }
+    } catch (_) {
+      // Fall through to compatibility delete.
+    }
+
+    try {
+      final rows = await _client
+          .from('notifications')
+          .select('id, data')
+          .eq('user_id', userId)
+          .eq('type', 'healthSharingRequest');
+
+      for (final row in List<Map<String, dynamic>>.from(rows)) {
+        final id = row['id']?.toString() ?? '';
+        if (id.isEmpty) continue;
+
+        final data = row['data'] is Map
+            ? Map<String, dynamic>.from(row['data'])
+            : <String, dynamic>{};
+
+        final rowRequester =
+            data['requesterId']?.toString() ??
+            data['requester_id']?.toString() ??
+            '';
+        final rowRequestId =
+            data['requestId']?.toString() ??
+            data['request_id']?.toString() ??
+            data['agreementId']?.toString() ??
+            data['agreement_id']?.toString() ??
+            id;
+
+        var shouldDelete = false;
+        if (normalizedRequester.isNotEmpty &&
+            rowRequester == normalizedRequester) {
+          shouldDelete = true;
+        }
+        if (!shouldDelete &&
+            normalizedRequest.isNotEmpty &&
+            rowRequestId == normalizedRequest) {
+          shouldDelete = true;
+        }
+        if (!shouldDelete &&
+            normalizedAgreement.isNotEmpty &&
+            rowRequestId == normalizedAgreement) {
+          shouldDelete = true;
+        }
+
+        if (shouldDelete) {
+          await _client.from('notifications').delete().eq('id', id);
+        }
+      }
+    } catch (e) {
+      if (kDebugMode) {
+        debugPrint('deleteHealthSharingRequestNotifications failed: $e');
       }
     }
   }

@@ -7,8 +7,10 @@ import 'package:provider/provider.dart';
 import '../../../app/routes/app_routes.dart';
 import '../../../shared/services/supabase_service.dart';
 import '../../../core/utils/app_colors.dart';
+import '../../../core/utils/app_images.dart';
 import 'package:afiawellness/core/utils/app_strings.dart';
 import 'package:afiawellness/features/auth/viewmodel/auth_provider.dart';
+import 'package:afiawellness/features/auth/viewmodel/biometric_provider.dart';
 import '../viewmodel/menu_viewmodel.dart';
 import '../viewmodel/menu_controller.dart' as menu_ctrl;
 
@@ -34,6 +36,7 @@ class _MenuDrawerState extends State<MenuDrawer> {
     super.initState();
     final vm = Provider.of<MenuViewModel>(context, listen: false);
     _controller = menu_ctrl.MenuController(context: context, viewModel: vm);
+    context.read<BiometricProvider>().reload();
 
     final userId = SupabaseService.currentUser?.id;
     if (userId != null) {
@@ -51,8 +54,8 @@ class _MenuDrawerState extends State<MenuDrawer> {
     final displayName =
         user?.userMetadata?['full_name']?.toString() ??
         user?.userMetadata?['name']?.toString() ??
-        'User';
-    final email = user?.email ?? 'user@email.com';
+        AppStrings.guestUser.tr();
+    final email = user?.email ?? AppStrings.noEmailAvailable.tr();
     final avatar =
         user?.userMetadata?['avatar_url'] ?? user?.userMetadata?['picture'];
 
@@ -82,7 +85,7 @@ class _MenuDrawerState extends State<MenuDrawer> {
                         sahhaId: sahhaId,
                         afiaLabel: afiaId == null
                             ? (viewModel.isLoading
-                                  ? 'Generating Afia IDÃ¢â‚¬Â¦'
+                                  ? AppStrings.generatingAfiaId.tr()
                                   : null)
                             : null,
                         onShare: afiaId == null
@@ -98,19 +101,19 @@ class _MenuDrawerState extends State<MenuDrawer> {
                       SizedBox(height: 26.h),
 
                       DrawerMenuItem(
-                        svgAsset: 'assets/images/plans.svg',
+                        svgAsset: AppImages.plans,
                         label: AppStrings.plans.tr(),
                         onTap: () =>
                             _controller.handleNavigation(AppRoutes.plans),
                       ),
                       DrawerMenuItem(
-                        svgAsset: 'assets/images/relative.svg',
+                        svgAsset: AppImages.relative,
                         label: AppStrings.relatives.tr(),
                         onTap: () =>
                             _controller.handleNavigation(AppRoutes.relatives),
                       ),
                       DrawerMenuItem(
-                        svgAsset: 'assets/images/device.svg',
+                        svgAsset: AppImages.device,
                         label: AppStrings.Wearables.tr(),
                         onTap: () =>
                             _controller.handleNavigation(AppRoutes.wearables),
@@ -146,7 +149,7 @@ class _MenuDrawerState extends State<MenuDrawer> {
                       //   onTap: () => _controller.handleNavigation(AppRoutes.demographics),
                       // ),
                       DrawerMenuItem(
-                        svgAsset: 'assets/images/market.svg',
+                        svgAsset: AppImages.market,
                         label: AppStrings.AfiaStore.tr(),
                         onTap: () {
                           Navigator.pop(context);

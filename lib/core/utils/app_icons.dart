@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 
 class AppIcons {
   static const IconData logout = Icons.logout;
+  static const IconData cloudDownload = Icons.cloud_download;
   static const IconData checkCircle = Icons.check_circle;
+  static const IconData errorOutline = Icons.error_outline_rounded;
   static const IconData favorite = Icons.favorite;
   static const IconData emailOutlined = Icons.email_outlined;
   static const IconData lockOutline = Icons.lock_outline;
@@ -58,4 +60,7 @@ class AppIcons {
   static const IconData chevronRight = Icons.chevron_right;
   static const IconData watchIcon = Icons.watch;
   static const IconData checkIcon = Icons.check;
+  static const IconData keyboardArrowUp = Icons.keyboard_arrow_up;
+  static const IconData keyboardArrowDown = Icons.keyboard_arrow_down;
+  static const IconData closeRounded = Icons.close_rounded;
 }

@@ -30,7 +30,9 @@ class MenuController {
 
   void handleShareAfiaId(String? afiaId) {
     if (afiaId != null) {
-      share_plus.Share.share('My Afia ID: $afiaId');
+      share_plus.Share.share(
+        AppStrings.shareAfiaIdMessage.tr(namedArgs: {'id': afiaId}),
+      );
     }
   }
 
@@ -46,10 +48,9 @@ class MenuController {
   Future<void> handleLogout() async {
     await showDialog(
       context: context,
-      barrierDismissible: true,
+      barrierDismissible: false,
       builder: (ctx) => LogoutConfirmDialog(
         onLogout: () async {
-          Navigator.of(ctx).pop();
           final auth = context.read<AuthProvider>();
           await auth.signOut();
           if (!context.mounted) return;
@@ -148,7 +149,7 @@ class MenuController {
       if (token == null) {
         NotificationService.show(
           context,
-          'Could not get session token. Please sign out and sign in again.',
+          AppStrings.biometricSessionUnavailable.tr(),
           backgroundColor: AppColors.error,
         );
         return;
@@ -181,8 +182,8 @@ class MenuController {
 
       NotificationService.show(
         context,
-        'Biometric login enabled successfully Ã¢Å“â€¦',
-        backgroundColor: AppColors.success,
+        AppStrings.biometricLoginEnabledSuccessfully.tr(),
+        backgroundColor: AppColors.notificationSuccess,
       );
     } catch (e) {
       safePop();

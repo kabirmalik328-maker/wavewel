@@ -160,8 +160,7 @@ class _RelativesScreenState extends State<RelativesScreen>
       return 'id:$memberUserId';
     }
 
-    final name =
-        (member['member_name'] ?? '').toString().trim().toLowerCase();
+    final name = (member['member_name'] ?? '').toString().trim().toLowerCase();
     if (name.isNotEmpty) {
       return 'name:$name';
     }
@@ -424,7 +423,6 @@ class _RelativesScreenState extends State<RelativesScreen>
       final isNotif = idStr.startsWith('pending_notif_');
       final isAgreement = idStr.startsWith('pending_ag_');
       final nav = Navigator.of(context);
-      final scaffold = ScaffoldMessenger.of(context);
 
       try {
         showDialog(
@@ -461,15 +459,18 @@ class _RelativesScreenState extends State<RelativesScreen>
           }
         } catch (_) {}
 
+        if (!mounted) return;
         nav.pop();
         _loadMembers();
 
-        scaffold.showSnackBar(
-          SnackBar(content: Text(AppStrings.healthSharingAccepted.tr())),
+        NotificationService.showSuccess(
+          context,
+          AppStrings.healthSharingAccepted.tr(),
         );
       } catch (e) {
+        if (!mounted) return;
         nav.pop();
-        scaffold.showSnackBar(SnackBar(content: Text('Failed to accept: $e')));
+        NotificationService.showError(context, '${AppStrings.failed.tr()}: $e');
       }
     }
 
@@ -927,11 +928,13 @@ class _RelativesScreenState extends State<RelativesScreen>
                                                     Navigator.pop(dialogCtx);
 
                                                     if (!mounted) return;
-                                                    relativesProvider.insertTemp(
-                                                      Map<String, dynamic>.from(
-                                                        tempRow,
-                                                      ),
-                                                    );
+                                                    relativesProvider
+                                                        .insertTemp(
+                                                          Map<
+                                                            String,
+                                                            dynamic
+                                                          >.from(tempRow),
+                                                        );
 
                                                     try {
                                                       final afiaNormalized =
@@ -1179,18 +1182,19 @@ class _RelativesScreenState extends State<RelativesScreen>
                                                                 fullName;
                                                             m['member_user_id'] =
                                                                 target!['id'];
-                                                              if (resolvedAvatar !=
-                                                                      null &&
-                                                                  resolvedAvatar
-                                                                      .isNotEmpty) {
-                                                                m['avatar_url'] =
-                                                                    resolvedAvatar;
-                                                              } else if (avatarUrl !=
-                                                                  null) {
-                                                                m['avatar_url'] =
-                                                                    avatarUrl;
-                                                              }
-                                                            });
+                                                            if (resolvedAvatar !=
+                                                                    null &&
+                                                                resolvedAvatar
+                                                                    .isNotEmpty) {
+                                                              m['avatar_url'] =
+                                                                  resolvedAvatar;
+                                                            } else if (avatarUrl !=
+                                                                null) {
+                                                              m['avatar_url'] =
+                                                                  avatarUrl;
+                                                            }
+                                                          },
+                                                        );
                                                       }
 
                                                       final myProfile =
@@ -1244,8 +1248,8 @@ class _RelativesScreenState extends State<RelativesScreen>
                                                             requesterName,
                                                         'requester_afia_id':
                                                             myProfile?['afia_id']
-                                                                    ?.toString() ??
-                                                                '',
+                                                                ?.toString() ??
+                                                            '',
                                                         'relationship':
                                                             relationship,
                                                       };
@@ -1318,7 +1322,9 @@ class _RelativesScreenState extends State<RelativesScreen>
                                                                 .insert(
                                                                   agreementPayloadBase,
                                                                 );
-                                                          } catch (fallbackError) {
+                                                          } catch (
+                                                            fallbackError
+                                                          ) {
                                                             final fallbackLower =
                                                                 fallbackError
                                                                     .toString()
@@ -1367,7 +1373,9 @@ class _RelativesScreenState extends State<RelativesScreen>
                                                       try {
                                                         await SupabaseService
                                                             .client
-                                                            .from('notifications')
+                                                            .from(
+                                                              'notifications',
+                                                            )
                                                             .insert({
                                                               'user_id':
                                                                   target['id'],
@@ -1426,8 +1434,8 @@ class _RelativesScreenState extends State<RelativesScreen>
                                                                       requesterName,
                                                                   'requesterAfiaId':
                                                                       myProfile?['afia_id']
-                                                                              ?.toString() ??
-                                                                          '',
+                                                                          ?.toString() ??
+                                                                      '',
                                                                   'relationship':
                                                                       relationship,
                                                                   'requesterAvatar':
@@ -1560,11 +1568,13 @@ class _RelativesScreenState extends State<RelativesScreen>
                                                           try {
                                                             relativesProvider
                                                                 .insertTemp(
-                                                              Map<
-                                                                String,
-                                                                dynamic
-                                                              >.from(sentTemp),
-                                                            );
+                                                                  Map<
+                                                                    String,
+                                                                    dynamic
+                                                                  >.from(
+                                                                    sentTemp,
+                                                                  ),
+                                                                );
                                                           } catch (_) {}
 
                                                           try {
@@ -1601,9 +1611,12 @@ class _RelativesScreenState extends State<RelativesScreen>
 
                                                       if (!mounted) return;
 
-                                                      relativesProvider.removeWhere(
-                                                        (m) => m['id'] == tempId,
-                                                      );
+                                                      relativesProvider
+                                                          .removeWhere(
+                                                            (m) =>
+                                                                m['id'] ==
+                                                                tempId,
+                                                          );
 
                                                       NotificationService.show(
                                                         context,
@@ -1658,7 +1671,7 @@ class _RelativesScreenState extends State<RelativesScreen>
     try {
       await showDialog(
         context: context,
-        barrierDismissible: true,
+        barrierDismissible: false,
         builder: (ctx) {
           return ValueListenableBuilder<bool>(
             valueListenable: isDisconnecting,
@@ -1692,10 +1705,9 @@ class _RelativesScreenState extends State<RelativesScreen>
                       SizedBox(height: 16.h),
                       Builder(
                         builder: (_) {
-                          final confirmationText =
-                              AppStrings.disconnectConfirmation.tr(
-                            namedArgs: {'name': name},
-                          );
+                          final confirmationText = AppStrings
+                              .disconnectConfirmation
+                              .tr(namedArgs: {'name': name});
                           final highlightedName = name.trim();
                           final nameIndex = highlightedName.isEmpty
                               ? -1
@@ -1704,6 +1716,7 @@ class _RelativesScreenState extends State<RelativesScreen>
                           final baseStyle = TextStyle(
                             fontSize: 16.sp,
                             fontWeight: FontWeight.w400,
+
                             color: const Color(0xFF1C1D22),
                           );
 
@@ -1752,7 +1765,9 @@ class _RelativesScreenState extends State<RelativesScreen>
                                 borderRadius: BorderRadius.circular(16.r),
                               ),
                               child: TextButton(
-                                onPressed: () => Navigator.pop(ctx),
+                                onPressed: isDisconnectingValue
+                                    ? null
+                                    : () => Navigator.pop(ctx),
                                 child: Text(
                                   AppStrings.cancel.tr(),
                                   style: TextStyle(
@@ -1825,8 +1840,8 @@ class _RelativesScreenState extends State<RelativesScreen>
                                               );
 
                                               try {
-                                                final homeProvider =
-                                                    context.read<HomeProvider>();
+                                                final homeProvider = context
+                                                    .read<HomeProvider>();
                                                 final nextMembers = homeProvider
                                                     .familyMembers
                                                     .where((m) {
@@ -1838,8 +1853,7 @@ class _RelativesScreenState extends State<RelativesScreen>
                                                               .isNotEmpty &&
                                                           m.memberUserId ==
                                                               memberUserId;
-                                                      return
-                                                          !sameId &&
+                                                      return !sameId &&
                                                           !sameMemberUser;
                                                     })
                                                     .toList();
@@ -1897,17 +1911,16 @@ class _RelativesScreenState extends State<RelativesScreen>
 
                                             try {
                                               final myProfile =
-                                                await SupabaseService
-                                                  .getProfile();
+                                                  await SupabaseService.getProfile();
                                               final disconnectorName =
-                                                myProfile?['full_name']
-                                                  ?.toString() ??
-                                                myProfile?['name']
-                                                  ?.toString() ??
-                                                myProfile?['display_name']
-                                                  ?.toString() ??
-                                                user.email ??
-                                                'Relative';
+                                                  myProfile?['full_name']
+                                                      ?.toString() ??
+                                                  myProfile?['name']
+                                                      ?.toString() ??
+                                                  myProfile?['display_name']
+                                                      ?.toString() ??
+                                                  user.email ??
+                                                  'Relative';
 
                                               await SupabaseService.client
                                                   .from('notifications')
@@ -1917,18 +1930,17 @@ class _RelativesScreenState extends State<RelativesScreen>
                                                         .requestDisconnected
                                                         .tr(),
                                                     'body':
-                                                  '$disconnectorName ${AppStrings.disconnectedYou.tr()}',
+                                                        '$disconnectorName ${AppStrings.disconnectedYou.tr()}',
                                                     'is_read': false,
                                                     'type':
                                                         'healthSharingDisconnected',
                                                     'data': {
                                                       'memberId': user.id,
-                                                  'memberName':
-                                                    disconnectorName,
-                                                  'disconnectorId':
-                                                    user.id,
-                                                  'disconnectorName':
-                                                    disconnectorName,
+                                                      'memberName':
+                                                          disconnectorName,
+                                                      'disconnectorId': user.id,
+                                                      'disconnectorName':
+                                                          disconnectorName,
                                                     },
                                                   });
                                             } catch (_) {}
@@ -1954,27 +1966,25 @@ class _RelativesScreenState extends State<RelativesScreen>
                                             } catch (_) {}
 
                                             try {
-                                              final mine =
-                                                  await SupabaseService.client
-                                                      .from('notifications')
-                                                      .select('id,data')
-                                                      .eq('user_id', user.id)
-                                                      .inFilter('type', [
-                                                        'healthSharingRequest',
-                                                        'healthSharingAccepted',
-                                                        'healthSharingDeclined',
-                                                      ]);
+                                              final mine = await SupabaseService
+                                                  .client
+                                                  .from('notifications')
+                                                  .select('id,data')
+                                                  .eq('user_id', user.id)
+                                                  .inFilter('type', [
+                                                    'healthSharingRequest',
+                                                    'healthSharingAccepted',
+                                                    'healthSharingDeclined',
+                                                  ]);
 
                                               for (final n
                                                   in List<
                                                     Map<String, dynamic>
                                                   >.from(mine)) {
-                                                final data =
-                                                    n['data'] is Map
-                                                    ? Map<
-                                                        String,
-                                                        dynamic
-                                                      >.from(n['data'])
+                                                final data = n['data'] is Map
+                                                    ? Map<String, dynamic>.from(
+                                                        n['data'],
+                                                      )
                                                     : <String, dynamic>{};
                                                 final requesterId =
                                                     data['requesterId']
@@ -1982,16 +1992,16 @@ class _RelativesScreenState extends State<RelativesScreen>
                                                 final acceptorId =
                                                     data['acceptorId']
                                                         ?.toString();
-                                                final memberId = data['memberId']
-                                                    ?.toString();
+                                                final memberId =
+                                                    data['memberId']
+                                                        ?.toString();
 
                                                 final isRelated =
                                                     requesterId ==
                                                         memberUserId ||
                                                     acceptorId ==
                                                         memberUserId ||
-                                                    memberId ==
-                                                        memberUserId;
+                                                    memberId == memberUserId;
 
                                                 if (!isRelated) continue;
 
@@ -2040,19 +2050,19 @@ class _RelativesScreenState extends State<RelativesScreen>
                                             );
 
                                             try {
-                                              final homeProvider =
-                                                  context.read<HomeProvider>();
+                                              final homeProvider = context
+                                                  .read<HomeProvider>();
                                               final nextMembers = homeProvider
                                                   .familyMembers
                                                   .where((m) {
                                                     final sameId = m.id == id;
                                                     final sameMemberUser =
                                                         memberUserId != null &&
-                                                        memberUserId.isNotEmpty &&
+                                                        memberUserId
+                                                            .isNotEmpty &&
                                                         m.memberUserId ==
                                                             memberUserId;
-                                                    return
-                                                        !sameId &&
+                                                    return !sameId &&
                                                         !sameMemberUser;
                                                   })
                                                   .toList();

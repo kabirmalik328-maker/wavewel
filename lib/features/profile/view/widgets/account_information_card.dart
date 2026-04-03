@@ -14,7 +14,6 @@ String _capitalize(String text) {
   return '${trimmed[0].toUpperCase()}${trimmed.substring(1)}';
 }
 
-
 class AccountInformationCard extends StatelessWidget {
   final String afiaId;
   final String? sahhaId;
@@ -52,7 +51,7 @@ class AccountInformationCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(22.r),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.06),
+            color: Colors.black.withValues(alpha: 0.06),
             blurRadius: 24,
             offset: const Offset(0, 12),
           ),
@@ -76,12 +75,19 @@ class AccountInformationCard extends StatelessWidget {
             width: double.infinity,
             padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 14.h),
             decoration: BoxDecoration(
-              color: AppColors.lightGreenBackground.withOpacity(0.55),
+              color: AppColors.lightGreenBackground.withValues(alpha: 0.55),
               borderRadius: BorderRadius.circular(14.r),
               border: Border.all(
-                color: AppColors.primaryGreen.withOpacity(0.18),
+                color: AppColors.primaryGreen.withValues(alpha: 0.18),
                 width: 1,
               ),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.035),
+                  blurRadius: 12,
+                  offset: const Offset(0, 4),
+                ),
+              ],
             ),
             child: Row(
               children: [
@@ -121,7 +127,7 @@ class AccountInformationCard extends StatelessWidget {
                     ),
                     boxShadow: [
                       BoxShadow(
-                        color: AppColors.primaryGreen.withOpacity(0.14),
+                        color: AppColors.primaryGreen.withValues(alpha: 0.14),
                         blurRadius: 10,
                         offset: const Offset(0, 6),
                       ),
@@ -177,14 +183,14 @@ class _InfoTile extends StatelessWidget {
         color: Colors.white,
         borderRadius: BorderRadius.circular(16.r),
         border: Border.all(
-          color: AppColors.cardBorderGray.withOpacity(0.9),
+          color: AppColors.cardBorderGray.withValues(alpha: 0.9),
           width: 1,
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.03),
-            blurRadius: 12,
-            offset: const Offset(0, 6),
+            color: Colors.black.withValues(alpha: 0.035),
+            blurRadius: 14,
+            offset: const Offset(0, 4),
           ),
         ],
       ),

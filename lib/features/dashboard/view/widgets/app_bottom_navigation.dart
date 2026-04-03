@@ -1,31 +1,30 @@
 import 'package:afiawellness/app/routes/app_routes.dart';
 import 'package:afiawellness/features/dashboard/view/widgets/home_bottom_nav_bar.dart';
 import 'package:afiawellness/features/dashboard/viewmodel/home_provider.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 class AppBottomNavigation extends StatelessWidget {
   final int currentIndex;
+  final bool transparentBackground;
 
-  const AppBottomNavigation({super.key, required this.currentIndex});
+  const AppBottomNavigation({
+    super.key,
+    required this.currentIndex,
+    this.transparentBackground = false,
+  });
 
   @override
   Widget build(BuildContext context) {
-    final homeProvider = context.watch<HomeProvider>();
-
-    if (homeProvider.selectedBottomNavIndex != currentIndex) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!context.mounted) return;
-        final provider = context.read<HomeProvider>();
-        if (provider.selectedBottomNavIndex != currentIndex) {
-          provider.updateBottomNavIndex(currentIndex);
-        }
-      });
-    }
+    context.locale;
+    final homeProvider = context.read<HomeProvider>();
 
     return HomeBottomNavBar(
       provider: homeProvider,
+      transparentBackground: transparentBackground,
+      selectedIndexOverride: currentIndex,
       onIndexChanged: (index) => _handleTabNavigation(context, index),
     );
   }
@@ -53,4 +52,3 @@ class AppBottomNavigation extends StatelessWidget {
     context.go(targetRoute);
   }
 }
-

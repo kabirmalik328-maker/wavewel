@@ -28,6 +28,13 @@ class WearablesController {
         context,
         deviceName: deviceTemplate.deviceName,
         onSimulateConnected: (scannedDevice) async {
+          if (kDebugMode) {
+            debugPrint(
+              '[wearables] add-device callback: template=${deviceTemplate.deviceName}/${deviceTemplate.deviceType}',
+            );
+            debugPrint('[wearables] scanned device response: $scannedDevice');
+          }
+
           final user = SupabaseService.currentUser;
           if (user == null) return;
 
@@ -46,7 +53,7 @@ class WearablesController {
               scannedDevice?['name']?.toString() ?? deviceTemplate.deviceName;
           final deviceType = deviceTemplate.deviceType;
 
-          final dbRow = await viewModel.repository.upsertDevice({
+          final upsertPayload = {
             'user_id': user.id,
             'bluetooth_device_id': dbId,
             'device_name': deviceName,
@@ -55,7 +62,17 @@ class WearablesController {
             'rssi': scannedDevice?['rssi'] ?? -50,
             'last_sync': DateTime.now().toIso8601String(),
             'meta': {'source': 'controller_refactor'},
-          });
+          };
+
+          if (kDebugMode) {
+            debugPrint('[wearables] upsert payload: $upsertPayload');
+          }
+
+          final dbRow = await viewModel.repository.upsertDevice(upsertPayload);
+
+          if (kDebugMode) {
+            debugPrint('[wearables] upsert response row: $dbRow');
+          }
 
           if (dbRow != null) {
             final newDevice = {
@@ -67,12 +84,21 @@ class WearablesController {
               'battery': 100,
               'lastSync': AppStrings.justNow.tr(),
             };
+
+            if (kDebugMode) {
+              debugPrint('[wearables] device added to view model: $newDevice');
+            }
+
             await viewModel.addDevice(newDevice);
             if (context.mounted) {
               NotificationService.show(
                 context,
                 AppStrings.deviceConnected.tr(),
               );
+            }
+          } else {
+            if (kDebugMode) {
+              debugPrint('[wearables] upsert returned null for device: $dbId');
             }
           }
         },

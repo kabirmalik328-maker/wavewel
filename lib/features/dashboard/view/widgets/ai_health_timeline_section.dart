@@ -21,6 +21,7 @@ class AiHealthTimelineSection extends StatefulWidget {
 
 class _AiHealthTimelineSectionState extends State<AiHealthTimelineSection> {
   late final PageController _pageController;
+  int _currentIndex = 1;
 
   @override
   void initState() {
@@ -39,7 +40,7 @@ class _AiHealthTimelineSectionState extends State<AiHealthTimelineSection> {
     return Consumer<HomeProvider>(
       builder: (context, viewModel, _) {
         final cards = _buildCards(viewModel);
-        final currentIndex = viewModel.aiHealthTimelineIndex;
+        final currentIndex = _currentIndex;
 
         final safeIndex = currentIndex >= cards.length
             ? (cards.isEmpty ? 0 : cards.length - 1)
@@ -47,7 +48,13 @@ class _AiHealthTimelineSectionState extends State<AiHealthTimelineSection> {
 
         if (safeIndex != currentIndex) {
           WidgetsBinding.instance.addPostFrameCallback((_) {
-            viewModel.setAiHealthTimelineIndex(safeIndex);
+            if (!mounted) return;
+            setState(() {
+              _currentIndex = safeIndex;
+            });
+            if (_pageController.hasClients) {
+              _pageController.jumpToPage(safeIndex);
+            }
           });
         }
 
@@ -73,7 +80,6 @@ class _AiHealthTimelineSectionState extends State<AiHealthTimelineSection> {
                             duration: const Duration(milliseconds: 300),
                             curve: Curves.easeOutCubic,
                           );
-                          viewModel.setAiHealthTimelineIndex(index);
                         },
                         child: AnimatedContainer(
                           duration: const Duration(milliseconds: 220),
@@ -100,21 +106,16 @@ class _AiHealthTimelineSectionState extends State<AiHealthTimelineSection> {
               child: PageView.builder(
                 controller: _pageController,
                 itemCount: cards.length,
-                onPageChanged: (index) =>
-                    viewModel.setAiHealthTimelineIndex(index),
+                onPageChanged: (index) {
+                  if (!mounted || _currentIndex == index) return;
+                  setState(() {
+                    _currentIndex = index;
+                  });
+                },
                 itemBuilder: (context, index) {
                   final card = cards[index];
-                  final currentIndex = viewModel.aiHealthTimelineIndex;
+                  final currentIndex = _currentIndex;
                   final isActive = index == currentIndex;
-
-                  final offset = index - currentIndex;
-
-                  double rotationAngle = 0;
-                  if (offset < 0) {
-                    rotationAngle = -0.05;
-                  } else if (offset > 0) {
-                    rotationAngle = 0.05;
-                  }
 
                   return AnimatedPadding(
                     duration: const Duration(milliseconds: 250),
@@ -124,12 +125,8 @@ class _AiHealthTimelineSectionState extends State<AiHealthTimelineSection> {
                       top: isActive ? 0 : 16.h,
                       bottom: isActive ? 0 : 16.h,
                     ),
-                    child: Transform.rotate(
-                      angle: rotationAngle,
-                      child: Transform.scale(
-                        scale: isActive ? 1.0 : 0.92,
-                        child: _TimelineCard(data: card, active: isActive),
-                      ),
+                    child: RepaintBoundary(
+                      child: _TimelineCard(data: card, active: isActive),
                     ),
                   );
                 },

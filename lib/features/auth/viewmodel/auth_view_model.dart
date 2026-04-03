@@ -39,15 +39,14 @@ class AuthViewModel extends ChangeNotifier {
       );
     }
 
-    // Save biometric credentials if enabled
     final session = SupabaseService.auth.currentSession;
-    final rt = session?.refreshToken;
-    if (biometricProvider.enabled) {
+    if (session != null && biometricProvider.enabled) {
       await biometricProvider.saveIfAvailable(
         email: email.trim(),
-        accessToken: session?.accessToken,
-        refreshToken: rt,
+        accessToken: session.accessToken,
+        refreshToken: session.refreshToken,
       );
+      await biometricProvider.reload();
     }
 
     // Determine where to navigate next
@@ -65,6 +64,13 @@ class AuthViewModel extends ChangeNotifier {
   }
 
   Future<AuthActionResult> handleBiometricSignIn() async {
+    if (!biometricProvider.enabled) {
+      return AuthActionResult(
+        success: false,
+        message: AppStrings.pleaseEnableBiometricLoginFirst,
+      );
+    }
+
     final hasCredentials = await biometricProvider.hasSavedCredentials();
     if (!hasCredentials) {
       return AuthActionResult(
@@ -188,7 +194,7 @@ class AuthViewModel extends ChangeNotifier {
   }
 
   Future<bool> canShowBiometricButton() async {
+    if (!biometricProvider.enabled) return false;
     return await biometricProvider.validateStoredCredentials();
   }
 }
-

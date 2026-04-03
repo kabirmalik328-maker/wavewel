@@ -37,7 +37,7 @@ class _HealthSharingRequestDialogState
 
     return Dialog(
       insetPadding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 18.h),
-      backgroundColor: Colors.transparent,
+      backgroundColor: AppColors.transparent,
       child: Consumer<NotificationViewModel>(
         builder: (context, notificationViewModel, child) {
           final request = notificationViewModel.selectedSharingRequest;
@@ -152,12 +152,12 @@ class _HealthSharingRequestDialogState
                                         color: HealthSharingRequestUi
                                             .requesterAvatarBg,
                                         border: Border.all(
-                                          color: Colors.white,
+                                          color: AppColors.white,
                                           width: 1.8,
                                         ),
                                         boxShadow: [
                                           BoxShadow(
-                                            color: Colors.black.withOpacity(
+                                            color: AppColors.black.withOpacity(
                                               0.10,
                                             ),
                                             offset: const Offset(0, 1),
@@ -165,7 +165,7 @@ class _HealthSharingRequestDialogState
                                             spreadRadius: -1,
                                           ),
                                           BoxShadow(
-                                            color: Colors.black.withOpacity(
+                                            color: AppColors.black.withOpacity(
                                               0.10,
                                             ),
                                             offset: const Offset(0, 1),
@@ -237,9 +237,7 @@ class _HealthSharingRequestDialogState
                                                   fontWeight: FontWeight.w700,
                                                   fontFamily:
                                                       AppTextStyles.fontFamily,
-                                                  color: const Color(
-                                                    0xFF111827,
-                                                  ),
+                                                  color: AppColors.textDark2,
                                                 ),
                                           ),
                                           SizedBox(height: 2.h),
@@ -250,10 +248,8 @@ class _HealthSharingRequestDialogState
                                                   fontSize: 14.sp,
                                                   fontFamily:
                                                       AppTextStyles.fontFamily,
-
-                                                  color: const Color(
-                                                    0xFF6B7280,
-                                                  ),
+                                                  color:
+                                                      AppColors.textSecondary,
                                                 ),
                                           ),
                                         ],
@@ -452,18 +448,19 @@ class _HealthSharingRequestDialogState
                                               try {
                                                 await notificationViewModel
                                                     .directAcceptRequest(
-                                                  requesterId:
-                                                      request.requesterId ?? '',
-                                                  requesterName:
-                                                      request.requesterName,
-                                                  relationship:
-                                                      request.relationship,
-                                                  requesterAvatar:
-                                                      request.requesterAvatar,
-                                                  agreementId:
-                                                      request.agreementId,
-                                                  requestId: request.id,
-                                                );
+                                                      requesterId:
+                                                          request.requesterId ??
+                                                          '',
+                                                      requesterName:
+                                                          request.requesterName,
+                                                      relationship:
+                                                          request.relationship,
+                                                      requesterAvatar: request
+                                                          .requesterAvatar,
+                                                      agreementId:
+                                                          request.agreementId,
+                                                      requestId: request.id,
+                                                    );
 
                                                 if (mounted) {
                                                   Navigator.pop(context);
@@ -472,9 +469,9 @@ class _HealthSharingRequestDialogState
                                                 try {
                                                   final homeVM =
                                                       Provider.of<HomeProvider>(
-                                                    parentContext,
-                                                    listen: false,
-                                                  );
+                                                        parentContext,
+                                                        listen: false,
+                                                      );
                                                   // Non-blocking refresh to keep accept UX responsive.
                                                   homeVM.loadFamilyMembers();
                                                 } catch (_) {}
@@ -500,8 +497,9 @@ class _HealthSharingRequestDialogState
                                           vertical: 14.h,
                                         ),
                                         decoration: BoxDecoration(
-                                          borderRadius:
-                                              BorderRadius.circular(14.r),
+                                          borderRadius: BorderRadius.circular(
+                                            14.r,
+                                          ),
                                           gradient: AppColors.signInGradient,
                                         ),
                                         child: Row(
@@ -520,13 +518,12 @@ class _HealthSharingRequestDialogState
                                                 height: 18.w,
                                                 child:
                                                     const CircularProgressIndicator(
-                                                  strokeWidth: 2,
-                                                  valueColor:
-                                                      AlwaysStoppedAnimation<
-                                                          Color>(
-                                                    Colors.white,
-                                                  ),
-                                                ),
+                                                      strokeWidth: 2,
+                                                      valueColor:
+                                                          AlwaysStoppedAnimation<
+                                                            Color
+                                                          >(AppColors.white),
+                                                    ),
                                               )
                                             else
                                               Text(
@@ -534,7 +531,8 @@ class _HealthSharingRequestDialogState
                                                 style: AppTextStyles.bodyLarge
                                                     .copyWith(
                                                       color: AppColors.white,
-                                                      fontWeight: FontWeight.w800,
+                                                      fontWeight:
+                                                          FontWeight.w800,
                                                       fontSize: 14.sp,
                                                     ),
                                               ),
@@ -578,4 +576,3 @@ class _HealthSharingRequestDialogState
     );
   }
 }
-

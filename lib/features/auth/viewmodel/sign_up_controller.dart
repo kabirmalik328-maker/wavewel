@@ -73,8 +73,8 @@ class SignUpController {
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 colors: [
-                  AppColors.signInGradientStart.withOpacity(0.1),
-                  AppColors.signInGradientEnd.withOpacity(0.1),
+                  AppColors.signInGradientStart.withValues(alpha: 0.1),
+                  AppColors.signInGradientEnd.withValues(alpha: 0.1),
                 ],
               ),
               borderRadius: BorderRadius.circular(14),
@@ -196,6 +196,7 @@ class SignUpController {
     }
 
     await LastAuthRouteHelper.clearLastAuthRoute();
+    if (!context.mounted) return;
 
     if (authProvider.isAuthenticated) {
       context.push(AppRoutes.home);
@@ -248,4 +249,3 @@ class SignUpController {
     }
   }
 }
-

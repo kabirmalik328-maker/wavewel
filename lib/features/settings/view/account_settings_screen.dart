@@ -12,6 +12,7 @@ import 'package:intl_phone_field/countries.dart' as intl_country_data;
 import 'package:intl_phone_field/intl_phone_field.dart';
 import 'package:provider/provider.dart';
 import '../../../core/utils/app_colors.dart';
+import '../../../core/utils/app_icons.dart';
 import '../../../core/utils/app_images.dart';
 import 'package:afiawellness/core/utils/app_strings.dart';
 import 'package:afiawellness/features/auth/view/language_selection_screen.dart'
@@ -25,7 +26,7 @@ import 'widgets/password_field_tile.dart';
 import 'widgets/section_title.dart';
 import 'widgets/settings_card.dart';
 import 'widgets/toggle_row.dart';
-import 'package:afiawellness/features/dashboard/view/widgets/app_bottom_navigation.dart';
+import '../../../core/utils/validation_utils.dart';
 
 class AccountSettingsScreen extends StatelessWidget {
   const AccountSettingsScreen({super.key});
@@ -146,6 +147,44 @@ class _AccountSettingsScreenContentState
     return '${viewModel.dialCode}$local';
   }
 
+  intl_country_data.Country? _selectedPhoneCountry() {
+    final iso = context.read<SettingsViewModel>().isoCode.toUpperCase();
+    for (final country in intl_country_data.countries) {
+      if (country.code.toUpperCase() == iso) return country;
+    }
+    return null;
+  }
+
+  String? _validatePhoneInput() {
+    final local = _phoneController.text.trim().replaceAll(
+      RegExp(r'[^0-9]'),
+      '',
+    );
+    if (local.isEmpty) {
+      return AppStrings.pleaseEnterYourPhoneNumber.tr();
+    }
+
+    final country = _selectedPhoneCountry();
+    if (country != null) {
+      final minLength = country.minLength;
+      final maxLength = country.maxLength;
+      if (local.length < minLength || local.length > maxLength) {
+        return AppStrings.enterValidPhoneNumber.tr();
+      }
+    }
+
+    return ValidationUtils.validatePhoneNumber(
+      _buildFullPhone(),
+      required: true,
+    );
+  }
+
+  int _selectedPhoneMaxLength() {
+    final country = _selectedPhoneCountry();
+    if (country == null) return 15;
+    return country.maxLength;
+  }
+
   @override
   Widget build(BuildContext context) {
     return Consumer<SettingsViewModel>(
@@ -172,6 +211,7 @@ class _AccountSettingsScreenContentState
                         SizedBox(height: 12.h),
                         Form(
                           key: _personalInfoFormKey,
+                          autovalidateMode: AutovalidateMode.onUserInteraction,
                           child: SettingsCard(
                             child: Column(
                               children: [
@@ -179,10 +219,7 @@ class _AccountSettingsScreenContentState
                                   label: AppStrings.fullName.tr(),
                                   controller: _nameController,
                                   svgAsset: AppImages.pers,
-                                  validator: (v) =>
-                                      v == null || v.trim().isEmpty
-                                      ? AppStrings.pleaseEnterYourName.tr()
-                                      : null,
+                                  validator: ValidationUtils.validateFullName,
                                 ),
                                 SizedBox(height: 14.h),
                                 _buildPhoneField(),
@@ -203,7 +240,7 @@ class _AccountSettingsScreenContentState
                                     width: 18.w,
                                     height: 18.h,
                                     colorFilter: const ColorFilter.mode(
-                                      Colors.white,
+                                      AppColors.white,
                                       BlendMode.srcIn,
                                     ),
                                   ),
@@ -251,7 +288,7 @@ class _AccountSettingsScreenContentState
                                     }),
                                   ],
                                   onChanged: _handleAgeChanged,
-                                  hintText: '1-125',
+                                  hintText: AppStrings.enterYourAge.tr(),
                                 ),
                                 SizedBox(height: 14.h),
                                 _buildStepperField(
@@ -286,7 +323,7 @@ class _AccountSettingsScreenContentState
                                     }),
                                   ],
                                   onChanged: _handleWeightChanged,
-                                  hintText: '20-300 kg',
+                                  hintText: AppStrings.enterYourWeight.tr(),
                                 ),
                                 SizedBox(height: 16.h),
                                 GradientButton(
@@ -299,7 +336,7 @@ class _AccountSettingsScreenContentState
                                     width: 18.w,
                                     height: 18.h,
                                     colorFilter: const ColorFilter.mode(
-                                      Colors.white,
+                                      AppColors.white,
                                       BlendMode.srcIn,
                                     ),
                                   ),
@@ -327,18 +364,44 @@ class _AccountSettingsScreenContentState
                                   controller: _oldPassController,
                                   label: AppStrings.oldPassword.tr(),
                                   hintText: AppStrings.enterYourPassword.tr(),
+                                  validator: (v) {
+                                    if (v == null || v.trim().isEmpty) {
+                                      return AppStrings
+                                          .pleaseEnterCurrentPassword
+                                          .tr();
+                                    }
+                                    return null;
+                                  },
                                 ),
                                 SizedBox(height: 14.h),
                                 PasswordFieldTile(
                                   controller: _newPassController,
                                   label: AppStrings.newPassword.tr(),
                                   hintText: AppStrings.enterPassword.tr(),
+                                  validator: (v) =>
+                                      ValidationUtils.validateNewPassword(
+                                        currentPassword:
+                                            _oldPassController.text,
+                                        newPassword: v,
+                                      ),
                                 ),
                                 SizedBox(height: 14.h),
                                 PasswordFieldTile(
                                   controller: _confirmPassController,
                                   label: AppStrings.confirmPassword.tr(),
                                   hintText: AppStrings.enterPassword.tr(),
+                                  validator: (v) {
+                                    if (v == null || v.trim().isEmpty) {
+                                      return AppStrings.pleaseConfirmNewPassword
+                                          .tr();
+                                    }
+                                    if (v.trim() !=
+                                        _newPassController.text.trim()) {
+                                      return AppStrings.passwordsDoNotMatch
+                                          .tr();
+                                    }
+                                    return null;
+                                  },
                                 ),
                                 SizedBox(height: 16.h),
                                 GradientButton(
@@ -374,7 +437,7 @@ class _AccountSettingsScreenContentState
                             children: [
                               ToggleRow(
                                 svgAsset: AppImages.bell,
-                                iconBg: const Color(0xFFFFF2D9),
+                                iconBg: AppColors.lightYellowBg,
                                 imageColor: AppColors.statusOrangeBrown,
                                 title: AppStrings.notifications.tr(),
                                 subtitle: AppStrings.receiveUpdatesAndAlerts
@@ -385,8 +448,8 @@ class _AccountSettingsScreenContentState
                               const CardDivider(),
                               NavRow(
                                 svgAsset: AppImages.global,
-                                iconBg: const Color(0xFFE8FFF2),
-                                imageColor: const Color(0xFF20B26B),
+                                iconBg: AppColors.lightGreenBg,
+                                imageColor: AppColors.greenActive,
                                 title: AppStrings.language.tr(),
                                 subtitle: viewModel.languageLabel,
                                 onTap: () => _handleLanguageTap(),
@@ -405,7 +468,6 @@ class _AccountSettingsScreenContentState
                       ],
                     ),
                   ),
-            bottomNavigationBar: const AppBottomNavigation(currentIndex: 0),
           ),
         );
       },
@@ -418,48 +480,69 @@ class _AccountSettingsScreenContentState
     required String svgAsset,
     String? Function(String?)? validator,
   }) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: AppTextStyles.bodySmall.copyWith(
-            fontWeight: FontWeight.w700,
-            color: AppColors.textPrimary,
+    return FormField<String>(
+      initialValue: controller.text,
+      validator: (_) => validator?.call(controller.text),
+      autovalidateMode: AutovalidateMode.onUserInteraction,
+      builder: (field) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            style: AppTextStyles.bodySmall.copyWith(
+              fontWeight: FontWeight.w700,
+              color: AppColors.textPrimary,
+            ),
           ),
-        ),
-        SizedBox(height: 10.h),
-        Container(
-          height: 52.h,
-          padding: EdgeInsets.symmetric(horizontal: 12.w),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(14.r),
-            border: Border.all(color: const Color(0xFFE2E8F0)),
+          SizedBox(height: 10.h),
+          Container(
+            height: 52.h,
+            padding: EdgeInsets.symmetric(horizontal: 12.w),
+            decoration: BoxDecoration(
+              color: AppColors.white,
+              borderRadius: BorderRadius.circular(14.r),
+              border: Border.all(
+                color: field.hasError
+                    ? AppColors.error
+                    : AppColors.cardBorderGray,
+              ),
+            ),
+            child: Row(
+              children: [
+                SvgPicture.asset(
+                  svgAsset,
+                  width: 20.w,
+                  height: 20.h,
+                  colorFilter: ColorFilter.mode(
+                    AppColors.textSecondary,
+                    BlendMode.srcIn,
+                  ),
+                ),
+                SizedBox(width: 10.w),
+                Expanded(
+                  child: TextField(
+                    controller: controller,
+                    onChanged: field.didChange,
+                    decoration: const InputDecoration(border: InputBorder.none),
+                  ),
+                ),
+              ],
+            ),
           ),
-          child: Row(
-            children: [
-              SvgPicture.asset(
-                svgAsset,
-                width: 20.w,
-                height: 20.h,
-                colorFilter: ColorFilter.mode(
-                  AppColors.textSecondary,
-                  BlendMode.srcIn,
+          if (field.hasError)
+            Padding(
+              padding: EdgeInsets.only(top: 6.h, left: 2.w),
+              child: Text(
+                field.errorText ?? '',
+                style: TextStyle(
+                  color: AppColors.error,
+                  fontSize: 12.sp,
+                  fontWeight: FontWeight.w500,
                 ),
               ),
-              SizedBox(width: 10.w),
-              Expanded(
-                child: TextFormField(
-                  controller: controller,
-                  validator: validator,
-                  decoration: const InputDecoration(border: InputBorder.none),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
+            ),
+        ],
+      ),
     );
   }
 
@@ -483,9 +566,9 @@ class _AccountSettingsScreenContentState
           height: 52.h,
           padding: EdgeInsets.symmetric(horizontal: 12.w),
           decoration: BoxDecoration(
-            color: Colors.grey[100],
+            color: AppColors.backgroundLight,
             borderRadius: BorderRadius.circular(14.r),
-            border: Border.all(color: const Color(0xFFE2E8F0)),
+            border: Border.all(color: AppColors.cardBorderGray),
           ),
           child: Row(
             children: [
@@ -513,40 +596,95 @@ class _AccountSettingsScreenContentState
   }
 
   Widget _buildPhoneField() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          AppStrings.phoneNumber.tr(),
-          style: AppTextStyles.bodySmall.copyWith(
-            fontWeight: FontWeight.w700,
-            color: AppColors.textPrimary,
-          ),
-        ),
-        SizedBox(height: 10.h),
-        Container(
-          height: 52.h,
-          padding: EdgeInsets.symmetric(horizontal: 12.w),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(14.r),
-            border: Border.all(color: const Color(0xFFE2E8F0)),
-          ),
-          child: IntlPhoneField(
-            controller: _phoneController,
-            initialCountryCode: context.watch<SettingsViewModel>().isoCode,
-            disableLengthCheck: true,
-            dropdownIconPosition: IconPosition.trailing,
-            decoration: const InputDecoration(border: InputBorder.none),
-            onCountryChanged: (c) {
-              context.read<SettingsViewModel>().setPhonePrefix(
-                '+${c.dialCode}',
-                c.code,
-              );
-            },
-          ),
-        ),
-      ],
+    return FormField<String>(
+      initialValue: _buildFullPhone(),
+      validator: (_) => _validatePhoneInput(),
+      autovalidateMode: AutovalidateMode.onUserInteraction,
+      builder: (field) {
+        final maxLength = _selectedPhoneMaxLength();
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              AppStrings.phoneNumber.tr(),
+              style: AppTextStyles.bodySmall.copyWith(
+                fontWeight: FontWeight.w700,
+                color: AppColors.textPrimary,
+              ),
+            ),
+            SizedBox(height: 10.h),
+            Container(
+              height: 52.h,
+              padding: EdgeInsets.symmetric(horizontal: 12.w),
+              decoration: BoxDecoration(
+                color: AppColors.white,
+                borderRadius: BorderRadius.circular(14.r),
+                border: Border.all(
+                  color: field.hasError
+                      ? AppColors.error
+                      : AppColors.cardBorderGray,
+                ),
+              ),
+              child: IntlPhoneField(
+                controller: _phoneController,
+                initialCountryCode: context.watch<SettingsViewModel>().isoCode,
+                disableLengthCheck: true,
+                keyboardType: TextInputType.phone,
+                inputFormatters: [
+                  FilteringTextInputFormatter.digitsOnly,
+                  LengthLimitingTextInputFormatter(maxLength),
+                ],
+                flagsButtonPadding: EdgeInsets.only(left: 4.w, right: 0.w),
+                dropdownIconPosition: IconPosition.trailing,
+                dropdownIcon: Icon(
+                  Icons.keyboard_arrow_down_rounded,
+                  size: 18.sp,
+                  color: AppColors.textSecondary,
+                ),
+                textAlign: TextAlign.start,
+                textAlignVertical: TextAlignVertical.center,
+                style: AppTextStyles.bodyMedium.copyWith(
+                  color: AppColors.textPrimary,
+                  fontWeight: FontWeight.w600,
+                ),
+                dropdownTextStyle: AppTextStyles.bodyMedium.copyWith(
+                  color: AppColors.textPrimary,
+                  fontWeight: FontWeight.w600,
+                ),
+                decoration: const InputDecoration(
+                  border: InputBorder.none,
+                  counterText: '',
+                  isDense: true,
+                  contentPadding: EdgeInsets.zero,
+                ),
+                onChanged: (phone) {
+                  field.didChange(phone.completeNumber);
+                },
+                onCountryChanged: (c) {
+                  context.read<SettingsViewModel>().setPhonePrefix(
+                    '+${c.dialCode}',
+                    c.code,
+                  );
+                  field.didChange(_buildFullPhone());
+                },
+              ),
+            ),
+            if (field.hasError)
+              Padding(
+                padding: EdgeInsets.only(top: 6.h, left: 2.w),
+                child: Text(
+                  field.errorText ?? '',
+                  style: TextStyle(
+                    color: AppColors.error,
+                    fontSize: 12.sp,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ),
+          ],
+        );
+      },
     );
   }
 
@@ -577,9 +715,9 @@ class _AccountSettingsScreenContentState
           height: 52.h,
           padding: EdgeInsets.symmetric(horizontal: 12.w),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: AppColors.white,
             borderRadius: BorderRadius.circular(14.r),
-            border: Border.all(color: const Color(0xFFE2E8F0)),
+            border: Border.all(color: AppColors.cardBorderGray),
           ),
           child: Row(
             children: [
@@ -637,7 +775,7 @@ class _AccountSettingsScreenContentState
                                 focusNode.requestFocus();
                               },
                               child: Icon(
-                                Icons.keyboard_arrow_up,
+                                AppIcons.keyboardArrowUp,
                                 size: 20,
                                 color: AppColors.slateText,
                               ),
@@ -648,7 +786,7 @@ class _AccountSettingsScreenContentState
                                 focusNode.requestFocus();
                               },
                               child: Icon(
-                                Icons.keyboard_arrow_down,
+                                AppIcons.keyboardArrowDown,
                                 size: 20,
                                 color: AppColors.slateText,
                               ),
@@ -762,11 +900,12 @@ class _AccountSettingsScreenContentState
       ),
     );
     if (selected != null) {
-      await viewModel.updateLanguage(selected);
+      final normalized = selected.trim().toLowerCase();
+      final localeCode = normalized == 'ar' ? 'ar' : 'en';
+
+      await viewModel.updateLanguage(localeCode);
       if (mounted) {
-        await EasyLocalization.of(
-          context,
-        )?.setLocale(Locale(selected.toLowerCase()));
+        await EasyLocalization.of(context)?.setLocale(Locale(localeCode));
       }
     }
   }

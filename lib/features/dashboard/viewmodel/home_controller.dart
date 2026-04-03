@@ -1,13 +1,11 @@
 import 'package:afiawellness/features/dashboard/viewmodel/home_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:afiawellness/features/dashboard/repository/home_repository.dart';
 import 'package:afiawellness/features/dashboard/services/home_service.dart';
 import 'package:afiawellness/shared/services/supabase_service.dart';
 import 'package:afiawellness/shared/services/notification_service.dart';
 import 'package:afiawellness/core/utils/app_strings.dart';
 import 'package:easy_localization/easy_localization.dart';
-import 'package:afiawellness/shared/services/sahha_stats_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:afiawellness/features/dashboard/view/widgets/sahha_auth_required_dialog.dart';
 import 'package:afiawellness/shared/services/sahha_sensors_service.dart';
@@ -15,20 +13,17 @@ import 'package:afiawellness/shared/services/sahha_sensors_service.dart';
 class HomeController {
   final BuildContext context;
   final HomeProvider viewModel;
-  final HomeRepository repository;
   final HomeService service;
 
   HomeController({
     required this.context,
     required this.viewModel,
-    required this.repository,
     required this.service,
   });
 
   Future<void> initialize() async {
-    await checkSahhaTables();
+    await viewModel.initialize();
     await _maybeShowSahhaPermissionDialog();
-    await loadData();
   }
 
   Future<void> _maybeShowSahhaPermissionDialog() async {
@@ -49,37 +44,11 @@ class HomeController {
   }
 
   Future<void> checkSahhaTables() async {
-    final missing = await repository.checkSahhaTablesExist();
-    viewModel.setSahhaMissing(missing);
+    await viewModel.checkSahhaTables();
   }
 
   Future<void> loadData() async {
-    final user = SupabaseService.client.auth.currentUser;
-    if (user == null) return;
-
-    final members = await repository.fetchFamilyMembers();
-    viewModel.updateFamilyMembers(members);
-
-    await _loadSahhaData(user.id);
-  }
-
-  Future<void> _loadSahhaData(String userId) async {
-    await repository.fetchSahhaScores(userId);
-    // Logic to process scores and update viewModel...
-    // Simplified for brevity in this example, normally you'd map these to the ViewModel state
-
-    final biomarkers = await repository.fetchSahhaBiomarkers(userId);
-    // Logic to process biomarkers and update viewModel...
-
-    // Fallback to local stats if needed
-    if (biomarkers.isEmpty) {
-      await _loadLocalStats();
-    }
-  }
-
-  Future<void> _loadLocalStats() async {
-    await SahhaStatsService.getTodaysStats();
-    // Logic to update viewModel with local stats
+    await viewModel.refreshData();
   }
 
   Future<void> handleFetchHealthData() async {

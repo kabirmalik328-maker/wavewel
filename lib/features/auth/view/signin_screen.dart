@@ -22,6 +22,7 @@ import '../../../shared/components/afia_text_field.dart';
 import '../../../shared/components/afia_button.dart';
 import '../../../shared/components/animated_fade_slide.dart';
 import '../../../shared/components/responsive_scaffold.dart';
+import '../../../shared/services/notification_service.dart';
 import 'widgets/auth_footer_widget.dart';
 
 class SignInScreen extends StatefulWidget {
@@ -49,15 +50,13 @@ class _SignInScreenState extends State<SignInScreen> {
     super.dispose();
   }
 
-  void _showSnack(String message) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message.tr())));
+  void _showFeedback(String message) {
+    NotificationService.showInfo(context, message.tr());
   }
 
   void _handleResult(AuthActionResult result) {
     if (result.message?.isNotEmpty == true) {
-      _showSnack(result.message!);
+      _showFeedback(result.message!);
     }
     if (result.navigateTo != null) {
       context.go(result.navigateTo!);
@@ -110,7 +109,7 @@ class _SignInScreenState extends State<SignInScreen> {
                             Consumer<BiometricProvider>(
                               builder: (context, bio, _) {
                                 final canShowBiometric =
-                                    bio.hasStoredCredentials;
+                                    bio.enabled && bio.hasStoredCredentials;
                                 if (!canShowBiometric) {
                                   return const SizedBox.shrink();
                                 }
@@ -140,7 +139,7 @@ class _SignInScreenState extends State<SignInScreen> {
                                         BoxShadow(
                                           color: AppColors
                                               .biometricGradientStart
-                                              .withOpacity(0.20),
+                                              .withValues(alpha: 0.20),
                                           offset: Offset(0, 10.h),
                                           blurRadius: 15.r,
                                           spreadRadius: -3.r,
@@ -307,6 +306,7 @@ class _SignInScreenState extends State<SignInScreen> {
                               children: [
                                 GestureDetector(
                                   onTap: () async {
+                                    final navigator = Navigator.of(context);
                                     showDialog(
                                       context: context,
                                       barrierDismissible: false,
@@ -317,11 +317,11 @@ class _SignInScreenState extends State<SignInScreen> {
                                     try {
                                       final result = await viewModel
                                           .handleOAuth(isGoogle: true);
+                                      if (!mounted) return;
                                       _handleResult(result);
                                     } finally {
-                                      if (mounted &&
-                                          Navigator.of(context).canPop()) {
-                                        Navigator.of(context).pop();
+                                      if (navigator.canPop()) {
+                                        navigator.pop();
                                       }
                                     }
                                   },
@@ -365,6 +365,7 @@ class _SignInScreenState extends State<SignInScreen> {
                                   SizedBox(width: 16.w),
                                   GestureDetector(
                                     onTap: () async {
+                                      final navigator = Navigator.of(context);
                                       showDialog(
                                         context: context,
                                         barrierDismissible: false,
@@ -375,11 +376,11 @@ class _SignInScreenState extends State<SignInScreen> {
                                       try {
                                         final result = await viewModel
                                             .handleOAuth(isGoogle: false);
+                                        if (!mounted) return;
                                         _handleResult(result);
                                       } finally {
-                                        if (mounted &&
-                                            Navigator.of(context).canPop()) {
-                                          Navigator.of(context).pop();
+                                        if (navigator.canPop()) {
+                                          navigator.pop();
                                         }
                                       }
                                     },
@@ -433,4 +434,3 @@ class _SignInScreenState extends State<SignInScreen> {
     );
   }
 }
-

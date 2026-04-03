@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:afiawellness/app/routes/screens.dart';
 import 'package:afiawellness/features/auth/viewmodel/auth_provider.dart';
+import 'package:afiawellness/features/auth/repository/auth_repository.dart';
+import 'package:afiawellness/features/auth/services/auth_service.dart';
 import 'package:afiawellness/core/utils/language_screen_helper.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
@@ -16,10 +18,15 @@ import 'package:afiawellness/core/utils/app_strings.dart';
 class _AuthRefresh extends ChangeNotifier {
   StreamSubscription<AuthState>? _sub;
   Timer? _pollTimer;
+  Timer? _startupPollTimer;
   String? _lastUserId;
+  int _startupPollTicks = 0;
+  static const int _maxStartupPollTicks = 12;
 
   _AuthRefresh() {
+    _lastUserId = _currentAuthUserId();
     _attachListenerOrPoll();
+    _startStartupPolling();
   }
 
   String? _currentAuthUserId() {
@@ -27,26 +34,37 @@ class _AuthRefresh extends ChangeNotifier {
         SupabaseService.auth.currentSession?.user.id;
   }
 
+  void _onPotentialAuthChange() {
+    try {
+      final uid = _currentAuthUserId();
+      if (uid != _lastUserId) {
+        _lastUserId = uid;
+        notifyListeners();
+      }
+    } catch (_) {}
+  }
+
+  void _startStartupPolling() {
+    _startupPollTimer ??= Timer.periodic(const Duration(milliseconds: 500), (
+      timer,
+    ) {
+      _onPotentialAuthChange();
+      _startupPollTicks += 1;
+      if (_startupPollTicks >= _maxStartupPollTicks) {
+        timer.cancel();
+        _startupPollTimer = null;
+      }
+    });
+  }
+
   void _attachListenerOrPoll() {
     try {
-      _sub = Supabase.instance.client.auth.onAuthStateChange.listen((event) {
-        try {
-          final uid = _currentAuthUserId();
-          if (uid != _lastUserId) {
-            _lastUserId = uid;
-            notifyListeners();
-          }
-        } catch (_) {}
+      _sub = Supabase.instance.client.auth.onAuthStateChange.listen((_) {
+        _onPotentialAuthChange();
       });
     } catch (_) {
       _pollTimer ??= Timer.periodic(const Duration(seconds: 1), (_) {
-        try {
-          final uid = _currentAuthUserId();
-          if (uid != _lastUserId) {
-            _lastUserId = uid;
-            notifyListeners();
-          }
-        } catch (_) {}
+        _onPotentialAuthChange();
       });
     }
   }
@@ -55,12 +73,14 @@ class _AuthRefresh extends ChangeNotifier {
   void dispose() {
     _sub?.cancel();
     _pollTimer?.cancel();
+    _startupPollTimer?.cancel();
     super.dispose();
   }
 }
 
 class AppRouter {
   static final _authRefresh = _AuthRefresh();
+  static bool _startupSessionRestoreAttempted = false;
 
   static User? _activeUser() {
     return SupabaseService.auth.currentUser ??
@@ -70,6 +90,18 @@ class AppRouter {
   static Future<bool> _restoreSessionIfPossible() async {
     if (_activeUser() != null) {
       return true;
+    }
+
+    if (!_startupSessionRestoreAttempted) {
+      _startupSessionRestoreAttempted = true;
+      try {
+        final authService = AuthService(AuthRepository());
+        await authService.syncSessionOnStart();
+      } catch (_) {}
+
+      if (_activeUser() != null) {
+        return true;
+      }
     }
 
     try {

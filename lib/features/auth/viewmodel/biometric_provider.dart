@@ -6,11 +6,13 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 class BiometricProvider extends ChangeNotifier {
   static const _keyEnabled = 'biometric_enabled';
+  static const _keyExplicitlyEnabled = 'biometric_explicitly_enabled';
   static const _keyPersistedSession = 'biometric_persisted_session';
   static const _keySavedEmail = 'biometric_saved_email';
   static const _keySavedAccess = 'biometric_saved_access_token';
   static const _keySavedRefresh = 'biometric_saved_refresh_token';
   static const _keyDeviceId = 'biometric_device_id';
+  static const _keyEnabledEmail = 'biometric_enabled_email';
 
   // Legacy keys (used by earlier versions and by auth repository clearTokens)
   static const _legacyKeySavedEmail = 'saved_email';
@@ -34,20 +36,19 @@ class BiometricProvider extends ChangeNotifier {
   Future<void> _load() async {
     final v = await _storage.read(key: _keyEnabled);
     final storedFlag = v == 'true';
+    final explicitValue = await _storage.read(key: _keyExplicitlyEnabled);
+    final explicitFlag = explicitValue == 'true';
     final savedEmail = await getSavedEmail();
     final hasCredentials = await hasSavedCredentials();
 
-    // Enable biometrics when the user previously enabled it and valid stored
-    // credentials exist (persisted session, refresh token, or access token).
-    // This keeps the biometric login button visible after app restart.
-    // If credentials are present, keep biometric entry available even when
-    // local flag was lost (e.g., after reinstall/migration).
-    _enabled = storedFlag || hasCredentials;
+    // Biometrics must stay off until the user explicitly enables them from the
+    // in-app menu. Stored credentials alone should never turn the feature on.
+    _enabled = storedFlag && explicitFlag;
     _hasStoredCredentials = hasCredentials;
 
     if (kDebugMode) {
       debugPrint(
-        'BiometricProvider loaded: enabled=$_enabled, hasCredentials=$_hasStoredCredentials (storedFlag=$storedFlag, savedEmail=$savedEmail)',
+        'BiometricProvider loaded: enabled=$_enabled, hasCredentials=$_hasStoredCredentials (storedFlag=$storedFlag, explicitFlag=$explicitFlag, savedEmail=$savedEmail)',
       );
     }
     notifyListeners();
@@ -83,6 +84,12 @@ class BiometricProvider extends ChangeNotifier {
     return v.trim();
   }
 
+  Future<String?> getEnabledEmail() async {
+    final v = await _storage.read(key: _keyEnabledEmail);
+    if (v == null || v.trim().isEmpty) return null;
+    return v.trim().toLowerCase();
+  }
+
   bool isValidToken(String? token) {
     if (token == null || token.trim().isEmpty) return false;
     return token.trim().length >= 20;
@@ -95,8 +102,13 @@ class BiometricProvider extends ChangeNotifier {
     notifyListeners();
 
     await _storage.write(key: _keyEnabled, value: value ? 'true' : 'false');
+    await _storage.write(
+      key: _keyExplicitlyEnabled,
+      value: value ? 'true' : 'false',
+    );
 
     if (!value) {
+      await _storage.delete(key: _keyEnabledEmail);
       await clearSavedCredentials();
     }
 
@@ -110,7 +122,13 @@ class BiometricProvider extends ChangeNotifier {
 
     try {
       String? deviceId;
-      if (value) deviceId = await _ensureDeviceId();
+      if (value) {
+        deviceId = await _ensureDeviceId();
+        final normalizedEmail = (user.email ?? '').trim().toLowerCase();
+        if (normalizedEmail.isNotEmpty) {
+          await _storage.write(key: _keyEnabledEmail, value: normalizedEmail);
+        }
+      }
 
       await SupabaseService.upsertProfile(
         id: user.id,
@@ -206,6 +224,20 @@ class BiometricProvider extends ChangeNotifier {
     String? refreshToken,
   }) async {
     if (!_enabled) return;
+    final normalizedEmail = email.trim().toLowerCase();
+    final enabledEmail = await getEnabledEmail();
+
+    if (enabledEmail != null &&
+        enabledEmail.isNotEmpty &&
+        enabledEmail != normalizedEmail) {
+      if (kDebugMode) {
+        debugPrint(
+          'Skipping biometric credential save because $normalizedEmail is not the manually enabled account ($enabledEmail).',
+        );
+      }
+      return;
+    }
+
     await saveCredentials(
       email: email,
       accessToken: accessToken,

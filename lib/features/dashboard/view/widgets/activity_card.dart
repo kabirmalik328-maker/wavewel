@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../../../core/utils/app_colors.dart';
+import '../../../../core/utils/app_images.dart';
 import '../../../../core/utils/app_text_styles.dart';
 import '../../model/activity_metric.dart';
 import 'package:afiawellness/core/utils/app_strings.dart';
@@ -26,28 +27,28 @@ class ActivityCard extends StatelessWidget {
     final normalized = metric.iconType.toLowerCase();
 
     if (normalized.contains('steps') || metric.label == AppStrings.steps) {
-      svgAsset = 'assets/images/fot.svg';
+      svgAsset = AppImages.stepsActivity;
       iconColor = AppColors.activityStepsIconColor;
       iconBg = AppColors.activityStepsIconBg;
     } else if (normalized.contains('sleep') ||
         metric.label == AppStrings.sleep) {
-      svgAsset = 'assets/images/mon.svg';
+      svgAsset = AppImages.sleepActivity;
       iconColor = AppColors.activitySleepIconColor;
       iconBg = AppColors.activitySleepIconBg;
     } else if (normalized.contains('heart') ||
         normalized.contains('hr') ||
         metric.label == AppStrings.heartRate) {
-      svgAsset = 'assets/images/heartt.svg';
+      svgAsset = AppImages.heartt;
       iconColor = AppColors.activityHeartIconColor;
       iconBg = AppColors.activityHeartIconBg;
     } else if (normalized.contains('calories') ||
         normalized.contains('kcal') ||
         metric.label == AppStrings.calories) {
-      svgAsset = 'assets/images/fire.svg';
+      svgAsset = AppImages.caloriesActivity;
       iconColor = AppColors.activityCaloriesIconColor;
       iconBg = AppColors.activityCaloriesIconBg;
     } else {
-      svgAsset = 'assets/images/check.svg';
+      svgAsset = AppImages.check;
       iconColor = AppColors.primaryGreen;
       iconBg = AppColors.activityDefaultIconBg;
     }

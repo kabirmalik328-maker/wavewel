@@ -205,7 +205,6 @@ class AuthService {
       if (kDebugMode) {
         debugPrint('restoreSessionFromBiometric error: $e');
       }
-      await _repository.clearTokens();
       return false;
     }
   }
@@ -227,7 +226,6 @@ class AuthService {
       }
     } catch (e) {
       if (kDebugMode) debugPrint('Refresh token restore failed: $e');
-      await _repository.clearTokens();
     }
     return false;
   }

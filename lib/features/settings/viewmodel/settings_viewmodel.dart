@@ -187,13 +187,11 @@ class SettingsViewModel with ChangeNotifier {
         'full_name': name,
         'email': user.email,
         'phone': phone,
+        'phone_number': phone,
         'language_preference': _selectedLanguage,
       };
-      // For legacy/mapped column names
-      final withPhoneNumber = Map<String, dynamic>.from(row);
-      withPhoneNumber['phone_number'] = withPhoneNumber.remove('phone');
 
-      final saved = await repository.upsertProfile(withPhoneNumber);
+      final saved = await repository.upsertProfile(row);
       await repository.updateAuthMetadata({'full_name': name, 'phone': phone});
 
       _userName = name;
@@ -228,6 +226,7 @@ class SettingsViewModel with ChangeNotifier {
       }
       if (_userPhone.trim().isNotEmpty) {
         row['phone'] = _userPhone.trim();
+        row['phone_number'] = _userPhone.trim();
       }
       if (age != null && age.trim().isNotEmpty) {
         row['age'] = age.trim();

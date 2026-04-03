@@ -15,6 +15,18 @@ abstract class HomeViewModelBase extends ChangeNotifier {
   void notifyListeners();
 }
 
+class WellnessHistoryPoint {
+  const WellnessHistoryPoint({
+    required this.date,
+    required this.score,
+    required this.type,
+  });
+
+  final DateTime date;
+  final double score;
+  final String type;
+}
+
 class HomeViewModel extends HomeViewModelBase {
   final HomeRepository _repository;
 
@@ -63,6 +75,10 @@ class HomeViewModel extends HomeViewModelBase {
   @protected
   final List<double> wellnessChartDataInternal = [];
   List<double> get wellnessChartData => wellnessChartDataInternal;
+
+  @protected
+  final List<WellnessHistoryPoint> wellnessHistoryInternal = [];
+  List<WellnessHistoryPoint> get wellnessHistory => wellnessHistoryInternal;
 
   String get wellnessTrend {
     if (wellnessChartDataInternal.isEmpty) return '--';

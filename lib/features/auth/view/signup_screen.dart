@@ -355,6 +355,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                       children: [
                         GestureDetector(
                           onTap: () async {
+                            final navigator = Navigator.of(context);
                             showDialog(
                               context: context,
                               barrierDismissible: false,
@@ -365,8 +366,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
                             try {
                               await _controller.launchOAuth(isGoogle: true);
                             } finally {
-                              if (mounted && Navigator.of(context).canPop()) {
-                                Navigator.of(context).pop();
+                              if (navigator.canPop()) {
+                                navigator.pop();
                               }
                             }
                           },
@@ -409,6 +410,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                           SizedBox(width: 16.w),
                           GestureDetector(
                             onTap: () async {
+                              final navigator = Navigator.of(context);
                               showDialog(
                                 context: context,
                                 barrierDismissible: false,
@@ -419,8 +421,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
                               try {
                                 await _controller.launchOAuth(isGoogle: false);
                               } finally {
-                                if (mounted && Navigator.of(context).canPop()) {
-                                  Navigator.of(context).pop();
+                                if (navigator.canPop()) {
+                                  navigator.pop();
                                 }
                               }
                             },

@@ -20,25 +20,18 @@ class HomeFloatingActionButton extends StatelessWidget {
       width: 64.w,
       height: 64.h,
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [Color(0xFF27AE60), Color(0xFF2D9CDB)],
+        gradient: const LinearGradient(
+          colors: [AppColors.primaryGreen, AppColors.primaryBlue],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
-
         shape: BoxShape.circle,
         boxShadow: [
           BoxShadow(
-            color: AppColors.stableGreen.withOpacity(0.22),
-            blurRadius: 40,
-            spreadRadius: 10,
-            offset: const Offset(0, 10),
-          ),
-          BoxShadow(
-            color: Color(0x40000000),
-            offset: const Offset(0, 25),
-            blurRadius: 50,
-            spreadRadius: -12,
+            color: AppColors.stableGreen.withValues(alpha: 0.22),
+            blurRadius: 26,
+            spreadRadius: 2,
+            offset: const Offset(0, 8),
           ),
         ],
       ),

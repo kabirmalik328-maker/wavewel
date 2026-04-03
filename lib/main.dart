@@ -49,11 +49,19 @@ void main() async {
       };
 
       await EasyLocalization.ensureInitialized();
+      final supabaseInitFuture = SupabaseService.init();
       try {
-        await SupabaseService.init().timeout(const Duration(seconds: 8));
+        await supabaseInitFuture.timeout(const Duration(seconds: 8));
+      } on TimeoutException catch (e) {
+        if (kDebugMode) {
+          debugPrint('Supabase init timed out, waiting for completion: $e');
+        }
+        await supabaseInitFuture;
       } catch (e) {
-        debugPrint('Supabase init timeout/error: $e');
-        SupabaseService.init();
+        if (kDebugMode) {
+          debugPrint('Supabase init failed: $e');
+        }
+        rethrow;
       }
 
       try {
