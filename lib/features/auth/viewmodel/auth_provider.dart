@@ -2,6 +2,7 @@
 // Location: lib/features/auth/viewmodel/auth_provider.dart
 
 import 'package:afiawellness/features/auth/services/auth_service.dart';
+import 'package:afiawellness/core/utils/last_app_route_helper.dart';
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -109,7 +110,9 @@ class AuthProvider extends ChangeNotifier {
           if (event == AuthChangeEvent.signedIn) {
             oauthInProgress = false;
             if (kDebugMode) {
-              debugPrint('Ã°Å¸â€Â signedIn event Ã¢â€ â€™ oauthInProgress = false');
+              debugPrint(
+                'Ã°Å¸â€Â signedIn event Ã¢â€ â€™ oauthInProgress = false',
+              );
             }
           }
         }
@@ -120,7 +123,6 @@ class AuthProvider extends ChangeNotifier {
         _oauthIntent = null;
         _isPasswordRecovery = false;
         oauthInProgress = false;
-        await _repository.clearTokens();
       }
 
       notifyListeners();
@@ -202,11 +204,13 @@ class AuthProvider extends ChangeNotifier {
       return true;
     } on AuthException catch (e) {
       final msg = e.message.toLowerCase();
+      final normalizedEmail = email.trim().toLowerCase();
       await _loadPendingCredentials();
 
       final isPendingMatch =
           _pendingCredentials != null &&
-          _pendingCredentials!.email.toLowerCase() == email.toLowerCase();
+          _pendingCredentials!.email.toLowerCase() == normalizedEmail;
+      final isKnownEmail = await _repository.hasKnownEmail(normalizedEmail);
 
       if (msg.contains('email not confirmed') ||
           msg.contains('not confirmed')) {
@@ -214,7 +218,13 @@ class AuthProvider extends ChangeNotifier {
       } else if (msg.contains('invalid login credentials')) {
         _errorMessage = isPendingMatch
             ? AppStrings.pleaseVerifyEmail
-            : AppStrings.invalidLoginCredentials;
+            : (isKnownEmail
+                  ? AppStrings.signInPasswordIncorrect
+                  : AppStrings.signInEmailNotFound);
+      } else if (msg.contains('invalid email')) {
+        _errorMessage = AppStrings.pleaseEnterValidEmail;
+      } else if (msg.contains('password')) {
+        _errorMessage = AppStrings.signInPasswordIncorrect;
       } else {
         _errorMessage = e.message;
       }
@@ -270,7 +280,9 @@ class AuthProvider extends ChangeNotifier {
 
       if (!ok) {
         oauthInProgress = false;
-        if (kDebugMode) debugPrint('Ã¢Å¡Â Ã¯Â¸Â Google OAuth failed to launch');
+        if (kDebugMode) {
+          debugPrint('Ã¢Å¡Â Ã¯Â¸Â Google OAuth failed to launch');
+        }
       }
       return ok;
     } catch (e) {
@@ -320,6 +332,7 @@ class AuthProvider extends ChangeNotifier {
       _oauthIntent = null;
       oauthInProgress = false;
       await _repository.clearLastRoute();
+      await LastAppRouteHelper.clearLastAppRoute();
       await _repository.clearTokens();
       await SettingsViewModel.clearCachedDemographics();
       _setLoading(false);
@@ -403,7 +416,7 @@ class AuthProvider extends ChangeNotifier {
   }
 
   Future<AuthProviderType> getSavedProviderType() async {
-    return await _repository.getSavedProviderType();
+    return await _service.getSavedProviderType();
   }
 
   Future<bool> waitForSignedInUser({
@@ -419,6 +432,9 @@ class AuthProvider extends ChangeNotifier {
 
   Future<void> _loadPendingCredentials() async {
     _pendingCredentials = await _repository.getPendingCredentials();
+    if (kDebugMode) {
+      debugPrint('Loaded pending credentials: email=${_pendingCredentials?.email}, password=${_pendingCredentials?.password != null ? "present" : "null"}');
+    }
   }
 
   Future<void> clearPendingCredentials() async {
@@ -429,6 +445,15 @@ class AuthProvider extends ChangeNotifier {
   Future<void> ensurePendingCredentialsLoaded() async {
     if (_pendingCredentials == null) {
       await _loadPendingCredentials();
+    }
+  }
+
+  // ==================== Session Management ====================
+
+  Future<void> saveCurrentSessionTokens() async {
+    final session = SupabaseService.auth.currentSession;
+    if (session != null) {
+      await _service.saveSessionTokens(session);
     }
   }
 
@@ -507,4 +532,3 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 }
-

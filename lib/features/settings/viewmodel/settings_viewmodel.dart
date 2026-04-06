@@ -60,8 +60,17 @@ class SettingsViewModel with ChangeNotifier {
   String get isoCode => _isoCode;
 
   void setPhonePrefix(String dialCode, String isoCode) {
-    _dialCode = dialCode;
-    _isoCode = isoCode;
+    final nextDialCode = dialCode.trim().isEmpty ? _dialCode : dialCode.trim();
+    final nextIsoCode = isoCode.trim().isEmpty
+        ? _isoCode
+        : isoCode.trim().toUpperCase();
+
+    if (_dialCode == nextDialCode && _isoCode == nextIsoCode) {
+      return;
+    }
+
+    _dialCode = nextDialCode;
+    _isoCode = nextIsoCode;
     notifyListeners();
   }
 

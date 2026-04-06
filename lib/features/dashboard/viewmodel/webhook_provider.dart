@@ -14,6 +14,7 @@ class WebhookProvider with ChangeNotifier {
   bool _loading = false;
   String? _error;
   StreamSubscription<dynamic>? _realtimeSub;
+  bool _isDisposed = false;
 
   List<ScoreCreatedIntegrationEvent> get scoreEvents => _scoreEvents;
   List<BiomarkerCreatedIntegrationEvent> get biomarkerEvents =>
@@ -24,6 +25,12 @@ class WebhookProvider with ChangeNotifier {
 
   bool get loading => _loading;
   String? get error => _error;
+
+  @override
+  void notifyListeners() {
+    if (_isDisposed) return;
+    super.notifyListeners();
+  }
 
   Future<void> fetchWebhookEvents(String externalId) async {
     _loading = true;
@@ -116,6 +123,7 @@ class WebhookProvider with ChangeNotifier {
   }
 
   void startRealtimeSubscription(String externalId) {
+    if (_isDisposed) return;
     try {
       _realtimeSub?.cancel();
     } catch (_) {}
@@ -241,5 +249,12 @@ class WebhookProvider with ChangeNotifier {
     _dataLogEvents = [];
     _error = null;
     notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _isDisposed = true;
+    stopRealtimeSubscription();
+    super.dispose();
   }
 }

@@ -175,7 +175,7 @@ class _FamilyCircleSectionState extends State<FamilyCircleSection> {
                     children: [
                       Container(
                         width: 32.w,
-                        height: 32.w,
+                        height: 32.h,
                         decoration: BoxDecoration(
                           color: AppColors.primary.withValues(alpha: 0.15),
                           shape: BoxShape.circle,
@@ -205,4 +205,3 @@ class _FamilyCircleSectionState extends State<FamilyCircleSection> {
     );
   }
 }
-

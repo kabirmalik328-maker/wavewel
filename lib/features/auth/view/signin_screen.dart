@@ -36,15 +36,21 @@ class _SignInScreenState extends State<SignInScreen> {
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
+  late final AuthViewModel _authViewModel;
 
   @override
   void initState() {
     super.initState();
     context.read<BiometricProvider>().reload();
+    _authViewModel = AuthViewModel(
+      authProvider: context.read<AuthProvider>(),
+      biometricProvider: context.read<BiometricProvider>(),
+    );
   }
 
   @override
   void dispose() {
+    _authViewModel.dispose();
     _emailController.dispose();
     _passwordController.dispose();
     super.dispose();
@@ -67,11 +73,8 @@ class _SignInScreenState extends State<SignInScreen> {
   Widget build(BuildContext context) {
     final isIOS = defaultTargetPlatform == TargetPlatform.iOS;
 
-    return ChangeNotifierProvider(
-      create: (ctx) => AuthViewModel(
-        authProvider: ctx.read<AuthProvider>(),
-        biometricProvider: ctx.read<BiometricProvider>(),
-      ),
+    return ChangeNotifierProvider<AuthViewModel>.value(
+      value: _authViewModel,
       child: Consumer2<AuthProvider, AuthViewModel>(
         builder: (context, authProvider, viewModel, _) {
           return OrientationBuilder(
@@ -215,8 +218,10 @@ class _SignInScreenState extends State<SignInScreen> {
                               label: AppStrings.email.tr(),
                               hint: AppStrings.enterYourEmail.tr(),
                               controller: _emailController,
+                              errorText: viewModel.emailFieldError,
                               keyboardType: TextInputType.emailAddress,
                               validator: ValidationUtils.validateEmail,
+                              onChanged: (_) => viewModel.clearEmailFieldError(),
                               prefixIcon: Padding(
                                 padding: EdgeInsets.all(12.w),
                                 child: SvgPicture.asset(
@@ -236,11 +241,14 @@ class _SignInScreenState extends State<SignInScreen> {
                               label: AppStrings.password.tr(),
                               hint: AppStrings.enterYourPassword.tr(),
                               controller: _passwordController,
+                              errorText: viewModel.passwordFieldError,
                               isPassword: true,
                               obscureText: authProvider.obscurePasswordSignIn,
                               onToggleVisibility:
                                   authProvider.toggleObscurePasswordSignIn,
                               validator: ValidationUtils.validatePassword,
+                              onChanged:
+                                  (_) => viewModel.clearPasswordFieldError(),
                               prefixIcon: Padding(
                                 padding: EdgeInsets.all(12.w),
                                 child: SvgPicture.asset(
@@ -278,6 +286,7 @@ class _SignInScreenState extends State<SignInScreen> {
                                 isLoading: authProvider.isLoading,
                                 gradient: AppColors.signInGradient,
                                 onPressed: () async {
+                                  viewModel.clearFieldErrors();
                                   if (!_formKey.currentState!.validate()) {
                                     return;
                                   }
@@ -286,6 +295,11 @@ class _SignInScreenState extends State<SignInScreen> {
                                         email: _emailController.text,
                                         password: _passwordController.text,
                                       );
+                                  if (viewModel.applySignInFieldError(
+                                    result.message,
+                                  )) {
+                                    return;
+                                  }
                                   _handleResult(result);
                                 },
                               ),

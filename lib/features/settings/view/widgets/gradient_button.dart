@@ -61,7 +61,7 @@ class GradientButton extends StatelessWidget {
               if (isLoading) ...[
                 SizedBox(
                   width: 18.w,
-                  height: 18.w,
+                  height: 18.h,
                   child: const CircularProgressIndicator(
                     strokeWidth: 2,
                     valueColor: AlwaysStoppedAnimation<Color>(AppColors.white),

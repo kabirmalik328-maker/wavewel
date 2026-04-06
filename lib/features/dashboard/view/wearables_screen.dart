@@ -12,16 +12,25 @@ import 'package:afiawellness/features/dashboard/view/widgets/app_bottom_navigati
 import 'package:provider/provider.dart';
 
 class WearablesScreen extends StatelessWidget {
-  const WearablesScreen({super.key});
+  final bool isSetupFlow;
+
+  const WearablesScreen({
+    super.key,
+    this.isSetupFlow = false,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return const _WearablesScreenContent();
+    return _WearablesScreenContent(isSetupFlow: isSetupFlow);
   }
 }
 
 class _WearablesScreenContent extends StatefulWidget {
-  const _WearablesScreenContent();
+  final bool isSetupFlow;
+
+  const _WearablesScreenContent({
+    required this.isSetupFlow,
+  });
 
   @override
   State<_WearablesScreenContent> createState() =>
@@ -48,18 +57,99 @@ class _WearablesScreenContentState extends State<_WearablesScreenContent> {
       builder: (context, viewModel, child) {
         return SafeArea(
           child: Scaffold(
-            appBar: const WearablesAppBar(),
-            drawer: const MenuDrawer(),
+            appBar: widget.isSetupFlow
+                ? AppBar(
+                    automaticallyImplyLeading: false,
+                    backgroundColor: AppColors.white,
+                    elevation: 0,
+                    centerTitle: true,
+                    title: Text(
+                      AppStrings.Wearables.tr(),
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w700,
+                        fontSize: 20,
+                        color: AppColors.black,
+                      ),
+                    ),
+                  )
+                : const WearablesAppBar(),
+            drawer: widget.isSetupFlow ? null : const MenuDrawer(),
             backgroundColor: AppColors.backgroundColor,
             body: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                if (widget.isSetupFlow) ...[
+                  const SizedBox(height: 16),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                    child: SizedBox(
+                      width: double.infinity,
+                      child: Text(
+                        AppStrings.monitorYourHealth.tr(),
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w700,
+                          fontSize: 22,
+                          color: AppColors.black,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                    child: SizedBox(
+                      width: double.infinity,
+                      child: Text(
+                        AppStrings.monitorYourHealthDesc.tr(),
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          fontSize: 14,
+                          color: Color(0xFF667085),
+                          height: 1.4,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
                 const SizedBox(height: 16),
                 Center(
                   child: LinkWearableButton(
-                    onPressed: () => _controller.handleConnectDevice(),
+                    onPressed: () {
+                      _controller.handleConnectDevice(
+                        navigateToDashboardOnSuccess: widget.isSetupFlow,
+                      );
+                    },
                   ),
                 ),
+                if (widget.isSetupFlow && viewModel.devices.isNotEmpty) ...[
+                  const SizedBox(height: 12),
+                  Center(
+                    child: SizedBox(
+                      width: 320,
+                      height: 48,
+                      child: OutlinedButton(
+                        onPressed: () {
+                          _controller.completeSetupFromExistingDevice();
+                        },
+                        style: OutlinedButton.styleFrom(
+                          side: const BorderSide(color: AppColors.primary),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(24),
+                          ),
+                        ),
+                        child: Text(
+                          AppStrings.continue_.tr(),
+                          style: const TextStyle(
+                            color: AppColors.primary,
+                            fontWeight: FontWeight.w600,
+                            fontSize: 16,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
                 const SizedBox(height: 24),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 20.0),
@@ -82,7 +172,9 @@ class _WearablesScreenContentState extends State<_WearablesScreenContent> {
                 ),
               ],
             ),
-            bottomNavigationBar: const AppBottomNavigation(currentIndex: 1),
+            bottomNavigationBar: widget.isSetupFlow
+                ? null
+                : const AppBottomNavigation(currentIndex: 1),
           ),
         );
       },

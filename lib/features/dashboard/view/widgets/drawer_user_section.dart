@@ -38,14 +38,14 @@ class DrawerUserSection extends StatelessWidget {
         color: Colors.transparent,
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(8.w),
+          borderRadius: BorderRadius.circular(8.r),
           child: Row(
             children: [
               Container(
                 width: 68.w,
                 height: 68.h,
                 decoration: BoxDecoration(
-                  color: AppColors.primaryGreen.withOpacity(0.10),
+                  color: AppColors.white,
                   shape: BoxShape.circle,
                   boxShadow: [
                     BoxShadow(

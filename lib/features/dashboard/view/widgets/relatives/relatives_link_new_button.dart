@@ -33,7 +33,7 @@ class RelativesLinkNewButton extends StatelessWidget {
             children: [
               Container(
                 width: 38.w,
-                height: 38.w,
+                height: 38.h,
                 decoration: const BoxDecoration(
                   color: RelativesUi.linkIconBg,
                   shape: BoxShape.circle,
@@ -60,4 +60,3 @@ class RelativesLinkNewButton extends StatelessWidget {
     );
   }
 }
-

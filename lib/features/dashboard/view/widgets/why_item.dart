@@ -27,7 +27,7 @@ class WhyItem extends StatelessWidget {
       children: [
         Container(
           width: 46.w,
-          height: 46.w,
+          height: 46.h,
           decoration: BoxDecoration(
             color: color.withOpacity(0.12),
             borderRadius: BorderRadius.circular(14.r),
@@ -64,7 +64,7 @@ class WhyItem extends StatelessWidget {
     if (svgPath != null) {
       return SizedBox(
         width: 22.w,
-        height: 22.w,
+        height: 22.h,
         child: SvgPicture.asset(
           svgPath!,
           fit: BoxFit.contain,

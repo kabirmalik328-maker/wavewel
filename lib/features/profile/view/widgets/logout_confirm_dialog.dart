@@ -40,7 +40,7 @@ class LogoutConfirmDialog extends StatelessWidget {
             children: [
               Container(
                 width: 64.w,
-                height: 64.w,
+                height: 64.h,
                 decoration: BoxDecoration(
                   color: AppColors.lightRedBackground,
                   shape: BoxShape.circle,

@@ -6,6 +6,7 @@ import 'package:afiawellness/core/utils/app_strings.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:afiawellness/features/dashboard/view/widgets/app_bottom_navigation.dart';
 import '../viewmodel/biomarkers_provider.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class BiomarkersPage extends StatelessWidget {
   const BiomarkersPage({super.key});
@@ -42,7 +43,7 @@ class BiomarkersPage extends StatelessWidget {
                   children: [
                     Text(AppStrings.categoriesSelect.tr()),
                     SizedBox(
-                      height: 80,
+                      height: 80.h,
                       child: ListView(
                         scrollDirection: Axis.horizontal,
                         children: model.categories.keys.map((c) {
@@ -60,7 +61,7 @@ class BiomarkersPage extends StatelessWidget {
                     const SizedBox(height: 12),
                     Text(AppStrings.typesSelect.tr()),
                     SizedBox(
-                      height: 120,
+                      height: 120.h,
                       child: ListView(
                         children: model.types.keys
                             .map(
@@ -153,10 +154,10 @@ class BiomarkersPage extends StatelessWidget {
                                 final b = model.biomarkers[i];
                                 return ListTile(
                                   title: Text(
-                                    '${b.type} (${b.category}) Ã¢â‚¬â€ ${b.value}${b.unit}',
+                                    '${b.type} (${b.category}) ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â ${b.value}${b.unit}',
                                   ),
                                   subtitle: Text(
-                                    '${b.startDateTime.toIso8601String()} Ã¢â€ â€™ ${b.endDateTime.toIso8601String()}',
+                                    '${b.startDateTime.toIso8601String()} ÃƒÂ¢Ã¢â‚¬Â Ã¢â‚¬â„¢ ${b.endDateTime.toIso8601String()}',
                                   ),
                                 );
                               },

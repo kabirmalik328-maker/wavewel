@@ -49,6 +49,8 @@
 	<string>Afia Wellness uses Bluetooth to discover and connect nearby wearable devices.</string>
 	<key>NSBluetoothPeripheralUsageDescription</key>
 	<string>Afia Wellness uses Bluetooth to discover and connect nearby wearable devices.</string>
+	<key>NSFaceIDUsageDescription</key>
+	<string>Afia Wellness uses Face ID to securely sign you in with biometrics.</string>
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>

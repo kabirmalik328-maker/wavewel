@@ -51,8 +51,7 @@ class _LanguageSelectionScreenState extends State<LanguageSelectionScreen> {
 
   String _screenTitle() => AppStrings.chooseLanguage.tr();
 
-  String _screenSubtitle() =>
-      '\u0627\u062E\u062A\u0631 \u0644\u063A\u062A\u0643 \u0627\u0644\u0645\u0641\u0636\u0644\u0629';
+  String _screenSubtitle() => 'اختر لغتك';
 
   String _languageTitle(String code) {
     if (code == 'en') return AppStrings.english.tr();
@@ -68,6 +67,8 @@ class _LanguageSelectionScreenState extends State<LanguageSelectionScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final _ = context.watch<LanguageProvider>().selectedLanguage;
+    context.locale;
     return OrientationBuilder(
       builder: (context, orientation) {
         return SafeArea(

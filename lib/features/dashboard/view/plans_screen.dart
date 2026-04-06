@@ -37,6 +37,7 @@ class PlansScreen extends StatelessWidget {
                 title: AppStrings.afiaBasic.tr(),
                 description: AppStrings.basicPlanDesc.tr(),
                 price: AppStrings.free.tr(),
+                priceFontSize: 24,
                 features: [
                   AppStrings.basicPlanFeature1.tr(),
                   AppStrings.basicPlanFeature2.tr(),
@@ -121,3 +122,4 @@ class PlansScreen extends StatelessWidget {
     );
   }
 }
+

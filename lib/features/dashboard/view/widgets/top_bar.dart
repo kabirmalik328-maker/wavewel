@@ -233,7 +233,7 @@ class TopBar extends StatelessWidget {
                                 right: 2,
                                 child: Container(
                                   width: 10.w,
-                                  height: 10.w,
+                                  height: 10.h,
                                   decoration: BoxDecoration(
                                     color: AppColors.stableGreen,
                                     shape: BoxShape.circle,
@@ -259,4 +259,3 @@ class TopBar extends StatelessWidget {
     );
   }
 }
-

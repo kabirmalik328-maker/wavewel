@@ -26,7 +26,10 @@ class NotificationViewModel with ChangeNotifier {
 
   final List<NotificationItem> _notifications = [];
   final Set<String> _seenNotificationIds = {};
+  final Set<String> _seenNotificationEventKeys = {};
   static const String _seenNotificationsKey = 'seen_notification_ids';
+  static const String _seenNotificationEventKeysKey =
+      'seen_notification_event_keys';
   HealthSharingRequest? _selectedSharingRequest;
   final StreamController<void> _acceptController = StreamController.broadcast();
 
@@ -82,6 +85,12 @@ class NotificationViewModel with ChangeNotifier {
       final seen = prefs.getStringList(_seenNotificationsKey) ?? [];
       _seenNotificationIds.clear();
       _seenNotificationIds.addAll(seen);
+
+      final seenEventKeys =
+          prefs.getStringList(_seenNotificationEventKeysKey) ?? [];
+      _seenNotificationEventKeys
+        ..clear()
+        ..addAll(seenEventKeys);
     } catch (e) {
       if (kDebugMode) {
         debugPrint('Failed to load notification preferences: $e');
@@ -137,9 +146,10 @@ class NotificationViewModel with ChangeNotifier {
       // the notification parsing stage. This ensures the user sees the alert
       // and we also synchronize family member removals.
 
-      // Deduplicate pending health sharing request notifications by requester+request.
-      // Keep newest request when duplicates arrive (first stale won't show).
-      final Map<String, Map<String, dynamic>> dedupedByRequest = {};
+      // Deduplicate pending health sharing request notifications by requester.
+      // Keep the newest request per requester so old stale request rows do not
+      // keep resurfacing on the receiver side.
+      final Map<String, Map<String, dynamic>> dedupedByRequester = {};
       final List<Map<String, dynamic>> others = [];
 
       String requestKey(String requesterId, String requestId) {
@@ -154,26 +164,19 @@ class NotificationViewModel with ChangeNotifier {
         final type = row['type']?.toString() ?? '';
 
         if (type == 'healthSharingRequest') {
-          final data = row['data'] is Map<String, dynamic>
-              ? Map<String, dynamic>.from(row['data'])
-              : <String, dynamic>{};
+          final data = _normalizeNotificationData(row['data']);
           final requesterId =
               data['requesterId']?.toString() ??
               data['requester_id']?.toString() ??
               '';
-          final requestId =
-              data['requestId']?.toString() ??
-              data['request_id']?.toString() ??
-              data['agreementId']?.toString() ??
-              data['agreement_id']?.toString() ??
-              row['id']?.toString() ??
-              '';
+          final dedupeKey = requesterId.isNotEmpty
+              ? 'requester:$requesterId'
+              : 'notification:${row['id']?.toString() ?? ''}';
 
-          if (requesterId.isNotEmpty) {
-            final key = requestKey(requesterId, requestId);
-            final existing = dedupedByRequest[key];
+          if (dedupeKey.isNotEmpty) {
+            final existing = dedupedByRequester[dedupeKey];
             if (existing == null) {
-              dedupedByRequest[key] = row;
+              dedupedByRequester[dedupeKey] = row;
             } else {
               final existingTs =
                   DateTime.tryParse(
@@ -186,7 +189,7 @@ class NotificationViewModel with ChangeNotifier {
                   )?.millisecondsSinceEpoch ??
                   0;
               if (newTs > existingTs) {
-                dedupedByRequest[key] = row;
+                dedupedByRequester[dedupeKey] = row;
               }
             }
             continue;
@@ -196,7 +199,7 @@ class NotificationViewModel with ChangeNotifier {
         others.add(row);
       }
 
-      remoteNotifs = [...dedupedByRequest.values, ...others];
+      remoteNotifs = [...dedupedByRequester.values, ...others];
 
       // Prevent duplicate health-sharing request/accepted entries between
       // notifications and user_agreements query paths.
@@ -205,9 +208,7 @@ class NotificationViewModel with ChangeNotifier {
 
       for (final row in remoteNotifs) {
         final type = row['type']?.toString() ?? '';
-        final data = row['data'] is Map<String, dynamic>
-            ? Map<String, dynamic>.from(row['data'])
-            : <String, dynamic>{};
+        final data = _normalizeNotificationData(row['data']);
 
         if (type == 'healthSharingRequest') {
           final requesterId =
@@ -283,11 +284,12 @@ class NotificationViewModel with ChangeNotifier {
       }
 
       final newNotifications = <NotificationItem>[];
-      final oldSeen = Set<String>.from(_seenNotificationIds);
+      final oldSeenEventKeys = Set<String>.from(_seenNotificationEventKeys);
 
       for (final row in remoteNotifs) {
         final item = _parseNotificationRow(row);
-        final isNewNotification = !oldSeen.contains(item.id);
+        final itemEventKey = _notificationEventKey(item);
+        final isNewNotification = !oldSeenEventKeys.contains(itemEventKey);
 
         if (item.type == NotificationType.healthSharingDisconnected) {
           if (isNewNotification && !item.isRead) {
@@ -348,7 +350,12 @@ class NotificationViewModel with ChangeNotifier {
         if (item.type == NotificationType.healthSharingDeclined) {
           if (isNewNotification && !item.isRead) {
             final declinerId = item.data?['declinerId']?.toString();
-            if (declinerId != null && userId.isNotEmpty) {
+            final declinerName =
+                item.data?['declinerName']?.toString() ?? 'Relative';
+            final relationship =
+                item.data?['relationship']?.toString() ?? 'Other';
+
+            if (declinerId != null && declinerId.isNotEmpty && userId.isNotEmpty) {
               try {
                 await repository.updateFamilyMemberStatus(
                   userId,
@@ -357,9 +364,22 @@ class NotificationViewModel with ChangeNotifier {
                   false,
                 );
               } catch (_) {}
+
+              try {
+                await repository.upsertFamilyMember({
+                  'user_id': userId,
+                  'member_user_id': declinerId,
+                  'member_name': declinerName,
+                  'relationship': relationship,
+                  'health_status': 'declined',
+                  'is_active': false,
+                  'updated_at': DateTime.now().toIso8601String(),
+                });
+              } catch (_) {}
             }
             await _markPendingRelativeAsDeclined(
-              item.data?['declinerName']?.toString(),
+              declinerName,
+              declinerId: declinerId,
             );
 
             shouldRefreshFamily = true;
@@ -422,16 +442,21 @@ class NotificationViewModel with ChangeNotifier {
         }
       }
 
-      newNotifications.sort((a, b) {
-        final aId = int.tryParse(a.id) ?? 0;
-        final bId = int.tryParse(b.id) ?? 0;
-        return bId.compareTo(aId);
-      });
+      final dedupedNotifications = <NotificationItem>[];
+      final dedupeKeys = <String>{};
+      for (final item in newNotifications) {
+        final eventKey = _notificationEventKey(item);
+        if (!dedupeKeys.add(eventKey)) {
+          continue;
+        }
+        dedupedNotifications.add(item);
+      }
 
       if (_playSound && _hasCompletedInitialLoad) {
-        for (final item in newNotifications) {
+        for (final item in dedupedNotifications) {
           if (item.isRead) continue;
-          if (!_seenNotificationIds.contains(item.id)) {
+          final eventKey = _notificationEventKey(item);
+          if (!oldSeenEventKeys.contains(eventKey)) {
             await LocalNotificationService.showNotification(
               id: item.id,
               title: item.title,
@@ -443,23 +468,28 @@ class NotificationViewModel with ChangeNotifier {
 
       _seenNotificationIds
         ..clear()
-        ..addAll(newNotifications.map((e) => e.id));
+        ..addAll(dedupedNotifications.map((e) => e.id));
 
-      try {
-        final prefs = await SharedPreferences.getInstance();
-        await prefs.setStringList(
-          _seenNotificationsKey,
-          _seenNotificationIds.toList(growable: false),
-        );
-      } catch (e) {
-        if (kDebugMode) {
-          debugPrint('Failed to persist seen notification IDs: $e');
-        }
+      // Keep historical event keys so the same logical request doesn't fire
+      // repeated alerts when source rows fluctuate across refresh cycles.
+      _seenNotificationEventKeys.addAll(
+        dedupedNotifications.map(_notificationEventKey),
+      );
+
+      if (_seenNotificationEventKeys.length > 1000) {
+        final trimmed = _seenNotificationEventKeys
+            .toList(growable: false)
+            .sublist(_seenNotificationEventKeys.length - 800);
+        _seenNotificationEventKeys
+          ..clear()
+          ..addAll(trimmed);
       }
+
+      await _persistSeenNotificationIds();
 
       _notifications
         ..clear()
-        ..addAll(newNotifications);
+        ..addAll(dedupedNotifications);
 
       _hasCompletedInitialLoad = true;
 
@@ -536,6 +566,54 @@ class NotificationViewModel with ChangeNotifier {
     normalizeKey('declinerName', ['decliner_name']);
 
     return data;
+  }
+
+  String _notificationEventKey(NotificationItem notification) {
+    final data = _normalizeNotificationData(notification.data);
+    final requestId =
+        data['requestId']?.toString().trim() ??
+        data['agreementId']?.toString().trim() ??
+        '';
+    final requesterId = data['requesterId']?.toString().trim() ?? '';
+    final acceptorId = data['acceptorId']?.toString().trim() ?? '';
+    final declinerId = data['declinerId']?.toString().trim() ?? '';
+    final memberId =
+        data['memberId']?.toString().trim() ??
+        data['disconnectorId']?.toString().trim() ??
+        '';
+
+    switch (notification.type) {
+      case NotificationType.healthSharingRequest:
+        if (requesterId.isNotEmpty) {
+          return 'healthSharingRequest:requester:$requesterId';
+        }
+        if (requestId.isNotEmpty) {
+          return 'healthSharingRequest:$requestId';
+        }
+        break;
+      case NotificationType.healthSharingAccepted:
+        if (requestId.isNotEmpty || acceptorId.isNotEmpty) {
+          return 'healthSharingAccepted:$requestId:$acceptorId';
+        }
+        break;
+      case NotificationType.healthSharingDeclined:
+        if (requestId.isNotEmpty || declinerId.isNotEmpty) {
+          return 'healthSharingDeclined:$requestId:$declinerId';
+        }
+        break;
+      case NotificationType.healthSharingDisconnected:
+        if (requestId.isNotEmpty || memberId.isNotEmpty) {
+          return 'healthSharingDisconnected:$requestId:$memberId';
+        }
+        break;
+      case NotificationType.goalAchieved:
+      case NotificationType.healthAlert:
+      case NotificationType.weeklyReport:
+      case NotificationType.deviceConnected:
+        break;
+    }
+
+    return '${notification.type.name}:${notification.id}';
   }
 
   String _localizedTitleForType(NotificationType type, String fallback) {
@@ -697,6 +775,13 @@ class NotificationViewModel with ChangeNotifier {
   Future<void> onNotificationTap(NotificationItem notification) async {
     if (notification.type == NotificationType.healthSharingRequest) {
       final data = _normalizeNotificationData(notification.data);
+      final requesterId = data['requesterId']?.toString();
+      final agreementId = data['agreementId']?.toString();
+      final relationship = await _resolveEffectiveRelationship(
+        currentRelationship: data['relationship']?.toString() ?? '',
+        agreementId: agreementId,
+        requesterId: requesterId,
+      );
       _selectedSharingRequest = HealthSharingRequest(
         id:
             data['requestId']?.toString() ??
@@ -704,9 +789,9 @@ class NotificationViewModel with ChangeNotifier {
             notification.id,
         requesterName: data['requesterName']?.toString() ?? '',
         requesterAfiaId: data['requesterAfiaId']?.toString() ?? '',
-        relationship: data['relationship']?.toString() ?? '',
-        requesterId: data['requesterId']?.toString(),
-        agreementId: data['agreementId']?.toString(),
+        relationship: relationship,
+        requesterId: requesterId,
+        agreementId: agreementId,
         permissions: [
           AppStrings.viewHealthMetrics,
           AppStrings.seeWellnessScore,
@@ -741,7 +826,10 @@ class NotificationViewModel with ChangeNotifier {
       onMyRequestAccepted?.call();
     } else if (notification.type == NotificationType.healthSharingDeclined) {
       final data = _normalizeNotificationData(notification.data);
-      _markPendingRelativeAsDeclined(data['declinerName']?.toString());
+      _markPendingRelativeAsDeclined(
+        data['declinerName']?.toString(),
+        declinerId: data['declinerId']?.toString(),
+      );
       onMyRequestAccepted?.call();
     }
   }
@@ -749,6 +837,14 @@ class NotificationViewModel with ChangeNotifier {
   Future<void> markAsRead(String id) async {
     await repository.markAsRead(id);
     _seenNotificationIds.add(id);
+
+    for (final notification in _notifications) {
+      if (notification.id == id) {
+        _seenNotificationEventKeys.add(_notificationEventKey(notification));
+        break;
+      }
+    }
+
     await _persistSeenNotificationIds();
     unawaited(loadNotifications());
   }
@@ -759,6 +855,10 @@ class NotificationViewModel with ChangeNotifier {
       await prefs.setStringList(
         _seenNotificationsKey,
         _seenNotificationIds.toList(growable: false),
+      );
+      await prefs.setStringList(
+        _seenNotificationEventKeysKey,
+        _seenNotificationEventKeys.toList(growable: false),
       );
     } catch (e) {
       if (kDebugMode) debugPrint('Failed to persist seen notification IDs: $e');
@@ -835,6 +935,27 @@ class NotificationViewModel with ChangeNotifier {
     if (removedIds.isNotEmpty) {
       final removedSet = removedIds.toSet();
       _seenNotificationIds.removeWhere((id) => removedSet.contains(id));
+
+      final normalizedRequester = requesterId?.trim() ?? '';
+      final normalizedRequest = requestId?.trim() ?? '';
+      final normalizedAgreement = agreementId?.trim() ?? '';
+
+      if (normalizedRequester.isNotEmpty) {
+        _seenNotificationEventKeys.remove(
+          'healthSharingRequest:requester:$normalizedRequester',
+        );
+      }
+      if (normalizedRequest.isNotEmpty) {
+        _seenNotificationEventKeys.remove(
+          'healthSharingRequest:$normalizedRequest',
+        );
+      }
+      if (normalizedAgreement.isNotEmpty) {
+        _seenNotificationEventKeys.remove(
+          'healthSharingRequest:$normalizedAgreement',
+        );
+      }
+
       await _persistSeenNotificationIds();
     }
   }
@@ -951,8 +1072,16 @@ class NotificationViewModel with ChangeNotifier {
     }
   }
 
-  Future<void> _markPendingRelativeAsDeclined(String? declinerName) async {
-    if (declinerName == null || declinerName.trim().isEmpty) return;
+  Future<void> _markPendingRelativeAsDeclined(
+    String? declinerName, {
+    String? declinerId,
+  }) async {
+    final normalizedDeclinerName = declinerName?.trim().toLowerCase() ?? '';
+    final normalizedDeclinerId = declinerId?.trim() ?? '';
+
+    if (normalizedDeclinerName.isEmpty && normalizedDeclinerId.isEmpty) {
+      return;
+    }
 
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -967,14 +1096,29 @@ class NotificationViewModel with ChangeNotifier {
       if (decoded is! List) return;
 
       final updated = decoded.map((entry) {
-        if (entry is Map && entry['member_name'] == declinerName) {
-          return {
-            ...entry,
-            'health_status': 'declined',
-            'is_active': false,
-            'updated_at': DateTime.now().toIso8601String(),
-          };
+        if (entry is Map) {
+          final entryMemberUserId =
+              entry['member_user_id']?.toString().trim() ?? '';
+          final entryMemberName =
+              entry['member_name']?.toString().trim().toLowerCase() ?? '';
+
+          final matchesById =
+              normalizedDeclinerId.isNotEmpty &&
+              entryMemberUserId == normalizedDeclinerId;
+          final matchesByName =
+              normalizedDeclinerName.isNotEmpty &&
+              entryMemberName == normalizedDeclinerName;
+
+          if (matchesById || matchesByName) {
+            return {
+              ...entry,
+              'health_status': 'declined',
+              'is_active': false,
+              'updated_at': DateTime.now().toIso8601String(),
+            };
+          }
         }
+
         return entry;
       }).toList();
 
@@ -1066,12 +1210,8 @@ class NotificationViewModel with ChangeNotifier {
     await repository.clearAll(userId);
     _notifications.clear();
     _seenNotificationIds.clear();
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.remove(_seenNotificationsKey);
-    } catch (e) {
-      if (kDebugMode) debugPrint('Failed to clear seen notification IDs: $e');
-    }
+    _seenNotificationEventKeys.clear();
+    await _persistSeenNotificationIds();
     notifyListeners();
   }
 
@@ -1398,21 +1538,25 @@ class NotificationViewModel with ChangeNotifier {
 
     final notif = _notifications[idx];
     final notifData = _normalizeNotificationData(notif.data);
-    final agreementId = notifData['agreementId']?.toString();
     final requesterId = notifData['requesterId']?.toString();
+    final agreementId = notifData['agreementId']?.toString();
+    final resolvedAgreementId = await _resolvePendingAgreementId(
+      requesterId: requesterId ?? '',
+      agreementId: agreementId,
+    );
 
-    if (agreementId != null && agreementId.isNotEmpty) {
+    if (resolvedAgreementId != null && resolvedAgreementId.isNotEmpty) {
       try {
-        await repository.updateAgreement(agreementId, false);
+        await repository.deleteAgreement(resolvedAgreementId);
       } catch (e) {
-        if (kDebugMode) debugPrint('Failed to update agreement declined: $e');
+        if (kDebugMode) debugPrint('Failed to delete declined agreement: $e');
       }
     }
 
     await _clearRequestNotificationsForCurrentUser(
       requesterId: requesterId,
       requestId: requestId,
-      agreementId: agreementId,
+      agreementId: resolvedAgreementId ?? agreementId,
     );
 
     if (requesterId != null && requesterId.isNotEmpty) {
@@ -1459,6 +1603,7 @@ class NotificationViewModel with ChangeNotifier {
             'requestId': requestId,
             'declinerId': myId,
             'declinerName': myName,
+            'relationship': relationship,
           },
         });
       } catch (e) {

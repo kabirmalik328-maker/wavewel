@@ -7,7 +7,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:easy_localization/easy_localization.dart';
 
 import '../../../../app/routes/app_routes.dart';
 import '../../../../shared/services/local_notification_service.dart';
@@ -38,7 +37,7 @@ class LoadingScreenController {
 
     // Handle return to specific screen
     final returnAfter = prefs.getString('return_after_loading');
-    if (returnAfter != null && returnAfter == AppStrings.accountSettings.tr()) {
+    if (returnAfter != null && returnAfter == AppStrings.accountSettings) {
       await prefs.remove('return_after_loading');
       if (!context.mounted) return;
 
@@ -76,7 +75,7 @@ class LoadingScreenController {
     if (isEmailProvider && !verified) {
       context.go(AppRoutes.emailVerification);
     } else {
-      context.go(AppRoutes.home);
+      context.go(AppRoutes.wearablesSetup);
     }
   }
 

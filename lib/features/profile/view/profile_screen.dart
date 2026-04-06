@@ -332,10 +332,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             backgroundColor: Colors.transparent,
             body: gradientBody,
             bottomNavigationBar: shouldShowBottomNavigation
-                ? const AppBottomNavigation(
-                    currentIndex: 0,
-                    transparentBackground: true,
-                  )
+                ? const AppBottomNavigation(currentIndex: 0)
                 : null,
           ),
         );

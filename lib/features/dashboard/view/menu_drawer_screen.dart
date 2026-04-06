@@ -97,8 +97,12 @@ class _MenuDrawerState extends State<MenuDrawer> {
                         onTap: () =>
                             _controller.handleNavigation(AppRoutes.profile),
                       ),
+                      SizedBox(height: 20.h),
 
-                      SizedBox(height: 26.h),
+                      Divider(height: 1, color: AppColors.borderLight),
+
+
+                      SizedBox(height: 12.h),
 
                       DrawerMenuItem(
                         svgAsset: AppImages.plans,
@@ -195,3 +199,4 @@ class _MenuDrawerState extends State<MenuDrawer> {
     );
   }
 }
+

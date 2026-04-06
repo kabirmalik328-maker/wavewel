@@ -18,6 +18,29 @@ class WearablesViewModel with ChangeNotifier {
   List<Map<String, dynamic>> get devices => _devices;
   bool get isLoading => _isLoading;
 
+  String _formatLastSync(String? isoTimestamp) {
+    if (isoTimestamp == null || isoTimestamp.trim().isEmpty) {
+      return AppStrings.justNow.tr();
+    }
+
+    final parsed = DateTime.tryParse(isoTimestamp);
+    if (parsed == null) {
+      return AppStrings.justNow.tr();
+    }
+
+    final diff = DateTime.now().difference(parsed.toLocal());
+    if (diff.inMinutes < 1) {
+      return AppStrings.justNow.tr();
+    }
+    if (diff.inMinutes < 60) {
+      return AppStrings.minutesAgo.tr(args: [diff.inMinutes.toString()]);
+    }
+    if (diff.inHours < 24) {
+      return AppStrings.hoursAgoShort.tr(args: [diff.inHours.toString()]);
+    }
+    return AppStrings.daysAgoShort.tr(args: [diff.inDays.toString()]);
+  }
+
   void setLoading(bool loading) {
     _isLoading = loading;
     notifyListeners();
@@ -38,30 +61,38 @@ class WearablesViewModel with ChangeNotifier {
         final meta = row['meta'] is Map
             ? Map<String, dynamic>.from(row['meta'] as Map)
             : <String, dynamic>{};
+        final bluetoothId =
+            row['bluetooth_device_id']?.toString() ??
+            meta['bluetooth_device_id']?.toString() ??
+            '';
         final battery = row['battery_percent'] is int
             ? row['battery_percent'] as int
             : int.tryParse('${row['battery_percent']}') ??
                   (meta['battery'] is int ? meta['battery'] as int : 100);
 
+        final resolvedName =
+            row['device_name']?.toString() ??
+            meta['device_name']?.toString() ??
+            (bluetoothId.isNotEmpty ? bluetoothId : 'Device');
+
+        final resolvedType =
+            row['device_type']?.toString() ??
+            meta['device_type']?.toString() ??
+            '';
+
         _devices.add({
           'dbId': row['id']?.toString(),
-          'deviceId': row['bluetooth_device_id']?.toString(),
-          'deviceName':
-              row['device_name']?.toString() ??
-              meta['device_name']?.toString() ??
-              'ASU Watch',
-          'deviceType':
-              row['device_type']?.toString() ??
-              meta['device_type']?.toString() ??
-              'ASU Watch',
+          'deviceId': bluetoothId,
+          'deviceName': resolvedName,
+          'deviceType': resolvedType,
           'connected': true,
           'battery': battery,
-          'lastSync': AppStrings.justNow.tr(),
+          'lastSync': _formatLastSync(row['last_sync']?.toString()),
         });
       }
 
       for (final device in _devices) {
-        startSimulatedDataStream(device);
+        await startSimulatedDataStream(device);
       }
     } finally {
       _isLoading = false;
@@ -69,11 +100,32 @@ class WearablesViewModel with ChangeNotifier {
     }
   }
 
-  void startSimulatedDataStream(Map<String, dynamic> device) {
+  Future<void> startSimulatedDataStream(Map<String, dynamic> device) async {
     final dbId = device['dbId']?.toString();
     if (dbId == null) return;
     final user = SupabaseService.currentUser;
     if (user == null) return;
+
+    // Temporary Android safety guard: avoid native Health Connect read path
+    // that can crash with "Binding to service failed" on some devices.
+    if (defaultTargetPlatform == TargetPlatform.android) {
+      if (kDebugMode) {
+        debugPrint(
+          '⏭ [wearables] Android health polling disabled for stability (device $dbId)',
+        );
+      }
+      return;
+    }
+
+    final canReadHealth = await HealthDataService().canReadHealthData();
+    if (!canReadHealth) {
+      if (kDebugMode) {
+        debugPrint(
+          '⏭ [wearables] skipping health stream for device $dbId: permissions/Health Connect unavailable',
+        );
+      }
+      return;
+    }
 
     _simulationTimers[dbId]?.cancel();
 
@@ -88,11 +140,15 @@ class WearablesViewModel with ChangeNotifier {
         final realData = await HealthDataService().fetchLatestData();
 
         if (realData == null) {
-          debugPrint('âŒ [wearables] no health data received for device $dbId');
+          debugPrint(
+            'âŒ [wearables] no health data received for device $dbId',
+          );
           return;
         }
 
-        debugPrint('âœ… [wearables] got health data for device $dbId: $realData');
+        debugPrint(
+          'âœ… [wearables] got health data for device $dbId: $realData',
+        );
 
         final data = {
           'user_id': user.id,
@@ -108,7 +164,9 @@ class WearablesViewModel with ChangeNotifier {
           'payload': {'source': 'os_health_api', 'tick': timer.tick},
         };
 
-        debugPrint('ðŸ“¦ [wearables] processed payload for device $dbId: $data');
+        debugPrint(
+          'ðŸ“¦ [wearables] processed payload for device $dbId: $data',
+        );
 
         await repository.saveHealthData(data);
 
@@ -147,7 +205,7 @@ class WearablesViewModel with ChangeNotifier {
     _devices.insert(0, device);
     notifyListeners();
 
-    startSimulatedDataStream(device);
+    await startSimulatedDataStream(device);
   }
 
   Future<bool> deleteDevice(int index) async {

@@ -41,6 +41,8 @@ class _ExercisePreviewState extends State<ExercisePreview>
 
   @override
   Widget build(BuildContext context) {
+    context.locale;
+    final isArabic = context.locale.languageCode == 'ar';
     return Material(
       color: Colors.transparent,
       child: Stack(
@@ -69,7 +71,7 @@ class _ExercisePreviewState extends State<ExercisePreview>
                         IgnorePointer(
                           child: Container(
                             width: 210.w * pulse,
-                            height: 210.w * pulse,
+                            height: 210.h * pulse,
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
                               gradient: RadialGradient(
@@ -95,7 +97,7 @@ class _ExercisePreviewState extends State<ExercisePreview>
                           scale: pulse,
                           child: Container(
                             width: 150.w,
-                            height: 150.w,
+                            height: 150.h,
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
                               color: AppColors.white,
@@ -118,7 +120,7 @@ class _ExercisePreviewState extends State<ExercisePreview>
                               child: SvgPicture.asset(
                                 AppImages.logo,
                                 width: 78.w,
-                                height: 78.w,
+                                height: 78.h,
                                 colorFilter: ColorFilter.mode(
                                   AppColors.primaryGreen,
                                   BlendMode.srcIn,
@@ -130,37 +132,44 @@ class _ExercisePreviewState extends State<ExercisePreview>
                       ],
                     ),
 
-                    SizedBox(height: 18.h),
+                    SizedBox(height: 20.h),
 
                     Text(
                       AppStrings.afia.tr(),
                       style: AppTextStyles.heading3.copyWith(
-                        color: AppColors.white.withOpacity(0.85),
-                        fontWeight: FontWeight.w800,
-                        fontSize: 26.sp,
+                        color: AppColors.white.withOpacity(0.92),
+                        fontWeight: FontWeight.w900,
+                        fontSize: isArabic ? 58.sp : 34.sp,
+                        height: 1.0,
                       ),
+                      textAlign: TextAlign.center,
                     ),
 
-                    // SizedBox(height: 4.h),
+                    SizedBox(height: 2.h),
                     Text(
                       AppStrings.beWell.tr(),
                       style: AppTextStyles.bodySmall.copyWith(
-                        color: AppColors.white.withOpacity(0.70),
-                        fontWeight: FontWeight.w600,
+                        color: AppColors.white.withOpacity(0.90),
+                        fontWeight: FontWeight.w700,
+                        fontSize: isArabic ? 21.sp : 15.sp,
                       ),
-                    ),
-                    SizedBox(height: 6.h),
-
-                    Text(
-                      AppStrings.yourWellnessCompanion.tr(),
-                      style: AppTextStyles.bodySmall.copyWith(
-                        color: AppColors.white.withOpacity(0.65),
-                        fontWeight: FontWeight.w600,
-                        fontSize: 12.sp,
-                      ),
+                      textAlign: TextAlign.center,
                     ),
 
-                    SizedBox(height: 28.h),
+                    if (!isArabic) ...[
+                      SizedBox(height: 6.h),
+                      Text(
+                        AppStrings.yourWellnessCompanion.tr(),
+                        style: AppTextStyles.bodySmall.copyWith(
+                          color: AppColors.white.withOpacity(0.65),
+                          fontWeight: FontWeight.w600,
+                          fontSize: 12.sp,
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                    ],
+
+                    SizedBox(height: isArabic ? 22.h : 26.h),
 
                     AnimatedBuilder(
                       animation: _ctrl,
@@ -174,9 +183,10 @@ class _ExercisePreviewState extends State<ExercisePreview>
                           AppStrings.comingSoon.tr(),
                           style: AppTextStyles.heading1.copyWith(
                             color: AppColors.white.withOpacity(opacity),
-                            fontWeight: FontWeight.w900,
-                            fontSize: 44.sp,
+                            fontWeight: FontWeight.w800,
+                            fontSize: isArabic ? 24.sp : 22.sp,
                           ),
+                          textAlign: TextAlign.center,
                         );
                       },
                     ),
@@ -209,7 +219,7 @@ class _ExercisePreviewState extends State<ExercisePreview>
                 onTap: () => Navigator.of(context).maybePop(),
                 child: Container(
                   width: 44.w,
-                  height: 44.w,
+                  height: 44.h,
                   decoration: BoxDecoration(
                     color: AppColors.white.withOpacity(0.10),
                     borderRadius: BorderRadius.circular(14.r),

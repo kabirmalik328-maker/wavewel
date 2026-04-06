@@ -25,7 +25,7 @@ class PlanFeatureList extends StatelessWidget {
                 children: [
                   Container(
                     width: 22.w,
-                    height: 22.w,
+                    height: 22.h,
                     decoration: BoxDecoration(
                       color: accent.withOpacity(0.6),
                       shape: BoxShape.circle,

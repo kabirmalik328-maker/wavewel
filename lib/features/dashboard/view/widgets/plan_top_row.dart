@@ -29,7 +29,7 @@ class PlanTopRow extends StatelessWidget {
       children: [
         Container(
           width: 44.w,
-          height: 44.w,
+          height: 44.h,
           decoration: BoxDecoration(
             color: iconBgColor,
             borderRadius: BorderRadius.circular(14.r),
@@ -37,7 +37,7 @@ class PlanTopRow extends StatelessWidget {
           child: Center(
             child: SizedBox(
               width: 22.w,
-              height: 22.w,
+              height: 22.h,
               child: SvgPicture.asset(
                 imagePath,
                 fit: BoxFit.contain,

@@ -19,7 +19,8 @@ class AuthCallbackController {
 
   bool _isProcessing = false;
   bool _navigated = false;
-  String _status = 'Processing authentication...';
+  bool _disposed = false;
+  String _status = AppStrings.processingAuthentication.tr();
   Timer? _timeoutTimer;
   Timer? _delayedNavigationTimer;
 
@@ -37,12 +38,18 @@ class AuthCallbackController {
 
   void init() {
     Future.delayed(const Duration(milliseconds: 300), () {
+      if (_disposed || _navigated || !context.mounted) {
+        return;
+      }
       if (!_navigated) {
         handleCallback();
       }
     });
 
     _timeoutTimer = Timer(const Duration(seconds: 20), () {
+      if (_disposed || _navigated || !context.mounted) {
+        return;
+      }
       if (!_navigated) {
         if (kDebugMode) {
           debugPrint('AUTH_TRACE: Callback timeout - forcing navigation');
@@ -61,6 +68,7 @@ class AuthCallbackController {
   }
 
   void dispose() {
+    _disposed = true;
     _timeoutTimer?.cancel();
     _delayedNavigationTimer?.cancel();
   }
@@ -68,6 +76,7 @@ class AuthCallbackController {
   // ==================== Status Management ====================
 
   void _setStatus(String value) {
+    if (_disposed) return;
     _status = value;
     onStatusChanged(value);
     if (kDebugMode) debugPrint('AUTH_TRACE: $_status');
@@ -79,10 +88,11 @@ class AuthCallbackController {
     String route, {
     Duration delay = const Duration(milliseconds: 500),
   }) {
-    if (_navigated) return;
+    if (_disposed || _navigated) return;
 
     _delayedNavigationTimer?.cancel();
     _delayedNavigationTimer = Timer(delay, () {
+      if (_disposed || _navigated || !context.mounted) return;
       if (!_navigated) {
         _navigated = true;
         if (kDebugMode) debugPrint('AUTH_TRACE: Navigating to $route');
@@ -94,11 +104,13 @@ class AuthCallbackController {
   // ==================== Callback Handling ====================
 
   Future<void> handleCallback() async {
-    if (_isProcessing || _navigated) return;
+    if (_disposed || _isProcessing || _navigated || !context.mounted) return;
     _isProcessing = true;
 
     try {
-      _setStatus('Processing authentication...');
+      _setStatus(AppStrings.processingAuthentication.tr());
+
+      if (!context.mounted) return;
 
       final uri = GoRouterState.of(context).uri;
 

@@ -72,7 +72,7 @@ class _DeleteConfirmDialogState extends State<DeleteConfirmDialog> {
                   children: [
                     Container(
                       width: 64.w,
-                      height: 64.w,
+                      height: 64.h,
                       decoration: BoxDecoration(
                         color: AppColors.lightRedBackground,
                         shape: BoxShape.circle,
@@ -149,7 +149,7 @@ class _DeleteConfirmDialogState extends State<DeleteConfirmDialog> {
                             child: isLoading
                                 ? SizedBox(
                                     height: 20.h,
-                                    width: 20.h,
+                                    width: 20.w,
                                     child: const CircularProgressIndicator(
                                       color: Colors.white,
                                       strokeWidth: 2,

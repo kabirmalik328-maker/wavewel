@@ -31,4 +31,3 @@ class RelativesSectionHeader extends StatelessWidget {
     );
   }
 }
-

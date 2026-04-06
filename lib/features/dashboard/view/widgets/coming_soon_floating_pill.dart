@@ -12,29 +12,34 @@ class ComingSoonFloatingPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 8.h),
+      padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 5.h),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(14.r),
-        border: Border.all(color: AppColors.textSecondary.withOpacity(0.10)),
+        borderRadius: BorderRadius.circular(8.r),
+        border: Border.all(color: const Color(0xFFE5E7EB)),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.10),
-            blurRadius: 14,
-            offset: const Offset(0, 6),
+            color: Colors.black.withOpacity(0.05),
+            blurRadius: 6,
+            offset: const Offset(0, 2),
           ),
         ],
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text('🎉', style: TextStyle(fontSize: 14.sp)),
-          SizedBox(width: 8.w),
+          Icon(
+            Icons.celebration_rounded,
+            size: 13.sp,
+            color: const Color(0xFFF59E0B),
+          ),
+          SizedBox(width: 5.w),
           Text(
             AppStrings.comingSoon.tr(),
             style: AppTextStyles.bodySmall.copyWith(
-              fontWeight: FontWeight.w800,
-              color: AppColors.textPrimary,
+              fontWeight: FontWeight.w600,
+              fontSize: 12.sp,
+              color: const Color(0xFF111827),
             ),
           ),
         ],

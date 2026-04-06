@@ -5,6 +5,11 @@ import 'app_strings.dart';
 class ValidationUtils {
   ValidationUtils._();
 
+  static String normalizeAfiaIdInput(String value) {
+    final upper = value.trim().toUpperCase();
+    return upper.replaceAll(RegExp(r'[^A-Z0-9]'), '');
+  }
+
   static String? validateEmail(String? value) {
     if (value == null || value.trim().isEmpty) {
       return AppStrings.pleaseEnterEmail.tr();
@@ -55,19 +60,10 @@ class ValidationUtils {
 
   static bool isValidAfiaId(String? value) {
     if (value == null || value.trim().isEmpty) return false;
-    final normalized = value.trim().toUpperCase();
+    final normalized = normalizeAfiaIdInput(value);
 
-    // Remove non-alphanumeric characters (e.g., dashes)
-    final cleaned = normalized.replaceAll(RegExp(r'[^A-Z0-9]'), '');
-
-    // Some Afia IDs are generated as pure digits; others may include an "AFIA" prefix.
-    final withoutPrefix = cleaned.startsWith('AFIA')
-        ? cleaned.substring(4)
-        : cleaned;
-
-    // Afia IDs can contain letters (e.g. hex-style) or digits, and should be a plausible length.
-    // Allow 5–10 alphanumeric characters after stripping prefix and non-alphanumerics.
-    return RegExp(r'^[A-Z0-9]{5,10}$').hasMatch(withoutPrefix);
+    // Afia ID must be exactly 8 alphanumeric chars (can be all numbers or mixed with letters).
+    return RegExp(r'^[A-Z\d]{8}$').hasMatch(normalized);
   }
 
   static String? validateAfiaId(String? value) {
@@ -75,11 +71,9 @@ class ValidationUtils {
       return AppStrings.pleaseEnterAfiaId.tr();
     }
 
-    if (value.trim().length < 3) {
-      return AppStrings.afiaIdMinThreeCharacters.tr();
-    }
+    final normalized = normalizeAfiaIdInput(value);
 
-    if (!isValidAfiaId(value)) {
+    if (normalized.length != 8 || !isValidAfiaId(normalized)) {
       return AppStrings.invalidAfiaId.tr();
     }
 

@@ -38,12 +38,12 @@ class _AnimatedWearableListState extends State<AnimatedWearableList> {
       itemCount: widget.devices.length,
       itemBuilder: (context, index) {
         final device = widget.devices[index];
+        final deviceId = device['deviceId']?.toString().trim() ?? '';
         return WearableCard(
           deviceName: device['deviceName']?.toString() ?? 'Device',
-          deviceType:
-              device['deviceId']?.toString() ??
-              device['deviceType']?.toString() ??
-              '',
+          deviceType: deviceId.isNotEmpty
+              ? deviceId
+              : (device['deviceType']?.toString() ?? ''),
           connected: device['connected'] == true,
           battery: (device['battery'] is int)
               ? device['battery'] as int

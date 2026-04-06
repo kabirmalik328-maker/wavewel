@@ -27,13 +27,20 @@ class AfiaMemberCard extends StatelessWidget {
           color: const Color(0xFF27AE60).withOpacity(0.57),
           width: 1,
         ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.05),
+            blurRadius: 18,
+            offset: const Offset(0, 8),
+          ),
+        ],
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
             width: 46.w,
-            height: 46.w,
+            height: 46.h,
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(14.r),
@@ -60,7 +67,7 @@ class AfiaMemberCard extends StatelessWidget {
               child: SvgPicture.asset(
                 AppImages.logo,
                 width: 22.w,
-                height: 22.w,
+                height: 22.h,
                 colorFilter: ColorFilter.mode(
                   AppColors.primaryGreen,
                   BlendMode.srcIn,

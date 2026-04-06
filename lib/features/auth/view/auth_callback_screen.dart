@@ -13,13 +13,14 @@ class AuthCallbackScreen extends StatefulWidget {
 }
 
 class _AuthCallbackScreenState extends State<AuthCallbackScreen> {
-  late final AuthCallbackController _controller;
+  AuthCallbackController? _controller;
   final AuthCallbackViewModel _viewModel = AuthCallbackViewModel();
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
       final authProvider = context.read<AuthProvider>();
 
       _controller = AuthCallbackController(
@@ -28,13 +29,13 @@ class _AuthCallbackScreenState extends State<AuthCallbackScreen> {
         onStatusChanged: _viewModel.setStatus,
       );
 
-      _controller.init();
+      _controller?.init();
     });
   }
 
   @override
   void dispose() {
-    _controller.dispose();
+    _controller?.dispose();
     _viewModel.dispose();
     super.dispose();
   }

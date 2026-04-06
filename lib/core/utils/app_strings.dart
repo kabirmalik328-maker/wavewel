@@ -121,6 +121,8 @@ class AppStrings {
   static const String pleaseAgreeToTerms = 'please_agree_to_terms';
   static const String pleaseSignUpFirst = 'please_sign_up_first';
   static const String invalidLoginCredentials = 'invalid_login_credentials';
+  static const String signInEmailNotFound = 'sign_in_email_not_found';
+  static const String signInPasswordIncorrect = 'sign_in_password_incorrect';
 
   static const String pleaseEnterEmailAndPassword =
       'please_enter_email_and_password';
@@ -258,6 +260,7 @@ class AppStrings {
   static const String steps = 'steps';
   static const String sleep = 'sleep';
   static const String heartRate = 'heart_rate';
+  static const String pulse = 'pulse';
   static const String calories = 'calories';
   static const String bpm = 'bpm';
 
@@ -583,6 +586,8 @@ class AppStrings {
   static const String addDevice = 'add_device';
   static const String smartWatch = 'smart_watch';
   static const String smartWatchSubtitle = 'smart_watch_subtitle';
+    static const String smartRing = 'smart_ring';
+    static const String smartRingSubtitle = 'smart_ring_subtitle';
   static const String smartphone = 'smartphone';
   static const String smartphoneSubtitle = 'smartphone_subtitle';
   static const String fitnessTracker = 'fitness_tracker';

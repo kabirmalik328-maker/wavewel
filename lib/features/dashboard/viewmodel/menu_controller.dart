@@ -167,6 +167,9 @@ class MenuController {
 
       await bioProvider.setEnabled(true);
 
+      // Ensure provider type is saved for biometric restore
+      await authProvider.saveCurrentSessionTokens();
+
       if (context.mounted) {
         BiometricDialog.show(
           context,

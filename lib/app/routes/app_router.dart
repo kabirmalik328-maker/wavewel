@@ -5,12 +5,14 @@ import 'package:afiawellness/features/auth/viewmodel/auth_provider.dart';
 import 'package:afiawellness/features/auth/repository/auth_repository.dart';
 import 'package:afiawellness/features/auth/services/auth_service.dart';
 import 'package:afiawellness/core/utils/language_screen_helper.dart';
-import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:afiawellness/shared/services/supabase_service.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:afiawellness/core/utils/last_auth_route_helper.dart';
+import 'package:afiawellness/core/utils/last_app_route_helper.dart';
+import 'package:afiawellness/core/utils/wearable_setup_helper.dart';
 
 import 'app_routes.dart';
 import 'package:afiawellness/core/utils/app_strings.dart';
@@ -81,10 +83,73 @@ class _AuthRefresh extends ChangeNotifier {
 class AppRouter {
   static final _authRefresh = _AuthRefresh();
   static bool _startupSessionRestoreAttempted = false;
+  static const Duration _routeTransitionDuration = Duration(milliseconds: 320);
+  static const Duration _routeReverseTransitionDuration = Duration(
+    milliseconds: 240,
+  );
+  static const Set<String> _nonRestorableRoutes = {
+    AppRoutes.splash,
+    AppRoutes.loading,
+    AppRoutes.onboarding,
+    AppRoutes.language,
+    AppRoutes.signin,
+    AppRoutes.signup,
+    AppRoutes.forgotPassword,
+    AppRoutes.updatePassword,
+    AppRoutes.checkYourEmail,
+    AppRoutes.emailVerification,
+    AppRoutes.loginCallback,
+    AppRoutes.relatives,
+    AppRoutes.wearablesSetup,
+  };
 
   static User? _activeUser() {
     return SupabaseService.auth.currentUser ??
         SupabaseService.auth.currentSession?.user;
+  }
+
+  static bool _isRestorableRoute(String route) {
+    return route.isNotEmpty && !_nonRestorableRoutes.contains(route);
+  }
+
+  static CustomTransitionPage<void> _animatedPage(
+    GoRouterState state,
+    Widget child,
+  ) {
+    return CustomTransitionPage<void>(
+      key: state.pageKey,
+      child: child,
+      transitionDuration: _routeTransitionDuration,
+      reverseTransitionDuration: _routeReverseTransitionDuration,
+      transitionsBuilder: (context, animation, secondaryAnimation, child) {
+        final curved = CurvedAnimation(
+          parent: animation,
+          curve: Curves.easeOutCubic,
+          reverseCurve: Curves.easeInCubic,
+        );
+
+        final slide = Tween<Offset>(
+          begin: const Offset(0.06, 0.0),
+          end: Offset.zero,
+        ).animate(curved);
+
+        return FadeTransition(
+          opacity: curved,
+          child: SlideTransition(position: slide, child: child),
+        );
+      },
+    );
+  }
+
+  static Future<String?> _getRestorableRoute() async {
+    final lastRoute = await LastAppRouteHelper.getLastAppRoute();
+    if (lastRoute == null || !_isRestorableRoute(lastRoute)) {
+      if (lastRoute != null) {
+        await LastAppRouteHelper.clearLastAppRoute();
+      }
+      return null;
+    }
+    return lastRoute;
   }
 
   static Future<bool> _restoreSessionIfPossible() async {
@@ -104,9 +169,12 @@ class AppRouter {
       }
     }
 
-    try {
-      await SupabaseService.auth.refreshSession();
-    } catch (_) {}
+    final refreshToken = SupabaseService.auth.currentSession?.refreshToken;
+    if (refreshToken != null && refreshToken.trim().isNotEmpty) {
+      try {
+        await SupabaseService.auth.refreshSession();
+      } catch (_) {}
+    }
 
     return _activeUser() != null;
   }
@@ -125,7 +193,8 @@ class AppRouter {
 
           final isAuthenticated = await _restoreSessionIfPossible();
           if (isAuthenticated) {
-            return AppRoutes.home;
+            final lastAppRoute = await _getRestorableRoute();
+            return lastAppRoute ?? AppRoutes.home;
           }
 
           final seen = await LanguageScreenHelper.hasSeenLanguageScreen();
@@ -141,108 +210,137 @@ class AppRouter {
       ),
       GoRoute(
         path: AppRoutes.splash,
-        builder: (context, state) => const SplashScreen(),
+        pageBuilder: (context, state) =>
+            _animatedPage(state, const SplashScreen()),
       ),
       GoRoute(
         path: AppRoutes.language,
-        builder: (context, state) => const LanguageSelectionScreen(),
+        pageBuilder: (context, state) =>
+            _animatedPage(state, const LanguageSelectionScreen()),
       ),
       GoRoute(
         path: AppRoutes.loading,
-        builder: (context, state) => const LoadingScreen(),
+        pageBuilder: (context, state) =>
+            _animatedPage(state, const LoadingScreen()),
       ),
       GoRoute(
         path: AppRoutes.onboarding,
-        builder: (context, state) => const OnboardingScreen(),
+        pageBuilder: (context, state) =>
+            _animatedPage(state, const OnboardingScreen()),
       ),
       GoRoute(
         path: AppRoutes.signin,
-        builder: (context, state) => const SignInScreen(),
+        pageBuilder: (context, state) =>
+            _animatedPage(state, const SignInScreen()),
       ),
       GoRoute(
         path: AppRoutes.relatives,
-        builder: (context, state) => const RelativesScreen(),
+        pageBuilder: (context, state) =>
+            _animatedPage(state, const RelativesScreen()),
       ),
       GoRoute(
         path: AppRoutes.signup,
-        builder: (context, state) => const SignUpScreen(),
+        pageBuilder: (context, state) =>
+            _animatedPage(state, const SignUpScreen()),
       ),
       GoRoute(
         path: AppRoutes.emailVerification,
-        builder: (context, state) => const EmailVerificationScreen(),
+        pageBuilder: (context, state) =>
+            _animatedPage(state, const EmailVerificationScreen()),
       ),
 
       GoRoute(
         path: AppRoutes.loginCallback,
-        builder: (context, state) => const AuthCallbackScreen(),
+        pageBuilder: (context, state) =>
+            _animatedPage(state, const AuthCallbackScreen()),
       ),
 
       GoRoute(
         path: AppRoutes.home,
-        builder: (context, state) => const HomeScreen(),
+        pageBuilder: (context, state) =>
+            _animatedPage(state, const HomeScreen()),
       ),
       GoRoute(
         path: AppRoutes.exercise,
-        builder: (context, state) => const ExerciseScreen(),
+        pageBuilder: (context, state) =>
+            _animatedPage(state, const ExerciseScreen()),
       ),
       GoRoute(
         path: AppRoutes.forgotPassword,
-        builder: (context, state) => const ForgotPasswordScreen(),
+        pageBuilder: (context, state) =>
+            _animatedPage(state, const ForgotPasswordScreen()),
       ),
       GoRoute(
         path: AppRoutes.checkYourEmail,
-        builder: (context, state) {
-          final email = state.uri.queryParameters[AppStrings.email.tr()] ?? '';
-          return CheckYourEmailScreen(email: email);
+        pageBuilder: (context, state) {
+          final email = state.uri.queryParameters[AppStrings.email] ?? '';
+          return _animatedPage(state, CheckYourEmailScreen(email: email));
         },
       ),
       GoRoute(
         path: AppRoutes.updatePassword,
-        builder: (context, state) => const UpdatePasswordScreen(),
+        pageBuilder: (context, state) =>
+            _animatedPage(state, const UpdatePasswordScreen()),
       ),
       GoRoute(
         path: AppRoutes.profile,
-        builder: (context, state) => const ProfileScreen(),
+        pageBuilder: (context, state) =>
+            _animatedPage(state, const ProfileScreen()),
       ),
       GoRoute(
         path: AppRoutes.plans,
-        builder: (context, state) => const PlansScreen(),
+        pageBuilder: (context, state) =>
+            _animatedPage(state, const PlansScreen()),
       ),
       GoRoute(
         path: AppRoutes.wearables,
-        builder: (context, state) => const WearablesScreen(),
+        pageBuilder: (context, state) =>
+            _animatedPage(state, const WearablesScreen()),
+      ),
+      GoRoute(
+        path: AppRoutes.wearablesSetup,
+        pageBuilder: (context, state) =>
+            _animatedPage(state, const WearablesScreen(isSetupFlow: true)),
       ),
       GoRoute(
         path: AppRoutes.sensors,
-        builder: (context, state) => const SensorsPage(),
+        pageBuilder: (context, state) =>
+            _animatedPage(state, const SensorsPage()),
       ),
       GoRoute(
         path: AppRoutes.samples,
-        builder: (context, state) => const SamplesPage(),
+        pageBuilder: (context, state) =>
+            _animatedPage(state, const SamplesPage()),
       ),
       GoRoute(
         path: AppRoutes.stats,
-        builder: (context, state) => const StatsPage(),
+        pageBuilder: (context, state) =>
+            _animatedPage(state, const StatsPage()),
       ),
       GoRoute(
         path: AppRoutes.biomarkers,
-        builder: (context, state) => const BiomarkersPage(),
+        pageBuilder: (context, state) =>
+            _animatedPage(state, const BiomarkersPage()),
       ),
       GoRoute(
         path: AppRoutes.scores,
-        builder: (context, state) => const ScoresPage(),
+        pageBuilder: (context, state) =>
+            _animatedPage(state, const ScoresPage()),
       ),
       GoRoute(
         path: AppRoutes.webhooks,
-        builder: (context, state) => const WebhooksScreen(),
+        pageBuilder: (context, state) =>
+            _animatedPage(state, const WebhooksScreen()),
       ),
       GoRoute(
         path: AppRoutes.demographics,
-        builder: (context, state) => const DemographicsPage(),
+        pageBuilder: (context, state) =>
+            _animatedPage(state, const DemographicsPage()),
       ),
       GoRoute(
         path: AppRoutes.sahhaProfileDemo,
-        builder: (context, state) => const SahhaProfileDemoScreen(),
+        pageBuilder: (context, state) =>
+            _animatedPage(state, const SahhaProfileDemoScreen()),
       ),
     ],
 
@@ -262,6 +360,10 @@ class AppRouter {
 
       if (currentPath == AppRoutes.loginCallback) {
         return null;
+      }
+
+      if (isAuthenticated && _isRestorableRoute(currentPath)) {
+        await LastAppRouteHelper.setLastAppRoute(currentPath);
       }
 
       final seenLang = await LanguageScreenHelper.hasSeenLanguageScreen();
@@ -294,6 +396,7 @@ class AppRouter {
             .toLowerCase();
         final isEmailProvider = provider.isEmpty || provider == 'email';
         final isVerified = user.emailConfirmedAt != null;
+        final canProceedToSetup = !isEmailProvider || isVerified;
 
         if (isEmailProvider &&
             !isVerified &&
@@ -301,10 +404,26 @@ class AppRouter {
             currentPath != AppRoutes.checkYourEmail) {
           return AppRoutes.emailVerification;
         }
+
+        if (canProceedToSetup) {
+          final setupComplete = await WearableSetupHelper.isSetupComplete(
+            user.id,
+          );
+
+          if (!setupComplete && currentPath != AppRoutes.wearablesSetup) {
+            return AppRoutes.wearablesSetup;
+          }
+
+          if (setupComplete && currentPath == AppRoutes.wearablesSetup) {
+            final lastAppRoute = await _getRestorableRoute();
+            return lastAppRoute ?? AppRoutes.home;
+          }
+        }
       }
 
       if (isAuthenticated && isAuthScreen) {
-        return AppRoutes.home;
+        final lastAppRoute = await _getRestorableRoute();
+        return lastAppRoute ?? AppRoutes.home;
       }
 
       if (!isAuthenticated && !isPublicRoute) {
@@ -324,4 +443,3 @@ class AppRouter {
     },
   );
 }
-

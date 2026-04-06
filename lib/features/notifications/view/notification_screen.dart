@@ -77,7 +77,10 @@ class _NotificationScreenState extends State<NotificationScreen> {
             ),
           ],
         ),
-        bottomNavigationBar: const AppBottomNavigation(currentIndex: 1),
+        bottomNavigationBar: const AppBottomNavigation(
+          currentIndex: 1,
+          closeCurrentRouteBeforeGo: true,
+        ),
       ),
     );
   }
@@ -272,7 +275,7 @@ class _NotificationItemTile extends StatelessWidget {
           children: [
             Container(
               width: 36.w,
-              height: 36.w,
+              height: 36.h,
               decoration: BoxDecoration(
                 color: iconBg,
                 borderRadius: BorderRadius.circular(12.r),
@@ -281,7 +284,7 @@ class _NotificationItemTile extends StatelessWidget {
                 child: SvgPicture.asset(
                   svgAsset,
                   width: 20.w,
-                  height: 20.w,
+                  height: 20.h,
                   colorFilter: ColorFilter.mode(iconColor, BlendMode.srcIn),
                 ),
               ),

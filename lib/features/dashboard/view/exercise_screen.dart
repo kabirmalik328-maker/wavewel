@@ -15,6 +15,7 @@ class ExerciseScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.locale;
     final hasParentScaffold = Scaffold.maybeOf(context) != null;
     final shouldShowBottomNavigation =
         showBottomNavigation && !hasParentScaffold;

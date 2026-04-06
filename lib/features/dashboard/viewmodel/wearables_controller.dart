@@ -1,12 +1,19 @@
 import 'package:afiawellness/shared/services/health_data_service.dart';
 import 'package:afiawellness/shared/services/notification_service.dart';
 import 'package:afiawellness/shared/services/supabase_service.dart';
+import 'package:afiawellness/shared/services/sahha_sensors_service.dart';
+import 'package:afiawellness/core/utils/wearable_setup_helper.dart';
 import 'package:afiawellness/core/utils/app_strings.dart';
 import 'package:afiawellness/features/dashboard/viewmodel/wearables_viewmodel.dart';
 import 'package:afiawellness/features/dashboard/view/widgets/wearables_consent_dialog.dart';
+import 'package:afiawellness/features/dashboard/view/widgets/sahha_auth_required_dialog.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../../app/routes/app_routes.dart';
 
 class WearablesController {
   final BuildContext context;
@@ -14,19 +21,38 @@ class WearablesController {
 
   WearablesController({required this.context, required this.viewModel});
 
-  Future<void> handleConnectDevice() async {
+  Future<void> _showSahhaSetupDialogIfNeeded() async {
+    final prefs = await SharedPreferences.getInstance();
+    const key = 'sahha_permission_dialog_shown';
+    if (prefs.getBool(key) == true) return;
+
+    final needsSetup = await SahhaSensorsService.needsHealthConnectSetup(
+      SahhaSensorsService.trackedSensors,
+    );
+
+    if (!needsSetup || !context.mounted) return;
+
+    await showSahhaAuthRequiredDialog(context);
+    await prefs.setBool(key, true);
+  }
+
+  Future<bool> handleConnectDevice({
+    bool navigateToDashboardOnSuccess = false,
+  }) async {
     final agreed = await showWearablesConsentDialog(context);
-    if (agreed != true) return;
+    if (agreed != true) return false;
 
     final deviceTemplate = await showAddWearableDeviceDialog(context);
-    if (deviceTemplate == null) return;
+    if (deviceTemplate == null) return false;
 
     viewModel.setLoading(true);
+    var setupCompleted = false;
 
     try {
       await showWearablesSearchingDialog(
         context,
         deviceName: deviceTemplate.deviceName,
+        selectedDeviceType: deviceTemplate.deviceType,
         onSimulateConnected: (scannedDevice) async {
           if (kDebugMode) {
             debugPrint(
@@ -37,14 +63,6 @@ class WearablesController {
 
           final user = SupabaseService.currentUser;
           if (user == null) return;
-
-          final authorized = await HealthDataService().requestPermissions();
-          if (!authorized && context.mounted) {
-            NotificationService.show(
-              context,
-              AppStrings.healthPermissionsRequired.tr(),
-            );
-          }
 
           final dbId =
               scannedDevice?['id']?.toString() ??
@@ -90,6 +108,21 @@ class WearablesController {
             }
 
             await viewModel.addDevice(newDevice);
+
+            await _showSahhaSetupDialogIfNeeded();
+
+            final authorized = await HealthDataService().requestPermissions();
+
+            if (authorized) {
+              await WearableSetupHelper.markSetupComplete(user.id);
+              setupCompleted = true;
+            } else if (context.mounted) {
+              NotificationService.show(
+                context,
+                AppStrings.healthPermissionsRequired.tr(),
+              );
+            }
+
             if (context.mounted) {
               NotificationService.show(
                 context,
@@ -114,6 +147,12 @@ class WearablesController {
     } finally {
       viewModel.setLoading(false);
     }
+
+    if (setupCompleted && navigateToDashboardOnSuccess && context.mounted) {
+      context.go(AppRoutes.home);
+    }
+
+    return setupCompleted;
   }
 
   Future<void> handleDeleteDevice(int index) async {
@@ -127,5 +166,31 @@ class WearablesController {
         NotificationService.showError(context, AppStrings.removeFailed.tr());
       }
     }
+  }
+
+  Future<bool> completeSetupFromExistingDevice() async {
+    final user = SupabaseService.currentUser;
+    if (user == null) return false;
+
+    await _showSahhaSetupDialogIfNeeded();
+
+    final authorized = await HealthDataService().requestPermissions();
+    if (!authorized) {
+      if (context.mounted) {
+        NotificationService.show(
+          context,
+          AppStrings.healthPermissionsRequired.tr(),
+        );
+      }
+      return false;
+    }
+
+    await WearableSetupHelper.markSetupComplete(user.id);
+
+    if (context.mounted) {
+      context.go(AppRoutes.home);
+    }
+
+    return true;
   }
 }

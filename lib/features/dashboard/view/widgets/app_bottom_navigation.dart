@@ -9,11 +9,13 @@ import 'package:provider/provider.dart';
 class AppBottomNavigation extends StatelessWidget {
   final int currentIndex;
   final bool transparentBackground;
+  final bool closeCurrentRouteBeforeGo;
 
   const AppBottomNavigation({
     super.key,
     required this.currentIndex,
     this.transparentBackground = false,
+    this.closeCurrentRouteBeforeGo = false,
   });
 
   @override
@@ -35,6 +37,8 @@ class AppBottomNavigation extends StatelessWidget {
       homeProvider.updateBottomNavIndex(index);
     }
 
+    final currentRoute = GoRouterState.of(context).matchedLocation;
+
     final String targetRoute;
     switch (index) {
       case 0:
@@ -49,6 +53,17 @@ class AppBottomNavigation extends StatelessWidget {
         break;
     }
 
-    context.go(targetRoute);
+    if (currentRoute == targetRoute) {
+      return;
+    }
+
+    if (closeCurrentRouteBeforeGo && Navigator.of(context).canPop()) {
+      final router = GoRouter.of(context);
+      Navigator.of(context).pop();
+      router.pushReplacement(targetRoute);
+      return;
+    }
+
+    context.pushReplacement(targetRoute);
   }
 }

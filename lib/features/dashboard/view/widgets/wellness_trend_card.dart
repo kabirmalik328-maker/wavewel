@@ -85,4 +85,3 @@ class WellnessTrendCard extends StatelessWidget {
     );
   }
 }
-

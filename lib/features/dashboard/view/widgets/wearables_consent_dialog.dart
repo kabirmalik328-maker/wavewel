@@ -9,6 +9,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
 import 'wearables_ui.dart';
 import 'package:afiawellness/features/dashboard/viewmodel/wearables_search_provider.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class WearableDeviceTemplate {
   final String titleKey;
@@ -78,10 +79,10 @@ class _WearablesConsentDialog extends StatelessWidget {
         child: Container(
           decoration: BoxDecoration(
             color: AppColors.wearableDialogBg,
-            borderRadius: BorderRadius.circular(28),
+            borderRadius: BorderRadius.circular(28.r),
           ),
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(28),
+            borderRadius: BorderRadius.circular(28.r),
             child: Column(
               children: [
                 const _WearablesConsentHeader(),
@@ -118,8 +119,8 @@ class _WearablesConsentHeader extends StatelessWidget {
           Expanded(
             child: Text(
               AppStrings.wearablesConsentTitle.tr(),
-              style: const TextStyle(
-                fontSize: 20,
+              style: TextStyle(
+                fontSize: 20.sp,
                 height: 1.15,
                 fontWeight: FontWeight.w800,
                 color: AppColors.wearableTitle,
@@ -167,7 +168,7 @@ class _WearablesConsentContent extends StatelessWidget {
 //     ),
 //     decoration: BoxDecoration(
 //       color: AppColors.wearableHighlightBg,
-//       borderRadius: BorderRadius.circular(18),
+//       borderRadius: BorderRadius.circular(18.r),
 //       border: Border.all(
 //         color: AppColors.wearableHighlightBorder,
 //         width: 1.0,
@@ -181,7 +182,7 @@ class _WearablesConsentContent extends StatelessWidget {
 //           style: TextStyle(
 //             fontWeight: FontWeight.w800,
 //             color: AppColors.wearableTitle,
-//             fontSize: 15,
+//             fontSize: 15.sp,
 //           ),
 //         ),
 //         const SizedBox(height: 10),
@@ -189,7 +190,7 @@ class _WearablesConsentContent extends StatelessWidget {
 //           AppStrings.wearablesConsentExplicitPara.tr(),
 //           style: TextStyle(
 //             color: AppColors.wearableParaDark,
-//             fontSize: 14,
+//             fontSize: 14.sp,
 //             height: 1.35,
 //           ),
 //         ),
@@ -211,6 +212,8 @@ class _WearablesConsentActions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final shouldStackButtons = MediaQuery.textScalerOf(context).scale(1) > 1.1;
+
     return Container(
       padding: const EdgeInsets.fromLTRB(18, 12, 18, 18),
       decoration: const BoxDecoration(
@@ -230,7 +233,7 @@ class _WearablesConsentActions extends StatelessWidget {
             ),
             decoration: BoxDecoration(
               color: AppColors.wearableHighlightBg,
-              borderRadius: BorderRadius.circular(18),
+              borderRadius: BorderRadius.circular(18.r),
               border: Border.all(
                 color: AppColors.wearableHighlightBorder,
                 width: 1.0,
@@ -244,7 +247,7 @@ class _WearablesConsentActions extends StatelessWidget {
                   style: TextStyle(
                     fontWeight: FontWeight.w800,
                     color: AppColors.wearableTitle,
-                    fontSize: 15,
+                    fontSize: 15.sp,
                   ),
                 ),
                 const SizedBox(height: 10),
@@ -252,31 +255,42 @@ class _WearablesConsentActions extends StatelessWidget {
                   AppStrings.wearablesConsentExplicitPara.tr(),
                   style: TextStyle(
                     color: AppColors.wearableParaDark,
-                    fontSize: 14,
+                    fontSize: 14.sp,
                     height: 1.35,
                   ),
                 ),
               ],
             ),
           ),
-          SizedBox(height: 14),
-          Row(
-            children: [
-              Expanded(
-                child: _OutlinedPillButton(
-                  text: AppStrings.cancel.tr(),
-                  onPressed: onCancel,
+          SizedBox(height: 14.h),
+          if (shouldStackButtons) ...[
+            _OutlinedPillButton(
+              text: AppStrings.cancel.tr(),
+              onPressed: onCancel,
+            ),
+            const SizedBox(height: 12),
+            _GradientPillButton(
+              text: AppStrings.agree.tr(),
+              onPressed: onAgree,
+            ),
+          ] else
+            Row(
+              children: [
+                Expanded(
+                  child: _OutlinedPillButton(
+                    text: AppStrings.cancel.tr(),
+                    onPressed: onCancel,
+                  ),
                 ),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: _GradientPillButton(
-                  text: AppStrings.agree.tr(),
-                  onPressed: onAgree,
+                const SizedBox(width: 14),
+                Expanded(
+                  child: _GradientPillButton(
+                    text: AppStrings.agree.tr(),
+                    onPressed: onAgree,
+                  ),
                 ),
-              ),
-            ],
-          ),
+              ],
+            ),
         ],
       ),
     );
@@ -289,10 +303,10 @@ class _ShieldIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 54,
-      height: 54,
+      width: 54.w,
+      height: 54.h,
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(16.r),
         gradient: AppColors.wearableButtonGradient,
         boxShadow: [
           BoxShadow(
@@ -384,8 +398,8 @@ class _ConsentBody extends StatelessWidget {
           Expanded(
             child: Text(
               text,
-              style: const TextStyle(
-                fontSize: 14,
+              style: TextStyle(
+                fontSize: 14.sp,
                 height: 1.45,
                 color: WearablesUi.bulletText,
               ),
@@ -401,7 +415,7 @@ class _ConsentBody extends StatelessWidget {
       text,
       style: TextStyle(
         fontWeight: FontWeight.w800,
-        fontSize: 18,
+        fontSize: 18.sp,
         color: AppColors.wearableDarkTitle,
       ),
     );
@@ -410,8 +424,8 @@ class _ConsentBody extends StatelessWidget {
   Widget _para(String text) {
     return Text(
       text,
-      style: const TextStyle(
-        fontSize: 14,
+      style: TextStyle(
+        fontSize: 14.sp,
         height: 1.5,
         fontWeight: FontWeight.w400,
         color: AppColors.textSecondary,
@@ -429,11 +443,11 @@ class _OutlinedPillButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 52,
+      height: 52.h,
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(18.r),
           border: Border.all(color: WearablesUi.outlinedBorder, width: 1.4),
           boxShadow: [
             BoxShadow(
@@ -450,7 +464,7 @@ class _OutlinedPillButton extends StatelessWidget {
             shadowColor: Colors.transparent,
             side: BorderSide.none,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(18),
+              borderRadius: BorderRadius.circular(18.r),
             ),
           ),
           child: Text(
@@ -475,10 +489,10 @@ class _GradientPillButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 52,
+      height: 52.h,
       child: DecoratedBox(
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(18.r),
           gradient: WearablesUi.agreeBtnGradient,
           boxShadow: [
             BoxShadow(
@@ -495,7 +509,7 @@ class _GradientPillButton extends StatelessWidget {
             backgroundColor: Colors.transparent,
             shadowColor: Colors.transparent,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(18),
+              borderRadius: BorderRadius.circular(18.r),
             ),
           ),
           child: Text(
@@ -525,20 +539,11 @@ class _AddWearableDeviceDialog extends StatelessWidget {
       iconColor: const Color(0xFF1FAE66),
     ),
     const WearableDeviceTemplate(
-      titleKey: AppStrings.smartphone,
-      subtitleKey: AppStrings.smartphoneSubtitle,
-      deviceName: 'iPhone 14 Pro',
-      deviceType: 'iPhone 14 Pro',
-      icon: Icons.smartphone,
-      iconBg: Color(0xFFEAF0F5),
-      iconColor: Color(0xFF2D9CDB),
-    ),
-    const WearableDeviceTemplate(
-      titleKey: AppStrings.fitnessTracker,
-      subtitleKey: AppStrings.fitnessTrackerSubtitle,
-      deviceName: 'Fitness Tracker',
-      deviceType: 'Tracker',
-      icon: Icons.sports_gymnastics,
+      titleKey: AppStrings.smartRing,
+      subtitleKey: AppStrings.smartRingSubtitle,
+      deviceName: 'Oura Ring',
+      deviceType: 'Ring',
+      icon: Icons.circle_outlined,
       iconBg: Color(0xFFF3EAF9),
       iconColor: Color(0xFF9B2FFF),
     ),
@@ -549,7 +554,7 @@ class _AddWearableDeviceDialog extends StatelessWidget {
     return Dialog(
       insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
       backgroundColor: Colors.white,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22.r)),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),
         child: Column(
@@ -563,8 +568,8 @@ class _AddWearableDeviceDialog extends StatelessWidget {
                   padding: const EdgeInsets.only(left: 4),
                   child: Text(
                     AppStrings.addDevice.tr(),
-                    style: const TextStyle(
-                      fontSize: 18,
+                    style: TextStyle(
+                      fontSize: 18.sp,
                       fontWeight: FontWeight.w800,
                       color: Color(0xFF1F2937),
                     ),
@@ -604,30 +609,40 @@ class _DeviceOptionTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.circular(16.r),
       child: Container(
         margin: const EdgeInsets.only(bottom: 12),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(16.r),
           border: Border.all(color: const Color(0xFFE5E7EB), width: 1.2),
         ),
         child: Row(
           children: [
             Container(
-              width: 48,
-              height: 48,
+              width: 48.w,
+              height: 48.h,
               decoration: BoxDecoration(
                 color: option.iconBg,
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: BorderRadius.circular(14.r),
               ),
               child: Center(
-                child: option.icon == Icons.watch
+                child: option.deviceType.toLowerCase() == 'watch'
                     ? SvgPicture.asset(
                         AppImages.watch,
-                        width: 24,
-                        height: 24,
+                        width: 24.w,
+                        height: 24.h,
+                        colorFilter: ColorFilter.mode(
+                          option.iconColor,
+                          BlendMode.srcIn,
+                        ),
+                      )
+                    : option.deviceType.toLowerCase() == 'ring'
+                    ? SvgPicture.asset(
+                        AppImages.ring,
+                        width: 24.w,
+                        height: 24.h,
                         colorFilter: ColorFilter.mode(
                           option.iconColor,
                           BlendMode.srcIn,
@@ -643,8 +658,8 @@ class _DeviceOptionTile extends StatelessWidget {
                 children: [
                   Text(
                     option.titleKey.tr(),
-                    style: const TextStyle(
-                      fontSize: 15,
+                    style: TextStyle(
+                      fontSize: 15.sp,
                       fontWeight: FontWeight.w700,
                       color: Color(0xFF1F2937),
                     ),
@@ -652,10 +667,7 @@ class _DeviceOptionTile extends StatelessWidget {
                   const SizedBox(height: 4),
                   Text(
                     option.subtitleKey.tr(),
-                    style: const TextStyle(
-                      color: Color(0xFF6B7280),
-                      fontSize: 13,
-                    ),
+                    style: TextStyle(color: Color(0xFF6B7280), fontSize: 13.sp),
                   ),
                 ],
               ),
@@ -671,6 +683,7 @@ class _DeviceOptionTile extends StatelessWidget {
 Future<void> showWearablesSearchingDialog(
   BuildContext context, {
   String? deviceName,
+  String? selectedDeviceType,
   required Future<void> Function(Map<String, dynamic>? selectedDevice)
   onSimulateConnected,
 }) {
@@ -682,6 +695,7 @@ Future<void> showWearablesSearchingDialog(
       create: (_) => WearablesSearchProvider(),
       child: _SearchingDialog(
         deviceName: deviceName,
+        selectedDeviceType: selectedDeviceType,
         onSimulateConnected: onSimulateConnected,
       ),
     ),
@@ -690,15 +704,22 @@ Future<void> showWearablesSearchingDialog(
 
 class _SearchingDialog extends StatefulWidget {
   final String? deviceName;
+  final String? selectedDeviceType;
   final Future<void> Function(Map<String, dynamic>? selectedDevice)
   onSimulateConnected;
-  const _SearchingDialog({this.deviceName, required this.onSimulateConnected});
+  const _SearchingDialog({
+    this.deviceName,
+    this.selectedDeviceType,
+    required this.onSimulateConnected,
+  });
 
   @override
   State<_SearchingDialog> createState() => _SearchingDialogState();
 }
 
 class _SearchingDialogState extends State<_SearchingDialog> {
+  final ScrollController _devicesScrollController = ScrollController();
+
   String _friendlyScanError(String rawError) {
     final message = rawError.trim();
     const knownKeys = <String>{
@@ -742,336 +763,378 @@ class _SearchingDialogState extends State<_SearchingDialog> {
   }
 
   @override
+  void dispose() {
+    _devicesScrollController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Consumer<WearablesSearchProvider>(
       builder: (context, model, _) {
         final selectedDevice = model.getSelectedDevice(widget.deviceName);
         final displayDeviceName = selectedDevice?.name;
         final devices = model.getDevices(widget.deviceName);
+        final isRingTemplate =
+            widget.selectedDeviceType?.toLowerCase() == 'ring';
+        final maxDialogHeight = MediaQuery.of(context).size.height * 0.72;
+        final deviceListHeight =
+            (MediaQuery.of(context).size.height * 0.2).clamp(130.0, 180.0)
+                as double;
 
         return Dialog(
           insetPadding: const EdgeInsets.symmetric(
             horizontal: 18,
-            vertical: 24,
+            vertical: 32,
           ),
           backgroundColor: Colors.transparent,
-          child: Container(
-            padding: const EdgeInsets.all(18),
-            decoration: BoxDecoration(
-              color: AppColors.wearableSearchingBg,
-              borderRadius: BorderRadius.circular(28),
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  padding: const EdgeInsets.fromLTRB(18, 22, 18, 22),
-                  decoration: BoxDecoration(
-                    color: AppColors.wearableHighlightBg,
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Column(
-                    children: [
-                      Container(
-                        width: 66,
-                        height: 66,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxHeight: maxDialogHeight),
+            child: Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: AppColors.wearableSearchingBg,
+                borderRadius: BorderRadius.circular(28.r),
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.max,
+                children: [
+                  Expanded(
+                    child: SingleChildScrollView(
+                      child: Container(
+                        padding: const EdgeInsets.fromLTRB(16, 18, 16, 18),
                         decoration: BoxDecoration(
-                          color: AppColors.white,
-                          borderRadius: BorderRadius.circular(18),
-                          boxShadow: [
-                            BoxShadow(
-                              color: AppColors.black.withOpacity(0.10),
-                              blurRadius: 18,
-                              offset: const Offset(0, 12),
-                              spreadRadius: -12,
-                            ),
-                          ],
+                          color: AppColors.wearableHighlightBg,
+                          borderRadius: BorderRadius.circular(20.r),
                         ),
-                        child: Center(
-                          child: SvgPicture.asset(
-                            AppImages.watch,
-                            width: 30,
-                            height: 30,
-                            colorFilter: const ColorFilter.mode(
-                              AppColors.wearableBtnGradientStart,
-                              BlendMode.srcIn,
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-                      Text(
-                        AppStrings.searchingForDevices.tr(),
-                        style: const TextStyle(
-                          fontWeight: FontWeight.w800,
-                          fontSize: 18,
-                          color: Color(0xFF111827),
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        displayDeviceName == null
-                            ? AppStrings.noNearbyDevices.tr()
-                            : AppStrings.makeSureBluetoothEnabled.tr(
-                                namedArgs: {'device': displayDeviceName},
+                        child: Column(
+                          children: [
+                            Container(
+                              width: 66.w,
+                              height: 66.h,
+                              decoration: BoxDecoration(
+                                color: AppColors.white,
+                                borderRadius: BorderRadius.circular(18.r),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: AppColors.black.withOpacity(0.10),
+                                    blurRadius: 18,
+                                    offset: const Offset(0, 12),
+                                    spreadRadius: -12,
+                                  ),
+                                ],
                               ),
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          color: Color(0xFF6B7280),
-                          height: 1.35,
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      if (model.isScanning) const CircularProgressIndicator(),
-                      if (!model.isScanning) ...[
-                        const Icon(
-                          Icons.bluetooth_searching,
-                          color: Color(0xFF5B6470),
-                          size: 28,
-                        ),
-                      ],
-                      const SizedBox(height: 12),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 20.0),
-                        child: Align(
-                          alignment: Alignment.centerLeft,
-                          child: Text(
-                            AppStrings.pairedWithBluetooth.tr(),
-                            style: const TextStyle(
-                              fontWeight: FontWeight.w600,
-                              color: Color(0xFF475467),
+                              child: Center(
+                                child: SvgPicture.asset(
+                                  isRingTemplate
+                                      ? AppImages.ring
+                                      : AppImages.watch,
+                                  width: 30.w,
+                                  height: 30.h,
+                                  colorFilter: ColorFilter.mode(
+                                    isRingTemplate
+                                        ? const Color(0xFF9B2FFF)
+                                        : AppColors.wearableBtnGradientStart,
+                                    BlendMode.srcIn,
+                                  ),
+                                ),
+                              ),
                             ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      if (devices.isEmpty && model.error != null)
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 20.0),
-                          child: Text(
-                            _friendlyScanError(model.error!),
-                            style: const TextStyle(
-                              color: Color(0xFFB42318),
-                              fontSize: 13,
-                              height: 1.35,
-                            ),
-                          ),
-                        )
-                      else if (devices.isEmpty)
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 20.0),
-                          child: Align(
-                            alignment: Alignment.centerLeft,
-                            child: Text(
-                              AppStrings.noNearbyDevices.tr(),
+                            const SizedBox(height: 16),
+                            Text(
+                              AppStrings.searchingForDevices.tr(),
                               style: const TextStyle(
-                                color: Color(0xFF667085),
-                                fontSize: 13,
+                                fontWeight: FontWeight.w800,
+                                fontSize: 18,
+                                color: Color(0xFF111827),
                               ),
                             ),
-                          ),
-                        )
-                      else
-                        SizedBox(
-                          height: 200,
-                          child: Scrollbar(
-                            thumbVisibility: true,
-                            child: ListView.builder(
+                            const SizedBox(height: 8),
+                            Text(
+                              displayDeviceName == null
+                                  ? AppStrings.noNearbyDevices.tr()
+                                  : AppStrings.makeSureBluetoothEnabled.tr(
+                                      namedArgs: {'device': displayDeviceName},
+                                    ),
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(
+                                color: Color(0xFF6B7280),
+                                height: 1.35,
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                            if (model.isScanning)
+                              const CircularProgressIndicator(),
+                            if (!model.isScanning) ...[
+                              const Icon(
+                                Icons.bluetooth_searching,
+                                color: Color(0xFF5B6470),
+                                size: 28,
+                              ),
+                            ],
+                            const SizedBox(height: 12),
+                            Padding(
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 20.0,
                               ),
-                              itemCount: devices.length,
-                              itemBuilder: (context, index) {
-                                final device = devices[index];
-                                return Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    vertical: 4.0,
+                              child: Align(
+                                alignment: Alignment.centerLeft,
+                                child: Text(
+                                  AppStrings.pairedWithBluetooth.tr(),
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w600,
+                                    color: Color(0xFF475467),
                                   ),
-                                  child: InkWell(
-                                    onTap: () {
-                                      model.selectDevice(device.id);
-                                    },
-                                    borderRadius: BorderRadius.circular(12),
-                                    child: Container(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 10,
-                                        vertical: 8,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        color:
-                                            model.selectedDeviceId == device.id
-                                            ? const Color(0xFFE8F8EF)
-                                            : Colors.transparent,
-                                        borderRadius: BorderRadius.circular(12),
-                                        border: Border.all(
-                                          color:
-                                              model.selectedDeviceId ==
-                                                  device.id
-                                              ? const Color(0xFF20C182)
-                                              : const Color(0xFFD0D5DD),
-                                        ),
-                                      ),
-                                      child: Row(
-                                        children: [
-                                          Icon(
-                                            Icons.bluetooth,
-                                            color:
-                                                model.selectedDeviceId ==
-                                                    device.id
-                                                ? const Color(0xFF158F63)
-                                                : const Color(0xFF344054),
-                                            size: 16,
-                                          ),
-                                          const SizedBox(width: 8),
-                                          Expanded(
-                                            child: Text(
-                                              '${device.name} (RSSI ${device.rssi})',
-                                              style: const TextStyle(
-                                                color: Color(0xFF344054),
-                                                fontSize: 13,
-                                              ),
-                                            ),
-                                          ),
-                                          if (model.selectedDeviceId ==
-                                              device.id)
-                                            const Icon(
-                                              Icons.check_circle,
-                                              color: Color(0xFF20C182),
-                                              size: 18,
-                                            ),
-                                        ],
-                                      ),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 6),
+                            if (devices.isEmpty && model.error != null)
+                              Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 20.0,
+                                ),
+                                child: Text(
+                                  _friendlyScanError(model.error!),
+                                  style: const TextStyle(
+                                    color: Color(0xFFB42318),
+                                    fontSize: 13,
+                                    height: 1.35,
+                                  ),
+                                ),
+                              )
+                            else if (devices.isEmpty)
+                              Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 20.0,
+                                ),
+                                child: Align(
+                                  alignment: Alignment.centerLeft,
+                                  child: Text(
+                                    AppStrings.noNearbyDevices.tr(),
+                                    style: const TextStyle(
+                                      color: Color(0xFF667085),
+                                      fontSize: 13,
                                     ),
                                   ),
-                                );
-                              },
+                                ),
+                              )
+                            else
+                              SizedBox(
+                                height: deviceListHeight,
+                                child: Scrollbar(
+                                  controller: _devicesScrollController,
+                                  thumbVisibility: true,
+                                  child: ListView.builder(
+                                    controller: _devicesScrollController,
+                                    physics:
+                                        const AlwaysScrollableScrollPhysics(),
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 20.0,
+                                    ),
+                                    itemCount: devices.length,
+                                    itemBuilder: (context, index) {
+                                      final device = devices[index];
+                                      return Padding(
+                                        padding: const EdgeInsets.symmetric(
+                                          vertical: 4.0,
+                                        ),
+                                        child: InkWell(
+                                          onTap: () {
+                                            model.selectDevice(device.id);
+                                          },
+                                          borderRadius: BorderRadius.circular(
+                                            12.r,
+                                          ),
+                                          child: Container(
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 10,
+                                              vertical: 8,
+                                            ),
+                                            decoration: BoxDecoration(
+                                              color:
+                                                  model.selectedDeviceId ==
+                                                      device.id
+                                                  ? const Color(0xFFE8F8EF)
+                                                  : Colors.transparent,
+                                              borderRadius:
+                                                  BorderRadius.circular(12.r),
+                                              border: Border.all(
+                                                color:
+                                                    model.selectedDeviceId ==
+                                                        device.id
+                                                    ? const Color(0xFF20C182)
+                                                    : const Color(0xFFD0D5DD),
+                                              ),
+                                            ),
+                                            child: Row(
+                                              children: [
+                                                Icon(
+                                                  Icons.bluetooth,
+                                                  color:
+                                                      model.selectedDeviceId ==
+                                                          device.id
+                                                      ? const Color(0xFF158F63)
+                                                      : const Color(0xFF344054),
+                                                  size: 16,
+                                                ),
+                                                const SizedBox(width: 8),
+                                                Expanded(
+                                                  child: Text(
+                                                    '${device.name} (RSSI ${device.rssi})',
+                                                    style: const TextStyle(
+                                                      color: Color(0xFF344054),
+                                                      fontSize: 13,
+                                                    ),
+                                                  ),
+                                                ),
+                                                if (model.selectedDeviceId ==
+                                                    device.id)
+                                                  const Icon(
+                                                    Icons.check_circle,
+                                                    color: Color(0xFF20C182),
+                                                    size: 18,
+                                                  ),
+                                              ],
+                                            ),
+                                          ),
+                                        ),
+                                      );
+                                    },
+                                  ),
+                                ),
+                              ),
+
+                            TextButton(
+                              onPressed: model.isScanning
+                                  ? null
+                                  : () => model.startScan(widget.deviceName),
+                              child: Text(
+                                model.isScanning
+                                    ? AppStrings.scanning.tr()
+                                    : AppStrings.scanAgain.tr(),
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
                             ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+
+                  SizedBox(
+                    width: double.infinity,
+                    height: 54.h,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(18.r),
+                        gradient: const LinearGradient(
+                          colors: [Color(0xFF20C182), Color(0xFF2A79FF)],
+                        ),
+                      ),
+                      child: ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.transparent,
+                          shadowColor: Colors.transparent,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(18.r),
                           ),
                         ),
-
-                      TextButton(
-                        onPressed: model.isScanning
+                        onPressed:
+                            (model.isConnecting || selectedDevice == null)
                             ? null
-                            : () => model.startScan(widget.deviceName),
-                        child: Text(
-                          model.isScanning
-                              ? AppStrings.scanning.tr()
-                              : AppStrings.scanAgain.tr(),
-                          style: const TextStyle(fontWeight: FontWeight.w700),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+                            : () async {
+                                final chosenDevice = selectedDevice;
+                                final navigator = Navigator.of(context);
+                                model.setConnecting(true);
 
-                SizedBox(
-                  width: double.infinity,
-                  height: 54,
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(18),
-                      gradient: const LinearGradient(
-                        colors: [Color(0xFF20C182), Color(0xFF2A79FF)],
+                                try {
+                                  await Future<void>.delayed(
+                                    const Duration(milliseconds: 1500),
+                                  );
+
+                                  if (mounted) {
+                                    navigator.pop();
+                                  }
+
+                                  final isWatch = chosenDevice.name
+                                      .toLowerCase()
+                                      .contains('watch');
+                                  debugPrint(
+                                    'Connect button pressed:\n'
+                                    '  selectedDevice.id=${chosenDevice.id}\n'
+                                    '  selectedDevice.name=${chosenDevice.name}\n'
+                                    '  selectedDevice.rssi=${chosenDevice.rssi}\n'
+                                    '  isWatch=$isWatch',
+                                  );
+
+                                  await Future<void>.delayed(
+                                    const Duration(milliseconds: 10),
+                                  );
+
+                                  await widget.onSimulateConnected({
+                                    'id': chosenDevice.id,
+                                    'name': chosenDevice.name,
+                                    'rssi': chosenDevice.rssi,
+                                    'isWatch': isWatch,
+                                  });
+                                } catch (e, st) {
+                                  debugPrint(
+                                    'Wearable connect simulation failed: $e',
+                                  );
+                                  debugPrintStack(stackTrace: st);
+                                } finally {
+                                  model.setConnecting(false);
+                                }
+                              },
+                        child: model.isConnecting
+                            ? const SizedBox(
+                                width: 22,
+                                height: 22,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2.2,
+                                  color: Colors.white,
+                                ),
+                              )
+                            : Text(
+                                selectedDevice == null
+                                    ? AppStrings.selectPairedDevice.tr()
+                                    : AppStrings.simulateConnection.tr(),
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w800,
+                                  color: Colors.white,
+                                ),
+                              ),
                       ),
                     ),
+                  ),
+                  const SizedBox(height: 12),
+                  SizedBox(
+                    width: double.infinity,
+                    height: 54.h,
                     child: ElevatedButton(
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.transparent,
-                        shadowColor: Colors.transparent,
+                        backgroundColor: const Color(0xFFEFF2F6),
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(18),
+                          borderRadius: BorderRadius.circular(18.r),
+                        ),
+                        elevation: 0,
+                      ),
+                      onPressed: () => Navigator.pop(context),
+                      child: Text(
+                        AppStrings.cancel.tr(),
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w800,
+                          color: Color(0xFF111827),
                         ),
                       ),
-                      onPressed: (model.isConnecting || selectedDevice == null)
-                          ? null
-                          : () async {
-                              final chosenDevice = selectedDevice;
-                              final navigator = Navigator.of(context);
-                              model.setConnecting(true);
-
-                              try {
-                                await Future<void>.delayed(
-                                  const Duration(milliseconds: 1500),
-                                );
-
-                                if (mounted) {
-                                  navigator.pop();
-                                }
-
-                                final isWatch = chosenDevice.name
-                                    .toLowerCase()
-                                    .contains('watch');
-                                debugPrint(
-                                  'Connect button pressed:\n'
-                                  '  selectedDevice.id=${chosenDevice.id}\n'
-                                  '  selectedDevice.name=${chosenDevice.name}\n'
-                                  '  selectedDevice.rssi=${chosenDevice.rssi}\n'
-                                  '  isWatch=$isWatch',
-                                );
-
-                                await Future<void>.delayed(
-                                  const Duration(milliseconds: 10),
-                                );
-
-                                await widget.onSimulateConnected({
-                                  'id': chosenDevice.id,
-                                  'name': chosenDevice.name,
-                                  'rssi': chosenDevice.rssi,
-                                  'isWatch': isWatch,
-                                });
-                              } catch (e, st) {
-                                debugPrint(
-                                  'Wearable connect simulation failed: $e',
-                                );
-                                debugPrintStack(stackTrace: st);
-                              } finally {
-                                model.setConnecting(false);
-                              }
-                            },
-                      child: model.isConnecting
-                          ? const SizedBox(
-                              width: 22,
-                              height: 22,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2.2,
-                                color: Colors.white,
-                              ),
-                            )
-                          : Text(
-                              selectedDevice == null
-                                  ? AppStrings.selectPairedDevice.tr()
-                                  : AppStrings.simulateConnection.tr(),
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w800,
-                                color: Colors.white,
-                              ),
-                            ),
                     ),
                   ),
-                ),
-                const SizedBox(height: 12),
-                SizedBox(
-                  width: double.infinity,
-                  height: 54,
-                  child: ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFFEFF2F6),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(18),
-                      ),
-                      elevation: 0,
-                    ),
-                    onPressed: () => Navigator.pop(context),
-                    child: Text(
-                      AppStrings.cancel.tr(),
-                      style: const TextStyle(
-                        fontWeight: FontWeight.w800,
-                        color: Color(0xFF111827),
-                      ),
-                    ),
-                  ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         );

@@ -6,6 +6,7 @@ import 'package:afiawellness/core/utils/app_strings.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:afiawellness/features/dashboard/view/widgets/app_bottom_navigation.dart';
 import '../viewmodel/scores_provider.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class ScoresPage extends StatelessWidget {
   const ScoresPage({super.key});
@@ -42,7 +43,7 @@ class ScoresPage extends StatelessWidget {
                   children: [
                     Text(AppStrings.selectScoreTypes.tr()),
                     SizedBox(
-                      height: 120,
+                      height: 120.h,
                       child: ListView(
                         children: model.types.keys
                             .map(
@@ -131,7 +132,7 @@ class ScoresPage extends StatelessWidget {
                               itemBuilder: (ctx, i) {
                                 final s = model.scores[i];
                                 return ExpansionTile(
-                                  title: Text('${s.type} Ã¢â‚¬â€ ${s.score}'),
+                                  title: Text('${s.type} ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â ${s.score}'),
                                   subtitle: Text(
                                     s.scoreDateTime.toIso8601String(),
                                   ),
@@ -155,7 +156,7 @@ class ScoresPage extends StatelessWidget {
                                             (f) => ListTile(
                                               title: Text(f.name),
                                               subtitle: Text(
-                                                'value: ${f.value}${f.unit} Ã¢â‚¬â€ score: ${f.score}',
+                                                'value: ${f.value}${f.unit} ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â score: ${f.score}',
                                               ),
                                             ),
                                           ),

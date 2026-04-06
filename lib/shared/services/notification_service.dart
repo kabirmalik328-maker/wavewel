@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:another_flushbar/flushbar.dart';
 import 'package:afiawellness/core/utils/app_colors.dart';
 import 'package:afiawellness/core/utils/app_icons.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class NotificationService {
   NotificationService._();
@@ -29,7 +30,7 @@ class NotificationService {
       backgroundColor: bg,
       duration: duration ?? const Duration(seconds: 3),
       margin: const EdgeInsets.all(16),
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.circular(16.r),
       icon: resolvedIcon != null
           ? Icon(resolvedIcon, color: resolvedIconColor)
           : null,

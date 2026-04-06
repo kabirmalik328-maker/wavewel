@@ -4,6 +4,7 @@ import 'package:afiawellness/core/utils/app_text_styles.dart';
 import 'package:afiawellness/core/utils/app_strings.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:afiawellness/shared/services/sahha_sensors_service.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 Future<bool?> showSahhaAuthRequiredDialog(BuildContext context) {
   return showDialog<bool>(
@@ -25,7 +26,7 @@ class _SahhaAuthRequiredDialog extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
         decoration: BoxDecoration(
           color: AppColors.cardBackground,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(16.r),
           boxShadow: [
             BoxShadow(
               color: AppColors.shadowLight,
@@ -62,7 +63,7 @@ class _SahhaAuthRequiredDialog extends StatelessWidget {
                       side: BorderSide(color: AppColors.borderLight),
                       backgroundColor: AppColors.white,
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10),
+                        borderRadius: BorderRadius.circular(10.r),
                       ),
                     ),
                     child: Text(
@@ -85,7 +86,7 @@ class _SahhaAuthRequiredDialog extends StatelessWidget {
                       backgroundColor: AppColors.primaryGreen,
                       padding: const EdgeInsets.symmetric(vertical: 14),
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10),
+                        borderRadius: BorderRadius.circular(10.r),
                       ),
                     ),
                     child: Text(

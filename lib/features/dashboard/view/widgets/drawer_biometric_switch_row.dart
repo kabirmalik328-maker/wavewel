@@ -25,7 +25,7 @@ class DrawerBiometricSwitchRow extends StatelessWidget {
             children: [
               Container(
                 width: 44.w,
-                height: 44.w,
+                height: 44.h,
                 decoration: BoxDecoration(
                   color: AppColors.backgroundLight,
                   borderRadius: BorderRadius.circular(14.r),
@@ -70,4 +70,3 @@ class DrawerBiometricSwitchRow extends StatelessWidget {
     );
   }
 }
-

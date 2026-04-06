@@ -48,7 +48,7 @@ class WearablesAppBar extends StatelessWidget implements PreferredSizeWidget {
                   onTap: onBack ?? () => Navigator.maybePop(context),
                   child: Container(
                     width: 44.w,
-                    height: 44.w,
+                    height: 44.h,
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
                       color: AppColors.white.withOpacity(0.9),
@@ -99,8 +99,8 @@ class WearablesAppBar extends StatelessWidget implements PreferredSizeWidget {
                       padding: EdgeInsets.all(10.w),
                       child: SvgPicture.asset(
                         AppImages.menu,
-                        width: 22.sp,
-                        height: 22.sp,
+                        width: 22.w,
+                        height: 22.h,
                         color: AppColors.textGray,
                       ),
                     ),

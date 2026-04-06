@@ -18,7 +18,7 @@ class LeadingIcon extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: 46.w,
-      height: 46.w,
+      height: 46.h,
       decoration: BoxDecoration(
         color: bg,
         borderRadius: BorderRadius.circular(14.r),

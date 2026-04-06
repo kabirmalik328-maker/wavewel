@@ -6,6 +6,7 @@ import 'package:afiawellness/features/profile/view/widgets/logout_confirm_dialog
 import 'package:afiawellness/features/profile/viewmodel/profile_viewmodel.dart';
 import 'package:afiawellness/features/settings/view/account_settings_screen.dart';
 import 'package:afiawellness/features/settings/viewmodel/settings_viewmodel.dart';
+import 'package:afiawellness/core/utils/validation_utils.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
@@ -62,6 +63,11 @@ class ProfileController {
     required String age,
     required String weight,
   }) async {
+    if (ValidationUtils.validateAge(age, required: true) != null ||
+        ValidationUtils.validateWeight(weight, required: true) != null) {
+      return false;
+    }
+
     final settingsViewModel = context.read<SettingsViewModel>();
     final ok = await settingsViewModel.savePreferences(
       age: age.trim().isEmpty ? null : age.trim(),

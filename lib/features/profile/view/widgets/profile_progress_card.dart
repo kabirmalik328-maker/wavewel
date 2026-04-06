@@ -71,7 +71,7 @@ class ProfileProgressCard extends StatelessWidget {
           SizedBox(height: 12.h),
 
           ClipRRect(
-            borderRadius: BorderRadius.circular(999),
+            borderRadius: BorderRadius.circular(999.r),
             child: Container(
               height: 12.h,
               width: double.infinity,

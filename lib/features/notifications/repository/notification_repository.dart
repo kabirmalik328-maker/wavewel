@@ -206,7 +206,45 @@ class NotificationRepository {
             .eq('user_id', userId)
             .eq('type', 'healthSharingRequest')
             .filter('data->>requesterId', 'eq', normalizedRequester);
-        return;
+
+        await _client
+            .from('notifications')
+            .delete()
+            .eq('user_id', userId)
+            .eq('type', 'healthSharingRequest')
+            .filter('data->>requester_id', 'eq', normalizedRequester);
+      }
+
+      if (normalizedRequest.isNotEmpty) {
+        await _client
+            .from('notifications')
+            .delete()
+            .eq('user_id', userId)
+            .eq('type', 'healthSharingRequest')
+            .filter('data->>requestId', 'eq', normalizedRequest);
+
+        await _client
+            .from('notifications')
+            .delete()
+            .eq('user_id', userId)
+            .eq('type', 'healthSharingRequest')
+            .filter('data->>request_id', 'eq', normalizedRequest);
+      }
+
+      if (normalizedAgreement.isNotEmpty) {
+        await _client
+            .from('notifications')
+            .delete()
+            .eq('user_id', userId)
+            .eq('type', 'healthSharingRequest')
+            .filter('data->>agreementId', 'eq', normalizedAgreement);
+
+        await _client
+            .from('notifications')
+            .delete()
+            .eq('user_id', userId)
+            .eq('type', 'healthSharingRequest')
+            .filter('data->>agreement_id', 'eq', normalizedAgreement);
       }
     } catch (_) {
       // Fall through to compatibility delete.
@@ -273,6 +311,10 @@ class NotificationRepository {
           'accepted_at': DateTime.now().toIso8601String(),
         })
         .eq('id', agreementId);
+  }
+
+  Future<void> deleteAgreement(String agreementId) async {
+    await _client.from('user_agreements').delete().eq('id', agreementId);
   }
 
   Future<void> clearAll(String userId) async {

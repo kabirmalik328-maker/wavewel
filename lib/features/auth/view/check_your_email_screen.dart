@@ -218,4 +218,3 @@ class _CheckYourEmailScreenState extends State<CheckYourEmailScreen> {
    } ));
   }}
 
-

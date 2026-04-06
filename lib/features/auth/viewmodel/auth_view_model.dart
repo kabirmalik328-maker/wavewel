@@ -4,6 +4,7 @@ import 'package:afiawellness/core/utils/app_strings.dart';
 import 'package:afiawellness/core/utils/last_auth_route_helper.dart';
 import 'package:flutter/foundation.dart';
 import 'package:local_auth/local_auth.dart';
+import 'package:easy_localization/easy_localization.dart';
 
 import '../model/auth_models.dart';
 import 'auth_action_result.dart';
@@ -21,7 +22,60 @@ class AuthViewModel extends ChangeNotifier {
   final AuthProvider authProvider;
   final BiometricProvider biometricProvider;
 
+  String? _emailFieldError;
+  String? _passwordFieldError;
+
+  String? get emailFieldError => _emailFieldError;
+  String? get passwordFieldError => _passwordFieldError;
+
   AuthViewModel({required this.authProvider, required this.biometricProvider});
+
+  void clearFieldErrors() {
+    if (_emailFieldError == null && _passwordFieldError == null) return;
+    _emailFieldError = null;
+    _passwordFieldError = null;
+    notifyListeners();
+  }
+
+  void clearEmailFieldError() {
+    if (_emailFieldError == null) return;
+    _emailFieldError = null;
+    notifyListeners();
+  }
+
+  void clearPasswordFieldError() {
+    if (_passwordFieldError == null) return;
+    _passwordFieldError = null;
+    notifyListeners();
+  }
+
+  bool applySignInFieldError(String? messageKey) {
+    if (messageKey == null || messageKey.isEmpty) return false;
+
+    final normalized = messageKey.toLowerCase();
+    if (messageKey == AppStrings.signInEmailNotFound ||
+        messageKey == AppStrings.pleaseSignUpFirst ||
+        normalized.contains('email not found') ||
+        normalized.contains('no account')) {
+      _emailFieldError = messageKey.tr();
+      _passwordFieldError = null;
+      notifyListeners();
+      return true;
+    }
+
+    if (messageKey == AppStrings.signInPasswordIncorrect ||
+        messageKey == AppStrings.invalidLoginCredentials ||
+        normalized.contains('incorrect password') ||
+        normalized.contains('invalid login credentials') ||
+        normalized.contains('wrong password')) {
+      _passwordFieldError = messageKey.tr();
+      _emailFieldError = null;
+      notifyListeners();
+      return true;
+    }
+
+    return false;
+  }
 
   Future<AuthActionResult> handleEmailSignIn({
     required String email,
@@ -58,7 +112,7 @@ class AuthViewModel extends ChangeNotifier {
 
     final targetRoute = (isEmailProvider && !isVerified)
         ? AppRoutes.emailVerification
-        : AppRoutes.home;
+      : AppRoutes.wearablesSetup;
 
     return AuthActionResult(success: true, navigateTo: targetRoute);
   }
@@ -92,7 +146,7 @@ class AuthViewModel extends ChangeNotifier {
       }
 
       final authenticated = await localAuth.authenticate(
-        localizedReason: AppStrings.biometricAuthReason,
+        localizedReason: AppStrings.biometricAuthReason.tr(),
         options: const AuthenticationOptions(
           biometricOnly: true,
           stickyAuth: true,
@@ -106,25 +160,23 @@ class AuthViewModel extends ChangeNotifier {
       final ok = await authProvider.restoreSessionFromBiometric();
       if (ok) {
         await LastAuthRouteHelper.clearLastAuthRoute();
-        return AuthActionResult(success: true, navigateTo: AppRoutes.home);
-      }
-
-      final provider = await authProvider.getSavedProviderType();
-      if (provider == AuthProviderType.google) {
         return AuthActionResult(
-          success: false,
-          message: AppStrings.reauthenticatingWithGoogle,
-        );
-      } else if (provider == AuthProviderType.apple) {
-        return AuthActionResult(
-          success: false,
-          message: AppStrings.reauthenticatingWithApple,
+          success: true,
+          message: AppStrings.biometricSuccessTitle,
+          navigateTo: AppRoutes.loading,
         );
       }
 
+      await biometricProvider.reload();
+
+      if (kDebugMode) {
+        debugPrint(
+          'Biometric restore failed; OAuth fallback disabled for biometric action.',
+        );
+      }
       return AuthActionResult(
         success: false,
-        message: AppStrings.biometricSignInFailed,
+        message: AppStrings.biometricSessionUnavailable,
       );
     } catch (e) {
       if (kDebugMode) debugPrint('Biometric error: $e');
@@ -134,6 +186,9 @@ class AuthViewModel extends ChangeNotifier {
       );
     } finally {
       biometricProvider.setLoading(false);
+      if (kDebugMode) {
+        debugPrint('Biometric sign-in completed');
+      }
     }
   }
 
@@ -165,7 +220,7 @@ class AuthViewModel extends ChangeNotifier {
     await LastAuthRouteHelper.clearLastAuthRoute();
 
     final nextRoute = authProvider.isAuthenticated
-        ? AppRoutes.home
+      ? AppRoutes.wearablesSetup
         : AppRoutes.emailVerification;
 
     return AuthActionResult(success: true, navigateTo: nextRoute);

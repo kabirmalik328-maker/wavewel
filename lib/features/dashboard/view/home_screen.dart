@@ -95,18 +95,20 @@ class _HomeScreenContentState extends State<_HomeScreenContent> {
               ],
             ),
             bottomNavigationBar: HomeBottomNavBar(provider: viewModel),
-            floatingActionButton: FloatingActionButton(
-              onPressed: () => _controller.handleFetchHealthData(),
-              backgroundColor: AppColors.statusGreenGradientStart,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
-              ),
-              child: const Icon(
-                AppIcons.cloudDownload,
-                color: AppColors.stableGreen,
-                size: 28,
-              ),
-            ),
+            floatingActionButton: viewModel.selectedBottomNavIndex == 0
+                ? null
+                : FloatingActionButton(
+                    onPressed: () => _controller.handleFetchHealthData(),
+                    backgroundColor: AppColors.statusGreenGradientStart,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16.r),
+                    ),
+                    child: const Icon(
+                      AppIcons.cloudDownload,
+                      color: AppColors.stableGreen,
+                      size: 28,
+                    ),
+                  ),
           ),
         );
       },
@@ -195,7 +197,7 @@ class _HomeScreenContentState extends State<_HomeScreenContent> {
             const WellnessPastDaysSection(),
             SizedBox(height: 20.h),
             FamilyCircleSection(provider: viewModel),
-            SizedBox(height: 90.h),
+            SizedBox(height: 120.h),
           ],
         ),
       ),

@@ -64,7 +64,7 @@ class _WellnessPastDaysSectionState extends State<WellnessPastDaysSection> {
                         children: [
                           Container(
                             width: 42.w,
-                            height: 42.w,
+                            height: 42.h,
                             decoration: BoxDecoration(
                               color: const Color(0xFFF3EEFF),
                               borderRadius: BorderRadius.circular(14.r),
@@ -219,7 +219,7 @@ class _WellnessPastDaysSectionState extends State<WellnessPastDaysSection> {
                                       SizedBox(width: 10.w),
                                       Expanded(
                                         child: _MetricPill(
-                                          label: AppStrings.heartRate.tr(),
+                                          label: AppStrings.pulse.tr(),
                                           value: metrics.length > 2
                                               ? metrics[2].value
                                               : '72',
@@ -501,7 +501,7 @@ class _WellnessEntryTile extends StatelessWidget {
         children: [
           Container(
             width: 8.w,
-            height: 8.w,
+            height: 8.h,
             decoration: BoxDecoration(
               color: entry.dotColor,
               shape: BoxShape.circle,

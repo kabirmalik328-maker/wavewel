@@ -9,6 +9,7 @@ import 'package:afiawellness/core/utils/validation_utils.dart';
 import 'package:afiawellness/features/dashboard/model/family_member.dart';
 import 'package:afiawellness/features/dashboard/view/widgets/app_bottom_navigation.dart';
 import 'package:afiawellness/features/dashboard/view/widgets/top_bar.dart';
+import 'package:afiawellness/features/dashboard/repository/home_repository.dart';
 import 'package:afiawellness/features/dashboard/viewmodel/home_provider.dart';
 import 'package:afiawellness/features/dashboard/viewmodel/relatives_provider.dart';
 import 'package:afiawellness/features/dashboard/view/menu_drawer_screen.dart';
@@ -42,6 +43,7 @@ class _RelativesScreenState extends State<RelativesScreen>
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
   final RelativesProvider _relativesProvider = RelativesProvider();
   StreamSubscription? _notifSub;
+  Timer? _liveTimeTicker;
 
   @override
   void initState() {
@@ -49,6 +51,10 @@ class _RelativesScreenState extends State<RelativesScreen>
     WidgetsBinding.instance.addObserver(this);
 
     _relativesProvider.init();
+    _liveTimeTicker = Timer.periodic(const Duration(seconds: 30), (_) {
+      if (!mounted) return;
+      _relativesProvider.notifyLiveTick();
+    });
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
@@ -67,6 +73,7 @@ class _RelativesScreenState extends State<RelativesScreen>
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _notifSub?.cancel();
+    _liveTimeTicker?.cancel();
     _relativesProvider.dispose();
     super.dispose();
   }
@@ -105,7 +112,7 @@ class _RelativesScreenState extends State<RelativesScreen>
     if (dt == null) return '';
     final diff = DateTime.now().difference(dt);
 
-    if (diff.inMinutes < 1) return AppStrings.now.tr();
+    if (diff.inMinutes < 1) return AppStrings.live.tr();
     if (diff.inMinutes < 60) {
       return AppStrings.minutesAgo.tr(args: [diff.inMinutes.toString()]);
     }
@@ -113,6 +120,87 @@ class _RelativesScreenState extends State<RelativesScreen>
       return AppStrings.hoursAgoShort.tr(args: [diff.inHours.toString()]);
     }
     return AppStrings.daysAgoShort.tr(args: [diff.inDays.toString()]);
+  }
+
+  String _normalizeRelationshipForStorage(
+    BuildContext context,
+    String selectedRelationship,
+  ) {
+    final selected = selectedRelationship.trim();
+    if (selected.isEmpty) return selected;
+
+    final normalized = selected.toLowerCase();
+    final localizedToCanonical = <String, String>{
+      AppStrings.mother.tr().trim().toLowerCase(): 'mother',
+      AppStrings.father.tr().trim().toLowerCase(): 'father',
+      AppStrings.sister.tr().trim().toLowerCase(): 'sister',
+      AppStrings.brother.tr().trim().toLowerCase(): 'brother',
+      AppStrings.spouse.tr().trim().toLowerCase(): 'spouse',
+      AppStrings.child.tr().trim().toLowerCase(): 'child',
+      AppStrings.other.tr().trim().toLowerCase(): 'other',
+      'mother': 'mother',
+      'father': 'father',
+      'sister': 'sister',
+      'brother': 'brother',
+      'spouse': 'spouse',
+      'child': 'child',
+      'other': 'other',
+    };
+
+    return localizedToCanonical[normalized] ?? selected;
+  }
+
+  String _localizedRelationship(BuildContext context, String value) {
+    final normalized = value.trim().toLowerCase();
+    final isArabic = context.locale.languageCode == 'ar';
+
+    switch (normalized) {
+      case 'mother':
+      case 'mom':
+      case 'ÃƒËœÃ‚Â§Ãƒâ„¢Ã¢â‚¬Å¾ÃƒËœÃ‚Â£Ãƒâ„¢Ã¢â‚¬Â¦':
+        return isArabic
+            ? 'ÃƒËœÃ‚Â§Ãƒâ„¢Ã¢â‚¬Å¾ÃƒËœÃ‚Â£Ãƒâ„¢Ã¢â‚¬Â¦'
+            : AppStrings.mother.tr();
+      case 'father':
+      case 'dad':
+      case 'ÃƒËœÃ‚Â§Ãƒâ„¢Ã¢â‚¬Å¾ÃƒËœÃ‚Â£ÃƒËœÃ‚Â¨':
+        return isArabic
+            ? 'ÃƒËœÃ‚Â§Ãƒâ„¢Ã¢â‚¬Å¾ÃƒËœÃ‚Â£ÃƒËœÃ‚Â¨'
+            : AppStrings.father.tr();
+      case 'sister':
+      case 'ÃƒËœÃ‚Â§Ãƒâ„¢Ã¢â‚¬Å¾ÃƒËœÃ‚Â£ÃƒËœÃ‚Â®ÃƒËœÃ‚Âª':
+        return isArabic
+            ? 'ÃƒËœÃ‚Â§Ãƒâ„¢Ã¢â‚¬Å¾ÃƒËœÃ‚Â£ÃƒËœÃ‚Â®ÃƒËœÃ‚Âª'
+            : AppStrings.sister.tr();
+      case 'brother':
+      case 'ÃƒËœÃ‚Â§Ãƒâ„¢Ã¢â‚¬Å¾ÃƒËœÃ‚Â£ÃƒËœÃ‚Â®':
+        return isArabic
+            ? 'ÃƒËœÃ‚Â§Ãƒâ„¢Ã¢â‚¬Å¾ÃƒËœÃ‚Â£ÃƒËœÃ‚Â®'
+            : AppStrings.brother.tr();
+      case 'son':
+      case 'ÃƒËœÃ‚Â§Ãƒâ„¢Ã¢â‚¬Å¾ÃƒËœÃ‚Â§ÃƒËœÃ‚Â¨Ãƒâ„¢Ã¢â‚¬Â ':
+        return isArabic
+            ? 'ÃƒËœÃ‚Â§Ãƒâ„¢Ã¢â‚¬Å¾ÃƒËœÃ‚Â§ÃƒËœÃ‚Â¨Ãƒâ„¢Ã¢â‚¬Â '
+            : AppStrings.son.tr();
+      case 'daughter':
+      case 'ÃƒËœÃ‚Â§Ãƒâ„¢Ã¢â‚¬Å¾ÃƒËœÃ‚Â§ÃƒËœÃ‚Â¨Ãƒâ„¢Ã¢â‚¬Â ÃƒËœÃ‚Â©':
+        return isArabic
+            ? 'ÃƒËœÃ‚Â§Ãƒâ„¢Ã¢â‚¬Å¾ÃƒËœÃ‚Â§ÃƒËœÃ‚Â¨Ãƒâ„¢Ã¢â‚¬Â ÃƒËœÃ‚Â©'
+            : AppStrings.daughter.tr();
+      case 'spouse':
+      case 'wife':
+      case 'husband':
+      case 'ÃƒËœÃ‚Â§Ãƒâ„¢Ã¢â‚¬Å¾ÃƒËœÃ‚Â²Ãƒâ„¢Ã‹â€ ÃƒËœÃ‚Â¬':
+      case 'ÃƒËœÃ‚Â§Ãƒâ„¢Ã¢â‚¬Å¾ÃƒËœÃ‚Â²Ãƒâ„¢Ã‹â€ ÃƒËœÃ‚Â¬ÃƒËœÃ‚Â©':
+        return AppStrings.spouse.tr();
+      case 'child':
+        return AppStrings.child.tr();
+      case 'other':
+      case 'ÃƒËœÃ‚Â¢ÃƒËœÃ‚Â®ÃƒËœÃ‚Â±':
+        return AppStrings.other.tr();
+      default:
+        return value;
+    }
   }
 
   String _getHealthStatus(Map<String, dynamic> member) {
@@ -169,8 +257,135 @@ class _RelativesScreenState extends State<RelativesScreen>
     return rawId.isNotEmpty ? 'row:$rawId' : 'row:${member.hashCode}';
   }
 
+  Future<void> _upsertPendingRelativeCache(
+    Map<String, dynamic> pendingRelative,
+  ) async {
+    final userId = SupabaseService.client.auth.currentUser?.id;
+    if (userId == null) return;
+
+    final prefs = await SharedPreferences.getInstance();
+    final key = 'pending_relatives_$userId';
+    final raw = prefs.getString(key);
+
+    final existing = <Map<String, dynamic>>[];
+    if (raw != null && raw.isNotEmpty) {
+      final decoded = jsonDecode(raw);
+      if (decoded is List) {
+        for (final entry in decoded) {
+          if (entry is Map) {
+            existing.add(Map<String, dynamic>.from(entry));
+          }
+        }
+      }
+    }
+
+    final normalized = Map<String, dynamic>.from(pendingRelative);
+    final identityKey = _memberIdentityKey(normalized);
+    final existingIndex = existing.indexWhere(
+      (entry) => _memberIdentityKey(entry) == identityKey,
+    );
+
+    if (existingIndex == -1) {
+      existing.insert(0, normalized);
+    } else {
+      existing[existingIndex] = {
+        ...existing[existingIndex],
+        ...normalized,
+      };
+    }
+
+    await prefs.setString(key, jsonEncode(existing));
+  }
+
+  Future<void> _removePendingRelativeCache({
+    String? id,
+    String? memberUserId,
+    String? memberName,
+  }) async {
+    final userId = SupabaseService.client.auth.currentUser?.id;
+    if (userId == null) return;
+
+    final prefs = await SharedPreferences.getInstance();
+    final key = 'pending_relatives_$userId';
+    final raw = prefs.getString(key);
+    if (raw == null || raw.isEmpty) return;
+
+    final decoded = jsonDecode(raw);
+    if (decoded is! List) return;
+
+    final updated = <Map<String, dynamic>>[];
+    var changed = false;
+
+    for (final entry in decoded) {
+      if (entry is! Map) {
+        changed = true;
+        continue;
+      }
+
+      final pendingMember = Map<String, dynamic>.from(entry);
+      final sameId = id != null && id.isNotEmpty && pendingMember['id'] == id;
+      final sameMemberUserId =
+          memberUserId != null &&
+          memberUserId.isNotEmpty &&
+          pendingMember['member_user_id']?.toString() == memberUserId;
+      final sameMemberName =
+          memberName != null &&
+          memberName.isNotEmpty &&
+          pendingMember['member_name']?.toString() == memberName;
+
+      if (sameId || sameMemberUserId || sameMemberName) {
+        changed = true;
+        continue;
+      }
+
+      updated.add(pendingMember);
+    }
+
+    if (!changed) return;
+    await prefs.setString(key, jsonEncode(updated));
+  }
+
+  HomeProvider? _tryReadHomeProvider(BuildContext context) {
+    try {
+      return Provider.of<HomeProvider>(context, listen: false);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> _refreshHomeProviderAfterRemoval(
+    BuildContext context, {
+    required String id,
+    String? memberUserId,
+  }) async {
+    final homeProvider = _tryReadHomeProvider(context);
+    if (homeProvider == null) return;
+
+    final nextMembers = homeProvider.familyMembers.where((member) {
+      final sameId = member.id == id;
+      final sameMemberUser =
+          memberUserId != null &&
+          memberUserId.isNotEmpty &&
+          member.memberUserId == memberUserId;
+      return !sameId && !sameMemberUser;
+    }).toList();
+
+    if (nextMembers.length != homeProvider.familyMembers.length) {
+      homeProvider.setFamilyMembers(nextMembers);
+    }
+
+    try {
+      await homeProvider.loadFamilyMembers();
+    } catch (e) {
+      if (kDebugMode) {
+        debugPrint('Non-critical home family refresh failed: $e');
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    context.locale;
     return ChangeNotifierProvider<RelativesProvider>.value(
       value: _relativesProvider,
       child: Consumer<RelativesProvider>(
@@ -253,7 +468,7 @@ class _RelativesScreenState extends State<RelativesScreen>
                                 RelativesSectionHeader(
                                   leading: Container(
                                     width: 10.w,
-                                    height: 10.w,
+                                    height: 10.h,
                                     decoration: const BoxDecoration(
                                       color: RelativesUi.stable,
                                       shape: BoxShape.circle,
@@ -272,10 +487,7 @@ class _RelativesScreenState extends State<RelativesScreen>
                                       ) ...[
                                         _buildMemberRow(stableMembers[i]),
                                         if (i != stableMembers.length - 1)
-                                          Divider(
-                                            height: 18.h,
-                                            color: RelativesUi.borderLight,
-                                          ),
+                                          SizedBox(height: 18.h),
                                       ],
                                     ],
                                   ),
@@ -306,10 +518,7 @@ class _RelativesScreenState extends State<RelativesScreen>
                                           isDeclined: true,
                                         ),
                                         if (i != declinedMembers.length - 1)
-                                          Divider(
-                                            height: 18.h,
-                                            color: RelativesUi.borderLight,
-                                          ),
+                                          SizedBox(height: 18.h),
                                       ],
                                     ],
                                   ),
@@ -343,7 +552,7 @@ class _RelativesScreenState extends State<RelativesScreen>
                                           child: SvgPicture.asset(
                                             AppImages.person,
                                             width: 48.w,
-                                            height: 48.w,
+                                            height: 48.h,
                                             fit: BoxFit.contain,
                                             color: const Color(0xFFA0A6B6),
                                           ),
@@ -399,10 +608,12 @@ class _RelativesScreenState extends State<RelativesScreen>
     bool isDeclined = false,
   }) {
     final name = (member['member_name'] ?? AppStrings.unknown.tr()).toString();
-    final relationship = (member['relationship'] ?? AppStrings.family.tr())
+    final relationshipRaw = (member['relationship'] ?? AppStrings.family.tr())
         .toString();
+    final relationship = _localizedRelationship(context, relationshipRaw);
     final lastActive = (member['updated_at'] ?? member['created_at'])
         ?.toString();
+    final timeAgoText = _timeAgo(lastActive);
 
     final status = _getHealthStatus(member);
     final isPending = status == 'pending';
@@ -439,29 +650,15 @@ class _RelativesScreenState extends State<RelativesScreen>
           requesterName: member['member_name']?.toString() ?? 'Relative',
         );
 
-        try {
-          final prefs = await SharedPreferences.getInstance();
-          final key =
-              'pending_relatives_${SupabaseService.client.auth.currentUser?.id ?? ''}';
-          final raw = prefs.getString(key);
-          if (raw != null && raw.isNotEmpty) {
-            final decoded = jsonDecode(raw);
-            if (decoded is List) {
-              decoded.removeWhere((p) {
-                if (p is Map<String, dynamic>) {
-                  return p['member_user_id']?.toString() == requesterId ||
-                      p['id']?.toString() == idStr;
-                }
-                return false;
-              });
-              await prefs.setString(key, jsonEncode(decoded));
-            }
-          }
-        } catch (_) {}
+        await _removePendingRelativeCache(
+          id: idStr,
+          memberUserId: requesterId,
+          memberName: member['member_name']?.toString(),
+        );
 
         if (!mounted) return;
         nav.pop();
-        _loadMembers();
+        await _loadMembers();
 
         NotificationService.showSuccess(
           context,
@@ -480,8 +677,9 @@ class _RelativesScreenState extends State<RelativesScreen>
       status: status,
       displayName: _getDisplayName(name),
       relationship: relationship,
-      lastUpdatedText:
-          "${AppStrings.lastUpdatedLabel.tr()}\n${_timeAgo(lastActive)}",
+      lastUpdatedText: timeAgoText.isEmpty
+          ? AppStrings.lastUpdatedLabel.tr()
+          : "${AppStrings.lastUpdatedLabel.tr()} $timeAgoText",
       initials: _getInitials(name),
       avatarUrl: (member['avatar_url'] ?? '').toString(),
       onAccept: canAccept ? accept : null,
@@ -496,40 +694,45 @@ class _RelativesScreenState extends State<RelativesScreen>
 
   Future<void> _showAddRelativeDialogImageLike(BuildContext context) async {
     final relativesProvider = context.read<RelativesProvider>();
-    final homeProvider = context.read<HomeProvider>();
-    final formKey = GlobalKey<FormState>();
-    final idController = TextEditingController();
-    final selectedRelationship = ValueNotifier<String?>(null);
-    final showIdError = ValueNotifier<bool>(false);
-    final refreshDialog = ValueNotifier<int>(0);
-    final focusNode = FocusNode();
-
-    focusNode.addListener(() {
-      if (!focusNode.hasFocus) {
-        showIdError.value = true;
-      }
-    });
 
     try {
       await showDialog(
         context: context,
         barrierDismissible: true,
         builder: (dialogCtx) {
-          return ValueListenableBuilder<int>(
-            valueListenable: refreshDialog,
-            builder: (context, _, ___) {
-              return ValueListenableBuilder<String?>(
-                valueListenable: selectedRelationship,
-                builder: (context, selectedRelationshipValue, _) {
-                  return ValueListenableBuilder<bool>(
-                    valueListenable: showIdError,
-                    builder: (context, showIdErrorValue, __) {
-                      final idError = ValidationUtils.validateAfiaId(
-                        idController.text,
-                      );
+          return _AddRelativeDialogStateScope(
+            builder:
+                (
+                  context,
+                  formKey,
+                  idController,
+                  selectedRelationship,
+                  showIdError,
+                  showRelationshipError,
+                  refreshDialog,
+                  isSendingRequest,
+                ) {
+                  return ValueListenableBuilder<int>(
+                    valueListenable: refreshDialog,
+                    builder: (context, _, ___) {
+                      final selectedRelationshipValue =
+                          selectedRelationship.value;
+                      final showIdErrorValue = showIdError.value;
+                      final showRelationshipErrorValue =
+                          showRelationshipError.value;
+                      final normalizedAfiaId =
+                          ValidationUtils.normalizeAfiaIdInput(
+                            idController.text,
+                          );
+                      final idError = normalizedAfiaId.trim().isEmpty
+                          ? AppStrings.pleaseEnterAfiaId.tr()
+                          : null;
+                      final relationshipError =
+                          (selectedRelationshipValue ?? '').trim().isEmpty
+                          ? AppStrings.selectRelationship.tr()
+                          : null;
                       final enabled =
-                          idError == null &&
-                          (selectedRelationshipValue ?? '').trim().isNotEmpty;
+                          idError == null && relationshipError == null;
 
                       return Dialog(
                         backgroundColor: Colors.transparent,
@@ -572,7 +775,7 @@ class _RelativesScreenState extends State<RelativesScreen>
                                         children: [
                                           Container(
                                             width: 40.w,
-                                            height: 40.w,
+                                            height: 40.h,
                                             decoration: BoxDecoration(
                                               color: const Color(0xFFcdfbec),
                                               borderRadius:
@@ -581,8 +784,8 @@ class _RelativesScreenState extends State<RelativesScreen>
                                             child: Center(
                                               child: SvgPicture.asset(
                                                 AppImages.twoperson,
-                                                width: 22.sp,
-                                                height: 22.sp,
+                                                width: 22.w,
+                                                height: 22.h,
                                                 color: const Color(0xFF16B86B),
                                               ),
                                             ),
@@ -649,25 +852,58 @@ class _RelativesScreenState extends State<RelativesScreen>
                                               ),
                                             ),
                                             child: TextFormField(
-                                              focusNode: focusNode,
                                               controller: idController,
                                               keyboardType: TextInputType.text,
                                               textCapitalization:
                                                   TextCapitalization.characters,
                                               textInputAction:
                                                   TextInputAction.next,
+                                              onTapOutside: (_) {
+                                                FocusManager
+                                                    .instance
+                                                    .primaryFocus
+                                                    ?.unfocus();
+                                                showIdError.value = true;
+                                                refreshDialog.value++;
+                                              },
                                               inputFormatters: [
                                                 FilteringTextInputFormatter.allow(
-                                                  RegExp(r'[A-Za-z0-9\-]'),
+                                                  RegExp(r'[A-Za-z0-9]'),
+                                                ),
+                                                LengthLimitingTextInputFormatter(
+                                                  8,
                                                 ),
                                                 UpperCaseTextFormatter(),
                                               ],
                                               onChanged: (_) {
+                                                final normalized =
+                                                    ValidationUtils.normalizeAfiaIdInput(
+                                                      idController.text,
+                                                    );
+                                                if (normalized !=
+                                                    idController.text) {
+                                                  idController
+                                                      .value = TextEditingValue(
+                                                    text: normalized,
+                                                    selection:
+                                                        TextSelection.collapsed(
+                                                          offset:
+                                                              normalized.length,
+                                                        ),
+                                                  );
+                                                }
                                                 showIdError.value = false;
                                                 refreshDialog.value++;
                                               },
-                                              validator: ValidationUtils
-                                                  .validateAfiaId,
+                                              validator: (value) {
+                                                if (value == null ||
+                                                    value.trim().isEmpty) {
+                                                  return AppStrings
+                                                      .pleaseEnterAfiaId
+                                                      .tr();
+                                                }
+                                                return null;
+                                              },
                                               decoration: InputDecoration(
                                                 prefixIcon: Icon(
                                                   Icons.search,
@@ -790,11 +1026,24 @@ class _RelativesScreenState extends State<RelativesScreen>
                                                 onChanged: (v) {
                                                   selectedRelationship.value =
                                                       v;
+                                                  showRelationshipError.value =
+                                                      false;
                                                   refreshDialog.value++;
                                                 },
                                               ),
                                             ),
                                           ),
+                                          if (showRelationshipErrorValue &&
+                                              relationshipError != null) ...[
+                                            SizedBox(height: 6.h),
+                                            Text(
+                                              relationshipError,
+                                              style: TextStyle(
+                                                color: Colors.red,
+                                                fontSize: 12.sp,
+                                              ),
+                                            ),
+                                          ],
                                           SizedBox(height: 14.h),
                                           Container(
                                             width: double.infinity,
@@ -876,75 +1125,70 @@ class _RelativesScreenState extends State<RelativesScreen>
                                               ),
                                               SizedBox(width: 12.w),
                                               Expanded(
-                                                child: RelativesGradientButton(
-                                                  enabled: enabled,
-                                                  text: AppStrings.sendRequest
-                                                      .tr(),
-                                                  onPressed: () async {
-                                                    final idError =
-                                                        ValidationUtils.validateAfiaId(
-                                                          idController.text,
-                                                        );
-                                                    if (idError != null) {
-                                                      showIdError.value = true;
-                                                      refreshDialog.value++;
-                                                      return;
-                                                    }
+                                                child: ValueListenableBuilder<bool>(
+                                                  valueListenable:
+                                                      isSendingRequest,
+                                                  builder: (context, isSending, _) {
+                                                    return RelativesGradientButton(
+                                                      enabled: enabled,
+                                                      isLoading: isSending,
+                                                      text: AppStrings
+                                                          .sendRequest
+                                                          .tr(),
+                                                      onPressed: () async {
+                                                        isSendingRequest.value =
+                                                            true;
+                                                        try {
+                                                          final normalizedAfiaId =
+                                                              ValidationUtils.normalizeAfiaIdInput(
+                                                                idController
+                                                                    .text,
+                                                              );
+                                                          if (normalizedAfiaId
+                                                              .trim()
+                                                              .isEmpty) {
+                                                            showIdError.value =
+                                                                true;
+                                                            refreshDialog
+                                                                .value++;
+                                                            return;
+                                                          }
 
-                                                    final afia = idController
-                                                        .text
-                                                        .trim();
-                                                    final relationship =
-                                                        (selectedRelationshipValue ??
-                                                                '')
-                                                            .trim();
+                                                          final selectedRelationshipText =
+                                                              (selectedRelationshipValue ??
+                                                                      '')
+                                                                  .trim();
+                                                          if (selectedRelationshipText
+                                                              .isEmpty) {
+                                                            showRelationshipError
+                                                                    .value =
+                                                                true;
+                                                            refreshDialog
+                                                                .value++;
+                                                            return;
+                                                          }
 
-                                                    final user = SupabaseService
-                                                        .client
-                                                        .auth
-                                                        .currentUser;
-                                                    if (user == null) return;
+                                                          final afia =
+                                                              normalizedAfiaId;
+                                                          final relationship =
+                                                              _normalizeRelationshipForStorage(
+                                                                context,
+                                                                selectedRelationshipText,
+                                                              );
 
-                                                    final tempId =
-                                                        'temp_${DateTime.now().millisecondsSinceEpoch}';
+                                                          final user =
+                                                              SupabaseService
+                                                                  .client
+                                                                  .auth
+                                                                  .currentUser;
+                                                          if (user == null) {
+                                                            return;
+                                                          }
 
-                                                    final tempRow = <String, dynamic>{
-                                                      'id': tempId,
-                                                      'user_id': user.id,
-                                                      'member_name': afia,
-                                                      'relationship':
-                                                          relationship,
-                                                      'health_status':
-                                                          'pending',
-                                                      'is_active': false,
-                                                      'created_at':
-                                                          DateTime.now()
-                                                              .toIso8601String(),
-                                                      'updated_at':
-                                                          DateTime.now()
-                                                              .toIso8601String(),
-                                                    };
-
-                                                    Navigator.pop(dialogCtx);
-
-                                                    if (!mounted) return;
-                                                    relativesProvider
-                                                        .insertTemp(
-                                                          Map<
-                                                            String,
-                                                            dynamic
-                                                          >.from(tempRow),
-                                                        );
-
-                                                    try {
-                                                      final afiaNormalized =
-                                                          afia.trim();
-                                                      Map<String, dynamic>?
-                                                      target;
-
-                                                      try {
-                                                        var t =
-                                                            await SupabaseService
+                                                          Map<String, dynamic>?
+                                                          target;
+                                                          try {
+                                                            var t = await SupabaseService
                                                                 .client
                                                                 .from(
                                                                   'profiles',
@@ -952,51 +1196,11 @@ class _RelativesScreenState extends State<RelativesScreen>
                                                                 .select()
                                                                 .eq(
                                                                   'afia_id',
-                                                                  afiaNormalized,
+                                                                  afia,
                                                                 )
                                                                 .maybeSingle();
 
-                                                        t ??= await SupabaseService
-                                                            .client
-                                                            .from('profiles')
-                                                            .select()
-                                                            .ilike(
-                                                              'afia_id',
-                                                              '%$afiaNormalized%',
-                                                            )
-                                                            .maybeSingle();
-
-                                                        t ??= await SupabaseService
-                                                            .client
-                                                            .from('profiles')
-                                                            .select()
-                                                            .eq(
-                                                              'local_afia_id',
-                                                              afiaNormalized,
-                                                            )
-                                                            .maybeSingle();
-
-                                                        t ??= await SupabaseService
-                                                            .client
-                                                            .from('profiles')
-                                                            .select()
-                                                            .eq(
-                                                              'afia_id',
-                                                              afiaNormalized
-                                                                  .toUpperCase(),
-                                                            )
-                                                            .maybeSingle();
-
-                                                        if (t == null) {
-                                                          final noDash =
-                                                              afiaNormalized
-                                                                  .replaceAll(
-                                                                    '-',
-                                                                    '',
-                                                                  );
-                                                          if (noDash
-                                                              .isNotEmpty) {
-                                                            t = await SupabaseService
+                                                            t ??= await SupabaseService
                                                                 .client
                                                                 .from(
                                                                   'profiles',
@@ -1004,625 +1208,309 @@ class _RelativesScreenState extends State<RelativesScreen>
                                                                 .select()
                                                                 .ilike(
                                                                   'afia_id',
-                                                                  '%$noDash%',
+                                                                  '%$afia%',
                                                                 )
                                                                 .maybeSingle();
-                                                          }
-                                                        }
 
-                                                        if (t
-                                                            is Map<
-                                                              String,
-                                                              dynamic
-                                                            >) {
-                                                          target =
-                                                              Map<
-                                                                String,
-                                                                dynamic
-                                                              >.from(t);
-                                                        }
-                                                      } catch (e) {
-                                                        if (kDebugMode) {
-                                                          debugPrint(
-                                                            'Afia lookup attempts failed: $e',
-                                                          );
-                                                        }
-                                                      }
-
-                                                      if (target == null) {
-                                                        if (mounted) {
-                                                          relativesProvider
-                                                              .removeWhere(
-                                                                (m) =>
-                                                                    m['id'] ==
-                                                                    tempId,
-                                                              );
-                                                          NotificationService.show(
-                                                            context,
-                                                            AppStrings
-                                                                .userNotFoundAfia
-                                                                .tr(),
-                                                          );
-                                                        }
-                                                        return;
-                                                      }
-
-                                                      if (target['id'] ==
-                                                          user.id) {
-                                                        if (mounted) {
-                                                          relativesProvider
-                                                              .removeWhere(
-                                                                (m) =>
-                                                                    m['id'] ==
-                                                                    tempId,
-                                                              );
-                                                          NotificationService.show(
-                                                            context,
-                                                            AppStrings
-                                                                .cannotRequestSelf
-                                                                .tr(),
-                                                          );
-                                                        }
-                                                        return;
-                                                      }
-
-                                                      try {
-                                                        final existingFamily =
-                                                            await SupabaseService
+                                                            t ??= await SupabaseService
                                                                 .client
                                                                 .from(
-                                                                  'family_members',
+                                                                  'profiles',
                                                                 )
                                                                 .select()
                                                                 .eq(
-                                                                  'user_id',
-                                                                  user.id,
-                                                                )
-                                                                .eq(
-                                                                  'member_user_id',
-                                                                  target['id'],
+                                                                  'local_afia_id',
+                                                                  afia,
                                                                 )
                                                                 .maybeSingle();
 
-                                                        if (existingFamily !=
-                                                            null) {
-                                                          if (mounted) {
-                                                            relativesProvider
-                                                                .removeWhere(
-                                                                  (m) =>
-                                                                      m['id'] ==
-                                                                      tempId,
-                                                                );
-                                                            NotificationService.show(
-                                                              context,
-                                                              AppStrings
-                                                                  .requestAlreadySent
-                                                                  .tr(),
-                                                            );
-                                                          }
-                                                          return;
-                                                        }
-                                                      } catch (_) {}
-
-                                                      try {
-                                                        final existingNotif =
-                                                            await SupabaseService
+                                                            t ??= await SupabaseService
                                                                 .client
                                                                 .from(
-                                                                  'notifications',
+                                                                  'profiles',
                                                                 )
                                                                 .select()
                                                                 .eq(
-                                                                  'user_id',
-                                                                  target['id'],
-                                                                )
-                                                                .eq(
-                                                                  'type',
-                                                                  'healthSharingRequest',
-                                                                )
-                                                                .filter(
-                                                                  'data->>requesterId',
-                                                                  'eq',
-                                                                  user.id,
+                                                                  'afia_id',
+                                                                  afia.toUpperCase(),
                                                                 )
                                                                 .maybeSingle();
 
-                                                        if (existingNotif !=
-                                                            null) {
-                                                          if (mounted) {
-                                                            relativesProvider
-                                                                .removeWhere(
-                                                                  (m) =>
-                                                                      m['id'] ==
-                                                                      tempId,
-                                                                );
-                                                            NotificationService.show(
-                                                              context,
-                                                              AppStrings
-                                                                  .requestAlreadySent
-                                                                  .tr(),
-                                                            );
-                                                          }
-                                                          return;
-                                                        }
-                                                      } catch (_) {}
-
-                                                      final avatarUrl =
-                                                          target['avatar_url'] ??
-                                                          target['avatarUrl'] ??
-                                                          target['profile_image'] ??
-                                                          target['photo_url'];
-
-                                                      final fullName =
-                                                          target['full_name'] ??
-                                                          target['name'] ??
-                                                          target['display_name'] ??
-                                                          afia;
-
-                                                      String? resolvedAvatar;
-                                                      try {
-                                                        resolvedAvatar =
-                                                            await SupabaseService.getPublicUrlForPath(
-                                                              avatarUrl
-                                                                  ?.toString(),
-                                                            );
-                                                      } catch (e) {
-                                                        if (kDebugMode) {
-                                                          debugPrint(
-                                                            'Failed to resolve optimistic avatar: $e',
-                                                          );
-                                                        }
-                                                      }
-
-                                                      if (mounted) {
-                                                        relativesProvider.updateMemberById(
-                                                          tempId,
-                                                          (m) {
-                                                            m['member_name'] =
-                                                                fullName;
-                                                            m['member_user_id'] =
-                                                                target!['id'];
-                                                            if (resolvedAvatar !=
-                                                                    null &&
-                                                                resolvedAvatar
-                                                                    .isNotEmpty) {
-                                                              m['avatar_url'] =
-                                                                  resolvedAvatar;
-                                                            } else if (avatarUrl !=
-                                                                null) {
-                                                              m['avatar_url'] =
-                                                                  avatarUrl;
-                                                            }
-                                                          },
-                                                        );
-                                                      }
-
-                                                      final myProfile =
-                                                          await SupabaseService.getProfile();
-                                                      final requesterName =
-                                                          myProfile?['full_name'] ??
-                                                          myProfile?['afia_id'] ??
-                                                          user.email ??
-                                                          'Someone';
-
-                                                      String? requesterAvatar;
-                                                      try {
-                                                        requesterAvatar =
-                                                            myProfile?['avatar_url'] ??
-                                                            myProfile?['avatarUrl'] ??
-                                                            myProfile?['photo_url'] ??
-                                                            myProfile?['profile_image'];
-
-                                                        final resolved =
-                                                            await SupabaseService.getPublicUrlForPath(
-                                                              requesterAvatar
-                                                                  ?.toString(),
-                                                            );
-                                                        if (resolved != null &&
-                                                            resolved
-                                                                .isNotEmpty) {
-                                                          requesterAvatar =
-                                                              resolved;
-                                                        }
-                                                      } catch (e) {
-                                                        if (kDebugMode) {
-                                                          debugPrint(
-                                                            'Failed to resolve requester avatar: $e',
-                                                          );
-                                                        }
-                                                      }
-
-                                                      final notifId = DateTime.now()
-                                                          .millisecondsSinceEpoch
-                                                          .toString();
-                                                      final agreementPayloadBase = {
-                                                        'user_id': target['id'],
-                                                        'requester_id': user.id,
-                                                        'agreement_type':
-                                                            'health_sharing_request',
-                                                        'accepted': false,
-                                                      };
-                                                      final agreementPayload = {
-                                                        ...agreementPayloadBase,
-                                                        'requester_name':
-                                                            requesterName,
-                                                        'requester_afia_id':
-                                                            myProfile?['afia_id']
-                                                                ?.toString() ??
-                                                            '',
-                                                        'relationship':
-                                                            relationship,
-                                                      };
-
-                                                      try {
-                                                        await SupabaseService
-                                                            .client
-                                                            .from(
-                                                              'user_agreements',
-                                                            )
-                                                            .insert(
-                                                              agreementPayload,
-                                                            );
-                                                      } catch (e) {
-                                                        final lower = e
-                                                            .toString()
-                                                            .toLowerCase();
-                                                        final duplicateAgreement =
-                                                            lower.contains(
-                                                              '23505',
-                                                            ) ||
-                                                            lower.contains(
-                                                              'duplicate key',
-                                                            ) ||
-                                                            lower.contains(
-                                                              'unique_user_requester_pair',
-                                                            );
-                                                        final missingExtendedColumns =
-                                                            lower.contains(
-                                                              '42703',
-                                                            ) ||
-                                                            lower.contains(
-                                                                  'column',
-                                                                ) &&
-                                                                (lower.contains(
-                                                                      'requester_name',
-                                                                    ) ||
-                                                                    lower.contains(
-                                                                      'requester_afia_id',
-                                                                    ) ||
-                                                                    lower.contains(
-                                                                      'relationship',
-                                                                    ));
-
-                                                        if (duplicateAgreement) {
-                                                          if (mounted) {
-                                                            relativesProvider
-                                                                .removeWhere(
-                                                                  (m) =>
-                                                                      m['id'] ==
-                                                                      tempId,
-                                                                );
-                                                            NotificationService.show(
-                                                              context,
-                                                              AppStrings
-                                                                  .requestAlreadySent
-                                                                  .tr(),
-                                                            );
-                                                          }
-                                                          return;
-                                                        }
-
-                                                        if (missingExtendedColumns) {
-                                                          try {
-                                                            await SupabaseService
-                                                                .client
-                                                                .from(
-                                                                  'user_agreements',
-                                                                )
-                                                                .insert(
-                                                                  agreementPayloadBase,
-                                                                );
-                                                          } catch (
-                                                            fallbackError
-                                                          ) {
-                                                            final fallbackLower =
-                                                                fallbackError
-                                                                    .toString()
-                                                                    .toLowerCase();
-                                                            final duplicateFallback =
-                                                                fallbackLower
-                                                                    .contains(
-                                                                      '23505',
-                                                                    ) ||
-                                                                fallbackLower
-                                                                    .contains(
-                                                                      'duplicate key',
-                                                                    ) ||
-                                                                fallbackLower
-                                                                    .contains(
-                                                                      'unique_user_requester_pair',
-                                                                    );
-
-                                                            if (duplicateFallback) {
-                                                              if (mounted) {
-                                                                relativesProvider
-                                                                    .removeWhere(
-                                                                      (m) =>
-                                                                          m['id'] ==
-                                                                          tempId,
-                                                                    );
-                                                                NotificationService.show(
-                                                                  context,
-                                                                  AppStrings
-                                                                      .requestAlreadySent
-                                                                      .tr(),
-                                                                );
-                                                              }
-                                                              return;
-                                                            }
-
-                                                            rethrow;
-                                                          }
-
-                                                          // Fallback insert succeeded, continue with the flow.
-                                                        } else {
-                                                          rethrow;
-                                                        }
-                                                      }
-
-                                                      try {
-                                                        await SupabaseService
-                                                            .client
-                                                            .from(
-                                                              'notifications',
-                                                            )
-                                                            .insert({
-                                                              'user_id':
-                                                                  target['id'],
-                                                              'title': AppStrings
-                                                                  .healthSharingRequest
-                                                                  .tr(),
-                                                              'body':
-                                                                  '$requesterName ${AppStrings.wantsToMonitorHealth.tr()}',
-                                                              'is_read': false,
-                                                              'type':
-                                                                  'healthSharingRequest',
-                                                              'data': {
-                                                                'requestId':
-                                                                    notifId,
-                                                                'requesterId':
-                                                                    user.id,
-                                                                'requesterName':
-                                                                    requesterName,
-                                                                'requesterAfiaId':
-                                                                    myProfile?['afia_id']
-                                                                        ?.toString() ??
+                                                            if (t == null) {
+                                                              final noDash = afia
+                                                                  .replaceAll(
+                                                                    '-',
                                                                     '',
-                                                                'relationship':
-                                                                    relationship,
-                                                                'requesterAvatar':
-                                                                    requesterAvatar,
-                                                              },
-                                                            });
-                                                      } catch (e) {
-                                                        if (kDebugMode) {
-                                                          debugPrint(
-                                                            'Notifications insert failed for request (agreement row exists): $e',
-                                                          );
-                                                        }
+                                                                  );
+                                                              if (noDash
+                                                                  .isNotEmpty) {
+                                                                t = await SupabaseService
+                                                                    .client
+                                                                    .from(
+                                                                      'profiles',
+                                                                    )
+                                                                    .select()
+                                                                    .ilike(
+                                                                      'afia_id',
+                                                                      '%$noDash%',
+                                                                    )
+                                                                    .maybeSingle();
+                                                              }
+                                                            }
 
-                                                        try {
-                                                          await SupabaseService
-                                                              .client
-                                                              .from(
-                                                                'notifications',
-                                                              )
-                                                              .update({
-                                                                'title': AppStrings
-                                                                    .healthSharingRequest
-                                                                    .tr(),
-                                                                'body':
-                                                                    '$requesterName ${AppStrings.wantsToMonitorHealth.tr()}',
-                                                                'is_read':
-                                                                    false,
-                                                                'data': {
-                                                                  'requestId':
-                                                                      notifId,
-                                                                  'requesterId':
-                                                                      user.id,
-                                                                  'requesterName':
-                                                                      requesterName,
-                                                                  'requesterAfiaId':
-                                                                      myProfile?['afia_id']
-                                                                          ?.toString() ??
-                                                                      '',
-                                                                  'relationship':
-                                                                      relationship,
-                                                                  'requesterAvatar':
-                                                                      requesterAvatar,
-                                                                },
-                                                                'updated_at':
-                                                                    DateTime.now()
-                                                                        .toIso8601String(),
-                                                              })
-                                                              .eq(
-                                                                'user_id',
-                                                                target['id'],
-                                                              )
-                                                              .eq(
-                                                                'type',
-                                                                'healthSharingRequest',
-                                                              )
-                                                              .filter(
-                                                                'data->>requesterId',
-                                                                'eq',
-                                                                user.id,
-                                                              );
-                                                        } catch (_) {}
-                                                      }
-
-                                                      try {
-                                                        await SupabaseService
-                                                            .client
-                                                            .from(
-                                                              'family_members',
-                                                            )
-                                                            .upsert(
-                                                              {
-                                                                'user_id':
-                                                                    user.id,
-                                                                'member_user_id':
-                                                                    target['id'],
-                                                                'member_name':
-                                                                    fullName,
-                                                                'relationship':
-                                                                    relationship,
-                                                                'member_avatar_url':
-                                                                    resolvedAvatar ??
-                                                                    avatarUrl,
-                                                                'health_status':
-                                                                    'pending',
-                                                                'is_active':
-                                                                    false,
-                                                                'updated_at':
-                                                                    DateTime.now()
-                                                                        .toIso8601String(),
-                                                              },
-                                                              onConflict:
-                                                                  'user_id,member_user_id',
-                                                            );
-                                                      } catch (e) {
-                                                        if (kDebugMode) {
-                                                          debugPrint(
-                                                            'Failed to upsert sender pending entry: $e',
-                                                          );
-                                                        }
-                                                      }
-
-                                                      try {
-                                                        final prefs =
-                                                            await SharedPreferences.getInstance();
-                                                        final key =
-                                                            'pending_relatives_${user.id}';
-                                                        final raw = prefs
-                                                            .getString(key);
-                                                        List pending = [];
-
-                                                        if (raw != null &&
-                                                            raw.isNotEmpty) {
-                                                          final dec =
-                                                              jsonDecode(raw);
-                                                          if (dec is List) {
-                                                            pending = dec;
-                                                          }
-                                                        }
-
-                                                        final sentTemp = {
-                                                          'id': tempId,
-                                                          'member_user_id':
-                                                              target['id'],
-                                                          'member_name':
-                                                              fullName,
-                                                          'relationship':
-                                                              relationship,
-                                                          'member_avatar_url':
-                                                              resolvedAvatar ??
-                                                              avatarUrl,
-                                                          'avatar_url':
-                                                              resolvedAvatar ??
-                                                              avatarUrl,
-                                                          'is_active': false,
-                                                          'health_status':
-                                                              'pending',
-                                                          'created_at':
-                                                              DateTime.now()
-                                                                  .toIso8601String(),
-                                                          'updated_at':
-                                                              DateTime.now()
-                                                                  .toIso8601String(),
-                                                        };
-
-                                                        final exists = pending.any(
-                                                          (p) =>
-                                                              p is Map &&
-                                                              ((p['member_user_id'] !=
-                                                                          null &&
-                                                                      p['member_user_id']
-                                                                              .toString() ==
-                                                                          target?['id']
-                                                                              .toString()) ||
-                                                                  p['member_name'] ==
-                                                                      fullName),
-                                                        );
-
-                                                        if (!exists) {
-                                                          pending.insert(
-                                                            0,
-                                                            sentTemp,
-                                                          );
-                                                          await prefs.setString(
-                                                            key,
-                                                            jsonEncode(pending),
-                                                          );
-
-                                                          try {
-                                                            relativesProvider
-                                                                .insertTemp(
+                                                            if (t
+                                                                is Map<
+                                                                  String,
+                                                                  dynamic
+                                                                >) {
+                                                              target =
                                                                   Map<
                                                                     String,
                                                                     dynamic
-                                                                  >.from(
-                                                                    sentTemp,
-                                                                  ),
-                                                                );
-                                                          } catch (_) {}
+                                                                  >.from(t);
+                                                            }
+                                                          } catch (e) {
+                                                            if (kDebugMode) {
+                                                              debugPrint(
+                                                                'Error checking Afia ID: $e',
+                                                              );
+                                                            }
+                                                          }
 
-                                                          try {
-                                                            final fam =
-                                                                FamilyMember.fromJson(
-                                                                  sentTemp,
-                                                                );
-                                                            homeProvider
-                                                                .insertTempFamilyMember(
-                                                                  fam,
-                                                                );
-                                                          } catch (_) {}
-                                                        }
-                                                      } catch (_) {}
+                                                          if (target == null) {
+                                                            showIdError.value =
+                                                                true;
+                                                            refreshDialog
+                                                                .value++;
+                                                            NotificationService.showError(
+                                                              context,
+                                                              AppStrings
+                                                                  .userNotFoundAfia
+                                                                  .tr(),
+                                                            );
+                                                            return;
+                                                          }
 
-                                                      await _loadMembers();
+                                                          if (target['id'] == user.id) {
+                                                            NotificationService.showError(
+                                                              context,
+                                                              AppStrings.cannotRequestSelf.tr(),
+                                                            );
+                                                            return;
+                                                          }
 
-                                                      if (mounted) {
-                                                        NotificationService.show(
-                                                          context,
-                                                          AppStrings.requestSent
-                                                              .tr(),
-                                                        );
-                                                      }
-                                                    } catch (e, st) {
-                                                      if (kDebugMode) {
-                                                        debugPrint(
-                                                          'Request failed: $e',
-                                                        );
-                                                        debugPrintStack(
-                                                          stackTrace: st,
-                                                        );
-                                                      }
+                                                          final tempId =
+                                                              'temp_${DateTime.now().millisecondsSinceEpoch}';
 
-                                                      if (!mounted) return;
+                                                          final targetName =
+                                                              target?['full_name']
+                                                                          ?.toString()
+                                                                          .trim()
+                                                                          .isNotEmpty ==
+                                                                      true
+                                                                  ? target!['full_name']
+                                                                        .toString()
+                                                                        .trim()
+                                                                  : afia;
+                                                          final targetAvatar =
+                                                              target?['avatar_url']
+                                                                  ?.toString() ??
+                                                              target?['avatarUrl']
+                                                                  ?.toString() ??
+                                                              target?['profile_image']
+                                                                  ?.toString() ??
+                                                              target?['photo_url']
+                                                                  ?.toString();
 
-                                                      relativesProvider
-                                                          .removeWhere(
-                                                            (m) =>
-                                                                m['id'] ==
-                                                                tempId,
+                                                          final tempRow = <String, dynamic>{
+                                                            'id': tempId,
+                                                            'user_id': user.id,
+                                                            'member_user_id':
+                                                                target?['id']
+                                                                    ?.toString(),
+                                                            'member_name':
+                                                                targetName,
+                                                            'relationship':
+                                                                relationship,
+                                                            'health_status':
+                                                                'pending',
+                                                            'is_active': false,
+                                                            'created_at':
+                                                                DateTime.now()
+                                                                    .toIso8601String(),
+                                                            'updated_at':
+                                                                DateTime.now()
+                                                                    .toIso8601String(),
+                                                            if (targetAvatar !=
+                                                                    null &&
+                                                                targetAvatar
+                                                                    .trim()
+                                                                    .isNotEmpty)
+                                                              'avatar_url':
+                                                                  targetAvatar
+                                                                      .trim(),
+                                                          };
+
+                                                          final targetUserId =
+                                                              tempRow['member_user_id']
+                                                                      ?.toString() ??
+                                                              '';
+                                                          final homeProvider =
+                                                              _tryReadHomeProvider(
+                                                                context,
+                                                              );
+
+                                                          if (!mounted) {
+                                                            return;
+                                                          }
+                                                          relativesProvider
+                                                              .insertTemp(
+                                                                Map<
+                                                                  String,
+                                                                  dynamic
+                                                                >.from(tempRow),
+                                                              );
+
+                                                          await _upsertPendingRelativeCache(
+                                                            tempRow,
                                                           );
 
-                                                      NotificationService.show(
-                                                        context,
-                                                        '${AppStrings.failedToSendRequest.tr()}: $e',
-                                                      );
-                                                    }
+                                                          if (homeProvider !=
+                                                                  null &&
+                                                              targetUserId
+                                                                  .isNotEmpty) {
+                                                            final existsInHome =
+                                                                homeProvider
+                                                                    .familyMembers
+                                                                    .any(
+                                                                      (member) =>
+                                                                          member.memberUserId ==
+                                                                          targetUserId,
+                                                                    );
+
+                                                            if (!existsInHome) {
+                                                              final pendingMember =
+                                                                  FamilyMember(
+                                                                    id: tempId,
+                                                                    name:
+                                                                        targetName,
+                                                                    relationship:
+                                                                        relationship,
+                                                                    status:
+                                                                        HealthStatus
+                                                                            .pending,
+                                                                    avatarUrl:
+                                                                        targetAvatar,
+                                                                    isActive:
+                                                                        false,
+                                                                    memberUserId:
+                                                                        targetUserId,
+                                                                  );
+
+                                                              homeProvider
+                                                                  .setFamilyMembers([
+                                                                    pendingMember,
+                                                                    ...homeProvider
+                                                                        .familyMembers,
+                                                                  ]);
+                                                            }
+                                                          }
+
+                                                          try {
+                                                            // Use the proper health sharing request flow
+                                                            final homeRepository = HomeRepository();
+                                                            await homeRepository.sendHealthSharingRequest(
+                                                              targetUserId:
+                                                                  targetUserId,
+                                                              relationship: relationship,
+                                                              afiaId: afia,
+                                                              targetFullName: targetName,
+                                                              targetAvatarUrl:
+                                                                  targetAvatar,
+                                                            );
+
+                                                            await relativesProvider.refresh();
+
+                                                            if (homeProvider !=
+                                                                null) {
+                                                              await homeProvider
+                                                                  .loadFamilyMembers();
+                                                            }
+
+                                                            if (!mounted) {
+                                                              return;
+                                                            }
+
+                                                            if (Navigator.of(
+                                                              dialogCtx,
+                                                            ).canPop()) {
+                                                              Navigator.of(
+                                                                dialogCtx,
+                                                              ).pop();
+                                                            }
+
+                                                            NotificationService.showSuccess(
+                                                              context,
+                                                              AppStrings
+                                                                  .requestSent
+                                                                  .tr(),
+                                                            );
+                                                          } catch (e) {
+                                                            await _removePendingRelativeCache(
+                                                              id: tempId,
+                                                              memberUserId:
+                                                                  target?['id']
+                                                                      ?.toString(),
+                                                              memberName:
+                                                                  targetName,
+                                                            );
+
+                                                            relativesProvider
+                                                                .removeWhere(
+                                                                  (member) =>
+                                                                      member['id']
+                                                                          ?.toString() ==
+                                                                      tempId,
+                                                                );
+
+                                                            if (homeProvider !=
+                                                                null) {
+                                                              final updatedHomeMembers =
+                                                                  homeProvider
+                                                                      .familyMembers
+                                                                      .where(
+                                                                        (member) =>
+                                                                            member.id !=
+                                                                            tempId,
+                                                                      )
+                                                                      .toList();
+                                                              if (updatedHomeMembers
+                                                                      .length !=
+                                                                  homeProvider
+                                                                      .familyMembers
+                                                                      .length) {
+                                                                homeProvider
+                                                                    .setFamilyMembers(
+                                                                      updatedHomeMembers,
+                                                                    );
+                                                              }
+                                                            }
+
+                                                            if (!mounted) {
+                                                              return;
+                                                            }
+                                                            NotificationService.showError(
+                                                              context,
+                                                              '${AppStrings.failed.tr()}: $e',
+                                                            );
+                                                          }
+                                                        } finally {
+                                                          isSendingRequest
+                                                                  .value =
+                                                              false;
+                                                        }
+                                                      },
+                                                    );
                                                   },
                                                 ),
                                               ),
@@ -1641,8 +1529,6 @@ class _RelativesScreenState extends State<RelativesScreen>
                     },
                   );
                 },
-              );
-            },
           );
         },
       );
@@ -1650,12 +1536,6 @@ class _RelativesScreenState extends State<RelativesScreen>
       if (kDebugMode) {
         debugPrint('Error showing add relative dialog: $e');
       }
-    } finally {
-      selectedRelationship.dispose();
-      showIdError.dispose();
-      refreshDialog.dispose();
-      focusNode.dispose();
-      idController.dispose();
     }
   }
 
@@ -1666,489 +1546,444 @@ class _RelativesScreenState extends State<RelativesScreen>
     String? memberUserId,
   }) async {
     final relativesProvider = _relativesProvider;
-    final isDisconnecting = ValueNotifier<bool>(false);
+    await showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (ctx) {
+        var isDisconnecting = false;
 
-    try {
-      await showDialog(
-        context: context,
-        barrierDismissible: false,
-        builder: (ctx) {
-          return ValueListenableBuilder<bool>(
-            valueListenable: isDisconnecting,
-            builder: (ctx, isDisconnectingValue, child) {
-              return Dialog(
-                backgroundColor: Colors.transparent,
-                insetPadding: EdgeInsets.symmetric(horizontal: 16.w),
-                child: Container(
-                  width: double.infinity,
-                  padding: EdgeInsets.fromLTRB(18.w, 18.h, 18.w, 18.h),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(26.r),
-                  ),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Container(
-                        width: 64.w,
-                        height: 64.w,
-                        decoration: const BoxDecoration(
-                          color: Color(0xFFFFE7EC),
-                          shape: BoxShape.circle,
-                        ),
-                        child: Icon(
-                          Icons.warning_rounded,
-                          color: Color(0xFFE23B56),
-                          size: 30.sp,
-                        ),
+        return StatefulBuilder(
+          builder: (ctx, setDialogState) {
+            return Dialog(
+              backgroundColor: Colors.transparent,
+              insetPadding: EdgeInsets.symmetric(horizontal: 16.w),
+              child: Container(
+                width: double.infinity,
+                padding: EdgeInsets.fromLTRB(18.w, 18.h, 18.w, 18.h),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(26.r),
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      width: 64.w,
+                      height: 64.h,
+                      decoration: const BoxDecoration(
+                        color: Color(0xFFFFE7EC),
+                        shape: BoxShape.circle,
                       ),
-                      SizedBox(height: 16.h),
-                      Builder(
-                        builder: (_) {
-                          final confirmationText = AppStrings
-                              .disconnectConfirmation
-                              .tr(namedArgs: {'name': name});
-                          final highlightedName = name.trim();
-                          final nameIndex = highlightedName.isEmpty
-                              ? -1
-                              : confirmationText.indexOf(highlightedName);
+                      child: Icon(
+                        Icons.warning_rounded,
+                        color: Color(0xFFE23B56),
+                        size: 30.sp,
+                      ),
+                    ),
+                    SizedBox(height: 16.h),
+                    Builder(
+                      builder: (_) {
+                        final confirmationText = AppStrings
+                            .disconnectConfirmation
+                            .tr(namedArgs: {'name': name});
+                        final highlightedName = name.trim();
+                        final nameIndex = highlightedName.isEmpty
+                            ? -1
+                            : confirmationText.indexOf(highlightedName);
 
-                          final baseStyle = TextStyle(
-                            fontSize: 16.sp,
-                            fontWeight: FontWeight.w400,
+                        final baseStyle = TextStyle(
+                          fontSize: 16.sp,
+                          fontWeight: FontWeight.w400,
 
-                            color: const Color(0xFF1C1D22),
-                          );
+                          color: const Color(0xFF1C1D22),
+                        );
 
-                          if (nameIndex < 0) {
-                            return Text(
-                              confirmationText,
-                              textAlign: TextAlign.center,
-                              style: baseStyle,
-                            );
-                          }
-
-                          final beforeText = confirmationText.substring(
-                            0,
-                            nameIndex,
-                          );
-                          final afterText = confirmationText.substring(
-                            nameIndex + highlightedName.length,
-                          );
-
-                          return Text.rich(
-                            TextSpan(
-                              style: baseStyle,
-                              children: [
-                                TextSpan(text: beforeText),
-                                TextSpan(
-                                  text: highlightedName,
-                                  style: baseStyle.copyWith(
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                                TextSpan(text: afterText),
-                              ],
-                            ),
+                        if (nameIndex < 0) {
+                          return Text(
+                            confirmationText,
                             textAlign: TextAlign.center,
+                            style: baseStyle,
                           );
-                        },
-                      ),
-                      SizedBox(height: 24.h),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Container(
-                              height: 50.h,
-                              decoration: BoxDecoration(
-                                color: const Color(0xFFF1F2F6),
-                                borderRadius: BorderRadius.circular(16.r),
+                        }
+
+                        final beforeText = confirmationText.substring(
+                          0,
+                          nameIndex,
+                        );
+                        final afterText = confirmationText.substring(
+                          nameIndex + highlightedName.length,
+                        );
+
+                        return Text.rich(
+                          TextSpan(
+                            style: baseStyle,
+                            children: [
+                              TextSpan(text: beforeText),
+                              TextSpan(
+                                text: highlightedName,
+                                style: baseStyle.copyWith(
+                                  fontWeight: FontWeight.w700,
+                                ),
                               ),
-                              child: TextButton(
-                                onPressed: isDisconnectingValue
-                                    ? null
-                                    : () => Navigator.pop(ctx),
-                                child: Text(
-                                  AppStrings.cancel.tr(),
-                                  style: TextStyle(
-                                    fontWeight: FontWeight.w900,
-                                    color: const Color(0xFF1C1D22),
-                                    fontSize: 14.sp,
-                                  ),
+                              TextSpan(text: afterText),
+                            ],
+                          ),
+                          textAlign: TextAlign.center,
+                        );
+                      },
+                    ),
+                    SizedBox(height: 24.h),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Container(
+                            height: 50.h,
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFF1F2F6),
+                              borderRadius: BorderRadius.circular(16.r),
+                            ),
+                            child: TextButton(
+                              onPressed: isDisconnecting
+                                  ? null
+                                  : () => Navigator.pop(ctx),
+                              child: Text(
+                                AppStrings.cancel.tr(),
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w900,
+                                  color: const Color(0xFF1C1D22),
+                                  fontSize: 14.sp,
                                 ),
                               ),
                             ),
                           ),
-                          SizedBox(width: 12.w),
-                          Expanded(
-                            child: Container(
-                              height: 50.h,
-                              decoration: BoxDecoration(
-                                color: const Color(0xFFE80B3A),
-                                borderRadius: BorderRadius.circular(16.r),
-                              ),
-                              child: ElevatedButton(
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: Colors.transparent,
-                                  shadowColor: Colors.transparent,
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(16.r),
-                                  ),
+                        ),
+                        SizedBox(width: 12.w),
+                        Expanded(
+                          child: Container(
+                            height: 50.h,
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFE80B3A),
+                              borderRadius: BorderRadius.circular(16.r),
+                            ),
+                            child: ElevatedButton(
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: Colors.transparent,
+                                shadowColor: Colors.transparent,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(16.r),
                                 ),
-                                onPressed: isDisconnectingValue
-                                    ? null
-                                    : () async {
-                                        isDisconnecting.value = true;
-                                        try {
-                                          final user = SupabaseService
-                                              .client
-                                              .auth
-                                              .currentUser;
+                              ),
+                              onPressed: isDisconnecting
+                                  ? null
+                                  : () async {
+                                      setDialogState(() {
+                                        isDisconnecting = true;
+                                      });
+                                      try {
+                                        final user = SupabaseService
+                                            .client
+                                            .auth
+                                            .currentUser;
 
-                                          if (id.toString().startsWith(
-                                            'temp_',
-                                          )) {
-                                            try {
-                                              final prefs =
-                                                  await SharedPreferences.getInstance();
-                                              final key =
-                                                  'pending_relatives_${user?.id}';
-                                              final raw = prefs.getString(key);
-                                              if (raw != null &&
-                                                  raw.isNotEmpty) {
-                                                final decoded = jsonDecode(raw);
-                                                if (decoded is List) {
-                                                  decoded.removeWhere((p) {
-                                                    if (p is Map) {
-                                                      return p['id']
-                                                              ?.toString() ==
-                                                          id;
-                                                    }
-                                                    return false;
-                                                  });
-                                                  await prefs.setString(
-                                                    key,
-                                                    jsonEncode(decoded),
-                                                  );
-                                                }
-                                              }
-                                            } catch (_) {}
-
-                                            if (mounted) {
-                                              relativesProvider.removeWhere(
-                                                (m) => m['id'] == id,
-                                              );
-
-                                              try {
-                                                final homeProvider = context
-                                                    .read<HomeProvider>();
-                                                final nextMembers = homeProvider
-                                                    .familyMembers
-                                                    .where((m) {
-                                                      final sameId = m.id == id;
-                                                      final sameMemberUser =
-                                                          memberUserId !=
-                                                              null &&
-                                                          memberUserId
-                                                              .isNotEmpty &&
-                                                          m.memberUserId ==
-                                                              memberUserId;
-                                                      return !sameId &&
-                                                          !sameMemberUser;
-                                                    })
-                                                    .toList();
-
-                                                if (nextMembers.length !=
-                                                    homeProvider
-                                                        .familyMembers
-                                                        .length) {
-                                                  homeProvider.setFamilyMembers(
-                                                    nextMembers,
-                                                  );
-                                                }
-                                              } catch (_) {}
-
-                                              try {
-                                                await context
-                                                    .read<HomeProvider>()
-                                                    .loadFamilyMembers();
-                                              } catch (e) {
-                                                if (kDebugMode) {
-                                                  debugPrint(
-                                                    'Non-critical home family refresh failed after temp disconnect: $e',
-                                                  );
-                                                }
-                                              }
-                                            }
-
-                                            Navigator.pop(ctx);
-                                            return;
-                                          }
-
-                                          if (user == null) {
-                                            Navigator.pop(ctx);
-                                            return;
-                                          }
-
-                                          await SupabaseService.client
-                                              .from('family_members')
-                                              .delete()
-                                              .eq('id', id)
-                                              .eq('user_id', user.id);
-
-                                          if (memberUserId != null &&
-                                              memberUserId.isNotEmpty) {
-                                            try {
-                                              await SupabaseService.client
-                                                  .from('family_members')
-                                                  .delete()
-                                                  .eq('user_id', memberUserId)
-                                                  .eq(
-                                                    'member_user_id',
-                                                    user.id,
-                                                  );
-                                            } catch (_) {}
-
-                                            try {
-                                              final myProfile =
-                                                  await SupabaseService.getProfile();
-                                              final disconnectorName =
-                                                  myProfile?['full_name']
-                                                      ?.toString() ??
-                                                  myProfile?['name']
-                                                      ?.toString() ??
-                                                  myProfile?['display_name']
-                                                      ?.toString() ??
-                                                  user.email ??
-                                                  'Relative';
-
-                                              await SupabaseService.client
-                                                  .from('notifications')
-                                                  .insert({
-                                                    'user_id': memberUserId,
-                                                    'title': AppStrings
-                                                        .requestDisconnected
-                                                        .tr(),
-                                                    'body':
-                                                        '$disconnectorName ${AppStrings.disconnectedYou.tr()}',
-                                                    'is_read': false,
-                                                    'type':
-                                                        'healthSharingDisconnected',
-                                                    'data': {
-                                                      'memberId': user.id,
-                                                      'memberName':
-                                                          disconnectorName,
-                                                      'disconnectorId': user.id,
-                                                      'disconnectorName':
-                                                          disconnectorName,
-                                                    },
-                                                  });
-                                            } catch (_) {}
-
-                                            try {
-                                              await SupabaseService.client
-                                                  .from('user_agreements')
-                                                  .delete()
-                                                  .match({
-                                                    'user_id': user.id,
-                                                    'requester_id':
-                                                        memberUserId,
-                                                  });
-                                            } catch (_) {}
-                                            try {
-                                              await SupabaseService.client
-                                                  .from('user_agreements')
-                                                  .delete()
-                                                  .match({
-                                                    'user_id': memberUserId,
-                                                    'requester_id': user.id,
-                                                  });
-                                            } catch (_) {}
-
-                                            try {
-                                              final mine = await SupabaseService
-                                                  .client
-                                                  .from('notifications')
-                                                  .select('id,data')
-                                                  .eq('user_id', user.id)
-                                                  .inFilter('type', [
-                                                    'healthSharingRequest',
-                                                    'healthSharingAccepted',
-                                                    'healthSharingDeclined',
-                                                  ]);
-
-                                              for (final n
-                                                  in List<
-                                                    Map<String, dynamic>
-                                                  >.from(mine)) {
-                                                final data = n['data'] is Map
-                                                    ? Map<String, dynamic>.from(
-                                                        n['data'],
-                                                      )
-                                                    : <String, dynamic>{};
-                                                final requesterId =
-                                                    data['requesterId']
-                                                        ?.toString();
-                                                final acceptorId =
-                                                    data['acceptorId']
-                                                        ?.toString();
-                                                final memberId =
-                                                    data['memberId']
-                                                        ?.toString();
-
-                                                final isRelated =
-                                                    requesterId ==
-                                                        memberUserId ||
-                                                    acceptorId ==
-                                                        memberUserId ||
-                                                    memberId == memberUserId;
-
-                                                if (!isRelated) continue;
-
-                                                try {
-                                                  await SupabaseService.client
-                                                      .from('notifications')
-                                                      .delete()
-                                                      .eq('id', n['id']);
-                                                } catch (_) {}
-                                              }
-                                            } catch (_) {}
-                                          }
-
-                                          try {
-                                            final prefs =
-                                                await SharedPreferences.getInstance();
-                                            final key =
-                                                'pending_relatives_${user.id}';
-                                            final raw = prefs.getString(key);
-                                            if (raw != null && raw.isNotEmpty) {
-                                              final decoded = jsonDecode(raw);
-                                              if (decoded is List) {
-                                                final before = decoded.length;
-                                                decoded.removeWhere(
-                                                  (p) =>
-                                                      p is Map &&
-                                                      (p['id']?.toString() ==
-                                                              id ||
-                                                          p['member_user_id']
-                                                                  ?.toString() ==
-                                                              memberUserId),
-                                                );
-                                                if (decoded.length < before) {
-                                                  await prefs.setString(
-                                                    key,
-                                                    jsonEncode(decoded),
-                                                  );
-                                                }
-                                              }
-                                            }
-                                          } catch (_) {}
+                                        if (id.toString().startsWith('temp_')) {
+                                          await _removePendingRelativeCache(
+                                            id: id,
+                                            memberUserId: memberUserId,
+                                            memberName: name,
+                                          );
 
                                           if (mounted) {
                                             relativesProvider.removeWhere(
-                                              (m) => m['id'] == id,
+                                              (m) =>
+                                                  m['id']?.toString() == id ||
+                                                  (memberUserId != null &&
+                                                      memberUserId.isNotEmpty &&
+                                                      m['member_user_id']
+                                                              ?.toString() ==
+                                                          memberUserId),
                                             );
 
-                                            try {
-                                              final homeProvider = context
-                                                  .read<HomeProvider>();
-                                              final nextMembers = homeProvider
-                                                  .familyMembers
-                                                  .where((m) {
-                                                    final sameId = m.id == id;
-                                                    final sameMemberUser =
-                                                        memberUserId != null &&
-                                                        memberUserId
-                                                            .isNotEmpty &&
-                                                        m.memberUserId ==
-                                                            memberUserId;
-                                                    return !sameId &&
-                                                        !sameMemberUser;
-                                                  })
-                                                  .toList();
-
-                                              if (nextMembers.length !=
-                                                  homeProvider
-                                                      .familyMembers
-                                                      .length) {
-                                                homeProvider.setFamilyMembers(
-                                                  nextMembers,
-                                                );
-                                              }
-                                            } catch (_) {}
+                                            await _refreshHomeProviderAfterRemoval(
+                                              context,
+                                              id: id,
+                                              memberUserId: memberUserId,
+                                            );
                                           }
 
-                                          if (mounted) {
-                                            try {
-                                              await _loadMembers();
-                                            } catch (e) {
-                                              if (kDebugMode) {
-                                                debugPrint(
-                                                  'Non-critical relatives refresh failed after disconnect: $e',
-                                                );
-                                              }
-                                            }
+                                          Navigator.pop(ctx);
+                                          return;
+                                        }
 
-                                            try {
-                                              await context
-                                                  .read<HomeProvider>()
-                                                  .loadFamilyMembers();
-                                            } catch (e) {
-                                              if (kDebugMode) {
-                                                debugPrint(
-                                                  'Non-critical home family refresh failed after disconnect: $e',
-                                                );
-                                              }
+                                        if (user == null) {
+                                          Navigator.pop(ctx);
+                                          return;
+                                        }
+
+                                        await SupabaseService.client
+                                            .from('family_members')
+                                            .delete()
+                                            .eq('id', id)
+                                            .eq('user_id', user.id);
+
+                                        if (memberUserId != null &&
+                                            memberUserId.isNotEmpty) {
+                                          try {
+                                            await SupabaseService.client
+                                                .from('family_members')
+                                                .delete()
+                                                .eq('user_id', memberUserId)
+                                                .eq('member_user_id', user.id);
+                                          } catch (_) {}
+
+                                          try {
+                                            final myProfile =
+                                                await SupabaseService.getProfile();
+                                            final disconnectorName =
+                                                myProfile?['full_name']
+                                                    ?.toString() ??
+                                                myProfile?['name']
+                                                    ?.toString() ??
+                                                myProfile?['display_name']
+                                                    ?.toString() ??
+                                                user.email ??
+                                                'Relative';
+
+                                            await SupabaseService.client
+                                                .from('notifications')
+                                                .insert({
+                                                  'user_id': memberUserId,
+                                                  'title': AppStrings
+                                                      .requestDisconnected
+                                                      .tr(),
+                                                  'body':
+                                                      '$disconnectorName ${AppStrings.disconnectedYou.tr()}',
+                                                  'is_read': false,
+                                                  'type':
+                                                      'healthSharingDisconnected',
+                                                  'data': {
+                                                    'memberId': user.id,
+                                                    'memberName':
+                                                        disconnectorName,
+                                                    'disconnectorId': user.id,
+                                                    'disconnectorName':
+                                                        disconnectorName,
+                                                  },
+                                                });
+                                          } catch (_) {}
+
+                                          try {
+                                            await SupabaseService.client
+                                                .from('user_agreements')
+                                                .delete()
+                                                .match({
+                                                  'user_id': user.id,
+                                                  'requester_id': memberUserId,
+                                                });
+                                          } catch (_) {}
+                                          try {
+                                            await SupabaseService.client
+                                                .from('user_agreements')
+                                                .delete()
+                                                .match({
+                                                  'user_id': memberUserId,
+                                                  'requester_id': user.id,
+                                                });
+                                          } catch (_) {}
+
+                                          try {
+                                            final mine = await SupabaseService
+                                                .client
+                                                .from('notifications')
+                                                .select('id,data')
+                                                .eq('user_id', user.id)
+                                                .inFilter('type', [
+                                                  'healthSharingRequest',
+                                                  'healthSharingAccepted',
+                                                  'healthSharingDeclined',
+                                                ]);
+
+                                            for (final n
+                                                in List<
+                                                  Map<String, dynamic>
+                                                >.from(mine)) {
+                                              final data = n['data'] is Map
+                                                  ? Map<String, dynamic>.from(
+                                                      n['data'],
+                                                    )
+                                                  : <String, dynamic>{};
+                                              final requesterId =
+                                                  data['requesterId']
+                                                      ?.toString();
+                                              final acceptorId =
+                                                  data['acceptorId']
+                                                      ?.toString();
+                                              final memberId = data['memberId']
+                                                  ?.toString();
+
+                                              final isRelated =
+                                                  requesterId == memberUserId ||
+                                                  acceptorId == memberUserId ||
+                                                  memberId == memberUserId;
+
+                                              if (!isRelated) continue;
+
+                                              try {
+                                                await SupabaseService.client
+                                                    .from('notifications')
+                                                    .delete()
+                                                    .eq('id', n['id']);
+                                              } catch (_) {}
                                             }
-                                          }
-                                          if (!mounted) return;
-                                          Navigator.pop(ctx);
-                                        } catch (e) {
-                                          if (!mounted) return;
-                                          Navigator.pop(ctx);
-                                          NotificationService.show(
-                                            context,
-                                            '${AppStrings.failedToDisconnect.tr()}: $e',
-                                            backgroundColor: Colors.red,
+                                          } catch (_) {}
+                                        }
+
+                                        await _removePendingRelativeCache(
+                                          id: id,
+                                          memberUserId: memberUserId,
+                                          memberName: name,
+                                        );
+
+                                        if (mounted) {
+                                          relativesProvider.removeWhere(
+                                            (m) =>
+                                                m['id']?.toString() == id ||
+                                                (memberUserId != null &&
+                                                    memberUserId.isNotEmpty &&
+                                                    m['member_user_id']
+                                                            ?.toString() ==
+                                                        memberUserId),
                                           );
                                         }
-                                      },
-                                child: isDisconnectingValue
-                                    ? SizedBox(
-                                        width: 20.w,
-                                        height: 20.w,
-                                        child: const CircularProgressIndicator(
-                                          strokeWidth: 2,
-                                          valueColor:
-                                              AlwaysStoppedAnimation<Color>(
-                                                Colors.white,
-                                              ),
-                                        ),
-                                      )
-                                    : Text(
-                                        AppStrings.disconnect.tr(),
-                                        style: TextStyle(
-                                          color: Colors.white,
-                                          fontWeight: FontWeight.w900,
-                                          fontSize: 14.sp,
-                                        ),
+
+                                        if (mounted) {
+                                          try {
+                                            await _loadMembers();
+                                          } catch (e) {
+                                            if (kDebugMode) {
+                                              debugPrint(
+                                                'Non-critical relatives refresh failed after disconnect: $e',
+                                              );
+                                            }
+                                          }
+
+                                          await _refreshHomeProviderAfterRemoval(
+                                            context,
+                                            id: id,
+                                            memberUserId: memberUserId,
+                                          );
+                                        }
+                                        if (!mounted) return;
+                                        Navigator.pop(ctx);
+                                      } catch (e) {
+                                        if (!mounted) return;
+                                        Navigator.pop(ctx);
+                                        NotificationService.show(
+                                          context,
+                                          '${AppStrings.failedToDisconnect.tr()}: $e',
+                                          backgroundColor: Colors.red,
+                                        );
+                                      }
+                                    },
+                              child: isDisconnecting
+                                  ? SizedBox(
+                                      width: 20.w,
+                                      height: 20.h,
+                                      child: const CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                        valueColor:
+                                            AlwaysStoppedAnimation<Color>(
+                                              Colors.white,
+                                            ),
                                       ),
-                              ),
+                                    )
+                                  : Text(
+                                      AppStrings.disconnect.tr(),
+                                      style: TextStyle(
+                                        color: Colors.white,
+                                        fontWeight: FontWeight.w900,
+                                        fontSize: 14.sp,
+                                      ),
+                                    ),
                             ),
                           ),
-                        ],
-                      ),
-                    ],
-                  ),
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
-              );
-            },
-          );
-        },
-      );
-    } finally {
-      isDisconnecting.dispose();
-    }
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+}
+
+class _AddRelativeDialogStateScope extends StatefulWidget {
+  const _AddRelativeDialogStateScope({required this.builder});
+
+  final Widget Function(
+    BuildContext context,
+    GlobalKey<FormState> formKey,
+    TextEditingController idController,
+    ValueNotifier<String?> selectedRelationship,
+    ValueNotifier<bool> showIdError,
+    ValueNotifier<bool> showRelationshipError,
+    ValueNotifier<int> refreshDialog,
+    ValueNotifier<bool> isSendingRequest,
+  )
+  builder;
+
+  @override
+  State<_AddRelativeDialogStateScope> createState() =>
+      _AddRelativeDialogStateScopeState();
+}
+
+class _AddRelativeDialogStateScopeState
+    extends State<_AddRelativeDialogStateScope> {
+  final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
+  late final TextEditingController _idController;
+  late final ValueNotifier<String?> _selectedRelationship;
+  late final ValueNotifier<bool> _showIdError;
+  late final ValueNotifier<bool> _showRelationshipError;
+  late final ValueNotifier<int> _refreshDialog;
+  late final ValueNotifier<bool> _isSendingRequest;
+
+  @override
+  void initState() {
+    super.initState();
+    _idController = TextEditingController();
+    _selectedRelationship = ValueNotifier<String?>(null);
+    _showIdError = ValueNotifier<bool>(false);
+    _showRelationshipError = ValueNotifier<bool>(false);
+    _refreshDialog = ValueNotifier<int>(0);
+    _isSendingRequest = ValueNotifier<bool>(false);
+  }
+
+  @override
+  void dispose() {
+    _selectedRelationship.dispose();
+    _showIdError.dispose();
+    _showRelationshipError.dispose();
+    _refreshDialog.dispose();
+    _isSendingRequest.dispose();
+    _idController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return widget.builder(
+      context,
+      _formKey,
+      _idController,
+      _selectedRelationship,
+      _showIdError,
+      _showRelationshipError,
+      _refreshDialog,
+      _isSendingRequest,
+    );
   }
 }
 

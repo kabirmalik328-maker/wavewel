@@ -112,7 +112,10 @@ class _AccountSettingsScreenContentState
     if (savedPhone.isNotEmpty) {
       final parsed = _splitPhone(savedPhone);
       if (parsed != null) {
-        viewModel.setPhonePrefix(parsed.key, viewModel.isoCode);
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted) return;
+          viewModel.setPhonePrefix(parsed.key, viewModel.isoCode);
+        });
         _phoneController.text = parsed.value;
       } else {
         _phoneController.text = savedPhone;

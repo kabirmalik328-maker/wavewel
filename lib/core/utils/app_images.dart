@@ -41,5 +41,6 @@ class AppImages {
   static const String saved = 'assets/images/saved.svg';
   static const String phone = 'assets/images/phone.svg';
   static const String watch = 'assets/images/watch.svg';
+  static const String ring = 'assets/images/ring.svg';
   static const String battery = 'assets/images/battery.svg';
 }

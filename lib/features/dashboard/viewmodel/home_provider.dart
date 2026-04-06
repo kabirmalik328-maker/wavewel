@@ -593,7 +593,54 @@ class HomeProvider extends HomeViewModel {
       );
       if (isDisposed) return;
 
-      // Also fetch pending requests from notifications and agreements to avoid "disappearing" data
+      // Receiver-side pending requests should not appear in Family Circle.
+      // Accept/decline must happen from notifications.
+      try {
+        final outgoingPendingAgreements = await SupabaseService.client
+            .from('user_agreements')
+            .select('user_id')
+            .eq('requester_id', user.id)
+            .eq('accepted', false);
+
+        final outgoingTargetIds = Set<String>.from(
+          List<Map<String, dynamic>>.from(outgoingPendingAgreements)
+              .map((row) => row['user_id']?.toString() ?? '')
+              .where((id) => id.isNotEmpty),
+        );
+
+        final incomingAgreements = await SupabaseService.client
+            .from('user_agreements')
+            .select('requester_id')
+            .eq('user_id', user.id)
+            .eq('accepted', false);
+
+        final incomingRequesterIds = Set<String>.from(
+          List<Map<String, dynamic>>.from(incomingAgreements)
+              .map((row) => row['requester_id']?.toString() ?? '')
+              .where((id) => id.isNotEmpty),
+        );
+
+        if (incomingRequesterIds.isNotEmpty) {
+          resolvedMembers.removeWhere((member) {
+            if (member.status != HealthStatus.pending) {
+              return false;
+            }
+
+            final memberUserId = member.memberUserId ?? '';
+            return memberUserId.isNotEmpty &&
+                incomingRequesterIds.contains(memberUserId) &&
+                !outgoingTargetIds.contains(memberUserId);
+          });
+        }
+      } catch (e) {
+        if (kDebugMode) {
+          debugPrint('Failed to filter incoming pending family members: $e');
+        }
+      }
+
+      // Show only outgoing pending requests (requests I sent).
+      // Incoming requests should be handled from notification actions, not as
+      // pending cards in Family Circle.
       try {
         // Avoid duplicates: build existing member set to skip pending insertions
         final existingMemberIds = resolvedMembers
@@ -601,144 +648,73 @@ class HomeProvider extends HomeViewModel {
             .map((m) => m.memberUserId!.toString())
             .toSet();
 
-        // 1. Fetch notifications (only unread ones)
-        final notifs = await SupabaseService.client
-            .from('notifications')
-            .select()
-            .eq('user_id', user.id)
-            .eq('is_read', false)
-            .eq('type', 'healthSharingRequest');
-
-        // Also fetch notifications where I am the requester and someone accepted my request
-        // These should NOT be shown as pending
-        final acceptedNotifs = await SupabaseService.client
-            .from('notifications')
-            .select('data')
-            .eq('user_id', user.id)
-            .eq('type', 'healthSharingAccepted');
-
-        final acceptedRequesterIds = <String>{};
-        for (final n in List<Map<String, dynamic>>.from(acceptedNotifs)) {
-          final data = n['data'] is Map
-              ? Map<String, dynamic>.from(n['data'])
-              : {};
-          final acceptorId = data['acceptorId']?.toString();
-          if (acceptorId != null && acceptorId.isNotEmpty) {
-            acceptedRequesterIds.add(acceptorId);
-          }
-        }
-
-        for (final n in List<Map<String, dynamic>>.from(notifs)) {
-          final data = n['data'] is Map
-              ? Map<String, dynamic>.from(n['data'])
-              : {};
-          final name = data['requesterName']?.toString() ?? 'Relative';
-          final avatar = data['requesterAvatar']?.toString();
-          final rId = data['requesterId']?.toString();
-
-          // Skip if this requester has already been accepted
-          if (rId != null &&
-              rId.isNotEmpty &&
-              acceptedRequesterIds.contains(rId)) {
-            continue;
-          }
-
-          if (rId != null &&
-              rId.isNotEmpty &&
-              existingMemberIds.contains(rId)) {
-            continue;
-          }
-
-          final exists = resolvedMembers.any(
-            (m) => (rId != null && m.memberUserId == rId) || (m.name == name),
-          );
-          if (!exists) {
-            resolvedMembers.add(
-              FamilyMember(
-                id: 'pending_notif_${n['id']}',
-                name: name,
-                relationship: data['relationship']?.toString() ?? 'Other',
-                status: HealthStatus.pending,
-                avatarUrl: avatar,
-                isActive: false,
-                memberUserId: rId,
-              ),
-            );
-          }
-        }
-
-        // 2. Fetch user_agreements (The reliable path)
-        final agreements = await SupabaseService.client
+        final acceptedOutgoing = await SupabaseService.client
             .from('user_agreements')
-            .select()
-            .eq('user_id', user.id)
-            .eq('accepted', false);
-
-        // Also fetch agreements where I am the requester and someone accepted my request
-        // These should NOT be shown as pending
-        final acceptedAgreements = await SupabaseService.client
-            .from('user_agreements')
-            .select('requester_id')
-            .eq('user_id', user.id)
+            .select('user_id')
+            .eq('requester_id', user.id)
             .eq('accepted', true);
 
-        for (final ag in List<Map<String, dynamic>>.from(acceptedAgreements)) {
-          final reqId = ag['requester_id']?.toString();
-          if (reqId != null && reqId.isNotEmpty) {
-            acceptedRequesterIds.add(reqId);
-          }
-        }
+        final acceptedReceiverIds = Set<String>.from(
+          List<Map<String, dynamic>>.from(acceptedOutgoing)
+              .map((row) => row['user_id']?.toString() ?? '')
+              .where((id) => id.isNotEmpty),
+        );
 
-        for (final ag in List<Map<String, dynamic>>.from(agreements)) {
-          final requesterId = ag['requester_id']?.toString();
-          if (requesterId == null || requesterId.isEmpty) continue;
+        final outgoingAgreements = await SupabaseService.client
+            .from('user_agreements')
+            .select()
+            .eq('requester_id', user.id)
+            .eq('accepted', false)
+            .order('created_at', ascending: false);
 
-          // Skip if this requester has already been accepted
-          if (acceptedRequesterIds.contains(requesterId)) continue;
+        for (final ag in List<Map<String, dynamic>>.from(outgoingAgreements)) {
+          final targetUserId = ag['user_id']?.toString() ?? '';
+          if (targetUserId.isEmpty || targetUserId == user.id) continue;
 
-          if (existingMemberIds.contains(requesterId)) continue;
+          if (acceptedReceiverIds.contains(targetUserId)) continue;
+          if (existingMemberIds.contains(targetUserId)) continue;
 
           final exists = resolvedMembers.any(
-            (m) =>
-                m.memberUserId == requesterId ||
-                m.id == 'pending_notif_${ag['id']}',
+            (m) => m.memberUserId == targetUserId,
           );
-          if (!exists) {
-            String name = ag['requester_name']?.toString() ?? 'Relative';
-            String? avatar;
+          if (exists) continue;
 
-            // Optional: Fetch profile for better UI
-            try {
-              final prof = await SupabaseService.client
-                  .from('profiles')
-                  .select()
-                  .eq('id', requesterId)
-                  .maybeSingle();
-              if (prof != null) {
-                name =
-                    prof['full_name']?.toString() ??
-                    prof['name'] ??
-                    prof['display_name'] ??
-                    name;
-                avatar =
-                    prof['avatar_url']?.toString() ??
-                    prof['avatarUrl'] ??
-                    prof['profile_image'];
-              }
-            } catch (_) {}
+          var name = 'Relative';
+          String? avatar;
 
-            resolvedMembers.add(
-              FamilyMember(
-                id: 'pending_ag_${ag['id']}',
-                name: name,
-                relationship: ag['relationship']?.toString() ?? 'Other',
-                status: HealthStatus.pending,
-                avatarUrl: avatar,
-                isActive: false,
-                memberUserId: requesterId,
-              ),
-            );
-          }
+          try {
+            final prof = await SupabaseService.client
+                .from('profiles')
+                .select()
+                .eq('id', targetUserId)
+                .maybeSingle();
+
+            if (prof != null) {
+              name =
+                  prof['full_name']?.toString() ??
+                  prof['name']?.toString() ??
+                  prof['display_name']?.toString() ??
+                  name;
+              avatar =
+                  prof['avatar_url']?.toString() ??
+                  prof['avatarUrl']?.toString() ??
+                  prof['profile_image']?.toString() ??
+                  prof['photo_url']?.toString();
+            }
+          } catch (_) {}
+
+          resolvedMembers.add(
+            FamilyMember(
+              id: 'pending_out_${ag['id']}',
+              name: name,
+              relationship: ag['relationship']?.toString() ?? 'Other',
+              status: HealthStatus.pending,
+              avatarUrl: avatar,
+              isActive: false,
+              memberUserId: targetUserId,
+            ),
+          );
+          existingMemberIds.add(targetUserId);
         }
       } catch (e) {
         if (kDebugMode) debugPrint('Failed to load pending requests: $e');
@@ -837,6 +813,25 @@ class HomeProvider extends HomeViewModel {
               );
 
               if (existingIndex >= 0) {
+                // If DB fallback stored a generic relationship, keep the
+                // cached selected relationship visible until DB catches up.
+                final cachedRelationship =
+                    (p['relationship'] ?? '').toString().trim();
+                final existingRelationship =
+                    resolvedMembers[existingIndex].relationship
+                        .trim()
+                        .toLowerCase();
+
+                if (cachedRelationship.isNotEmpty &&
+                    (existingRelationship.isEmpty ||
+                        existingRelationship == 'other')) {
+                  resolvedMembers[existingIndex] = resolvedMembers[existingIndex]
+                      .copyWith(relationship: cachedRelationship);
+                  toKeep.add(p);
+                  listChanged = true;
+                  continue;
+                }
+
                 // Already in list (DB row won), remove from SharedPrefs
                 prefsChanged = true;
                 continue;

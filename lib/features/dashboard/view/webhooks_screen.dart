@@ -152,7 +152,7 @@ class _WebhooksScreenState extends State<WebhooksScreen>
                     (factor) => Padding(
                       padding: EdgeInsets.symmetric(vertical: 2.h),
                       child: Text(
-                        'Ã¢â‚¬Â¢ ${factor.name}: ${factor.value} ${factor.unit}',
+                        'ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ ${factor.name}: ${factor.value} ${factor.unit}',
                         style: AppTextStyles.bodySmall,
                       ),
                     ),

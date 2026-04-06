@@ -76,7 +76,7 @@ class ProfileHeader extends StatelessWidget {
                 children: [
                   Container(
                     width: 127.99.w,
-                    height: 127.99.w,
+                    height: 127.99.h,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       gradient: const LinearGradient(
@@ -106,12 +106,12 @@ class ProfileHeader extends StatelessWidget {
                               child: Image.network(
                                 url,
                                 width: 120.w,
-                                height: 120.w,
+                                height: 120.h,
                                 fit: BoxFit.cover,
                                 errorBuilder: (_, __, ___) => SvgPicture.asset(
                                   AppImages.pers,
                                   width: 62.w,
-                                  height: 62.w,
+                                  height: 62.h,
                                   colorFilter: ColorFilter.mode(
                                     AppColors.primaryGreen,
                                     BlendMode.srcIn,
@@ -123,7 +123,7 @@ class ProfileHeader extends StatelessWidget {
                           return SvgPicture.asset(
                             AppImages.pers,
                             width: 62.w,
-                            height: 62.w,
+                            height: 62.h,
                             colorFilter: ColorFilter.mode(
                               AppColors.primaryGreen,
                               BlendMode.srcIn,
@@ -139,7 +139,7 @@ class ProfileHeader extends StatelessWidget {
                     bottom: -12.w,
                     child: Container(
                       width: 54.w,
-                      height: 54.w,
+                      height: 54.h,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         gradient: LinearGradient(
@@ -168,7 +168,7 @@ class ProfileHeader extends StatelessWidget {
                         child: SvgPicture.asset(
                           AppImages.logo,
                           width: 22.w,
-                          height: 22.w,
+                          height: 22.h,
                           colorFilter: const ColorFilter.mode(
                             Colors.white,
                             BlendMode.srcIn,

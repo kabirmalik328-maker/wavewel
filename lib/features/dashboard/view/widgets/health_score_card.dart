@@ -59,7 +59,7 @@ class HealthScoreCard extends StatelessWidget {
                     padding: EdgeInsets.all(6.w),
                     child: SizedBox(
                       width: 120.w,
-                      height: 120.w,
+                      height: 120.h,
                       child: Stack(
                         alignment: Alignment.center,
                         children: [
@@ -76,7 +76,7 @@ class HealthScoreCard extends StatelessWidget {
                             builder: (context, value, child) {
                               return SizedBox(
                                 width: 140.w,
-                                height: 140.w,
+                                height: 140.h,
                                 child: CustomPaint(
                                   painter: _ArcPainter(
                                     progress: value,
@@ -195,4 +195,3 @@ class _ArcPainter extends CustomPainter {
         oldDelegate.strokeWidth != strokeWidth;
   }
 }
-

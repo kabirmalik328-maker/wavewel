@@ -63,10 +63,34 @@ class _HealthDataDialogState extends State<HealthDataDialog> {
 
   void _updateProgress() {
     int filled = 0;
-    if (_ageController.text.trim().isNotEmpty) filled++;
-    if (_weightController.text.trim().isNotEmpty) filled++;
+    if (ValidationUtils.validateAge(
+          _ageController.text.trim(),
+          required: true,
+        ) ==
+        null) {
+      filled++;
+    }
+    if (ValidationUtils.validateWeight(
+          _weightController.text.trim(),
+          required: true,
+        ) ==
+        null) {
+      filled++;
+    }
 
     _healthDataProvider.setProgress(filled / 2);
+  }
+
+  bool _canSaveHealthData() {
+    final ageError = ValidationUtils.validateAge(
+      _ageController.text.trim(),
+      required: true,
+    );
+    final weightError = ValidationUtils.validateWeight(
+      _weightController.text.trim(),
+      required: true,
+    );
+    return ageError == null && weightError == null;
   }
 
   void _incrementAge() {
@@ -208,6 +232,7 @@ class _HealthDataDialogState extends State<HealthDataDialog> {
       child: Consumer<HealthDataProvider>(
         builder: (context, provider, child) {
           final healthDataProvider = provider;
+          final canSave = _canSaveHealthData();
           return Dialog(
             backgroundColor: Colors.transparent,
             insetPadding: EdgeInsets.symmetric(horizontal: 20.w),
@@ -293,7 +318,7 @@ class _HealthDataDialogState extends State<HealthDataDialog> {
                                   children: [
                                     // Container(
                                     //   width: 28.w,
-                                    //   height: 28.w,
+                                    //   height: 28.h,
                                     //   decoration: BoxDecoration(
                                     //     color: AppColors.primaryGreen,
                                     //     shape: BoxShape.circle,
@@ -463,7 +488,7 @@ class _HealthDataDialogState extends State<HealthDataDialog> {
                     //       ),
                     //       Container(
                     //         width: 52.w,
-                    //         height: 52.w,
+                    //         height: 52.h,
                     //         decoration: BoxDecoration(
                     //           borderRadius: BorderRadius.circular(14.r),
                     //           gradient: LinearGradient(
@@ -571,7 +596,12 @@ class _HealthDataDialogState extends State<HealthDataDialog> {
                                           );
                                     }
                                   }
-                                  healthDataProvider.setAgeError(null);
+                                  healthDataProvider.setAgeError(
+                                    ValidationUtils.validateAge(
+                                      _ageController.text.trim(),
+                                      required: true,
+                                    ),
+                                  );
                                   _updateProgress();
                                 },
                                 decoration: InputDecoration(
@@ -727,7 +757,12 @@ class _HealthDataDialogState extends State<HealthDataDialog> {
                                           );
                                     }
                                   }
-                                  healthDataProvider.setWeightError(null);
+                                  healthDataProvider.setWeightError(
+                                    ValidationUtils.validateWeight(
+                                      _weightController.text.trim(),
+                                      required: true,
+                                    ),
+                                  );
                                   _updateProgress();
                                 },
                                 decoration: InputDecoration(
@@ -821,6 +856,8 @@ class _HealthDataDialogState extends State<HealthDataDialog> {
                         child: AfiaButton(
                           text: AppStrings.save.tr(),
                           isLoading: healthDataProvider.isLoading,
+                          isEnabled:
+                              canSave && !healthDataProvider.isLoading,
                           onPressed: _save,
                           height: 52.h,
                           icon: SvgPicture.asset(

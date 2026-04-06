@@ -291,8 +291,18 @@ class _TimelineCard extends StatelessWidget {
                   ),
                 )
               else
-                Padding(
-                  padding: EdgeInsets.only(right: 6.w),
+                Container(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 12.w,
+                    vertical: 6.h,
+                  ),
+                  decoration: BoxDecoration(
+                    color: data.accent.withValues(alpha: 0.14),
+                    borderRadius: BorderRadius.circular(999.r),
+                    border: Border.all(
+                      color: data.accent.withValues(alpha: 0.24),
+                    ),
+                  ),
                   child: Text(
                     data.period,
                     style: AppTextStyles.bodySmall.copyWith(
@@ -367,7 +377,7 @@ class _CardIconTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: 44.w,
-      height: 44.w,
+      height: 44.h,
       decoration: BoxDecoration(
         color: data.iconTileColor,
         borderRadius: BorderRadius.circular(16.r),
@@ -390,8 +400,8 @@ class _CardIconTile extends StatelessWidget {
       child: data.svgIcon != null
           ? SvgPicture.asset(
               data.svgIcon!,
-              width: 22.sp,
-              height: 22.sp,
+              width: 22.w,
+              height: 22.h,
               colorFilter: ColorFilter.mode(data.accent, BlendMode.srcIn),
             )
           : Icon(data.icon, color: data.accent, size: 22.sp),
@@ -507,7 +517,7 @@ class _InsightsList extends StatelessWidget {
             children: [
               Container(
                 width: 26.w,
-                height: 26.w,
+                height: 26.h,
                 decoration: BoxDecoration(
                   color: data.accent,
                   shape: BoxShape.circle,
@@ -583,4 +593,3 @@ class _TimelineCardData {
   final String description;
   final List<String> insights;
 }
-

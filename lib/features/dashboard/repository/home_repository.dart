@@ -118,7 +118,55 @@ class HomeRepository {
     final requesterAfia = myProfile?['afia_id'] ?? '';
     final requesterAvatar = myProfile?['avatar_url'];
 
-    final requestId = DateTime.now().millisecondsSinceEpoch.toString();
+    var requestId = DateTime.now().millisecondsSinceEpoch.toString();
+    String? agreementId;
+
+    try {
+      final existingAgreement = await SupabaseService.client
+          .from('user_agreements')
+          .select('id, accepted')
+          .eq('user_id', targetUserId)
+          .eq('requester_id', user.id)
+          .order('created_at', ascending: false)
+          .limit(1)
+          .maybeSingle();
+
+      if (existingAgreement != null) {
+        agreementId = existingAgreement['id']?.toString();
+        final acceptedValue = existingAgreement['accepted'];
+        final isAccepted =
+            acceptedValue == true ||
+            acceptedValue?.toString().toLowerCase() == 'true';
+
+        if (agreementId != null && agreementId!.isNotEmpty) {
+          requestId = agreementId!;
+        }
+
+        if (isAccepted) {
+          return;
+        }
+
+        await _upsertHealthSharingRequestNotification(
+          targetUserId: targetUserId,
+          requesterId: user.id,
+          title: AppStrings.healthSharingRequest.tr(),
+          body: '$requesterName ${AppStrings.wantsToMonitorHealth.tr()}',
+          data: {
+            'requestId': requestId,
+            'requesterId': user.id,
+            'requesterAvatar': requesterAvatar,
+            'requesterName': requesterName,
+            'requesterAfiaId': requesterAfia,
+            'relationship': relationship,
+          },
+        );
+        return;
+      }
+    } catch (e) {
+      if (kDebugMode) {
+        debugPrint('Existing agreement lookup failed: $e');
+      }
+    }
 
     final agreementPayloadBase = {
       'user_id': targetUserId,
@@ -129,12 +177,22 @@ class HomeRepository {
 
     // 1. Record the agreement request (source of truth), avoids duplicate re-requests.
     try {
-      await SupabaseService.client.from('user_agreements').insert({
-        ...agreementPayloadBase,
-        'requester_name': requesterName,
-        'requester_afia_id': requesterAfia,
-        'relationship': relationship,
-      });
+      final insertedAgreement = await SupabaseService.client
+          .from('user_agreements')
+          .insert({
+            ...agreementPayloadBase,
+            'requester_name': requesterName,
+            'requester_afia_id': requesterAfia,
+            'requester_avatar': requesterAvatar,
+            'relationship': relationship,
+          })
+          .select('id')
+          .maybeSingle();
+
+      agreementId = insertedAgreement?['id']?.toString();
+      if (agreementId != null && agreementId!.isNotEmpty) {
+        requestId = agreementId!;
+      }
     } catch (e) {
       final lower = e.toString().toLowerCase();
       final duplicateAgreement =
@@ -149,6 +207,23 @@ class HomeRepository {
                   lower.contains('relationship'));
 
       if (duplicateAgreement) {
+        if (agreementId != null && agreementId!.isNotEmpty) {
+          requestId = agreementId!;
+        }
+        await _upsertHealthSharingRequestNotification(
+          targetUserId: targetUserId,
+          requesterId: user.id,
+          title: AppStrings.healthSharingRequest.tr(),
+          body: '$requesterName ${AppStrings.wantsToMonitorHealth.tr()}',
+          data: {
+            'requestId': requestId,
+            'requesterId': user.id,
+            'requesterAvatar': requesterAvatar,
+            'requesterName': requesterName,
+            'requesterAfiaId': requesterAfia,
+            'relationship': relationship,
+          },
+        );
         return;
       }
 
@@ -156,7 +231,9 @@ class HomeRepository {
         try {
           await SupabaseService.client
               .from('user_agreements')
-              .insert(agreementPayloadBase);
+              .insert(agreementPayloadBase)
+              .select('id')
+              .maybeSingle();
           // Fallback insert succeeded; continue request flow.
         } catch (fallbackError) {
           final fallbackLower = fallbackError.toString().toLowerCase();
@@ -166,50 +243,12 @@ class HomeRepository {
               fallbackLower.contains('unique_user_requester_pair');
 
           if (duplicateFallback) {
-            return;
-          }
-
-          rethrow;
-        }
-      } else {
-        rethrow;
-      }
-    }
-
-    // 2. Create no-duplicate notification for target
-    try {
-      await SupabaseService.client.from('notifications').insert({
-        'user_id': targetUserId,
-        'title': AppStrings.healthSharingRequest.tr(),
-        'body': '$requesterName ${AppStrings.wantsToMonitorHealth.tr()}',
-        'is_read': false,
-        'type': 'healthSharingRequest',
-        'data': {
-          'requestId': requestId,
-          'requesterId': user.id,
-          'requesterAvatar': requesterAvatar,
-          'requesterName': requesterName,
-          'requesterAfiaId': requesterAfia,
-          'relationship': relationship,
-        },
-      });
-    } catch (e) {
-      if (kDebugMode) {
-        debugPrint(
-          'Notifications insert failed in sendHealthSharingRequest (agreement row exists): $e',
-        );
-      }
-
-      // Compatibility fallback: if a unique/duplicate notification already
-      // exists for this requester, make it unread again so target can see it.
-      try {
-        await SupabaseService.client
-            .from('notifications')
-            .update({
-              'title': AppStrings.healthSharingRequest.tr(),
-              'body': '$requesterName ${AppStrings.wantsToMonitorHealth.tr()}',
-              'is_read': false,
-              'data': {
+            await _upsertHealthSharingRequestNotification(
+              targetUserId: targetUserId,
+              requesterId: user.id,
+              title: AppStrings.healthSharingRequest.tr(),
+              body: '$requesterName ${AppStrings.wantsToMonitorHealth.tr()}',
+              data: {
                 'requestId': requestId,
                 'requesterId': user.id,
                 'requesterAvatar': requesterAvatar,
@@ -217,13 +256,47 @@ class HomeRepository {
                 'requesterAfiaId': requesterAfia,
                 'relationship': relationship,
               },
-              'updated_at': DateTime.now().toIso8601String(),
-            })
-            .eq('user_id', targetUserId)
-            .eq('type', 'healthSharingRequest')
-            .filter('data->>requesterId', 'eq', user.id);
-      } catch (_) {}
+            );
+            return;
+          }
+
+          rethrow;
+        }
+
+        try {
+          final resolvedAgreement = await SupabaseService.client
+              .from('user_agreements')
+              .select('id')
+              .eq('user_id', targetUserId)
+              .eq('requester_id', user.id)
+              .order('created_at', ascending: false)
+              .limit(1)
+              .maybeSingle();
+          agreementId = resolvedAgreement?['id']?.toString();
+          if (agreementId != null && agreementId!.isNotEmpty) {
+            requestId = agreementId!;
+          }
+        } catch (_) {}
+      } else {
+        rethrow;
+      }
     }
+
+    // 2. Keep only one actionable request notification per requester.
+    await _upsertHealthSharingRequestNotification(
+      targetUserId: targetUserId,
+      requesterId: user.id,
+      title: AppStrings.healthSharingRequest.tr(),
+      body: '$requesterName ${AppStrings.wantsToMonitorHealth.tr()}',
+      data: {
+        'requestId': requestId,
+        'requesterId': user.id,
+        'requesterAvatar': requesterAvatar,
+        'requesterName': requesterName,
+        'requesterAfiaId': requesterAfia,
+        'relationship': relationship,
+      },
+    );
 
     // 3. Keep this request on target side only. Avoid adding pending member entry for the requester.
     //    The target user will see the request via notification and pending row logic in RelativesProvider.
@@ -265,5 +338,83 @@ class HomeRepository {
 
   Future<void> sendNotification(Map<String, dynamic> data) async {
     await SupabaseService.client.from('notifications').insert(data);
+  }
+
+  Future<void> _upsertHealthSharingRequestNotification({
+    required String targetUserId,
+    required String requesterId,
+    required String title,
+    required String body,
+    required Map<String, dynamic> data,
+  }) async {
+    final payload = {
+      'user_id': targetUserId,
+      'title': title,
+      'body': body,
+      'is_read': false,
+      'type': 'healthSharingRequest',
+      'data': data,
+    };
+
+    try {
+      final existingRows = await SupabaseService.client
+          .from('notifications')
+          .select('id, data, created_at')
+          .eq('user_id', targetUserId)
+          .eq('type', 'healthSharingRequest')
+          .order('created_at', ascending: false);
+
+      final matchingRows = List<Map<String, dynamic>>.from(existingRows)
+          .where((row) {
+            final rowData = row['data'] is Map
+                ? Map<String, dynamic>.from(row['data'])
+                : <String, dynamic>{};
+            final rowRequesterId =
+                rowData['requesterId']?.toString() ??
+                rowData['requester_id']?.toString() ??
+                '';
+            return rowRequesterId == requesterId;
+          })
+          .toList(growable: false);
+
+      if (matchingRows.isEmpty) {
+        await SupabaseService.client.from('notifications').insert(payload);
+        return;
+      }
+
+      final latestNotificationId = matchingRows.first['id']?.toString() ?? '';
+      if (latestNotificationId.isNotEmpty) {
+        await SupabaseService.client
+            .from('notifications')
+            .update({
+              ...payload,
+              'updated_at': DateTime.now().toIso8601String(),
+            })
+            .eq('id', latestNotificationId);
+      } else {
+        await SupabaseService.client.from('notifications').insert(payload);
+      }
+
+      for (final staleRow in matchingRows.skip(1)) {
+        final staleId = staleRow['id']?.toString() ?? '';
+        if (staleId.isEmpty || staleId == latestNotificationId) continue;
+        try {
+          await SupabaseService.client
+              .from('notifications')
+              .delete()
+              .eq('id', staleId);
+        } catch (_) {}
+      }
+    } catch (e) {
+      if (kDebugMode) {
+        debugPrint(
+          'Failed to upsert health sharing request notification: $e',
+        );
+      }
+
+      try {
+        await SupabaseService.client.from('notifications').insert(payload);
+      } catch (_) {}
+    }
   }
 }

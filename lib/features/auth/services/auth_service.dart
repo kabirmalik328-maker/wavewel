@@ -2,6 +2,7 @@
 // Location: lib/features/auth/service/auth_service.dart
 
 import 'dart:math';
+import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -13,6 +14,7 @@ class AuthService {
   static const _biometricSavedEmailKey = 'biometric_saved_email';
   static const _biometricSavedAccessKey = 'biometric_saved_access_token';
   static const _biometricSavedRefreshKey = 'biometric_saved_refresh_token';
+  static const _biometricPersistedSessionKey = 'biometric_persisted_session';
 
   final AuthRepository _repository;
 
@@ -22,19 +24,35 @@ class AuthService {
 
   /// Detect authentication provider from user object
   AuthProviderType detectProvider(User user) {
+    final detectedProviders = <String>{};
+
+    void addProvider(dynamic value) {
+      if (value == null) return;
+      final normalized = value.toString().trim().toLowerCase();
+      if (normalized.isEmpty) return;
+      detectedProviders.add(normalized);
+    }
+
     final identities = user.identities;
     if (identities != null && identities.isNotEmpty) {
-      final p = identities.first.provider.toLowerCase();
-      if (p == 'google') return AuthProviderType.google;
-      if (p == 'apple') return AuthProviderType.apple;
-      if (p == 'email') return AuthProviderType.email;
+      for (final identity in identities) {
+        addProvider(identity.provider);
+      }
     }
-    final providers = user.appMetadata['providers'] as List<dynamic>?;
-    if (providers != null) {
-      if (providers.contains('google')) return AuthProviderType.google;
-      if (providers.contains('apple')) return AuthProviderType.apple;
-      if (providers.contains('email')) return AuthProviderType.email;
+
+    final providers = user.appMetadata['providers'];
+    if (providers is List) {
+      for (final provider in providers) {
+        addProvider(provider);
+      }
     }
+
+    addProvider(user.appMetadata['provider']);
+
+    if (detectedProviders.contains('google')) return AuthProviderType.google;
+    if (detectedProviders.contains('apple')) return AuthProviderType.apple;
+    if (detectedProviders.contains('email')) return AuthProviderType.email;
+
     return AuthProviderType.unknown;
   }
 
@@ -91,7 +109,7 @@ class AuthService {
         email: email?.trim(),
         accessToken: accessToken?.trim(),
         refreshToken: refreshToken?.trim(),
-        provider: await _repository.getSavedProviderType(),
+        provider: await getSavedProviderType(),
         savedAt: DateTime.now(),
       );
     } catch (e) {
@@ -99,6 +117,175 @@ class AuthService {
         debugPrint('Failed to read stored biometric token data: $e');
       }
       return null;
+    }
+  }
+
+  Future<void> _refreshBiometricSnapshot(Session session) async {
+    try {
+      final storage = const FlutterSecureStorage();
+      final email = session.user.email?.trim();
+      final accessToken = session.accessToken.trim();
+      final refreshToken = session.refreshToken?.trim();
+      final persisted = jsonEncode(session.toJson());
+
+      if (email != null && email.isNotEmpty) {
+        await storage.write(key: _biometricSavedEmailKey, value: email);
+      }
+
+      if (accessToken.isNotEmpty) {
+        await storage.write(key: _biometricSavedAccessKey, value: accessToken);
+      }
+
+      if (refreshToken != null && refreshToken.isNotEmpty) {
+        await storage.write(
+          key: _biometricSavedRefreshKey,
+          value: refreshToken,
+        );
+      }
+
+      if (persisted.isNotEmpty) {
+        await storage.write(
+          key: _biometricPersistedSessionKey,
+          value: persisted,
+        );
+      }
+    } catch (e) {
+      if (kDebugMode) {
+        debugPrint('Failed to refresh biometric snapshot: $e');
+      }
+    }
+  }
+
+  AuthProviderType _extractProviderFromPersistedSession(String persisted) {
+    try {
+      final decoded = jsonDecode(persisted);
+      final detectedProviders = <String>{};
+
+      void collect(dynamic node) {
+        if (node is Map) {
+          final providerValue = node['provider'];
+          if (providerValue != null) {
+            final normalized = providerValue.toString().trim().toLowerCase();
+            if (normalized.isNotEmpty) {
+              detectedProviders.add(normalized);
+            }
+          }
+
+          final providersValue = node['providers'];
+          if (providersValue is List) {
+            for (final p in providersValue) {
+              final normalized = p.toString().trim().toLowerCase();
+              if (normalized.isNotEmpty) {
+                detectedProviders.add(normalized);
+              }
+            }
+          }
+
+          for (final value in node.values) {
+            collect(value);
+          }
+        } else if (node is List) {
+          for (final value in node) {
+            collect(value);
+          }
+        }
+      }
+
+      collect(decoded);
+
+      if (detectedProviders.contains('google')) return AuthProviderType.google;
+      if (detectedProviders.contains('apple')) return AuthProviderType.apple;
+      if (detectedProviders.contains('email')) return AuthProviderType.email;
+    } catch (_) {}
+
+    return AuthProviderType.unknown;
+  }
+
+  Future<AuthProviderType> getSavedProviderType() async {
+    final repositoryProvider = await _repository.getSavedProviderType();
+    if (repositoryProvider != AuthProviderType.unknown) {
+      return repositoryProvider;
+    }
+
+    try {
+      final storage = const FlutterSecureStorage();
+      final persisted = await storage.read(key: _biometricPersistedSessionKey);
+      if (persisted != null && persisted.isNotEmpty) {
+        final inferred = _extractProviderFromPersistedSession(persisted);
+        if (inferred != AuthProviderType.unknown) {
+          return inferred;
+        }
+      }
+    } catch (_) {}
+
+    return AuthProviderType.unknown;
+  }
+
+  String? _extractRefreshTokenFromPersistedSession(String persisted) {
+    try {
+      final decoded = jsonDecode(persisted);
+      String? findRefreshToken(dynamic node) {
+        if (node is Map) {
+          final direct =
+              (node['refresh_token'] ?? node['refreshToken'])?.toString();
+          if (direct != null && direct.trim().isNotEmpty) {
+            return direct.trim();
+          }
+
+          for (final value in node.values) {
+            final nested = findRefreshToken(value);
+            if (nested != null) {
+              return nested;
+            }
+          }
+        } else if (node is List) {
+          for (final value in node) {
+            final nested = findRefreshToken(value);
+            if (nested != null) {
+              return nested;
+            }
+          }
+        }
+
+        return null;
+      }
+
+      return findRefreshToken(decoded);
+    } catch (_) {}
+
+    return null;
+  }
+
+  bool _isInvalidRefreshTokenError(Object error) {
+    if (error is AuthApiException) {
+      final code = error.code?.toLowerCase() ?? '';
+      final message = error.message.toLowerCase();
+      return code == 'refresh_token_not_found' ||
+          message.contains('invalid refresh token') ||
+          message.contains('refresh token not found');
+    }
+
+    final text = error.toString().toLowerCase();
+    return text.contains('refresh_token_not_found') ||
+        text.contains('invalid refresh token') ||
+        text.contains('refresh token not found');
+  }
+
+  Future<void> _clearInvalidStoredSessionArtifacts({
+    bool clearRepositoryTokens = false,
+  }) async {
+    try {
+      final storage = const FlutterSecureStorage();
+      await storage.delete(key: _biometricPersistedSessionKey);
+      await storage.delete(key: _biometricSavedRefreshKey);
+      await storage.delete(key: _biometricSavedAccessKey);
+      if (clearRepositoryTokens) {
+        await _repository.clearTokens();
+      }
+    } catch (e) {
+      if (kDebugMode) {
+        debugPrint('Failed to clear invalid stored session artifacts: $e');
+      }
     }
   }
 
@@ -113,23 +300,48 @@ class AuthService {
       // biometric provider. This is the most reliable path, especially for
       // OAuth users.
       final storage = const FlutterSecureStorage();
-      const persistedKey = 'biometric_persisted_session';
-      final persisted = await storage.read(key: persistedKey);
+      final persisted = await storage.read(key: _biometricPersistedSessionKey);
+      final attemptedRefreshTokens = <String>{};
+
+      Future<bool> tryRestoreRefreshToken(
+        String refreshToken, {
+        required bool clearRepositoryTokensOnInvalid,
+      }) async {
+        final token = refreshToken.trim();
+        if (token.isEmpty || token.length < 20 || isJwtToken(token)) {
+          return false;
+        }
+        if (attemptedRefreshTokens.contains(token)) {
+          return false;
+        }
+        attemptedRefreshTokens.add(token);
+        return _restoreWithRefreshToken(
+          token,
+          clearRepositoryTokensOnInvalid: clearRepositoryTokensOnInvalid,
+        );
+      }
+
       if (persisted != null && persisted.isNotEmpty) {
         if (kDebugMode) {
           debugPrint('Found persisted session string for biometric restore');
         }
-        try {
-          await SupabaseService.auth.recoverSession(persisted);
-          final session = SupabaseService.auth.currentSession;
-          if (session != null) {
-            await saveSessionTokens(session);
+        final persistedRefreshToken =
+            _extractRefreshTokenFromPersistedSession(persisted);
+        if (persistedRefreshToken != null) {
+          final restored = await tryRestoreRefreshToken(
+            persistedRefreshToken,
+            clearRepositoryTokensOnInvalid: false,
+          );
+          if (restored) {
             return true;
           }
-        } catch (e) {
+        } else {
           if (kDebugMode) {
-            debugPrint('Failed to recover session from persisted string: $e');
+            debugPrint(
+              'Persisted session missing usable refresh token; clearing snapshot',
+            );
           }
+          await storage.delete(key: _biometricPersistedSessionKey);
         }
       }
 
@@ -139,62 +351,48 @@ class AuthService {
         return true;
       }
 
-      final candidates = <TokenData>[];
       final biometricTokenData = await _getStoredBiometricTokenData();
       final repositoryTokenData = await _repository.getStoredTokens();
 
-      if (biometricTokenData != null) {
-        candidates.add(biometricTokenData);
-      }
-      if (repositoryTokenData != null) {
-        final alreadyAdded = candidates.any(
-          (candidate) =>
-              candidate.refreshToken == repositoryTokenData.refreshToken &&
-              candidate.accessToken == repositoryTokenData.accessToken,
-        );
-        if (!alreadyAdded) {
-          candidates.add(repositoryTokenData);
-        }
-      }
-
-      if (candidates.isEmpty) {
+      final hasAnyTokenSource =
+          biometricTokenData != null || repositoryTokenData != null;
+      if (!hasAnyTokenSource) {
         if (kDebugMode) debugPrint('No stored tokens found');
-        return false;
       }
 
-      for (final tokenData in candidates) {
+      if (biometricTokenData?.refreshToken != null) {
         if (kDebugMode) {
-          debugPrint('Stored provider: ${tokenData.provider}');
-          if (tokenData.isExpired) {
-            debugPrint(
-              'Stored tokens are older than 7 days, but restore will still be attempted.',
-            );
-          }
+          debugPrint('Attempting restore with biometric saved refresh token');
         }
+        final restored = await tryRestoreRefreshToken(
+          biometricTokenData!.refreshToken!,
+          clearRepositoryTokensOnInvalid: false,
+        );
+        if (restored) {
+          return true;
+        }
+      }
 
-        if (tokenData.hasValidRefreshToken &&
-            tokenData.refreshToken != null &&
-            !isJwtToken(tokenData.refreshToken!)) {
-          if (kDebugMode) {
-            debugPrint('Attempting restore with a saved refresh token');
-          }
-          final restored = await _restoreWithRefreshToken(
-            tokenData.refreshToken!,
-          );
-          if (restored) {
-            return true;
-          }
+      if (repositoryTokenData?.refreshToken != null) {
+        if (kDebugMode) {
+          debugPrint('Attempting restore with repository saved refresh token');
         }
+        final restored = await tryRestoreRefreshToken(
+          repositoryTokenData!.refreshToken!,
+          clearRepositoryTokensOnInvalid: true,
+        );
+        if (restored) {
+          return true;
+        }
+      }
 
-        if (tokenData.provider == AuthProviderType.google ||
-            tokenData.provider == AuthProviderType.apple) {
-          if (kDebugMode) {
-            debugPrint('OAuth user detected (${tokenData.provider})');
-            debugPrint(
-              'Biometric restore for OAuth still depends on the persisted session snapshot.',
-            );
-          }
+      final restoredWithCredentials =
+          await _restoreWithSavedPendingCredentials();
+      if (restoredWithCredentials) {
+        if (kDebugMode) {
+          debugPrint('Restored successfully with saved credentials fallback');
         }
+        return true;
       }
 
       if (kDebugMode) {
@@ -210,7 +408,10 @@ class AuthService {
   }
 
   /// Restore session using refresh token
-  Future<bool> _restoreWithRefreshToken(String refreshToken) async {
+  Future<bool> _restoreWithRefreshToken(
+    String refreshToken, {
+    bool clearRepositoryTokensOnInvalid = false,
+  }) async {
     if (kDebugMode) debugPrint('Restoring with refresh token...');
     try {
       final response = await _repository.refreshSessionWithToken(refreshToken);
@@ -221,12 +422,63 @@ class AuthService {
         if (kDebugMode) debugPrint('Restored session for ${user.email}');
         if (response.session != null) {
           await saveSessionTokens(response.session!);
+          await _refreshBiometricSnapshot(response.session!);
         }
         return true;
       }
     } catch (e) {
       if (kDebugMode) debugPrint('Refresh token restore failed: $e');
+      if (_isInvalidRefreshTokenError(e)) {
+        if (kDebugMode) {
+          debugPrint(
+            'Invalid refresh token detected; clearing stored session artifacts',
+          );
+        }
+        await _clearInvalidStoredSessionArtifacts(
+          clearRepositoryTokens: clearRepositoryTokensOnInvalid,
+        );
+      }
     }
+    return false;
+  }
+
+  Future<bool> _restoreWithSavedPendingCredentials() async {
+    try {
+      final pending = await _repository.getPendingCredentials();
+      if (pending == null) {
+        return false;
+      }
+
+      final email = pending.email.trim();
+      final password = pending.password;
+      if (email.isEmpty || password.isEmpty) {
+        return false;
+      }
+
+      if (kDebugMode) {
+        debugPrint('Attempting biometric restore via saved credentials');
+      }
+
+      final response = await _repository.signInWithEmail(
+        email: email,
+        password: password,
+      );
+
+      if (response.user != null && response.session != null) {
+        await saveSessionTokens(response.session!);
+        await _refreshBiometricSnapshot(response.session!);
+        return true;
+      }
+    } on AuthException catch (e) {
+      if (kDebugMode) {
+        debugPrint('Saved-credentials restore failed: ${e.message}');
+      }
+    } catch (e) {
+      if (kDebugMode) {
+        debugPrint('Saved-credentials restore error: $e');
+      }
+    }
+
     return false;
   }
 
@@ -288,7 +540,10 @@ class AuthService {
         if (kDebugMode) {
           debugPrint('Restoring session on start from stored refresh token...');
         }
-        await _restoreWithRefreshToken(storedRefresh);
+        await _restoreWithRefreshToken(
+          storedRefresh,
+          clearRepositoryTokensOnInvalid: true,
+        );
       }
     } catch (e) {
       if (kDebugMode) debugPrint('Session sync failed: $e');

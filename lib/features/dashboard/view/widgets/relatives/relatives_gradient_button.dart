@@ -6,12 +6,14 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class RelativesGradientButton extends StatelessWidget {
   final bool enabled;
+  final bool isLoading;
   final String text;
   final VoidCallback onPressed;
 
   const RelativesGradientButton({
     super.key,
     required this.enabled,
+    this.isLoading = false,
     required this.text,
     required this.onPressed,
   });
@@ -52,36 +54,45 @@ class RelativesGradientButton extends StatelessWidget {
                     borderRadius: BorderRadius.circular(16.r),
                   ),
                 ),
-                onPressed: enabled ? onPressed : null,
+                onPressed: (enabled && !isLoading) ? onPressed : null,
                 child: Center(
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          text,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
+                  child: isLoading
+                      ? SizedBox(
+                          width: 20.w,
+                          height: 20.h,
+                          child: const CircularProgressIndicator(
+                            strokeWidth: 2,
                             color: Colors.white,
-                            fontWeight: FontWeight.w900,
-                            fontSize: 14.sp,
+                          ),
+                        )
+                      : FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                text,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.w900,
+                                  fontSize: 14.sp,
+                                ),
+                              ),
+                              SizedBox(width: 10.w),
+                              Icon(
+                                Icons.arrow_forward_rounded,
+                                color: Colors.white,
+                                size: 18.sp,
+                              ),
+                            ],
                           ),
                         ),
-                        SizedBox(width: 10.w),
-                        Icon(
-                          Icons.arrow_forward_rounded,
-                          color: Colors.white,
-                          size: 18.sp,
-                        ),
-                      ],
-                    ),
-                  ),
                 ),
               ),
             ),
-            if (!enabled)
+            if (!enabled && !isLoading)
               Positioned.fill(
                 child: IgnorePointer(
                   child: BackdropFilter(
@@ -96,4 +107,3 @@ class RelativesGradientButton extends StatelessWidget {
     );
   }
 }
-

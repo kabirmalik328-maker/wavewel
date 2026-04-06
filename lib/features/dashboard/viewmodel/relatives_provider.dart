@@ -17,6 +17,11 @@ class RelativesProvider with ChangeNotifier {
   List<Map<String, dynamic>> get members => _members;
   bool get loading => _loading;
 
+  // Triggers a lightweight rebuild for live time labels in relatives UI.
+  void notifyLiveTick() {
+    notifyListeners();
+  }
+
   void init() {
     _loadMembers();
     _setupRealtimeSubscription();
@@ -171,6 +176,51 @@ class RelativesProvider with ChangeNotifier {
           }
         }),
       );
+
+      // Receiver-side incoming requests should not be rendered as pending
+      // relative cards. Actions are handled from notifications.
+      try {
+        final outgoingPendingAgreements = await SupabaseService.client
+            .from('user_agreements')
+            .select('user_id')
+            .eq('requester_id', user.id)
+            .eq('accepted', false);
+
+        final outgoingTargetIds = Set<String>.from(
+          List<Map<String, dynamic>>.from(outgoingPendingAgreements)
+              .map((row) => row['user_id']?.toString() ?? '')
+              .where((id) => id.isNotEmpty),
+        );
+
+        final incomingAgreements = await SupabaseService.client
+            .from('user_agreements')
+            .select('requester_id')
+            .eq('user_id', user.id)
+            .eq('accepted', false);
+
+        final incomingRequesterIds = Set<String>.from(
+          List<Map<String, dynamic>>.from(incomingAgreements)
+              .map((row) => row['requester_id']?.toString() ?? '')
+              .where((id) => id.isNotEmpty),
+        );
+
+        if (incomingRequesterIds.isNotEmpty) {
+          list.removeWhere((member) {
+            final memberUserId =
+                (member['member_user_id'] ?? '').toString().trim();
+            if (memberUserId.isEmpty) return false;
+
+            final status = _getHealthStatus(member).toLowerCase();
+            return status == 'pending' &&
+                incomingRequesterIds.contains(memberUserId) &&
+                !outgoingTargetIds.contains(memberUserId);
+          });
+        }
+      } catch (e) {
+        if (kDebugMode) {
+          debugPrint('Failed to filter incoming pending relatives: $e');
+        }
+      }
 
       // Build identity sets from actual family members only.
       try {
@@ -367,6 +417,8 @@ class RelativesProvider with ChangeNotifier {
         if (kDebugMode) debugPrint('Accepted agreement sync failed: $e');
       }
 
+      await _mergePendingMembers(user.id, list);
+
       _members = list;
     } catch (e) {
       if (kDebugMode) debugPrint('Failed to load members: $e');
@@ -385,7 +437,19 @@ class RelativesProvider with ChangeNotifier {
   }
 
   void insertTemp(Map<String, dynamic> temp) {
-    _members.insert(0, temp);
+    final identityKey = _memberIdentityKey(temp);
+    final existingIndex = _members.indexWhere(
+      (member) => _memberIdentityKey(member) == identityKey,
+    );
+
+    if (existingIndex == -1) {
+      _members.insert(0, temp);
+    } else {
+      _members[existingIndex] = {
+        ..._members[existingIndex],
+        ...temp,
+      };
+    }
     notifyListeners();
   }
 
@@ -404,6 +468,194 @@ class RelativesProvider with ChangeNotifier {
     update(member);
     _members[index] = member;
     notifyListeners();
+  }
+
+  Future<void> _mergePendingMembers(
+    String userId,
+    List<Map<String, dynamic>> list,
+  ) async {
+    final seenKeys = list
+        .map(_memberIdentityKey)
+        .where((key) => key.isNotEmpty)
+        .toSet();
+    final outgoingTargetIds = <String>{};
+
+    // Also merge requests sent by me but not yet accepted so Need Attention
+    // cards remain visible after refresh/reload.
+    try {
+      final outgoingAgreements = await SupabaseService.client
+          .from('user_agreements')
+          .select()
+          .eq('requester_id', userId)
+          .eq('accepted', false)
+          .order('created_at', ascending: false);
+
+      for (final agreement in List<Map<String, dynamic>>.from(outgoingAgreements)) {
+        final targetUserId = agreement['user_id']?.toString() ?? '';
+        if (targetUserId.isEmpty || targetUserId == userId) {
+          continue;
+        }
+        if (_existingIdSet.contains(targetUserId)) {
+          continue;
+        }
+        if (!outgoingTargetIds.add(targetUserId)) {
+          continue;
+        }
+
+        final relationship =
+            agreement['relationship']?.toString().trim().isNotEmpty == true
+            ? agreement['relationship'].toString().trim()
+            : 'Other';
+
+        var memberName = 'Relative';
+        String? avatarUrl;
+
+        try {
+          final profile = await SupabaseService.client
+              .from('profiles')
+              .select()
+              .eq('id', targetUserId)
+              .maybeSingle();
+
+          if (profile != null) {
+            final fullName = profile['full_name']?.toString().trim();
+            final fallbackName = profile['name']?.toString().trim();
+            final displayName = profile['display_name']?.toString().trim();
+
+            for (final candidate in [fullName, fallbackName, displayName]) {
+              if (candidate != null && candidate.isNotEmpty) {
+                memberName = candidate;
+                break;
+              }
+            }
+
+            avatarUrl =
+                profile['avatar_url']?.toString() ??
+                profile['avatarUrl']?.toString() ??
+                profile['profile_image']?.toString() ??
+                profile['photo_url']?.toString();
+          }
+        } catch (_) {}
+
+        final pendingMember = <String, dynamic>{
+          'id': 'pending_out_${agreement['id']}',
+          'member_user_id': targetUserId,
+          'member_name': memberName,
+          'relationship': relationship,
+          'health_status': 'pending',
+          'is_active': false,
+          'created_at': agreement['created_at'],
+          'updated_at': agreement['updated_at'] ?? agreement['created_at'],
+          if (avatarUrl != null && avatarUrl.trim().isNotEmpty)
+            'avatar_url': avatarUrl.trim(),
+        };
+
+        final identityKey = _memberIdentityKey(pendingMember);
+        if (identityKey.isEmpty || !seenKeys.add(identityKey)) {
+          continue;
+        }
+
+        list.insert(0, pendingMember);
+      }
+    } catch (e) {
+      if (kDebugMode) {
+        debugPrint('Failed to merge outgoing pending agreements: $e');
+      }
+    }
+
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final key = 'pending_relatives_$userId';
+      final raw = prefs.getString(key);
+      if (raw == null || raw.isEmpty) return;
+
+      final decoded = jsonDecode(raw);
+      if (decoded is! List) return;
+
+      final toKeep = <Map<String, dynamic>>[];
+      final cacheKeys = <String>{};
+      var prefsChanged = false;
+
+      for (final entry in decoded) {
+        if (entry is! Map) {
+          prefsChanged = true;
+          continue;
+        }
+
+        final pendingMember = Map<String, dynamic>.from(entry);
+        final memberUserId =
+            pendingMember['member_user_id']?.toString().trim() ?? '';
+        final memberName =
+            pendingMember['member_name']?.toString().trim() ?? '';
+
+        if (memberUserId.isNotEmpty && _existingIdSet.contains(memberUserId)) {
+          prefsChanged = true;
+          continue;
+        }
+        if (memberName.isNotEmpty && _existingNameSet.contains(memberName)) {
+          prefsChanged = true;
+          continue;
+        }
+
+        final cacheKey = _memberIdentityKey(pendingMember);
+        if (cacheKey.isEmpty || !cacheKeys.add(cacheKey)) {
+          prefsChanged = true;
+          continue;
+        }
+
+        toKeep.add(pendingMember);
+
+        final existingIndex = list.indexWhere(
+          (member) => _memberIdentityKey(member) == cacheKey,
+        );
+        if (existingIndex >= 0) {
+          final existing = Map<String, dynamic>.from(list[existingIndex]);
+          final existingRelationship =
+              (existing['relationship'] ?? '').toString().trim().toLowerCase();
+          final cachedRelationship =
+              (pendingMember['relationship'] ?? '').toString().trim();
+
+          if (cachedRelationship.isNotEmpty &&
+              (existingRelationship.isEmpty || existingRelationship == 'other')) {
+            list[existingIndex] = {
+              ...existing,
+              'relationship': cachedRelationship,
+              'updated_at': DateTime.now().toIso8601String(),
+            };
+          }
+          continue;
+        }
+
+        if (seenKeys.add(cacheKey)) {
+          list.insert(0, pendingMember);
+        }
+      }
+
+      if (prefsChanged || toKeep.length != decoded.length) {
+        await prefs.setString(key, jsonEncode(toKeep));
+      }
+    } catch (e) {
+      if (kDebugMode) debugPrint('Failed to merge pending cache rows: $e');
+    }
+  }
+
+  String _memberIdentityKey(Map<String, dynamic> member) {
+    final memberUserId = (member['member_user_id'] ?? '').toString().trim();
+    if (memberUserId.isNotEmpty) {
+      return 'id:$memberUserId';
+    }
+
+    final memberName = (member['member_name'] ?? '').toString().trim();
+    if (memberName.isNotEmpty) {
+      return 'name:${memberName.toLowerCase()}';
+    }
+
+    final id = (member['id'] ?? '').toString().trim();
+    if (id.isNotEmpty) {
+      return 'row:$id';
+    }
+
+    return '';
   }
 
   @override

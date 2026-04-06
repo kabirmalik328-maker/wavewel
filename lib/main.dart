@@ -14,6 +14,7 @@ import 'package:afiawellness/shared/services/session_refresh_service.dart';
 import 'package:afiawellness/shared/services/supabase_service.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
@@ -39,6 +40,11 @@ void main() async {
   runZonedGuarded(
     () async {
       WidgetsFlutterBinding.ensureInitialized();
+
+      await SystemChrome.setPreferredOrientations([
+        DeviceOrientation.portraitUp,
+        DeviceOrientation.portraitDown,
+      ]);
 
       FlutterError.onError = (FlutterErrorDetails details) {
         FlutterError.presentError(details);
@@ -332,7 +338,9 @@ class MyApp extends StatefulWidget {
 
 class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
   bool _sensorCheckInProgress = false;
-  BuildContext? _providerContext;
+  HomeProvider? _homeProvider;
+  WebhookProvider? _webhookProvider;
+  NotificationViewModel? _notificationViewModel;
   bool _providersBootstrapped = false;
 
   @override
@@ -446,12 +454,9 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
             if (kDebugMode) debugPrint('⚠️ Sensor check on resume failed: $e');
           }
 
-          if (_providerContext != null && _providerContext!.mounted) {
+          final webhookProv = _webhookProvider;
+          if (webhookProv != null) {
             try {
-              final webhookProv = Provider.of<WebhookProvider>(
-                _providerContext!,
-                listen: false,
-              );
               if (kDebugMode) debugPrint('🔄 Fetching webhook events...');
               await webhookProv.fetchWebhookEvents(user.id);
               if (kDebugMode) {
@@ -468,12 +473,11 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
             } catch (e) {
               if (kDebugMode) debugPrint('⚠️ Webhook fetch failed: $e');
             }
+          }
 
+          final homeProv = _homeProvider;
+          if (homeProv != null && !homeProv.isDisposed) {
             try {
-              final homeProv = Provider.of<HomeProvider>(
-                _providerContext!,
-                listen: false,
-              );
               if (kDebugMode) debugPrint('🔄 Refreshing home screen data...');
               await homeProv.refreshData();
               if (kDebugMode) {
@@ -519,6 +523,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
             Provider(create: (_) => NotificationRepository()),
             ChangeNotifierProvider(
               create: (context) {
+                final homeProv = context.read<HomeProvider>();
                 final notifVm = NotificationViewModel(
                   repository: context.read<NotificationRepository>(),
                 );
@@ -526,11 +531,9 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
                 notifVm.onFamilyMemberAccepted = () {
                   // Use post frame callback to ensure context is ready
                   WidgetsBinding.instance.addPostFrameCallback((_) {
+                    if (homeProv.isDisposed) return;
                     try {
-                      Provider.of<HomeProvider>(
-                        context,
-                        listen: false,
-                      ).loadFamilyMembers();
+                      homeProv.loadFamilyMembers();
                     } catch (e) {
                       debugPrint('Error refreshing family members: $e');
                     }
@@ -539,11 +542,9 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
                 // Set up callback when someone accepts MY request (to refresh my family circle)
                 notifVm.onMyRequestAccepted = () {
                   WidgetsBinding.instance.addPostFrameCallback((_) {
+                    if (homeProv.isDisposed) return;
                     try {
-                      Provider.of<HomeProvider>(
-                        context,
-                        listen: false,
-                      ).loadFamilyMembers();
+                      homeProv.loadFamilyMembers();
                     } catch (e) {
                       debugPrint(
                         'Error refreshing family members on request accepted: $e',
@@ -581,21 +582,19 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
           ],
           child: Builder(
             builder: (ctx) {
-              _providerContext = ctx;
+              _homeProvider = ctx.read<HomeProvider>();
+              _webhookProvider = ctx.read<WebhookProvider>();
+              _notificationViewModel = ctx.read<NotificationViewModel>();
 
               if (!_providersBootstrapped) {
                 _providersBootstrapped = true;
                 WidgetsBinding.instance.addPostFrameCallback((_) {
                   if (!mounted || !ctx.mounted) return;
                   try {
-                    final homeProv = Provider.of<HomeProvider>(
-                      ctx,
-                      listen: false,
-                    );
-                    final notifProv = Provider.of<NotificationViewModel>(
-                      ctx,
-                      listen: false,
-                    );
+                    final homeProv = _homeProvider;
+                    final notifProv = _notificationViewModel;
+                    if (homeProv == null || notifProv == null) return;
+                    if (homeProv.isDisposed) return;
                     homeProv.attachNotificationProvider(notifProv);
 
                     () async {
@@ -617,6 +616,18 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
                 locale: context.locale,
                 supportedLocales: context.supportedLocales,
                 localizationsDelegates: context.localizationDelegates,
+                builder: (context, child) {
+                  final mediaQuery = MediaQuery.of(context);
+                  final clampedTextScaler = mediaQuery.textScaler.clamp(
+                    minScaleFactor: 1.0,
+                    maxScaleFactor: 1.18,
+                  );
+
+                  return MediaQuery(
+                    data: mediaQuery.copyWith(textScaler: clampedTextScaler),
+                    child: child ?? const SizedBox.shrink(),
+                  );
+                },
                 theme: ThemeData(
                   fontFamily: 'Inter',
                   useMaterial3: true,

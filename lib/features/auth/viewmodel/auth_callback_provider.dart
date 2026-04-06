@@ -1,4 +1,3 @@
-import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import '../../../app/routes/app_routes.dart';
 import '../../../shared/services/supabase_service.dart';
@@ -41,8 +40,9 @@ class AuthCallbackProvider extends ChangeNotifier {
       return;
     }
 
-    final provider = user.appMetadata['provider']?.toString();
-    final isOAuthUser = provider != null && provider != AppStrings.email.tr();
+    final provider = (user.appMetadata['provider']?.toString() ?? '')
+      .toLowerCase();
+    final isOAuthUser = provider.isNotEmpty && provider != AppStrings.email;
     final isEmailProvider = !isOAuthUser;
 
     final session = SupabaseService.auth.currentSession;

@@ -98,7 +98,7 @@ class _FamilyMemberCardState extends State<FamilyMemberCard> {
           children: [
             Container(
               width: 56.w,
-              height: 56.w,
+              height: 56.h,
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   begin: Alignment.topLeft,
@@ -138,7 +138,7 @@ class _FamilyMemberCardState extends State<FamilyMemberCard> {
               right: -2.w,
               child: Container(
                 width: 16.w,
-                height: 16.w,
+                height: 16.h,
                 decoration: BoxDecoration(
                   color: statusColor,
                   shape: BoxShape.circle,

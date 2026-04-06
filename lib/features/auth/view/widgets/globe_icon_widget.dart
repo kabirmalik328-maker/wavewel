@@ -37,7 +37,7 @@ class GlobeIconWidget extends StatelessWidget {
           child: Center(
             child: SizedBox(
               width: 47.99.w,
-              height: 47.99.w,
+              height: 47.99.h,
               child: SvgPicture.asset(
                 AppImages.global,
                 fit: BoxFit.contain,

@@ -22,6 +22,7 @@ class AppRoutes {
   static const profile = '/profile';
   static const plans = '/plans';
   static const wearables = '/wearables';
+  static const wearablesSetup = '/wearables-setup';
   static const demographics = '/demographics';
   static const sensors = '/sensors';
   static const samples = '/samples';

@@ -45,8 +45,8 @@ class RoundIconButton extends StatelessWidget {
           child: svgAsset != null
               ? SvgPicture.asset(
                   svgAsset!,
-                  width: 22.sp,
-                  height: 22.sp,
+                  width: 22.w,
+                  height: 22.h,
                   color: const Color(0xff4B5563),
                 )
               : Icon(icon, color: const Color(0xff4B5563), size: 22.sp),

@@ -2,6 +2,7 @@ import 'package:afiawellness/core/utils/app_colors.dart';
 import 'package:afiawellness/core/utils/app_strings.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class LinkWearableButton extends StatelessWidget {
   final VoidCallback onPressed;
@@ -11,12 +12,12 @@ class LinkWearableButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      width: 320,
-      height: 48,
+      width: 320.w,
+      height: 48.h,
       child: Container(
         decoration: BoxDecoration(
           gradient: AppColors.wearableButtonGradient,
-          borderRadius: BorderRadius.circular(24),
+          borderRadius: BorderRadius.circular(24.r),
           boxShadow: [
             BoxShadow(
               color: AppColors.cardShadow,
@@ -31,7 +32,7 @@ class LinkWearableButton extends StatelessWidget {
             backgroundColor: Colors.transparent,
             shadowColor: Colors.transparent,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(24),
+              borderRadius: BorderRadius.circular(24.r),
             ),
           ),
           onPressed: onPressed,

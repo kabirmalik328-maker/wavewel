@@ -4,6 +4,7 @@ import 'package:afiawellness/core/utils/app_images.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class WearableCard extends StatelessWidget {
   final String deviceName;
@@ -31,10 +32,29 @@ class WearableCard extends StatelessWidget {
     this.onTap,
   });
 
+  String _resolveDeviceAsset() {
+    final normalizedType = deviceType.toLowerCase();
+    final normalizedName = deviceName.toLowerCase();
+    final hints = '$normalizedType $normalizedName';
+
+    if (hints.contains('ring')) {
+      return AppImages.ring;
+    }
+
+    if (hints.contains('phone') ||
+        hints.contains('iphone') ||
+        hints.contains('android') ||
+        deviceIcon == Icons.smartphone) {
+      return AppImages.phone;
+    }
+
+    return AppImages.watch;
+  }
+
   @override
   Widget build(BuildContext context) {
     return InkWell(
-      borderRadius: BorderRadius.circular(20),
+      borderRadius: BorderRadius.circular(20.r),
       onTap: onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 600),
@@ -42,7 +62,7 @@ class WearableCard extends StatelessWidget {
         margin: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
         decoration: BoxDecoration(
           color: Color(0xFFFFFFFF),
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(20.r),
           border: Border.all(
             color: const Color(0xffE2E8F0).withValues(alpha: 0.6),
             width: 1,
@@ -64,19 +84,17 @@ class WearableCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Container(
-                    width: 56,
-                    height: 56,
+                    width: 56.w,
+                    height: 56.h,
                     decoration: BoxDecoration(
                       color: iconBackground,
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: BorderRadius.circular(16.r),
                     ),
                     child: Center(
                       child: SvgPicture.asset(
-                        deviceIcon == Icons.smartphone
-                            ? AppImages.phone
-                            : AppImages.watch,
-                        width: 28,
-                        height: 28,
+                        _resolveDeviceAsset(),
+                        width: 28.w,
+                        height: 28.h,
                         colorFilter: ColorFilter.mode(
                           iconColor,
                           BlendMode.srcIn,
@@ -119,7 +137,7 @@ class WearableCard extends StatelessWidget {
                                   color: connected
                                       ? const Color(0xFFCFF3E3)
                                       : const Color(0xFFFDE2E2),
-                                  borderRadius: BorderRadius.circular(20),
+                                  borderRadius: BorderRadius.circular(20.r),
                                 ),
                                 child: Row(
                                   children: [
@@ -140,7 +158,7 @@ class WearableCard extends StatelessWidget {
                                             ? const Color(0xFF0A8A59)
                                             : AppColors.wearableDanger,
                                         fontWeight: FontWeight.w600,
-                                        fontSize: 11.5,
+                                        fontSize: 11.5.sp,
                                       ),
                                     ),
                                   ],
@@ -155,14 +173,14 @@ class WearableCard extends StatelessWidget {
                                 ),
                                 decoration: BoxDecoration(
                                   color: const Color(0xFFEAF7F1),
-                                  borderRadius: BorderRadius.circular(20),
+                                  borderRadius: BorderRadius.circular(20.r),
                                 ),
                                 child: Row(
                                   children: [
                                     SvgPicture.asset(
                                       AppImages.battery,
-                                      width: 16,
-                                      height: 16,
+                                      width: 16.w,
+                                      height: 16.h,
                                       colorFilter: const ColorFilter.mode(
                                         AppColors.wearableGreen,
                                         BlendMode.srcIn,

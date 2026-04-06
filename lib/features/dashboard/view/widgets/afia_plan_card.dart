@@ -25,6 +25,7 @@ class AfiaPlanCard extends StatelessWidget {
   final bool isCurrent;
   final Color iconBgColor;
   final bool isComingSoon;
+  final double priceFontSize;
   final String buttonText;
   final VoidCallback onPressed;
 
@@ -37,6 +38,7 @@ class AfiaPlanCard extends StatelessWidget {
     required this.features,
     this.isCurrent = false,
     this.isComingSoon = false,
+    this.priceFontSize = 14,
     required this.buttonText,
     required this.iconBgColor,
     required this.onPressed,
@@ -90,7 +92,7 @@ class AfiaPlanCard extends StatelessWidget {
                     fontWeight: FontWeight.w700,
                     color: AppColors.textPrimary,
                     fontFamily: AppTextStyles.fontFamily,
-                    fontSize: 14.sp,
+                    fontSize: priceFontSize.sp,
                   ),
                 ),
 
@@ -163,3 +165,4 @@ class AfiaPlanCard extends StatelessWidget {
     }
   }
 }
+

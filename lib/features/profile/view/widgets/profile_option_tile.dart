@@ -64,7 +64,7 @@ class ProfileOptionTile extends StatelessWidget {
               children: [
                 Container(
                   width: 58.w,
-                  height: 58.w,
+                  height: 58.h,
                   decoration: BoxDecoration(
                     color: iconBg,
                     borderRadius: BorderRadius.circular(18.r),

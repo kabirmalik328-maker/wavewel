@@ -30,7 +30,7 @@ class DrawerMenuItem extends StatelessWidget {
           children: [
             Container(
               width: 44.w,
-              height: 44.w,
+              height: 44.h,
               decoration: BoxDecoration(
                 color: const Color(0xffF1F5F9),
                 borderRadius: BorderRadius.circular(14.r),

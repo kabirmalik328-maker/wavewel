@@ -219,7 +219,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                               children: [
                                 SizedBox(
                                   width: 22.w,
-                                  height: 22.w,
+                                  height: 22.h,
                                   child: Checkbox(
                                     value: authProvider.acceptedTerms,
                                     onChanged: (v) => authProvider

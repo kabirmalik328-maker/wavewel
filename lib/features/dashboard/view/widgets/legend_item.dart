@@ -16,7 +16,7 @@ class LegendItem extends StatelessWidget {
           children: [
             Container(
               width: 8.w,
-              height: 8.w,
+              height: 8.h,
               decoration: BoxDecoration(color: color, shape: BoxShape.circle),
             ),
             SizedBox(width: 4.w),

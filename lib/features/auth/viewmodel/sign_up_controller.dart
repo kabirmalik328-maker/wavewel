@@ -11,6 +11,7 @@ import '../../../../shared/services/notification_service.dart';
 import '../../../../core/utils/app_colors.dart';
 import 'package:afiawellness/core/utils/app_strings.dart';
 import '../../../../core/utils/last_auth_route_helper.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class SignUpController {
   final BuildContext context;
@@ -33,13 +34,13 @@ class SignUpController {
 
     return Dialog(
       insetPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22.r)),
       child: Container(
         width: double.infinity,
         constraints: const BoxConstraints(maxWidth: 760, maxHeight: 600),
         decoration: BoxDecoration(
           color: AppColors.white,
-          borderRadius: BorderRadius.circular(22),
+          borderRadius: BorderRadius.circular(22.r),
         ),
         child: Column(
           children: [
@@ -68,8 +69,8 @@ class SignUpController {
       child: Row(
         children: [
           Container(
-            width: 44,
-            height: 44,
+            width: 44.w,
+            height: 44.h,
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 colors: [
@@ -77,7 +78,7 @@ class SignUpController {
                   AppColors.signInGradientEnd.withValues(alpha: 0.1),
                 ],
               ),
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(14.r),
             ),
             child: const Icon(Icons.description, color: AppColors.primaryGreen),
           ),
@@ -142,12 +143,12 @@ class SignUpController {
       padding: const EdgeInsets.all(18),
       child: SizedBox(
         width: double.infinity,
-        height: 56,
+        height: 56.h,
         child: ElevatedButton(
           style: ElevatedButton.styleFrom(
             backgroundColor: AppColors.primaryGreen,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(16.r),
             ),
           ),
           onPressed: () {
@@ -199,9 +200,9 @@ class SignUpController {
     if (!context.mounted) return;
 
     if (authProvider.isAuthenticated) {
-      context.push(AppRoutes.home);
+      context.go(AppRoutes.wearablesSetup);
     } else {
-      context.push(AppRoutes.emailVerification);
+      context.go(AppRoutes.emailVerification);
     }
   }
 

@@ -48,7 +48,7 @@ class PlansAppBar extends StatelessWidget implements PreferredSizeWidget {
                   onTap: () => Navigator.maybePop(context),
                   child: Container(
                     width: 44.w,
-                    height: 44.w,
+                    height: 44.h,
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
                       color: const Color(0xffFFFFFF).withOpacity(0.9),
@@ -104,8 +104,8 @@ class PlansAppBar extends StatelessWidget implements PreferredSizeWidget {
                       padding: EdgeInsets.all(10.w),
                       child: SvgPicture.asset(
                         AppImages.menu,
-                        width: 22.sp,
-                        height: 22.sp,
+                        width: 22.w,
+                        height: 22.h,
                         color: const Color(0xff4B5563),
                       ),
                     ),

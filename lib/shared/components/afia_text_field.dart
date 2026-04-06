@@ -74,6 +74,7 @@ class AfiaTextField extends StatelessWidget {
             filled: true,
             fillColor: AppColors.white,
             errorText: errorText,
+            errorMaxLines: 3,
             contentPadding:
                 contentPadding ??
                 EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),

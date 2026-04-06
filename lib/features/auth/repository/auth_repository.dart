@@ -106,6 +106,8 @@ class AuthRepository {
       await _secureStorage.delete(key: _savedRefreshTokenKey);
       await _secureStorage.delete(key: _savedAccessTokenKey);
       await _secureStorage.delete(key: _tokenSavedAtKey);
+      // Keep provider type so biometric restore can choose the correct
+      // re-auth flow (Google/Apple) after a user signs out.
       if (kDebugMode) debugPrint('ðŸ—‘ï¸ Cleared stored tokens');
     } catch (e) {
       if (kDebugMode) debugPrint('Error clearing tokens: $e');
@@ -115,10 +117,36 @@ class AuthRepository {
   /// Get saved provider type
   Future<AuthProviderType> getSavedProviderType() async {
     final s = await _secureStorage.read(key: _savedProviderKey);
+    if (kDebugMode) {
+      debugPrint('Raw saved provider string: "$s"');
+    }
     return AuthProviderType.values.firstWhere(
       (e) => e.name == s,
       orElse: () => AuthProviderType.unknown,
     );
+  }
+
+  /// Best-effort local check to infer whether this email was previously used
+  /// on this device (pending signup, saved session, or biometric account).
+  Future<bool> hasKnownEmail(String email) async {
+    final normalized = email.trim().toLowerCase();
+    if (normalized.isEmpty) return false;
+
+    try {
+      final pendingEmail = await _secureStorage.read(key: _pendingEmailKey);
+      final savedEmail = await _secureStorage.read(key: _savedEmailKey);
+      final biometricEmail = await _secureStorage.read(
+        key: 'biometric_saved_email',
+      );
+
+      final candidates = <String?>[pendingEmail, savedEmail, biometricEmail];
+      return candidates.any(
+        (value) => value?.trim().toLowerCase() == normalized,
+      );
+    } catch (e) {
+      if (kDebugMode) debugPrint('Error checking known email: $e');
+      return false;
+    }
   }
 
   // ==================== Pending Credentials ====================
@@ -135,7 +163,9 @@ class AuthRepository {
         value: credentials.password,
       );
       if (kDebugMode) {
-        debugPrint('âœ… Persisted pending credentials for: ${credentials.email}');
+        debugPrint(
+          'âœ… Persisted pending credentials for: ${credentials.email}',
+        );
       }
     } catch (e) {
       if (kDebugMode) debugPrint('Error saving pending credentials: $e');
@@ -241,7 +271,7 @@ class AuthRepository {
 
   /// Sign out
   Future<void> signOut() async {
-    await SupabaseService.auth.signOut();
+    await SupabaseService.auth.signOut(scope: SignOutScope.local);
   }
 
   /// Refresh session with refresh token

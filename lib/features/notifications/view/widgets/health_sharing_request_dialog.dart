@@ -65,9 +65,9 @@ class _HealthSharingRequestDialogState
 
                           Container(
                             width: 64.w,
-                            height: 52.w,
+                            height: 52.h,
                             decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(30.w),
+                              borderRadius: BorderRadius.circular(30.r),
 
                               border: Border.all(
                                 color: AppColors.white,
@@ -146,7 +146,7 @@ class _HealthSharingRequestDialogState
                                   children: [
                                     Container(
                                       width: 56.w,
-                                      height: 56.w,
+                                      height: 56.h,
                                       decoration: BoxDecoration(
                                         shape: BoxShape.circle,
                                         color: HealthSharingRequestUi
@@ -242,7 +242,7 @@ class _HealthSharingRequestDialogState
                                           ),
                                           SizedBox(height: 2.h),
                                           Text(
-                                            '${AppStrings.afiaId.tr()} ${request.requesterAfiaId}',
+                                            '${AppStrings.afiaId.tr()}: ${request.requesterAfiaId}',
                                             style: AppTextStyles.bodySmall
                                                 .copyWith(
                                                   fontSize: 14.sp,
@@ -279,14 +279,21 @@ class _HealthSharingRequestDialogState
                                         color: HealthSharingRequestUi.muted,
                                       ),
                                     ),
-                                    const Spacer(),
-                                    Text(
-                                      request.relationship,
-                                      style: AppTextStyles.bodyMedium.copyWith(
-                                        fontSize: 16.sp,
-                                        fontWeight: FontWeight.w600,
-                                        fontFamily: AppTextStyles.fontFamily,
-                                        color: HealthSharingRequestUi.darkText,
+                                    SizedBox(width: 16.w),
+                                    Expanded(
+                                      child: Text(
+                                        request.relationship.trim().isEmpty
+                                            ? AppStrings.other.tr()
+                                            : request.relationship,
+                                        maxLines: 1,
+                                        textAlign: TextAlign.right,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: AppTextStyles.bodyMedium.copyWith(
+                                          fontSize: 16.sp,
+                                          fontWeight: FontWeight.w600,
+                                          fontFamily: AppTextStyles.fontFamily,
+                                          color: HealthSharingRequestUi.darkText,
+                                        ),
                                       ),
                                     ),
                                   ],
@@ -320,7 +327,7 @@ class _HealthSharingRequestDialogState
                                 children: [
                                   Container(
                                     width: 22.w,
-                                    height: 22.w,
+                                    height: 22.h,
                                     decoration: BoxDecoration(
                                       color: AppColors.lightGreenBackground,
                                       shape: BoxShape.circle,
@@ -515,7 +522,7 @@ class _HealthSharingRequestDialogState
                                             if (isAccepting)
                                               SizedBox(
                                                 width: 18.w,
-                                                height: 18.w,
+                                                height: 18.h,
                                                 child:
                                                     const CircularProgressIndicator(
                                                       strokeWidth: 2,
