@@ -1,7 +1,7 @@
 import 'package:afiawellness/shared/services/local_notification_service.dart';
 import 'package:afiawellness/core/utils/app_text_styles.dart';
 import 'package:afiawellness/features/notifications/viewmodel/notification_viewmodel.dart';
-import 'package:afiawellness/features/settings/viewmodel/settings_controller.dart';
+import 'package:afiawellness/features/settings/controller/settings_controller.dart';
 import 'package:afiawellness/features/settings/viewmodel/settings_viewmodel.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';

@@ -336,7 +336,7 @@ class SupabaseService {
 
   static SupabaseStorageClient get storage => client.storage;
 
-  static User? get currentUser => auth.currentUser;
+  static User? get currentUser => auth.currentUser ?? auth.currentSession?.user;
 
   static bool get isAuthenticated => currentUser != null;
 

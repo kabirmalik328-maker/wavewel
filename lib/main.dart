@@ -1,11 +1,11 @@
 import 'dart:async';
 
-import 'package:afiawellness/features/dashboard/repository/menu_repository.dart';
-import 'package:afiawellness/features/dashboard/repository/wearables_repository.dart';
-import 'package:afiawellness/features/dashboard/viewmodel/home_provider.dart';
-import 'package:afiawellness/features/dashboard/viewmodel/menu_viewmodel.dart';
-import 'package:afiawellness/features/dashboard/viewmodel/wearables_viewmodel.dart';
-import 'package:afiawellness/features/dashboard/viewmodel/webhook_provider.dart';
+import 'package:afiawellness/features/dashboard/view/menu_drawer/repository/menu_repository.dart';
+import 'package:afiawellness/features/dashboard/view/wearables/repository/wearables_repository.dart';
+import 'package:afiawellness/features/dashboard/view/dashboard/viewmodel/home_state_viewmodel.dart';
+import 'package:afiawellness/features/dashboard/view/menu_drawer/viewmodel/menu_viewmodel.dart';
+import 'package:afiawellness/features/dashboard/view/wearables/viewmodel/wearables_viewmodel.dart';
+import 'package:afiawellness/features/dashboard/view/webhooks/viewmodel/webhook_viewmodel.dart';
 import 'package:afiawellness/shared/components/app_page_transitions.dart';
 import 'package:afiawellness/shared/services/local_notification_service.dart';
 import 'package:afiawellness/shared/services/sahha_sensors_service.dart';
@@ -27,9 +27,10 @@ import 'package:afiawellness/features/auth/viewmodel/email_verification_provider
 import 'package:afiawellness/features/auth/viewmodel/biometric_provider.dart';
 import 'package:afiawellness/features/auth/viewmodel/splash_provider.dart';
 import 'package:afiawellness/features/auth/viewmodel/loading_provider.dart';
-import 'package:afiawellness/features/dashboard/repository/home_repository.dart';
+import 'package:afiawellness/features/dashboard/view/dashboard/repository/home_repository.dart';
 import 'package:afiawellness/features/notifications/repository/notification_repository.dart';
 import 'package:afiawellness/features/notifications/viewmodel/notification_viewmodel.dart';
+import 'package:afiawellness/core/utils/shared_prefs_migration_helper.dart';
 
 import 'package:afiawellness/features/settings/repository/settings_repository.dart';
 import 'package:afiawellness/features/settings/viewmodel/settings_viewmodel.dart';
@@ -55,6 +56,8 @@ void main() async {
       };
 
       await EasyLocalization.ensureInitialized();
+      await SharedPrefsMigrationHelper.runMigrationsOnStartup();
+
       final supabaseInitFuture = SupabaseService.init();
       try {
         await supabaseInitFuture.timeout(const Duration(seconds: 8));

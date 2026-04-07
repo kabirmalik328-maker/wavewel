@@ -13,7 +13,7 @@ import 'package:provider/provider.dart';
 
 import '../../../../shared/services/notification_service.dart';
 
-import 'package:afiawellness/features/profile/viewmodel/profile_controller.dart';
+import 'package:afiawellness/features/profile/controller/profile_controller.dart';
 import 'package:afiawellness/features/profile/viewmodel/health_data_provider.dart';
 import 'package:afiawellness/features/settings/viewmodel/settings_viewmodel.dart';
 

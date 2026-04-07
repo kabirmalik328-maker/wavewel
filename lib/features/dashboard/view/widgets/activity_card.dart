@@ -6,7 +6,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import '../../../../core/utils/app_colors.dart';
 import '../../../../core/utils/app_images.dart';
 import '../../../../core/utils/app_text_styles.dart';
-import '../../model/activity_metric.dart';
+import 'package:afiawellness/features/dashboard/view/dashboard/model/activity_metric.dart';
 import 'package:afiawellness/core/utils/app_strings.dart';
 
 class ActivityCard extends StatelessWidget {

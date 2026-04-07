@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import 'package:sahha_flutter/sahha_flutter.dart';
-import 'package:afiawellness/features/dashboard/model/sahha_score_model.dart';
+import 'package:afiawellness/features/dashboard/view/scores/model/sahha_score_model.dart';
 
 class SahhaScoresService {
   static Future<List<SahhaScore>> getScores(

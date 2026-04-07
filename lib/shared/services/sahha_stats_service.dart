@@ -4,7 +4,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:sahha_flutter/sahha_flutter.dart';
 import 'package:afiawellness/shared/services/sahha_service.dart';
-import 'package:afiawellness/features/dashboard/model/sahha_stat_model.dart';
+import 'package:afiawellness/features/dashboard/view/stats/model/sahha_stat_model.dart';
 
 class SahhaStatsService {
   // these are overridable for unit testing

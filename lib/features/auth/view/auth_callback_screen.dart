@@ -1,4 +1,4 @@
-import 'package:afiawellness/features/auth/viewmodel/auth_callback_controller.dart';
+import 'package:afiawellness/features/auth/controller/auth_callback_controller.dart';
 import 'package:afiawellness/features/auth/viewmodel/auth_callback_viewmodel.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';

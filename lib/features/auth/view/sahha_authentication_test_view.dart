@@ -41,12 +41,6 @@ class SahhaAuthenticationTestState extends State<SahhaAuthenticationTestView> {
     super.dispose();
   }
 
-  Future<void> _checkAuthState() async {
-    final success = await SahhaFlutter.isAuthenticated();
-    if (!mounted) return;
-    showAlertDialog(context, 'AUTHENTICATED', success.toString());
-  }
-
   Future<void> _authenticate() async {
     final vm = _viewModel;
 

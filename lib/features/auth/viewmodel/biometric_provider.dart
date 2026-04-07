@@ -1,10 +1,13 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 import 'package:afiawellness/shared/services/supabase_service.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 class BiometricProvider extends ChangeNotifier {
+  StreamSubscription<AuthState>? _authSubscription;
   static const _keyEnabled = 'biometric_enabled';
   static const _keyExplicitlyEnabled = 'biometric_explicitly_enabled';
   static const _keyPersistedSession = 'biometric_persisted_session';
@@ -31,6 +34,15 @@ class BiometricProvider extends ChangeNotifier {
 
   BiometricProvider() {
     _load();
+    _authSubscription = SupabaseService.auth.onAuthStateChange.listen((_) {
+      _load();
+    });
+  }
+
+  @override
+  void dispose() {
+    _authSubscription?.cancel();
+    super.dispose();
   }
 
   Future<void> _load() async {
@@ -40,10 +52,20 @@ class BiometricProvider extends ChangeNotifier {
     final explicitFlag = explicitValue == 'true';
     final savedEmail = await getSavedEmail();
     final hasCredentials = await hasSavedCredentials();
+    final currentEmail = _resolveEmail();
 
     // Biometrics must stay off until the user explicitly enables them from the
     // in-app menu. Stored credentials alone should never turn the feature on.
     _enabled = storedFlag && explicitFlag;
+    if (_enabled && currentEmail != null && savedEmail != null &&
+        savedEmail != currentEmail) {
+      if (kDebugMode) {
+        debugPrint(
+          'BIOMETRIC: enabled user mismatch, disabling biometric for current user ($currentEmail != $savedEmail)',
+        );
+      }
+      _enabled = false;
+    }
     _hasStoredCredentials = hasCredentials;
 
     if (kDebugMode) {
@@ -90,6 +112,40 @@ class BiometricProvider extends ChangeNotifier {
     return v.trim().toLowerCase();
   }
 
+  String? _normalizeEmail(String? value) {
+    if (value == null) return null;
+    final normalized = value.trim().toLowerCase();
+    if (normalized.isEmpty) return null;
+    return normalized;
+  }
+
+  String? _emailFromMetadata(Map<String, dynamic>? metadata) {
+    final candidate = metadata?['email'];
+    if (candidate == null) return null;
+    return _normalizeEmail(candidate.toString());
+  }
+
+  String? _resolveEmail([String? preferred]) {
+    final explicit = _normalizeEmail(preferred);
+    if (explicit != null) return explicit;
+
+    final currentUser = SupabaseService.currentUser;
+    final userEmail = _normalizeEmail(currentUser?.email);
+    if (userEmail != null) return userEmail;
+
+    final metadataEmail = _emailFromMetadata(currentUser?.userMetadata);
+    if (metadataEmail != null) return metadataEmail;
+
+    final sessionUser = SupabaseService.auth.currentSession?.user;
+    final sessionEmail = _normalizeEmail(sessionUser?.email);
+    if (sessionEmail != null) return sessionEmail;
+
+    final sessionMetadataEmail = _emailFromMetadata(sessionUser?.userMetadata);
+    if (sessionMetadataEmail != null) return sessionMetadataEmail;
+
+    return null;
+  }
+
   bool isValidToken(String? token) {
     if (token == null || token.trim().isEmpty) return false;
     return token.trim().length >= 20;
@@ -124,8 +180,8 @@ class BiometricProvider extends ChangeNotifier {
       String? deviceId;
       if (value) {
         deviceId = await _ensureDeviceId();
-        final normalizedEmail = (user.email ?? '').trim().toLowerCase();
-        if (normalizedEmail.isNotEmpty) {
+        final normalizedEmail = _resolveEmail(user.email);
+        if (normalizedEmail != null) {
           await _storage.write(key: _keyEnabledEmail, value: normalizedEmail);
         }
       }
@@ -142,7 +198,7 @@ class BiometricProvider extends ChangeNotifier {
       if (value) {
         final session = SupabaseService.auth.currentSession;
         await saveCredentials(
-          email: user.email ?? '',
+          email: _resolveEmail(user.email) ?? '',
           accessToken: session?.accessToken,
           refreshToken: session?.refreshToken,
         );
@@ -163,12 +219,11 @@ class BiometricProvider extends ChangeNotifier {
     String? accessToken,
     String? refreshToken,
   }) async {
-    final e = email.trim();
-    if (e.isEmpty) return;
+    final resolvedEmail = _resolveEmail(email);
 
     if (kDebugMode) {
       debugPrint('=== Saving biometric credentials ===');
-      debugPrint('Email: $e');
+      debugPrint('Email: ${resolvedEmail ?? 'null'}');
       debugPrint('RefreshToken length: ${refreshToken?.length ?? 'null'}');
       debugPrint('AccessToken  length: ${accessToken?.length ?? 'null'}');
     }
@@ -188,30 +243,43 @@ class BiometricProvider extends ChangeNotifier {
       if (kDebugMode) debugPrint('Using refreshToken as fallback');
     }
 
-    if (tokenToSave == null) {
-      if (kDebugMode) debugPrint('âš ï¸ No valid token to save');
-      return;
-    }
-
     // Persist the full Supabase session string so restoration can be reliable
     // across app restarts and sign-outs.
     final session = SupabaseService.auth.currentSession;
     final persisted = session != null ? jsonEncode(session.toJson()) : null;
+
+    if (tokenToSave == null && (persisted == null || persisted.isEmpty)) {
+      if (kDebugMode) {
+        debugPrint('âš ï¸ No valid token or persisted session to save');
+      }
+      return;
+    }
+
     if (persisted != null && persisted.isNotEmpty) {
       await _storage.write(key: _keyPersistedSession, value: persisted);
     }
 
-    await _storage.write(key: _keySavedEmail, value: e);
-    await _storage.write(key: _keySavedRefresh, value: tokenToSave);
-
-    if (at != null && at.isNotEmpty) {
-      await _storage.write(key: _keySavedAccess, value: at);
-    } else {
-      await _storage.delete(key: _keySavedAccess);
+    if (resolvedEmail != null) {
+      await _storage.write(key: _keySavedEmail, value: resolvedEmail);
     }
 
+    if (tokenToSave != null) {
+      await _storage.write(key: _keySavedRefresh, value: tokenToSave);
+
+      if (at != null && at.isNotEmpty) {
+        await _storage.write(key: _keySavedAccess, value: at);
+      } else {
+        await _storage.delete(key: _keySavedAccess);
+      }
+    }
+
+    _hasStoredCredentials = await hasSavedCredentials();
+    notifyListeners();
+
     if (kDebugMode) {
-      debugPrint('âœ… Credentials saved. Token length: ${tokenToSave.length}');
+      if (tokenToSave != null) {
+        debugPrint('âœ… Credentials saved. Token length: ${tokenToSave.length}');
+      }
       if (persisted != null) debugPrint('âœ… Persisted session saved');
     }
   }

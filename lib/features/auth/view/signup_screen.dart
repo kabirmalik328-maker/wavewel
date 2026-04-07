@@ -1,5 +1,5 @@
 import 'package:afiawellness/core/utils/app_images.dart';
-import 'package:afiawellness/features/auth/viewmodel/sign_up_controller.dart';
+import 'package:afiawellness/features/auth/controller/sign_up_controller.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';

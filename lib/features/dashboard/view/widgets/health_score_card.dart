@@ -1,4 +1,4 @@
-import 'package:afiawellness/features/dashboard/viewmodel/home_provider.dart';
+import 'package:afiawellness/features/dashboard/view/dashboard/viewmodel/home_state_viewmodel.dart';
 import 'package:flutter/material.dart';
 import 'dart:math' as math;
 import 'package:flutter_screenutil/flutter_screenutil.dart';

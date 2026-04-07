@@ -4,6 +4,7 @@
 import 'package:afiawellness/features/auth/services/auth_service.dart';
 import 'package:afiawellness/core/utils/last_app_route_helper.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../shared/services/supabase_service.dart';
@@ -51,7 +52,7 @@ class AuthProvider extends ChangeNotifier {
   AuthProvider() {
     _repository = AuthRepository();
     _service = AuthService(_repository);
-    _user = SupabaseService.currentUser;
+    _user = SupabaseService.currentUser ?? SupabaseService.auth.currentSession?.user;
     _listenToAuthChanges();
     _loadPendingCredentials();
     _loadLastRoute();
@@ -153,6 +154,10 @@ class AuthProvider extends ChangeNotifier {
       );
       await _repository.savePendingCredentials(_pendingCredentials!);
       _user = response.session?.user;
+
+      if (response.user != null) {
+        await resetBiometricStateForSignup();
+      }
 
       if (response.user != null && _acceptedTerms) {
         try {
@@ -388,7 +393,7 @@ class AuthProvider extends ChangeNotifier {
   Future<bool> refreshCurrentSession() async {
     try {
       final success = await _service.refreshCurrentSession();
-      _user = SupabaseService.currentUser;
+      _user = SupabaseService.currentUser ?? SupabaseService.auth.currentSession?.user;
       notifyListeners();
       return success;
     } catch (e) {
@@ -401,13 +406,40 @@ class AuthProvider extends ChangeNotifier {
     try {
       final success = await _service.restoreSessionFromBiometric();
       if (success) {
-        _user = SupabaseService.currentUser;
+        _user = SupabaseService.currentUser ?? SupabaseService.auth.currentSession?.user;
         notifyListeners();
       }
       return success;
     } catch (e) {
       if (kDebugMode) debugPrint('Biometric restore error: $e');
       return false;
+    }
+  }
+
+  Future<void> resetBiometricStateForSignup() async {
+    try {
+      const storage = FlutterSecureStorage();
+      const biometricKeys = <String>[
+        'biometric_enabled',
+        'biometric_explicitly_enabled',
+        'biometric_persisted_session',
+        'biometric_saved_email',
+        'biometric_saved_access_token',
+        'biometric_saved_refresh_token',
+        'biometric_enabled_email',
+      ];
+
+      for (final key in biometricKeys) {
+        await storage.delete(key: key);
+      }
+
+      if (kDebugMode) {
+        debugPrint('Biometric state reset for signup flow');
+      }
+    } catch (e) {
+      if (kDebugMode) {
+        debugPrint('Failed to reset biometric state for signup flow: $e');
+      }
     }
   }
 

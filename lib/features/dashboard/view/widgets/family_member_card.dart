@@ -3,7 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../core/utils/app_colors.dart';
 import '../../../../core/utils/app_text_styles.dart';
-import '../../model/family_member.dart';
+import 'package:afiawellness/features/dashboard/view/relatives/model/family_member.dart';
 import '../../../../shared/services/supabase_service.dart';
 
 class FamilyMemberCard extends StatefulWidget {

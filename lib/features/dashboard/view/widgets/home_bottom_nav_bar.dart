@@ -1,5 +1,5 @@
 // import 'package:afiawellness/features/dashboard/viewmodel/home_provider.dart';
-import 'package:afiawellness/features/dashboard/viewmodel/home_viewmodel.dart';
+import 'package:afiawellness/features/dashboard/view/dashboard/viewmodel/home_viewmodel.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:easy_localization/easy_localization.dart';

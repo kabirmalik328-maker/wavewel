@@ -4,7 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
 import '../../../../core/utils/app_colors.dart';
 import '../../../../core/utils/app_text_styles.dart';
-import 'package:afiawellness/features/dashboard/viewmodel/webhook_provider.dart';
+import 'package:afiawellness/features/dashboard/view/webhooks/viewmodel/webhook_viewmodel.dart';
 import '../../../../shared/services/supabase_service.dart';
 
 class WebhookScoresCard extends StatefulWidget {

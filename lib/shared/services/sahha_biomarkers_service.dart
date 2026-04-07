@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import 'package:sahha_flutter/sahha_flutter.dart';
-import 'package:afiawellness/features/dashboard/model/sahha_biomarker_model.dart';
+import 'package:afiawellness/features/dashboard/view/biomarkers/model/sahha_biomarker_model.dart';
 
 class SahhaBiomarkersService {
   static Future<List<SahhaBiomarker>> getBiomarkers({

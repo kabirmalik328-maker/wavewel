@@ -22,7 +22,7 @@ class AuthCallbackProvider extends ChangeNotifier {
       await SupabaseService.auth.refreshSession();
     } catch (_) {}
 
-    var user = SupabaseService.auth.currentUser;
+    var user = SupabaseService.currentUser;
 
     if (user == null) {
       await _authProvider.signInPending();
@@ -31,7 +31,7 @@ class AuthCallbackProvider extends ChangeNotifier {
         await SupabaseService.auth.refreshSession();
       } catch (_) {}
 
-      user = SupabaseService.auth.currentUser;
+      user = SupabaseService.currentUser;
     }
 
     if (user == null) {

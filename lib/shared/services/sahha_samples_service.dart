@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import 'package:sahha_flutter/sahha_flutter.dart';
-import 'package:afiawellness/features/dashboard/model/sahha_sample_model.dart';
+import 'package:afiawellness/features/dashboard/view/samples/model/sahha_sample_model.dart';
 
 class SahhaSamplesService {
   static Future<List<SahhaSample>> getSamples(

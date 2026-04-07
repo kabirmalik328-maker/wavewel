@@ -20,6 +20,32 @@ class AuthService {
 
   AuthService(this._repository);
 
+  String? _normalizeEmail(String? value) {
+    if (value == null) return null;
+    final normalized = value.trim().toLowerCase();
+    if (normalized.isEmpty) return null;
+    return normalized;
+  }
+
+  String? _extractEmailFromUser(User user) {
+    final direct = _normalizeEmail(user.email);
+    if (direct != null) return direct;
+
+    final userMetadataEmail = user.userMetadata?['email'];
+    if (userMetadataEmail != null) {
+      final normalized = _normalizeEmail(userMetadataEmail.toString());
+      if (normalized != null) return normalized;
+    }
+
+    final appMetadataEmail = user.appMetadata['email'];
+    if (appMetadataEmail != null) {
+      final normalized = _normalizeEmail(appMetadataEmail.toString());
+      if (normalized != null) return normalized;
+    }
+
+    return null;
+  }
+
   // ==================== Provider Detection ====================
 
   /// Detect authentication provider from user object
@@ -66,6 +92,7 @@ class AuthService {
     final at = session.accessToken.trim();
     final rt = session.refreshToken?.trim();
     final provider = detectProvider(user);
+    final resolvedEmail = _extractEmailFromUser(user) ?? '';
 
     return TokenData(
       accessToken: at.isNotEmpty ? at : null,
@@ -73,7 +100,7 @@ class AuthService {
           (rt != null && rt.isNotEmpty && rt.length >= 20 && !isJwtToken(rt))
           ? rt
           : null,
-      email: user.email ?? '',
+      email: resolvedEmail,
       provider: provider,
       savedAt: DateTime.now(),
     );
@@ -123,7 +150,7 @@ class AuthService {
   Future<void> _refreshBiometricSnapshot(Session session) async {
     try {
       final storage = const FlutterSecureStorage();
-      final email = session.user.email?.trim();
+      final email = _extractEmailFromUser(session.user);
       final accessToken = session.accessToken.trim();
       final refreshToken = session.refreshToken?.trim();
       final persisted = jsonEncode(session.toJson());
@@ -325,6 +352,24 @@ class AuthService {
         if (kDebugMode) {
           debugPrint('Found persisted session string for biometric restore');
         }
+        try {
+          await SupabaseService.auth.recoverSession(persisted);
+          final restoredSession = SupabaseService.auth.currentSession;
+          final restoredUser = SupabaseService.currentUser;
+          if (restoredUser != null && restoredSession != null) {
+            if (kDebugMode) {
+              debugPrint('Recovered session from persisted biometric snapshot for ${restoredUser.email}');
+            }
+            await saveSessionTokens(restoredSession);
+            await _refreshBiometricSnapshot(restoredSession);
+            return true;
+          }
+        } catch (e) {
+          if (kDebugMode) {
+            debugPrint('Persisted biometric session recover failed: $e');
+          }
+        }
+
         final persistedRefreshToken =
             _extractRefreshTokenFromPersistedSession(persisted);
         if (persistedRefreshToken != null) {

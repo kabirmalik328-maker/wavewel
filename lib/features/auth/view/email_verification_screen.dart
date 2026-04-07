@@ -1,4 +1,4 @@
-import 'package:afiawellness/features/auth/viewmodel/email_verification_controller.dart';
+import 'package:afiawellness/features/auth/controller/email_verification_controller.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';

@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
-import 'package:afiawellness/features/dashboard/model/webhook_events.dart';
+import 'package:afiawellness/features/dashboard/view/webhooks/model/webhook_events.dart';
 import 'package:afiawellness/shared/services/supabase_service.dart';
 
 class SahhaWebhookService {

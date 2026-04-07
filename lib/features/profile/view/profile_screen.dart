@@ -9,7 +9,7 @@ import 'package:afiawellness/features/profile/view/widgets/profile_logout_tile.d
 import 'package:afiawellness/features/profile/view/widgets/profile_option_tile.dart';
 import 'package:afiawellness/features/profile/view/widgets/profile_progress_card.dart';
 import 'package:afiawellness/features/dashboard/view/widgets/app_bottom_navigation.dart';
-import 'package:afiawellness/features/profile/viewmodel/profile_controller.dart';
+import 'package:afiawellness/features/profile/controller/profile_controller.dart';
 import 'package:afiawellness/features/profile/viewmodel/profile_viewmodel.dart';
 import 'package:afiawellness/features/profile/repository/profile_repository.dart';
 import 'package:afiawellness/features/settings/view/account_settings_screen.dart';
@@ -22,7 +22,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'widgets/logout_confirm_dialog.dart';
 import 'widgets/health_data_dialog.dart';
-import 'package:afiawellness/features/dashboard/view/menu_drawer_screen.dart';
+import 'package:afiawellness/features/dashboard/view/menu_drawer/menu_drawer_screen.dart';
 
 import '../../../app/routes/app_routes.dart';
 import '../../../core/utils/app_colors.dart';
