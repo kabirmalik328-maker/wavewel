@@ -16,6 +16,7 @@ import '../../../../shared/services/supabase_service.dart';
 import '../../../../core/utils/app_colors.dart';
 import 'package:afiawellness/core/utils/app_strings.dart';
 import '../../../../core/utils/last_auth_route_helper.dart';
+import '../../../../core/utils/wearable_setup_helper.dart';
 
 class EmailVerificationController {
   final BuildContext context;
@@ -48,14 +49,34 @@ class EmailVerificationController {
   // ==================== Navigation ====================
 
   void navigateToHome() {
+    AuthProvider.oauthInProgress = false;
+    authProvider.clearOAuthIntent();
     LastAuthRouteHelper.clearLastAuthRoute();
-    if (context.mounted) context.go(AppRoutes.home);
+    if (context.mounted) context.go(AppRoutes.wearablesSetup);
     triggerSahhaFetch();
   }
 
   void triggerSahhaFetch() {
     Future.delayed(const Duration(milliseconds: 1000), () async {
       try {
+        final user = SupabaseService.currentUser;
+        if (user == null) {
+          return;
+        }
+
+        final setupComplete = await WearableSetupHelper.isSetupComplete(
+          user.id,
+          allowNativePermissionCheck: false,
+        );
+        if (!setupComplete) {
+          if (kDebugMode) {
+            debugPrint(
+              'Skipping Sahha auto-fetch until wearable setup is completed.',
+            );
+          }
+          return;
+        }
+
         final now = DateTime.now();
         final start = now.subtract(const Duration(days: 7));
         String fmt(DateTime d) =>
@@ -143,7 +164,9 @@ class EmailVerificationController {
       if (current != null && current.emailConfirmedAt != null) {
         _authSubscription?.cancel();
         if (!context.mounted) return;
-        if (kDebugMode) debugPrint('ÃƒÂ¢Ã…â€œÃ¢â‚¬Â¦ Email verified! Navigating to home...');
+        if (kDebugMode) {
+          debugPrint('ÃƒÂ¢Ã…â€œÃ¢â‚¬Â¦ Email verified! Navigating to wearables setup...');
+        }
         navigateToHome();
         return;
       }

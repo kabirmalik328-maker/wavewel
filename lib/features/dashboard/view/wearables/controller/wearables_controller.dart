@@ -1,3 +1,4 @@
+import 'package:afiawellness/features/dashboard/view/dashboard/view/widgets/sahha_auth_required_dialog.dart';
 import 'package:afiawellness/shared/services/health_data_service.dart';
 import 'package:afiawellness/shared/services/local_notification_service.dart';
 import 'package:afiawellness/shared/services/notification_service.dart';
@@ -6,8 +7,7 @@ import 'package:afiawellness/shared/services/sahha_sensors_service.dart';
 import 'package:afiawellness/core/utils/wearable_setup_helper.dart';
 import 'package:afiawellness/core/utils/app_strings.dart';
 import 'package:afiawellness/features/dashboard/view/wearables/viewmodel/wearables_viewmodel.dart';
-import 'package:afiawellness/features/dashboard/view/wearables/widgets/wearables_consent_dialog.dart';
-import 'package:afiawellness/features/dashboard/view/widgets/sahha_auth_required_dialog.dart';
+import 'package:afiawellness/features/dashboard/view/wearables/view/widgets/wearables_consent_dialog.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';

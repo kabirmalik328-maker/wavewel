@@ -141,6 +141,7 @@ class AuthProvider extends ChangeNotifier {
       _setLoading(true);
       _errorMessage = null;
       oauthInProgress = false;
+      _oauthIntent = null;
 
       final response = await _repository.signUpWithEmail(
         email: email,
@@ -215,7 +216,6 @@ class AuthProvider extends ChangeNotifier {
       final isPendingMatch =
           _pendingCredentials != null &&
           _pendingCredentials!.email.toLowerCase() == normalizedEmail;
-      final isKnownEmail = await _repository.hasKnownEmail(normalizedEmail);
 
       if (msg.contains('email not confirmed') ||
           msg.contains('not confirmed')) {
@@ -223,9 +223,7 @@ class AuthProvider extends ChangeNotifier {
       } else if (msg.contains('invalid login credentials')) {
         _errorMessage = isPendingMatch
             ? AppStrings.pleaseVerifyEmail
-            : (isKnownEmail
-                  ? AppStrings.signInPasswordIncorrect
-                  : AppStrings.signInEmailNotFound);
+            : AppStrings.signInPasswordIncorrect;
       } else if (msg.contains('invalid email')) {
         _errorMessage = AppStrings.pleaseEnterValidEmail;
       } else if (msg.contains('password')) {

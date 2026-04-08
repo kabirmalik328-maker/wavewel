@@ -701,12 +701,9 @@ class AuthService {
 
       consecutiveChecks = 0;
 
-      if (!isOAuthInProgress() && user == null) {
-        if (kDebugMode) {
-          debugPrint('OAuth not in progress and no user - aborting wait');
-        }
-        return false;
-      }
+      // Keep waiting until timeout instead of aborting early when OAuth flag
+      // is false. Email-confirm deep-link restores can still settle shortly.
+      isOAuthInProgress();
 
       await Future.delayed(const Duration(milliseconds: 300));
     }

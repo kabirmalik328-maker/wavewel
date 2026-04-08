@@ -81,7 +81,7 @@
   "please_sign_up_first": "Please sign up first, then log in",
   "invalid_login_credentials": "Email or password is incorrect",
   "sign_in_email_not_found": "No account found with this email",
-  "sign_in_password_incorrect": "Incorrect password. Please try again.",
+  "sign_in_password_incorrect": "Please enter correct password",
   "please_enter_email_and_password": "Please enter email and password first",
   "sign_in_failed": "Sign in failed",
   "biometric_not_available": "Biometric authentication not available on this device",

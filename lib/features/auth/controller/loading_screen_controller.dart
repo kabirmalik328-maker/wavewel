@@ -7,13 +7,19 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../../app/routes/app_routes.dart';
+import '../../../../core/utils/last_app_route_helper.dart';
+import '../../../../core/utils/wearable_setup_helper.dart';
 import '../../../../shared/services/local_notification_service.dart';
 import '../../../../shared/services/supabase_service.dart';
 import 'package:afiawellness/core/utils/app_strings.dart';
 
 class LoadingScreenController {
+  static const String _callbackSource = 'auth_callback';
+  static bool _navigationInFlight = false;
+
   final BuildContext context;
   final AuthProvider authProvider;
 
@@ -21,61 +27,100 @@ class LoadingScreenController {
 
   // ==================== Navigation Logic ====================
 
-  Future<void> navigateFromLoading() async {
+  Future<bool> navigateFromLoading() async {
+    if (_navigationInFlight) return false;
+    _navigationInFlight = true;
+
+    var navigated = false;
+
+    void safeGo(String route) {
+      if (navigated || !context.mounted) return;
+      navigated = true;
+      context.go(route);
+    }
+
+    try {
     final prefs = await SharedPreferences.getInstance();
     await _maybeRequestNotificationPermission(prefs);
 
-    if (!context.mounted) return;
+    if (!context.mounted) return false;
 
-    final user = SupabaseService.currentUser;
+    var user = SupabaseService.currentUser;
     final isOAuthFlow = AuthProvider.oauthInProgress;
+    final source = _currentSource();
 
     // Wait for OAuth to complete
     if (isOAuthFlow && user == null) {
-      return;
+      return false;
     }
 
     // Handle return to specific screen
     final returnAfter = prefs.getString('return_after_loading');
     if (returnAfter != null && returnAfter == AppStrings.accountSettings) {
       await prefs.remove('return_after_loading');
-      if (!context.mounted) return;
+      if (!context.mounted) return false;
 
       Navigator.of(context).pushReplacement(
         MaterialPageRoute(builder: (_) => const AccountSettingsScreen()),
       );
-      return;
+      navigated = true;
+      return true;
+    }
+
+    if (user == null && source == _callbackSource) {
+      await authProvider.waitForSignedInUser(
+        timeout: const Duration(seconds: 2),
+      );
+      user = SupabaseService.currentUser;
+
+      if (!context.mounted) return false;
+
+      await authProvider.ensurePendingCredentialsLoaded();
+      if (user == null &&
+          authProvider.pendingEmail != null &&
+          authProvider.pendingPassword != null) {
+        await authProvider.signInPending();
+        user = SupabaseService.currentUser;
+      }
+    }
+
+    if (user != null) {
+      if (!context.mounted) return false;
+      final targetRoute = await _resolveAuthenticatedRoute(user);
+      if (!context.mounted) return false;
+      safeGo(targetRoute);
+      return navigated;
+    }
+
+    if (source == _callbackSource) {
+      if (!context.mounted) return false;
+      await authProvider.ensurePendingCredentialsLoaded();
+      final hasPendingSignupCredentials =
+          (authProvider.pendingEmail?.trim().isNotEmpty ?? false) &&
+          (authProvider.pendingPassword?.isNotEmpty ?? false);
+
+      safeGo(
+        hasPendingSignupCredentials
+            ? AppRoutes.wearablesSetup
+            : AppRoutes.signin,
+      );
+      return navigated;
     }
 
     // Check if first time user
     final isFirstTime = prefs.getBool('first_time_user') ?? true;
 
     if (isFirstTime) {
-      if (!context.mounted) return;
-      context.go(AppRoutes.onboarding);
-      return;
+      if (!context.mounted) return false;
+      safeGo(AppRoutes.onboarding);
+      return navigated;
     }
 
-    // No user - go to sign in
-    if (SupabaseService.currentUser == null) {
-      if (!context.mounted) return;
-      context.go(AppRoutes.signin);
-      return;
-    }
-
-    // User exists - check email verification
-    final currentUser = SupabaseService.currentUser!;
-    final provider = (currentUser.appMetadata['provider']?.toString() ?? '')
-        .toLowerCase();
-    final isEmailProvider = provider.isEmpty || provider == 'email';
-    final verified = currentUser.emailConfirmedAt != null;
-
-    if (!context.mounted) return;
-
-    if (isEmailProvider && !verified) {
-      context.go(AppRoutes.emailVerification);
-    } else {
-      context.go(AppRoutes.wearablesSetup);
+    if (!context.mounted) return false;
+    safeGo(AppRoutes.signin);
+    return navigated;
+    } finally {
+      _navigationInFlight = false;
     }
   }
 
@@ -96,6 +141,37 @@ class LoadingScreenController {
     } finally {
       await prefs.setBool(promptKey, true);
     }
+  }
+
+  String? _currentSource() {
+    try {
+      return GoRouterState.of(context).uri.queryParameters['source'];
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<String> _resolveAuthenticatedRoute(User currentUser) async {
+    final provider = (currentUser.appMetadata['provider']?.toString() ?? '')
+        .toLowerCase();
+    final isEmailProvider = provider.isEmpty || provider == 'email';
+    final verified = currentUser.emailConfirmedAt != null;
+
+    if (isEmailProvider && !verified) {
+      return AppRoutes.emailVerification;
+    }
+
+    final setupComplete = await WearableSetupHelper.isSetupComplete(
+      currentUser.id,
+      allowNativePermissionCheck: false,
+    );
+
+    if (!setupComplete) {
+      return AppRoutes.wearablesSetup;
+    }
+
+    final lastAppRoute = await LastAppRouteHelper.getLastAppRoute();
+    return lastAppRoute ?? AppRoutes.home;
   }
 
   // ==================== Conditional Navigation ====================

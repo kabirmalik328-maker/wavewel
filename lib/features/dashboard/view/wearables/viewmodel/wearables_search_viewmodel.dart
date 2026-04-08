@@ -19,10 +19,6 @@ class ScannedBluetoothDevice {
 }
 
 class WearablesSearchProvider with ChangeNotifier {
-  static const MethodChannel _bluetoothChannel = MethodChannel(
-    'afiawellness/bluetooth',
-  );
-
   StreamSubscription<List<ScanResult>>? _scanSubscription;
   bool _isScanning = false;
   bool _isConnecting = false;
@@ -42,19 +38,31 @@ class WearablesSearchProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  void _addFallbackDevice(String? deviceName) {
-    if (_deviceMap.isNotEmpty) return;
+  String _resolveFilterKey({String? deviceName, String? selectedDeviceType}) {
+    final typeKey = (selectedDeviceType ?? '').trim().toLowerCase();
+    if (typeKey.isNotEmpty) return typeKey;
+    return (deviceName ?? '').trim().toLowerCase();
+  }
 
-    final template = (deviceName ?? '').trim();
-    final fallbackName = template.isEmpty ? 'Demo Wearable Device' : template;
-    final id = 'fallback_${DateTime.now().millisecondsSinceEpoch}';
+  bool _matchesWatchName(String name) {
+    return name.contains('watch') ||
+        name.contains('apple watch') ||
+        name.contains('galaxy watch') ||
+        name.contains('fitbit') ||
+        name.contains('garmin') ||
+        name.contains('amazfit') ||
+        name.contains('ticwatch') ||
+        name.contains('oneplus watch') ||
+        name.contains('huawei watch');
+  }
 
-    _deviceMap[id] = ScannedBluetoothDevice(
-      id: id,
-      name: fallbackName,
-      rssi: 0,
-    );
-    _selectedDeviceId ??= id;
+  bool _matchesRingName(String name) {
+    return name.contains('ring') ||
+        name.contains('oura') ||
+        name.contains('ringconn') ||
+        name.contains('ultrahuman') ||
+        name.contains('circular') ||
+        name.contains('galaxy ring');
   }
 
   Future<bool> _isLocationServiceEnabled() async {
@@ -130,28 +138,30 @@ class WearablesSearchProvider with ChangeNotifier {
     }
   }
 
-  List<ScannedBluetoothDevice> getDevices(String? deviceName) {
-    final filterKey = (deviceName ?? '').toLowerCase();
-    final templateName = (deviceName ?? '').toLowerCase();
+  List<ScannedBluetoothDevice> getDevices({
+    String? deviceName,
+    String? selectedDeviceType,
+  }) {
+    final filterKey = _resolveFilterKey(
+      deviceName: deviceName,
+      selectedDeviceType: selectedDeviceType,
+    );
+    final templateName = (deviceName ?? '').toLowerCase().trim();
 
     final values = _deviceMap.values.where((device) {
       final name = device.name.toLowerCase();
 
       // Do not show the template placeholder name in the scan results.
-      if (name == templateName) {
+      if (templateName.isNotEmpty && name == templateName) {
         return false;
       }
 
       if (filterKey.contains('watch')) {
-        return name.contains('watch') ||
-            name.contains('apple watch') ||
-            name.contains('galaxy watch') ||
-            name.contains('fitbit') ||
-            name.contains('garmin') ||
-            name.contains('amazfit') ||
-            name.contains('ticwatch') ||
-            name.contains('oneplus watch') ||
-            name.contains('huawei watch');
+        return _matchesWatchName(name);
+      }
+
+      if (filterKey.contains('ring')) {
+        return _matchesRingName(name);
       }
 
       if (filterKey.contains('phone') || filterKey.contains('smartphone')) {
@@ -170,16 +180,20 @@ class WearablesSearchProvider with ChangeNotifier {
       return true;
     }).toList()..sort((a, b) => b.rssi.compareTo(a.rssi));
 
-    if (values.isEmpty && _deviceMap.isNotEmpty) {
-      return _deviceMap.values.toList()..sort((a, b) => b.rssi.compareTo(a.rssi));
-    }
-
-    return values;
+    // Only show devices that are currently active on Bluetooth.
+    // rssi == 0 is used for stale/offline placeholders and must be hidden.
+    return values.where((device) => device.rssi != 0).toList();
   }
 
-  ScannedBluetoothDevice? getSelectedDevice(String? deviceName) {
+  ScannedBluetoothDevice? getSelectedDevice({
+    String? deviceName,
+    String? selectedDeviceType,
+  }) {
     if (_selectedDeviceId == null) return null;
-    final devices = getDevices(deviceName);
+    final devices = getDevices(
+      deviceName: deviceName,
+      selectedDeviceType: selectedDeviceType,
+    );
     for (final d in devices) {
       if (d.id == _selectedDeviceId) {
         return d;
@@ -198,8 +212,16 @@ class WearablesSearchProvider with ChangeNotifier {
     _safeNotifyListeners();
   }
 
-  Future<void> startScan(String? deviceName) async {
+  Future<void> startScan({String? deviceName, String? selectedDeviceType}) async {
     if (_isDisposed) return;
+
+    final filterKey = _resolveFilterKey(
+      deviceName: deviceName,
+      selectedDeviceType: selectedDeviceType,
+    );
+    if (kDebugMode && filterKey.isNotEmpty) {
+      debugPrint('BLE scan started with filter: $filterKey');
+    }
 
     await _scanSubscription?.cancel();
     _scanSubscription = null;
@@ -217,16 +239,13 @@ class WearablesSearchProvider with ChangeNotifier {
     try {
       final hasPermissions = await _ensureBluetoothPermissions();
       if (!hasPermissions) {
-        
         _error = AppStrings.bluetoothPermissionsRequired;
-        _addFallbackDevice(deviceName);
         return;
       }
 
       final isSupported = await FlutterBluePlus.isSupported;
       if (!isSupported) {
         _error = AppStrings.bluetoothNotSupported;
-        _addFallbackDevice(deviceName);
         return;
       }
 
@@ -237,8 +256,7 @@ class WearablesSearchProvider with ChangeNotifier {
         } catch (_) {}
       }
 
-      // Always try to populate already paired/connected devices first.
-      // This keeps the flow usable even if active BLE scan cannot start.
+      // Populate currently connected BLE devices first.
 
       try {
         final connectedDevices = FlutterBluePlus.connectedDevices;
@@ -253,33 +271,10 @@ class WearablesSearchProvider with ChangeNotifier {
               _deviceMap[id] = ScannedBluetoothDevice(
                 id: id,
                 name: name,
-                rssi: 0,
+                rssi: 1,
               );
             }
           } catch (_) {}
-        }
-      } catch (_) {}
-
-      try {
-        final dynamic raw = await _bluetoothChannel.invokeMethod(
-          'getBondedDevices',
-        );
-        if (raw is List) {
-          for (final item in raw) {
-            if (item is! Map) continue;
-            final id = item['id']?.toString();
-            if (id == null || id.trim().isEmpty) continue;
-            final name = item['name']?.toString().trim();
-            if (!_deviceMap.containsKey(id)) {
-              _deviceMap[id] = ScannedBluetoothDevice(
-                id: id,
-                name: (name == null || name.isEmpty)
-                    ? 'Paired Device ($id)'
-                    : name,
-                rssi: 0,
-              );
-            }
-          }
         }
       } catch (_) {}
 
@@ -287,7 +282,6 @@ class WearablesSearchProvider with ChangeNotifier {
       if (!locationServiceEnabled) {
         if (_deviceMap.isEmpty) {
           _error = AppStrings.bluetoothLocationServicesRequired;
-          _addFallbackDevice(deviceName);
         } else {
           _error = null;
         }
@@ -323,7 +317,6 @@ class WearablesSearchProvider with ChangeNotifier {
         },
         onError: (error) {
           _error = _mapScanError(error);
-          _addFallbackDevice(deviceName);
           _safeNotifyListeners();
         },
       );
@@ -339,7 +332,6 @@ class WearablesSearchProvider with ChangeNotifier {
         _error = null;
       } else {
         _error = mappedError;
-        _addFallbackDevice(deviceName);
       }
     } finally {
       _isScanning = false;

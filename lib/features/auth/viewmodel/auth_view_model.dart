@@ -68,7 +68,7 @@ class AuthViewModel extends ChangeNotifier {
         normalized.contains('incorrect password') ||
         normalized.contains('invalid login credentials') ||
         normalized.contains('wrong password')) {
-      _passwordFieldError = messageKey.tr();
+      _passwordFieldError = AppStrings.signInPasswordIncorrect.tr();
       _emailFieldError = null;
       notifyListeners();
       return true;

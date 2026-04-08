@@ -241,7 +241,7 @@ class AuthRepository {
       email: email.trim(),
       password: password.trim(),
       data: {'full_name': fullName},
-      emailRedirectTo: SupabaseService.authRedirectUrl,
+      emailRedirectTo: SupabaseService.signupEmailRedirectUrl,
     );
   }
 
@@ -304,6 +304,7 @@ class AuthRepository {
     await SupabaseService.auth.resend(
       type: OtpType.signup,
       email: email.trim(),
+      emailRedirectTo: SupabaseService.signupEmailRedirectUrl,
     );
   }
 

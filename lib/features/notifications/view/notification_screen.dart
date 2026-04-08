@@ -9,7 +9,7 @@ import '../../../features/notifications/model/notification_item.dart';
 import '../../../core/utils/app_icons.dart';
 import '../../../core/utils/app_images.dart';
 import 'package:afiawellness/core/utils/app_strings.dart';
-import 'package:afiawellness/features/dashboard/view/widgets/app_bottom_navigation.dart';
+import 'package:afiawellness/features/dashboard/view/dashboard/view/widgets/app_bottom_navigation.dart';
 import '../controller/notification_controller.dart';
 import '../viewmodel/notification_viewmodel.dart';
 

@@ -31,6 +31,7 @@ import 'package:afiawellness/features/dashboard/view/dashboard/repository/home_r
 import 'package:afiawellness/features/notifications/repository/notification_repository.dart';
 import 'package:afiawellness/features/notifications/viewmodel/notification_viewmodel.dart';
 import 'package:afiawellness/core/utils/shared_prefs_migration_helper.dart';
+import 'package:afiawellness/core/utils/wearable_setup_helper.dart';
 
 import 'package:afiawellness/features/settings/repository/settings_repository.dart';
 import 'package:afiawellness/features/settings/viewmodel/settings_viewmodel.dart';
@@ -139,6 +140,10 @@ void _ensureSahhaProfileOnSignIn() {
     try {
       final user = SupabaseService.currentUser;
       if (user == null) return;
+      final setupComplete = await WearableSetupHelper.isSetupComplete(
+        user.id,
+        allowNativePermissionCheck: false,
+      );
 
       try {
         await SupabaseService.upsertProfile(id: user.id, email: user.email);
@@ -172,6 +177,15 @@ void _ensureSahhaProfileOnSignIn() {
               profileToken: pt,
               refreshToken: rt ?? '',
             );
+
+            if (!setupComplete) {
+              if (kDebugMode) {
+                debugPrint(
+                  'Skipping Sahha sensor checks until wearable setup is completed.',
+                );
+              }
+              return;
+            }
 
             if (kDebugMode) debugPrint('✅ SDK re-authenticated successfully');
 
@@ -264,6 +278,14 @@ void _ensureSahhaProfileOnSignIn() {
           profileToken: profileToken,
           refreshToken: refreshToken ?? '',
         );
+        if (!setupComplete) {
+          if (kDebugMode) {
+            debugPrint(
+              'Deferring Sahha sensor/analyze startup until wearable setup is completed.',
+            );
+          }
+          return;
+        }
         if (kDebugMode) debugPrint('✅ Sahha SDK authenticated');
 
         try {
@@ -381,6 +403,18 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
         try {
           final user = SupabaseService.client.auth.currentUser;
           if (user == null) return;
+          final setupComplete = await WearableSetupHelper.isSetupComplete(
+            user.id,
+            allowNativePermissionCheck: false,
+          );
+          if (!setupComplete) {
+            if (kDebugMode) {
+              debugPrint(
+                'Skipping resumed health sync until wearable setup is completed.',
+              );
+            }
+            return;
+          }
 
           try {
             final status = await SahhaSensorsService.checkSensorStatus(

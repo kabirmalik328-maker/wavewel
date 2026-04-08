@@ -124,6 +124,7 @@ class _DeleteConfirmDialogState extends State<DeleteConfirmDialog> {
                             ),
                             child: Text(
                               AppStrings.cancel.tr(),
+                              textAlign: TextAlign.center,
                               style: AppTextStyles.bodyMedium.copyWith(
                                 fontWeight: FontWeight.w700,
                                 color: AppColors.textPrimary,
@@ -157,6 +158,8 @@ class _DeleteConfirmDialogState extends State<DeleteConfirmDialog> {
                                   )
                                 : Text(
                                     AppStrings.deleteAccount.tr(),
+                                    textAlign: TextAlign.center,
+                                    maxLines: 2,
                                     style: AppTextStyles.bodyMedium.copyWith(
                                       fontWeight: FontWeight.w700,
                                       color: Colors.white,

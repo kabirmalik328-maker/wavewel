@@ -86,6 +86,14 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="afiawellness" android:host="login-callback" />
             </intent-filter>
+
+            <!-- Deep Links for signup email verification (matches afiawellness://wearables-setup) -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="afiawellness" android:host="wearables-setup" />
+            </intent-filter>
         </activity>
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->

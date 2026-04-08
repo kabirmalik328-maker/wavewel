@@ -31,12 +31,20 @@ class LoadingScreen extends StatelessWidget {
             shouldNavigateFromProvider: provider.shouldNavigate,
           );
 
-          if (shouldNavigate) {
-            WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (shouldNavigate && !provider.navigationTriggered) {
+            WidgetsBinding.instance.addPostFrameCallback((_) async {
               if (!context.mounted) {
                 return;
               }
-              controller.navigateFromLoading();
+              if (provider.navigationTriggered) {
+                return;
+              }
+
+              provider.markNavigationTriggered();
+              final didNavigate = await controller.navigateFromLoading();
+              if (!didNavigate && context.mounted) {
+                provider.resetNavigationTrigger();
+              }
             });
           }
 

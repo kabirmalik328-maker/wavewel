@@ -7,7 +7,7 @@ import 'package:afiawellness/shared/services/notification_service.dart';
 import 'package:afiawellness/core/utils/app_strings.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:afiawellness/features/dashboard/view/widgets/sahha_auth_required_dialog.dart';
+import 'package:afiawellness/features/dashboard/view/dashboard/view/widgets/sahha_auth_required_dialog.dart';
 import 'package:afiawellness/shared/services/sahha_sensors_service.dart';
 
 class HomeController {

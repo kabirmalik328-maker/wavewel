@@ -347,6 +347,13 @@ class SupabaseService {
     return 'afiawellness://login-callback';
   }
 
+  static String get signupEmailRedirectUrl {
+    if (kIsWeb) {
+      return '${Uri.base.origin}${AppRoutes.wearablesSetup}';
+    }
+    return 'afiawellness://wearables-setup';
+  }
+
   static Future<void> signOut() async {
     await auth.signOut();
   }

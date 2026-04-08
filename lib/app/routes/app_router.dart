@@ -7,6 +7,7 @@ import 'package:afiawellness/features/auth/services/auth_service.dart';
 import 'package:afiawellness/core/utils/language_screen_helper.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:go_router/go_router.dart';
 import 'package:afiawellness/shared/services/supabase_service.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -82,6 +83,9 @@ class _AuthRefresh extends ChangeNotifier {
 
 class AppRouter {
   static final _authRefresh = _AuthRefresh();
+  static const FlutterSecureStorage _secureStorage = FlutterSecureStorage();
+  static const String _pendingEmailKey = 'pending_email';
+  static const String _pendingPasswordKey = 'pending_password';
   static bool _startupSessionRestoreAttempted = false;
   static const Duration _routeTransitionDuration = Duration(milliseconds: 320);
   static const Duration _routeReverseTransitionDuration = Duration(
@@ -179,6 +183,57 @@ class AppRouter {
     return _activeUser() != null;
   }
 
+  static bool _hasAuthRedirectPayload(Uri uri) {
+    if (uri.queryParameters.containsKey('code') ||
+        uri.queryParameters.containsKey('access_token') ||
+        uri.queryParameters.containsKey('token_hash') ||
+        uri.queryParameters.containsKey('type')) {
+      return true;
+    }
+
+    if (uri.fragment.isEmpty) {
+      return false;
+    }
+
+    try {
+      final fragmentParams = Uri.splitQueryString(uri.fragment);
+      return fragmentParams.containsKey('access_token') ||
+          fragmentParams.containsKey('token_hash') ||
+          fragmentParams.containsKey('type');
+    } catch (_) {
+      return uri.fragment.contains('access_token') ||
+          uri.fragment.contains('token_hash') ||
+          uri.fragment.contains('type=');
+    }
+  }
+
+  static String? _resolveHostDeepLinkRoute(Uri uri) {
+    final host = uri.host.trim().toLowerCase();
+    if (host == 'wearables-setup') return AppRoutes.wearablesSetup;
+    if (host == 'login-callback') return AppRoutes.loginCallback;
+    return null;
+  }
+
+  static String _withQueryAndFragment(String route, Uri uri) {
+    final query = uri.hasQuery ? '?${uri.query}' : '';
+    final fragment = uri.fragment.isNotEmpty ? '#${uri.fragment}' : '';
+    return '$route$query$fragment';
+  }
+
+  static Future<bool> _hasPendingSignupCredentials() async {
+    try {
+      final pendingEmail = await _secureStorage.read(key: _pendingEmailKey);
+      final pendingPassword = await _secureStorage.read(
+        key: _pendingPasswordKey,
+      );
+
+      return (pendingEmail?.trim().isNotEmpty ?? false) &&
+          (pendingPassword?.isNotEmpty ?? false);
+    } catch (_) {
+      return false;
+    }
+  }
+
   static final GoRouter router = GoRouter(
     initialLocation: '/',
     refreshListenable: _authRefresh,
@@ -187,6 +242,11 @@ class AppRouter {
       GoRoute(
         path: '/',
         redirect: (context, state) async {
+          final hostRoute = _resolveHostDeepLinkRoute(state.uri);
+          if (hostRoute != null) {
+            return _withQueryAndFragment(hostRoute, state.uri);
+          }
+
           if (AuthProvider.oauthInProgress) {
             return AppRoutes.loginCallback;
           }
@@ -346,6 +406,21 @@ class AppRouter {
 
     redirect: (context, state) async {
       final currentPath = state.matchedLocation;
+      final uri = state.uri;
+      final hostRoute = _resolveHostDeepLinkRoute(uri);
+
+      if (hostRoute != null && currentPath != hostRoute) {
+        return _withQueryAndFragment(hostRoute, uri);
+      }
+
+      final isCustomWearablesSetupDeepLink =
+          uri.scheme.toLowerCase() == 'afiawellness' &&
+          uri.host.toLowerCase() == 'wearables-setup';
+
+      final hasPendingSignupCredentials =
+          currentPath == AppRoutes.wearablesSetup
+          ? await _hasPendingSignupCredentials()
+          : false;
 
       var user = _activeUser();
       var isAuthenticated = user != null;
@@ -358,7 +433,12 @@ class AppRouter {
         }
       }
 
-      if (currentPath == AppRoutes.loginCallback) {
+      if (currentPath == AppRoutes.loginCallback ||
+          currentPath == AppRoutes.loading ||
+          (currentPath == AppRoutes.wearablesSetup &&
+            (_hasAuthRedirectPayload(uri) ||
+              hasPendingSignupCredentials ||
+              isCustomWearablesSetupDeepLink))) {
         return null;
       }
 
@@ -408,6 +488,7 @@ class AppRouter {
         if (canProceedToSetup) {
           final setupComplete = await WearableSetupHelper.isSetupComplete(
             user.id,
+            allowNativePermissionCheck: false,
           );
 
           if (!setupComplete && currentPath != AppRoutes.wearablesSetup) {
@@ -431,10 +512,11 @@ class AppRouter {
           return AppRoutes.loginCallback;
         }
         final lastAuthRoute = await LastAuthRouteHelper.getLastAuthRoute();
-        if (lastAuthRoute != null &&
-            (lastAuthRoute == AppRoutes.signin ||
-                lastAuthRoute == AppRoutes.signup)) {
-          return lastAuthRoute;
+        if (lastAuthRoute == AppRoutes.signin) {
+          return AppRoutes.signin;
+        }
+        if (lastAuthRoute == AppRoutes.signup) {
+          await LastAuthRouteHelper.clearLastAuthRoute();
         }
         return seenLang ? AppRoutes.signin : AppRoutes.language;
       }

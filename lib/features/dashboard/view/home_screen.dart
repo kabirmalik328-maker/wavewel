@@ -1,14 +1,15 @@
 import 'package:afiawellness/features/dashboard/view/dashboard/controller/home_controller.dart';
 import 'package:afiawellness/features/dashboard/view/dashboard/services/home_service.dart';
-import 'package:afiawellness/features/dashboard/view/widgets/ai_health_timeline_section.dart';
-import 'package:afiawellness/features/dashboard/view/widgets/family_circle_section.dart';
-import 'package:afiawellness/features/dashboard/view/widgets/home_bottom_nav_bar.dart';
-import 'package:afiawellness/features/dashboard/view/widgets/todays_activity_section.dart';
-import 'package:afiawellness/features/dashboard/view/widgets/top_bar.dart';
-import 'package:afiawellness/features/dashboard/view/widgets/wellness_past_days_section.dart';
+import 'package:afiawellness/features/dashboard/view/dashboard/view/widgets/ai_health_timeline_section.dart';
+import 'package:afiawellness/features/dashboard/view/dashboard/view/widgets/family_circle_section.dart';
+import 'package:afiawellness/features/dashboard/view/dashboard/view/widgets/home_bottom_nav_bar.dart';
+import 'package:afiawellness/features/dashboard/view/dashboard/view/widgets/todays_activity_section.dart';
+import 'package:afiawellness/features/dashboard/view/dashboard/view/widgets/top_bar.dart';
+import 'package:afiawellness/features/dashboard/view/dashboard/view/widgets/wellness_past_days_section.dart';
+
 import 'package:afiawellness/features/notifications/view/notification_screen.dart';
 import 'package:afiawellness/features/profile/view/profile_screen.dart';
-import 'package:afiawellness/features/dashboard/view/exercise/exercise_screen.dart';
+import 'package:afiawellness/features/dashboard/view/exercise/view/exercise_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -17,7 +18,7 @@ import '../../../core/utils/app_colors.dart';
 import '../../../core/utils/app_icons.dart';
 import 'package:afiawellness/core/utils/app_strings.dart';
 import 'package:afiawellness/features/dashboard/view/dashboard/viewmodel/home_state_viewmodel.dart';
-import 'package:afiawellness/features/dashboard/view/menu_drawer/menu_drawer_screen.dart';
+import 'package:afiawellness/features/dashboard/view/menu_drawer/view/menu_drawer_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});

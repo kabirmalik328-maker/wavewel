@@ -328,16 +328,19 @@ class _SignInScreenState extends State<SignInScreen> {
                                         child: CircularProgressIndicator(),
                                       ),
                                     );
+                                    late final AuthActionResult result;
                                     try {
-                                      final result = await viewModel
-                                          .handleOAuth(isGoogle: true);
-                                      if (!mounted) return;
-                                      _handleResult(result);
+                                      result = await viewModel.handleOAuth(
+                                        isGoogle: true,
+                                      );
                                     } finally {
                                       if (navigator.canPop()) {
                                         navigator.pop();
                                       }
                                     }
+
+                                    if (!mounted) return;
+                                    _handleResult(result);
                                   },
                                   child: Container(
                                     height: 56.h,
@@ -387,16 +390,19 @@ class _SignInScreenState extends State<SignInScreen> {
                                           child: CircularProgressIndicator(),
                                         ),
                                       );
+                                      late final AuthActionResult result;
                                       try {
-                                        final result = await viewModel
-                                            .handleOAuth(isGoogle: false);
-                                        if (!mounted) return;
-                                        _handleResult(result);
+                                        result = await viewModel.handleOAuth(
+                                          isGoogle: false,
+                                        );
                                       } finally {
                                         if (navigator.canPop()) {
                                           navigator.pop();
                                         }
                                       }
+
+                                      if (!mounted) return;
+                                      _handleResult(result);
                                     },
                                     child: Container(
                                       height: 56.h,

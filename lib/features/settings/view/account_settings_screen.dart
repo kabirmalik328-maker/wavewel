@@ -67,6 +67,7 @@ class _AccountSettingsScreenContentState
   final TextEditingController _confirmPassController = TextEditingController();
 
   bool _controllersInitialized = false;
+  bool _suppressInputRebuild = false;
 
   static const int _minAge = 1;
   static const int _maxAge = 125;
@@ -79,6 +80,11 @@ class _AccountSettingsScreenContentState
     final viewModel = context.read<SettingsViewModel>();
     _controller = SettingsController(context: context, viewModel: viewModel);
 
+    _nameController.addListener(_handleFormInputChanged);
+    _phoneController.addListener(_handleFormInputChanged);
+    _ageController.addListener(_handleFormInputChanged);
+    _weightController.addListener(_handleFormInputChanged);
+
     WidgetsBinding.instance.addPostFrameCallback((_) {
       viewModel.loadProfile();
     });
@@ -86,6 +92,11 @@ class _AccountSettingsScreenContentState
 
   @override
   void dispose() {
+    _nameController.removeListener(_handleFormInputChanged);
+    _phoneController.removeListener(_handleFormInputChanged);
+    _ageController.removeListener(_handleFormInputChanged);
+    _weightController.removeListener(_handleFormInputChanged);
+
     _nameController.dispose();
     _phoneController.dispose();
     _emailController.dispose();
@@ -99,27 +110,37 @@ class _AccountSettingsScreenContentState
     super.dispose();
   }
 
+  void _handleFormInputChanged() {
+    if (!mounted || _suppressInputRebuild) return;
+    setState(() {});
+  }
+
   void _initControllersIfNeeded(SettingsViewModel viewModel) {
     if (_controllersInitialized || !viewModel.loaded) return;
     _controllersInitialized = true;
 
-    _nameController.text = viewModel.userName;
-    _emailController.text = viewModel.userEmail;
-    _ageController.text = viewModel.age ?? '';
-    _weightController.text = viewModel.weight ?? '';
+    _suppressInputRebuild = true;
+    try {
+      _nameController.text = viewModel.userName;
+      _emailController.text = viewModel.userEmail;
+      _ageController.text = viewModel.age ?? '';
+      _weightController.text = viewModel.weight ?? '';
 
-    final savedPhone = viewModel.userPhone.trim();
-    if (savedPhone.isNotEmpty) {
-      final parsed = _splitPhone(savedPhone);
-      if (parsed != null) {
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (!mounted) return;
-          viewModel.setPhonePrefix(parsed.key, viewModel.isoCode);
-        });
-        _phoneController.text = parsed.value;
-      } else {
-        _phoneController.text = savedPhone;
+      final savedPhone = viewModel.userPhone.trim();
+      if (savedPhone.isNotEmpty) {
+        final parsed = _splitPhone(savedPhone);
+        if (parsed != null) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (!mounted) return;
+            viewModel.setPhonePrefix(parsed.key, viewModel.isoCode);
+          });
+          _phoneController.text = parsed.value;
+        } else {
+          _phoneController.text = savedPhone;
+        }
       }
+    } finally {
+      _suppressInputRebuild = false;
     }
   }
 
@@ -188,11 +209,59 @@ class _AccountSettingsScreenContentState
     return country.maxLength;
   }
 
+  bool _hasPersonalInfoChanges(SettingsViewModel viewModel) {
+    final currentName = _nameController.text.trim();
+    final currentPhone = _buildFullPhone().trim();
+    final persistedName = viewModel.userName.trim();
+    final persistedPhone = viewModel.userPhone.trim();
+    return currentName != persistedName || currentPhone != persistedPhone;
+  }
+
+  bool _isPersonalInfoValid() {
+    return ValidationUtils.validateFullName(_nameController.text) == null &&
+        _validatePhoneInput() == null;
+  }
+
+  bool _canSavePersonalInfo(SettingsViewModel viewModel) {
+    if (!_controllersInitialized || !viewModel.loaded) return false;
+    if (!_hasPersonalInfoChanges(viewModel)) return false;
+    return _isPersonalInfoValid();
+  }
+
+  bool _hasPreferencesChanges(SettingsViewModel viewModel) {
+    final currentAge = _ageController.text.trim();
+    final currentWeight = _weightController.text.trim();
+    final persistedAge = (viewModel.age ?? '').trim();
+    final persistedWeight = (viewModel.weight ?? '').trim();
+    return currentAge != persistedAge || currentWeight != persistedWeight;
+  }
+
+  bool _arePreferencesValid() {
+    return ValidationUtils.validateAge(_ageController.text, required: true) ==
+            null &&
+        ValidationUtils.validateWeight(
+              _weightController.text,
+              required: true,
+            ) ==
+            null;
+  }
+
+  bool _canSavePreferences(SettingsViewModel viewModel) {
+    if (!_controllersInitialized || !viewModel.loaded) return false;
+    if (!_hasPreferencesChanges(viewModel)) return false;
+    return _arePreferencesValid();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Consumer<SettingsViewModel>(
       builder: (context, viewModel, child) {
         _initControllersIfNeeded(viewModel);
+
+        final canSavePersonalInfo =
+            !viewModel.savingPersonalInfo && _canSavePersonalInfo(viewModel);
+        final canSavePreferences =
+            !viewModel.savingPreferences && _canSavePreferences(viewModel);
 
         return SafeArea(
           child: Scaffold(
@@ -249,6 +318,8 @@ class _AccountSettingsScreenContentState
                                   ),
                                   onPressed: viewModel.savingPersonalInfo
                                       ? null
+                                      : !canSavePersonalInfo
+                                      ? null
                                       : () =>
                                             _controller.handleSavePersonalInfo(
                                               formKey: _personalInfoFormKey,
@@ -291,6 +362,8 @@ class _AccountSettingsScreenContentState
                                     }),
                                   ],
                                   onChanged: _handleAgeChanged,
+                                  validator: (v) => ValidationUtils
+                                      .validateAge(v, required: true),
                                   hintText: AppStrings.enterYourAge.tr(),
                                 ),
                                 SizedBox(height: 14.h),
@@ -326,6 +399,8 @@ class _AccountSettingsScreenContentState
                                     }),
                                   ],
                                   onChanged: _handleWeightChanged,
+                                  validator: (v) => ValidationUtils
+                                      .validateWeight(v, required: true),
                                   hintText: AppStrings.enterYourWeight.tr(),
                                 ),
                                 SizedBox(height: 16.h),
@@ -344,6 +419,8 @@ class _AccountSettingsScreenContentState
                                     ),
                                   ),
                                   onPressed: viewModel.savingPreferences
+                                      ? null
+                                      : !canSavePreferences
                                       ? null
                                       : () => _controller.handleSavePreferences(
                                           formKey: _preferencesFormKey,
@@ -701,107 +778,136 @@ class _AccountSettingsScreenContentState
     TextInputType? keyboardType,
     List<TextInputFormatter>? inputFormatters,
     ValueChanged<String>? onChanged,
+    String? Function(String?)? validator,
     String? hintText,
   }) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: AppTextStyles.bodySmall.copyWith(
-            fontWeight: FontWeight.w700,
-            color: AppColors.textPrimary,
-          ),
-        ),
-        SizedBox(height: 10.h),
-        Container(
-          height: 52.h,
-          padding: EdgeInsets.symmetric(horizontal: 12.w),
-          decoration: BoxDecoration(
-            color: AppColors.white,
-            borderRadius: BorderRadius.circular(14.r),
-            border: Border.all(color: AppColors.cardBorderGray),
-          ),
-          child: Row(
-            children: [
-              SvgPicture.asset(
-                svgAsset,
-                width: 20.w,
-                height: 20.h,
-                colorFilter: ColorFilter.mode(
-                  AppColors.textSecondary,
-                  BlendMode.srcIn,
+    return FormField<String>(
+      initialValue: controller.text,
+      validator: (_) => validator?.call(controller.text),
+      autovalidateMode: AutovalidateMode.onUserInteraction,
+      builder: (field) {
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              label,
+              style: AppTextStyles.bodySmall.copyWith(
+                fontWeight: FontWeight.w700,
+                color: AppColors.textPrimary,
+              ),
+            ),
+            SizedBox(height: 10.h),
+            Container(
+              height: 52.h,
+              padding: EdgeInsets.symmetric(horizontal: 12.w),
+              decoration: BoxDecoration(
+                color: AppColors.white,
+                borderRadius: BorderRadius.circular(14.r),
+                border: Border.all(
+                  color: field.hasError
+                      ? AppColors.error
+                      : AppColors.cardBorderGray,
                 ),
               ),
-              SizedBox(width: 10.w),
-              Expanded(
-                child: TextField(
-                  controller: controller,
-                  focusNode: focusNode,
-                  keyboardType: keyboardType,
-                  inputFormatters: inputFormatters,
-                  onTap: () => focusNode?.requestFocus(),
-                  onChanged: onChanged,
-                  decoration: InputDecoration(
-                    border: InputBorder.none,
-                    hintText: hintText,
-                    hintStyle: TextStyle(
-                      fontSize: 14.sp,
-                      color: AppColors.textSecondary.withOpacity(0.6),
+              child: Row(
+                children: [
+                  SvgPicture.asset(
+                    svgAsset,
+                    width: 20.w,
+                    height: 20.h,
+                    colorFilter: ColorFilter.mode(
+                      AppColors.textSecondary,
+                      BlendMode.srcIn,
                     ),
+                  ),
+                  SizedBox(width: 10.w),
+                  Expanded(
+                    child: TextField(
+                      controller: controller,
+                      focusNode: focusNode,
+                      keyboardType: keyboardType,
+                      inputFormatters: inputFormatters,
+                      onTap: () => focusNode?.requestFocus(),
+                      onChanged: (value) {
+                        onChanged?.call(value);
+                        field.didChange(controller.text);
+                      },
+                      decoration: InputDecoration(
+                        border: InputBorder.none,
+                        hintText: hintText,
+                        hintStyle: TextStyle(
+                          fontSize: 14.sp,
+                          color: AppColors.textSecondary.withOpacity(0.6),
+                        ),
+                      ),
+                    ),
+                  ),
+                  SizedBox(
+                    width: 36.w,
+                    child: focusNode == null
+                        ? const SizedBox.shrink()
+                        : ListenableBuilder(
+                            listenable: focusNode,
+                            builder: (context, child) {
+                              final hasFocus = focusNode.hasFocus;
+                              return AnimatedOpacity(
+                                duration: const Duration(milliseconds: 160),
+                                opacity: hasFocus ? 1.0 : 0.0,
+                                child: IgnorePointer(
+                                  ignoring: !hasFocus,
+                                  child: child,
+                                ),
+                              );
+                            },
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                GestureDetector(
+                                  onTap: () {
+                                    onIncrement();
+                                    field.didChange(controller.text);
+                                    focusNode.requestFocus();
+                                  },
+                                  child: Icon(
+                                    AppIcons.keyboardArrowUp,
+                                    size: 20,
+                                    color: AppColors.slateText,
+                                  ),
+                                ),
+                                GestureDetector(
+                                  onTap: () {
+                                    onDecrement();
+                                    field.didChange(controller.text);
+                                    focusNode.requestFocus();
+                                  },
+                                  child: Icon(
+                                    AppIcons.keyboardArrowDown,
+                                    size: 20,
+                                    color: AppColors.slateText,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                  ),
+                ],
+              ),
+            ),
+            if (field.hasError)
+              Padding(
+                padding: EdgeInsets.only(top: 6.h, left: 2.w),
+                child: Text(
+                  field.errorText ?? '',
+                  style: TextStyle(
+                    color: AppColors.error,
+                    fontSize: 12.sp,
+                    fontWeight: FontWeight.w500,
                   ),
                 ),
               ),
-              SizedBox(
-                width: 36.w,
-                child: focusNode == null
-                    ? const SizedBox.shrink()
-                    : ListenableBuilder(
-                        listenable: focusNode,
-                        builder: (context, child) {
-                          final hasFocus = focusNode.hasFocus;
-                          return AnimatedOpacity(
-                            duration: const Duration(milliseconds: 160),
-                            opacity: hasFocus ? 1.0 : 0.0,
-                            child: IgnorePointer(
-                              ignoring: !hasFocus,
-                              child: child,
-                            ),
-                          );
-                        },
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            GestureDetector(
-                              onTap: () {
-                                onIncrement();
-                                focusNode.requestFocus();
-                              },
-                              child: Icon(
-                                AppIcons.keyboardArrowUp,
-                                size: 20,
-                                color: AppColors.slateText,
-                              ),
-                            ),
-                            GestureDetector(
-                              onTap: () {
-                                onDecrement();
-                                focusNode.requestFocus();
-                              },
-                              child: Icon(
-                                AppIcons.keyboardArrowDown,
-                                size: 20,
-                                color: AppColors.slateText,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-              ),
-            ],
-          ),
-        ),
-      ],
+          ],
+        );
+      },
     );
   }
 

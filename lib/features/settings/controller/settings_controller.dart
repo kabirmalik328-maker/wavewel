@@ -38,6 +38,12 @@ class SettingsController {
       return;
     }
 
+    final persistedName = viewModel.userName.trim();
+    final persistedPhone = viewModel.userPhone.trim();
+    if (normalizedName == persistedName && normalizedPhone == persistedPhone) {
+      return;
+    }
+
     final ok = await viewModel.savePersonalInfo(
       name: normalizedName,
       phone: normalizedPhone,
@@ -63,13 +69,19 @@ class SettingsController {
     final normalizedAge = age.trim();
     final normalizedWeight = weight.trim();
 
-    final ageError = ValidationUtils.validateAge(normalizedAge);
+    final ageError = ValidationUtils.validateAge(
+      normalizedAge,
+      required: true,
+    );
     if (ageError != null) {
       NotificationService.showWarning(context, ageError);
       return;
     }
 
-    final weightError = ValidationUtils.validateWeight(normalizedWeight);
+    final weightError = ValidationUtils.validateWeight(
+      normalizedWeight,
+      required: true,
+    );
     if (weightError != null) {
       NotificationService.showWarning(context, weightError);
       return;
@@ -77,7 +89,6 @@ class SettingsController {
 
     if (normalizedAge == (viewModel.age ?? '').trim() &&
         normalizedWeight == (viewModel.weight ?? '').trim()) {
-      NotificationService.show(context, AppStrings.noChangesToSave.tr());
       return;
     }
 

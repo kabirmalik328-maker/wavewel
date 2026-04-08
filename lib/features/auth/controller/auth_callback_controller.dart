@@ -13,6 +13,7 @@ import '../../../../app/routes/app_routes.dart';
 import '../../../../shared/services/supabase_service.dart';
 import 'package:afiawellness/core/utils/app_strings.dart';
 import '../../../../core/utils/last_auth_route_helper.dart';
+import '../../../../core/utils/wearable_setup_helper.dart';
 
 class AuthCallbackController {
   final BuildContext context;
@@ -35,6 +36,21 @@ class AuthCallbackController {
 
   String get status => _status;
 
+  Future<bool> _hasPendingSignupCredentials() async {
+    var hasPending =
+        (authProvider.pendingEmail?.trim().isNotEmpty ?? false) &&
+        (authProvider.pendingPassword?.isNotEmpty ?? false);
+
+    if (!hasPending) {
+      await authProvider.ensurePendingCredentialsLoaded();
+      hasPending =
+          (authProvider.pendingEmail?.trim().isNotEmpty ?? false) &&
+          (authProvider.pendingPassword?.isNotEmpty ?? false);
+    }
+
+    return hasPending;
+  }
+
   // ==================== Lifecycle ====================
 
   void init() {
@@ -47,7 +63,7 @@ class AuthCallbackController {
       }
     });
 
-    _timeoutTimer = Timer(const Duration(seconds: 20), () {
+    _timeoutTimer = Timer(const Duration(seconds: 20), () async {
       if (_disposed || _navigated || !context.mounted) {
         return;
       }
@@ -60,9 +76,23 @@ class AuthCallbackController {
 
         final isAuth = SupabaseService.currentUser != null;
         if (isAuth) {
-          context.go(AppRoutes.home);
+          _resolveAuthenticatedTargetRoute(forceWearablesSetup: false).then((
+            route,
+          ) {
+            if (!_disposed && context.mounted) {
+              context.go(route);
+            }
+          });
         } else {
-          context.go(AppRoutes.signin);
+          final hasPendingSignupCredentials =
+              await _hasPendingSignupCredentials();
+          if (!_disposed && context.mounted) {
+            context.go(
+              hasPendingSignupCredentials
+                  ? AppRoutes.wearablesSetup
+                  : AppRoutes.signin,
+            );
+          }
         }
       }
     });
@@ -102,6 +132,27 @@ class AuthCallbackController {
     });
   }
 
+  Future<String> _resolveAuthenticatedTargetRoute({
+    required bool forceWearablesSetup,
+  }) async {
+    if (forceWearablesSetup) {
+      return AppRoutes.wearablesSetup;
+    }
+
+    final user = SupabaseService.currentUser;
+    if (user == null) return AppRoutes.signin;
+
+    try {
+      final setupComplete = await WearableSetupHelper.isSetupComplete(
+        user.id,
+        allowNativePermissionCheck: false,
+      );
+      return setupComplete ? AppRoutes.home : AppRoutes.wearablesSetup;
+    } catch (_) {
+      return AppRoutes.wearablesSetup;
+    }
+  }
+
   // ==================== Callback Handling ====================
 
   Future<void> handleCallback() async {
@@ -122,10 +173,19 @@ class AuthCallbackController {
       }
 
       await authProvider.ensurePendingCredentialsLoaded();
+      final pendingEmail = authProvider.pendingEmail;
+      final pendingPassword = authProvider.pendingPassword;
+      final hasPendingCredentials =
+          pendingEmail != null &&
+          pendingEmail.trim().isNotEmpty &&
+          pendingPassword != null &&
+          pendingPassword.isNotEmpty;
 
       final hasCode = uri.queryParameters.containsKey('code');
       final hasToken =
           uri.queryParameters.containsKey('access_token') ||
+          uri.queryParameters.containsKey('token_hash') ||
+          uri.fragment.contains('token_hash') ||
           uri.fragment.contains('access_token');
       final errorCode = uri.queryParameters['error'];
       final errorDescription = uri.queryParameters['error_description'];
@@ -136,8 +196,23 @@ class AuthCallbackController {
               ? Uri.parse('?${uri.fragment}').queryParameters['type']
               : null);
 
+        final isEmailSignupCallback = type == 'signup';
+        if (isEmailSignupCallback) {
+        // This callback path is email-confirmation, not OAuth continuation.
+        AuthProvider.oauthInProgress = false;
+        authProvider.clearOAuthIntent();
+        }
+
+        final oauthIntentAtEntry = isEmailSignupCallback
+          ? null
+          : authProvider.oauthIntent;
+      final isOAuthSignInFlow = oauthIntentAtEntry == OAuthIntent.signin;
+      final isOAuthSignupFlow = oauthIntentAtEntry == OAuthIntent.signup;
+
       final isEmailVerification =
-          type == 'signup' || (hasCode && authProvider.pendingEmail != null);
+          type == 'signup' || (!isOAuthSignInFlow && hasPendingCredentials);
+      final isSignupCompletionFlow =
+          isEmailVerification || isOAuthSignupFlow;
 
       if (kDebugMode) {
         debugPrint('AUTH_TRACE: hasCode=$hasCode');
@@ -157,7 +232,11 @@ class AuthCallbackController {
         }
         AuthProvider.oauthInProgress = false;
         authProvider.clearOAuthIntent();
-        _navigateAfterDelay(AppRoutes.signin);
+        if (isSignupCompletionFlow || hasPendingCredentials || type == 'signup') {
+          _navigateAfterDelay(AppRoutes.wearablesSetup);
+        } else {
+          _navigateAfterDelay(AppRoutes.signin);
+        }
         return;
       }
 
@@ -175,25 +254,24 @@ class AuthCallbackController {
         _setStatus(AppStrings.processingAuthentication.tr());
 
         try {
-          final response = await SupabaseService.client.auth.getSessionFromUrl(
-            uri,
-          );
+          await SupabaseService.client.auth.getSessionFromUrl(uri);
 
           if (kDebugMode) {
+            final currentUserEmail =
+                SupabaseService.currentUser?.email ?? 'unknown';
             debugPrint(
-              'AUTH_TRACE: getSessionFromUrl response - session: true, user: ${response.session.user.email}',
+              'AUTH_TRACE: getSessionFromUrl response received, current user: $currentUserEmail',
             );
-          }
-
-          if (isEmailVerification) {
-            await authProvider.clearPendingCredentials();
           }
         } catch (e) {
           if (kDebugMode) debugPrint('AUTH_TRACE: getSessionFromUrl error: $e');
 
-          if (isEmailVerification && authProvider.pendingEmail != null) {
+          if (isEmailVerification && hasPendingCredentials) {
             _setStatus('Signing in...');
-            final signedIn = await authProvider.signInPending();
+            final signedIn = await authProvider.signInWithEmail(
+              email: pendingEmail,
+              password: pendingPassword,
+            );
             if (kDebugMode) {
               debugPrint('AUTH_TRACE: signInPending result: $signedIn');
             }
@@ -219,6 +297,30 @@ class AuthCallbackController {
         }
       }
 
+      if (user == null && isEmailVerification && hasPendingCredentials) {
+        final signedIn = await authProvider.signInWithEmail(
+          email: pendingEmail,
+          password: pendingPassword,
+        );
+        if (kDebugMode) {
+          debugPrint('AUTH_TRACE: post-wait signInPending fallback result: $signedIn');
+        }
+        user = SupabaseService.currentUser;
+      }
+
+      if (user == null && hasPendingCredentials && !isOAuthSignInFlow) {
+        final signedIn = await authProvider.signInWithEmail(
+          email: pendingEmail,
+          password: pendingPassword,
+        );
+        if (kDebugMode) {
+          debugPrint(
+            'AUTH_TRACE: final signInPending fallback result: $signedIn',
+          );
+        }
+        user = SupabaseService.currentUser;
+      }
+
       if (_navigated) return;
 
       final completedIntent = authProvider.oauthIntent;
@@ -232,8 +334,35 @@ class AuthCallbackController {
       if (user != null) {
         _setStatus(AppStrings.successRedirecting.tr());
         await LastAuthRouteHelper.clearLastAuthRoute();
+        if (isSignupCompletionFlow) {
+          await authProvider.clearPendingCredentials();
+        }
+
+        final provider =
+            (user.appMetadata['provider']?.toString() ?? '').toLowerCase();
+        final isEmailProvider = provider.isEmpty || provider == 'email';
+        final isVerifiedEmailUser =
+            isEmailProvider && user.emailConfirmedAt != null;
+        final isVerifiedEmailCallback =
+            isVerifiedEmailUser && (type == 'signup' || hasCode || hasToken);
+
+        final forceWearablesSetup =
+            isSignupCompletionFlow ||
+            completedIntent == OAuthIntent.signup ||
+            isVerifiedEmailCallback;
+
+        if (kDebugMode) {
+          debugPrint(
+            'AUTH_TRACE: callback complete => forceWearables=$forceWearablesSetup, provider=$provider, verified=${user.emailConfirmedAt != null}',
+          );
+        }
+
+        final targetRoute = await _resolveAuthenticatedTargetRoute(
+          forceWearablesSetup: forceWearablesSetup,
+        );
+
         _navigateAfterDelay(
-          AppRoutes.home,
+          targetRoute,
           delay: const Duration(milliseconds: 800),
         );
       } else {
@@ -241,10 +370,17 @@ class AuthCallbackController {
         if (kDebugMode) {
           debugPrint('AUTH_TRACE: No user found after processing');
         }
-        _navigateAfterDelay(
-          AppRoutes.signin,
-          delay: const Duration(milliseconds: 500),
-        );
+        if (isSignupCompletionFlow || hasPendingCredentials) {
+          _navigateAfterDelay(
+            AppRoutes.wearablesSetup,
+            delay: const Duration(milliseconds: 500),
+          );
+        } else {
+          _navigateAfterDelay(
+            AppRoutes.signin,
+            delay: const Duration(milliseconds: 500),
+          );
+        }
       }
     } catch (e, st) {
       if (kDebugMode) {
@@ -255,8 +391,12 @@ class AuthCallbackController {
       AuthProvider.oauthInProgress = false;
 
       if (!_navigated) {
+        final hasPendingSignupCredentials =
+            await _hasPendingSignupCredentials();
         _navigateAfterDelay(
-          AppRoutes.signin,
+          hasPendingSignupCredentials
+              ? AppRoutes.wearablesSetup
+              : AppRoutes.signin,
           delay: const Duration(milliseconds: 500),
         );
       }

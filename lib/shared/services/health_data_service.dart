@@ -46,6 +46,14 @@ class HealthDataService {
     return prefs.getBool(_androidHealthPermissionGrantedKey) ?? false;
   }
 
+  Future<bool> hasCachedAndroidPermissionGrant() async {
+    if (defaultTargetPlatform != TargetPlatform.android) {
+      return false;
+    }
+
+    return _getAndroidPermissionGranted();
+  }
+
   Future<bool> canReadHealthData() async {
     await _configure();
 
