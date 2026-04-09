@@ -2,7 +2,6 @@ import 'package:afiawellness/app/routes/app_routes.dart';
 import 'package:afiawellness/core/utils/app_images.dart';
 import 'package:afiawellness/features/dashboard/view/dashboard/viewmodel/home_state_viewmodel.dart';
 import 'package:afiawellness/features/notifications/viewmodel/notification_viewmodel.dart';
-import 'package:afiawellness/features/profile/view/profile_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -120,18 +119,26 @@ class TopBar extends StatelessWidget {
                                         );
                                     homeViewModel.updateBottomNavIndex(0);
                                   } catch (_) {}
+
+                                  // Avoid re-entrant navigator operations from tap handlers.
+                                  // If we are already on Home, tab update above is enough.
                                   try {
-                                    context.go(AppRoutes.home);
-                                    return;
-                                  } catch (_) {
-                                    Navigator.push(
-                                      context,
-                                      MaterialPageRoute(
-                                        builder: (context) =>
-                                            const ProfileScreen(),
-                                      ),
-                                    );
-                                  }
+                                    if (GoRouterState.of(context).matchedLocation ==
+                                        AppRoutes.home) {
+                                      return;
+                                    }
+                                  } catch (_) {}
+
+                                  WidgetsBinding.instance.addPostFrameCallback((_) {
+                                    if (!context.mounted) return;
+                                    try {
+                                      final current =
+                                          GoRouterState.of(context).matchedLocation;
+                                      if (current != AppRoutes.home) {
+                                        context.go(AppRoutes.home);
+                                      }
+                                    } catch (_) {}
+                                  });
                                 },
                                 child: Container(
                                   width: 36.w,

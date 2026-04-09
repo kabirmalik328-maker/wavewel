@@ -14,6 +14,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:afiawellness/core/utils/last_auth_route_helper.dart';
 import 'package:afiawellness/core/utils/last_app_route_helper.dart';
 import 'package:afiawellness/core/utils/wearable_setup_helper.dart';
+import 'package:afiawellness/features/notifications/view/notification_screen.dart';
 
 import 'app_routes.dart';
 import 'package:afiawellness/core/utils/app_strings.dart';
@@ -346,6 +347,11 @@ class AppRouter {
         path: AppRoutes.profile,
         pageBuilder: (context, state) =>
             _animatedPage(state, const ProfileScreen()),
+      ),
+      GoRoute(
+        path: AppRoutes.notifications,
+        pageBuilder: (context, state) =>
+        _animatedPage(state, const NotificationScreen()),
       ),
       GoRoute(
         path: AppRoutes.plans,

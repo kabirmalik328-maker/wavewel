@@ -5,6 +5,7 @@ import 'package:afiawellness/features/dashboard/view/dashboard/repository/home_r
 import 'package:afiawellness/shared/services/supabase_service.dart';
 import 'package:afiawellness/shared/services/notification_service.dart';
 import 'package:afiawellness/core/utils/app_strings.dart';
+import 'package:afiawellness/core/utils/family_shared_prefs_cache_helper.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
@@ -44,15 +45,10 @@ class RelativesController {
       final user = SupabaseService.client.auth.currentUser;
       if (user == null) return;
 
+      await FamilySharedPrefsCacheHelper.clearAllPendingRelativesCache();
+
       if (memberId.startsWith('temp_')) {
-        final prefs = await SharedPreferences.getInstance();
-        final key = 'pending_relatives_${user.id}';
-        final raw = prefs.getString(key);
-        if (raw != null) {
-          final decoded = jsonDecode(raw) as List;
-          decoded.removeWhere((p) => p['id'] == memberId);
-          await prefs.setString(key, jsonEncode(decoded));
-        }
+        // Cache is already fully cleared above.
       } else {
         // Get the member's user_id before deleting
         final memberData = await SupabaseService.client
@@ -64,12 +60,21 @@ class RelativesController {
 
         final memberUserId = memberData?['member_user_id']?.toString();
 
-        // Delete my family_member entry
-        await SupabaseService.client
-            .from('family_members')
-            .delete()
-            .eq('id', memberId)
-            .eq('user_id', user.id);
+        // Delete all of my family_member rows for this member user to avoid
+        // stale duplicates remaining visible in family circle.
+        if (memberUserId != null && memberUserId.isNotEmpty) {
+          await SupabaseService.client
+              .from('family_members')
+              .delete()
+              .eq('user_id', user.id)
+              .eq('member_user_id', memberUserId);
+        } else {
+          await SupabaseService.client
+              .from('family_members')
+              .delete()
+              .eq('id', memberId)
+              .eq('user_id', user.id);
+        }
 
         // Also delete the other user's family_member entry pointing back to me
         if (memberUserId != null && memberUserId.isNotEmpty) {

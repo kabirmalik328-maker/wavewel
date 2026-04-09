@@ -184,8 +184,9 @@ class WearablesSearchProvider with ChangeNotifier {
       return true;
     }).toList()..sort((a, b) => b.rssi.compareTo(a.rssi));
 
-    final activeDevices = values.where((device) => device.rssi != 0).toList();
-    return activeDevices.isNotEmpty ? activeDevices : values;
+    return values
+      .where((device) => device.rssi != 0 && device.rssi > -95)
+      .toList();
   }
 
   ScannedBluetoothDevice? getSelectedDevice({

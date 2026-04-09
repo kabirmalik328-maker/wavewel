@@ -715,6 +715,17 @@ class _SearchingDialog extends StatefulWidget {
 class _SearchingDialogState extends State<_SearchingDialog> {
   final ScrollController _devicesScrollController = ScrollController();
 
+  String _deviceLabelForError() {
+    final selectedType = widget.selectedDeviceType?.toLowerCase().trim();
+    if (selectedType == 'ring') {
+      return AppStrings.smartRing.tr();
+    }
+    if (selectedType == 'watch') {
+      return AppStrings.smartWatch.tr();
+    }
+    return AppStrings.devices.tr();
+  }
+
   String _friendlyScanError(String rawError) {
     final message = rawError.trim();
     const knownKeys = <String>{
@@ -722,9 +733,15 @@ class _SearchingDialogState extends State<_SearchingDialog> {
       AppStrings.bluetoothNotSupported,
       AppStrings.bluetoothLocationServicesRequired,
       AppStrings.bluetoothScanFailed,
+      AppStrings.makeSureBluetoothEnabled,
     };
 
     if (knownKeys.contains(message)) {
+      if (message == AppStrings.makeSureBluetoothEnabled) {
+        return AppStrings.makeSureBluetoothEnabled.tr(
+          namedArgs: {'device': _deviceLabelForError()},
+        );
+      }
       return message.tr();
     }
 
@@ -743,7 +760,22 @@ class _SearchingDialogState extends State<_SearchingDialog> {
       return AppStrings.bluetoothNotSupported.tr();
     }
 
+    if (lower.contains('bluetooth') &&
+        (lower.contains('off') || lower.contains('disabled'))) {
+      return AppStrings.makeSureBluetoothEnabled.tr(
+        namedArgs: {'device': _deviceLabelForError()},
+      );
+    }
+
     return AppStrings.bluetoothScanFailed.tr();
+  }
+
+  bool _shouldShowScanError(String? rawError) {
+    if (rawError == null) {
+      return false;
+    }
+
+    return rawError.trim() != AppStrings.bluetoothScanFailed;
   }
 
   @override
@@ -779,11 +811,12 @@ class _SearchingDialogState extends State<_SearchingDialog> {
           deviceName: widget.deviceName,
           selectedDeviceType: widget.selectedDeviceType,
         );
+        final useScrollableDeviceList = devices.length > 3;
         final isRingTemplate =
             widget.selectedDeviceType?.toLowerCase() == 'ring';
         final maxDialogHeight = MediaQuery.of(context).size.height * 0.72;
-        final deviceListHeight =
-          (MediaQuery.of(context).size.height * 0.2).clamp(130.0, 180.0);
+        final deviceListMaxHeight = (MediaQuery.of(context).size.height * 0.2)
+            .clamp(130.0, 180.0);
 
         return Dialog(
           insetPadding: const EdgeInsets.symmetric(
@@ -892,7 +925,9 @@ class _SearchingDialogState extends State<_SearchingDialog> {
                               ),
                             ),
                             const SizedBox(height: 6),
-                            if (devices.isEmpty && model.error != null)
+                            if (!model.isScanning &&
+                                devices.isEmpty &&
+                                _shouldShowScanError(model.error))
                               Padding(
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: 20.0,
@@ -923,106 +958,225 @@ class _SearchingDialogState extends State<_SearchingDialog> {
                                 ),
                               )
                             else
-                              SizedBox(
-                                height: deviceListHeight,
-                                child: Scrollbar(
-                                  controller: _devicesScrollController,
-                                  thumbVisibility: true,
-                                  child: ListView.builder(
-                                    controller: _devicesScrollController,
-                                    physics:
-                                        const AlwaysScrollableScrollPhysics(),
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 20.0,
-                                    ),
-                                    itemCount: devices.length,
-                                    itemBuilder: (context, index) {
-                                      final device = devices[index];
-                                      return Padding(
-                                        padding: const EdgeInsets.symmetric(
-                                          vertical: 4.0,
-                                        ),
-                                        child: InkWell(
-                                          onTap: () {
-                                            model.selectDevice(device.id);
-                                          },
-                                          borderRadius: BorderRadius.circular(
-                                            12.r,
+                              (useScrollableDeviceList
+                                  ? SizedBox(
+                                      height: deviceListMaxHeight,
+                                      child: Scrollbar(
+                                        controller: _devicesScrollController,
+                                        thumbVisibility: true,
+                                        child: ListView.builder(
+                                          controller: _devicesScrollController,
+                                          physics:
+                                              const AlwaysScrollableScrollPhysics(),
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 20.0,
                                           ),
-                                          child: Container(
-                                            padding: const EdgeInsets.symmetric(
-                                              horizontal: 10,
-                                              vertical: 8,
+                                          itemCount: devices.length,
+                                          itemBuilder: (context, index) {
+                                            final device = devices[index];
+                                            return Padding(
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                    vertical: 4.0,
+                                                  ),
+                                              child: InkWell(
+                                                onTap: () {
+                                                  model.selectDevice(device.id);
+                                                },
+                                                borderRadius:
+                                                    BorderRadius.circular(12.r),
+                                                child: Container(
+                                                  padding:
+                                                      const EdgeInsets.symmetric(
+                                                        horizontal: 10,
+                                                        vertical: 8,
+                                                      ),
+                                                  decoration: BoxDecoration(
+                                                    color:
+                                                        model.selectedDeviceId ==
+                                                            device.id
+                                                        ? const Color(
+                                                            0xFFE8F8EF,
+                                                          )
+                                                        : Colors.transparent,
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                          12.r,
+                                                        ),
+                                                    border: Border.all(
+                                                      color:
+                                                          model.selectedDeviceId ==
+                                                              device.id
+                                                          ? const Color(
+                                                              0xFF20C182,
+                                                            )
+                                                          : const Color(
+                                                              0xFFD0D5DD,
+                                                            ),
+                                                    ),
+                                                  ),
+                                                  child: Row(
+                                                    children: [
+                                                      Icon(
+                                                        Icons.bluetooth,
+                                                        color:
+                                                            model.selectedDeviceId ==
+                                                                device.id
+                                                            ? const Color(
+                                                                0xFF158F63,
+                                                              )
+                                                            : const Color(
+                                                                0xFF344054,
+                                                              ),
+                                                        size: 16,
+                                                      ),
+                                                      const SizedBox(width: 8),
+                                                      Expanded(
+                                                        child: Text(
+                                                          device.hasMeasuredSignal
+                                                              ? '${device.name} (RSSI ${device.rssi})'
+                                                              : device.name,
+                                                          style:
+                                                              const TextStyle(
+                                                                color: Color(
+                                                                  0xFF344054,
+                                                                ),
+                                                                fontSize: 13,
+                                                              ),
+                                                        ),
+                                                      ),
+                                                      if (model
+                                                              .selectedDeviceId ==
+                                                          device.id)
+                                                        const Icon(
+                                                          Icons.check_circle,
+                                                          color: Color(
+                                                            0xFF20C182,
+                                                          ),
+                                                          size: 18,
+                                                        ),
+                                                    ],
+                                                  ),
+                                                ),
+                                              ),
+                                            );
+                                          },
+                                        ),
+                                      ),
+                                    )
+                                  : ListView.builder(
+                                      shrinkWrap: true,
+                                      physics:
+                                          const NeverScrollableScrollPhysics(),
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 20.0,
+                                      ),
+                                      itemCount: devices.length,
+                                      itemBuilder: (context, index) {
+                                        final device = devices[index];
+                                        return Padding(
+                                          padding: const EdgeInsets.symmetric(
+                                            vertical: 4.0,
+                                          ),
+                                          child: InkWell(
+                                            onTap: () {
+                                              model.selectDevice(device.id);
+                                            },
+                                            borderRadius: BorderRadius.circular(
+                                              12.r,
                                             ),
-                                            decoration: BoxDecoration(
-                                              color:
-                                                  model.selectedDeviceId ==
-                                                      device.id
-                                                  ? const Color(0xFFE8F8EF)
-                                                  : Colors.transparent,
-                                              borderRadius:
-                                                  BorderRadius.circular(12.r),
-                                              border: Border.all(
+                                            child: Container(
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                    horizontal: 10,
+                                                    vertical: 8,
+                                                  ),
+                                              decoration: BoxDecoration(
                                                 color:
                                                     model.selectedDeviceId ==
                                                         device.id
-                                                    ? const Color(0xFF20C182)
-                                                    : const Color(0xFFD0D5DD),
-                                              ),
-                                            ),
-                                            child: Row(
-                                              children: [
-                                                Icon(
-                                                  Icons.bluetooth,
+                                                    ? const Color(0xFFE8F8EF)
+                                                    : Colors.transparent,
+                                                borderRadius:
+                                                    BorderRadius.circular(12.r),
+                                                border: Border.all(
                                                   color:
                                                       model.selectedDeviceId ==
                                                           device.id
-                                                      ? const Color(0xFF158F63)
-                                                      : const Color(0xFF344054),
-                                                  size: 16,
+                                                      ? const Color(0xFF20C182)
+                                                      : const Color(0xFFD0D5DD),
                                                 ),
-                                                const SizedBox(width: 8),
-                                                Expanded(
-                                                  child: Text(
-                                                    '${device.name} (RSSI ${device.rssi})',
-                                                    style: const TextStyle(
-                                                      color: Color(0xFF344054),
-                                                      fontSize: 13,
+                                              ),
+                                              child: Row(
+                                                children: [
+                                                  Icon(
+                                                    Icons.bluetooth,
+                                                    color:
+                                                        model.selectedDeviceId ==
+                                                            device.id
+                                                        ? const Color(
+                                                            0xFF158F63,
+                                                          )
+                                                        : const Color(
+                                                            0xFF344054,
+                                                          ),
+                                                    size: 16,
+                                                  ),
+                                                  const SizedBox(width: 8),
+                                                  Expanded(
+                                                    child: Text(
+                                                      device.hasMeasuredSignal
+                                                          ? '${device.name} (RSSI ${device.rssi})'
+                                                          : device.name,
+                                                      style: const TextStyle(
+                                                        color: Color(
+                                                          0xFF344054,
+                                                        ),
+                                                        fontSize: 13,
+                                                      ),
                                                     ),
                                                   ),
-                                                ),
-                                                if (model.selectedDeviceId ==
-                                                    device.id)
-                                                  const Icon(
-                                                    Icons.check_circle,
-                                                    color: Color(0xFF20C182),
-                                                    size: 18,
-                                                  ),
-                                              ],
+                                                  if (model.selectedDeviceId ==
+                                                      device.id)
+                                                    const Icon(
+                                                      Icons.check_circle,
+                                                      color: Color(0xFF20C182),
+                                                      size: 18,
+                                                    ),
+                                                ],
+                                              ),
                                             ),
                                           ),
-                                        ),
-                                      );
-                                    },
-                                  ),
-                                ),
-                              ),
+                                        );
+                                      },
+                                    )),
 
-                            TextButton(
-                              onPressed: model.isScanning
-                                  ? null
-                                : () => model.startScan(
-                                  deviceName: widget.deviceName,
-                                  selectedDeviceType:
-                                    widget.selectedDeviceType,
-                                ),
-                              child: Text(
-                                model.isScanning
-                                    ? AppStrings.scanning.tr()
-                                    : AppStrings.scanAgain.tr(),
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.w700,
-                                ),
+                            Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 20.0,
+                              ),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  TextButton(
+                                    onPressed: model.isScanning
+                                        ? null
+                                        : () => model.startScan(
+                                            deviceName: widget.deviceName,
+                                            selectedDeviceType:
+                                                widget.selectedDeviceType,
+                                          ),
+                                    child: Text(
+                                      model.isScanning
+                                          ? AppStrings.scanning.tr()
+                                          : AppStrings.scanAgain.tr(),
+                                      textAlign: TextAlign.center,
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
                           ],
@@ -1059,9 +1213,12 @@ class _SearchingDialogState extends State<_SearchingDialog> {
                                 model.setConnecting(true);
 
                                 try {
-                                  await Future<void>.delayed(
-                                    const Duration(milliseconds: 1500),
-                                  );
+                                  final detectedBattery = await model
+                                      .fetchBatteryPercent(chosenDevice.id)
+                                      .timeout(
+                                        const Duration(seconds: 3),
+                                        onTimeout: () => null,
+                                      );
 
                                   if (mounted) {
                                     navigator.pop();
@@ -1078,15 +1235,12 @@ class _SearchingDialogState extends State<_SearchingDialog> {
                                     '  isWatch=$isWatch',
                                   );
 
-                                  await Future<void>.delayed(
-                                    const Duration(milliseconds: 10),
-                                  );
-
                                   await widget.onSimulateConnected({
                                     'id': chosenDevice.id,
                                     'name': chosenDevice.name,
                                     'rssi': chosenDevice.rssi,
                                     'isWatch': isWatch,
+                                    'battery': detectedBattery,
                                   });
                                 } catch (e, st) {
                                   debugPrint(

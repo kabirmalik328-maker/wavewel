@@ -11,6 +11,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../../app/routes/app_routes.dart';
 import '../../../../core/utils/last_app_route_helper.dart';
+import '../../../../core/utils/last_auth_route_helper.dart';
 import '../../../../core/utils/wearable_setup_helper.dart';
 import '../../../../shared/services/local_notification_service.dart';
 import '../../../../shared/services/supabase_service.dart';
@@ -19,6 +20,7 @@ import 'package:afiawellness/core/utils/app_strings.dart';
 class LoadingScreenController {
   static const String _callbackSource = 'auth_callback';
   static bool _navigationInFlight = false;
+  static DateTime? _oauthWaitStartedAt;
 
   final BuildContext context;
   final AuthProvider authProvider;
@@ -51,8 +53,25 @@ class LoadingScreenController {
 
     // Wait for OAuth to complete
     if (isOAuthFlow && user == null) {
+      _oauthWaitStartedAt ??= DateTime.now();
+      final waited = DateTime.now().difference(_oauthWaitStartedAt!);
+
+      if (waited >= const Duration(seconds: 6)) {
+        AuthProvider.oauthInProgress = false;
+        authProvider.clearOAuthIntent();
+
+        final lastAuthRoute = await LastAuthRouteHelper.getLastAuthRoute();
+        safeGo(
+          lastAuthRoute == AppRoutes.signup
+              ? AppRoutes.signup
+              : AppRoutes.signin,
+        );
+        return navigated;
+      }
+
       return false;
     }
+    _oauthWaitStartedAt = null;
 
     // Handle return to specific screen
     final returnAfter = prefs.getString('return_after_loading');

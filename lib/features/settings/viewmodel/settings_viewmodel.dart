@@ -1,8 +1,11 @@
+import 'package:afiawellness/core/utils/last_app_route_helper.dart';
 import 'package:afiawellness/shared/services/supabase_service.dart';
+import 'package:afiawellness/core/utils/last_auth_route_helper.dart';
 import 'package:afiawellness/features/settings/repository/settings_repository.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:afiawellness/core/utils/app_strings.dart';
 
 class SettingsViewModel with ChangeNotifier {
@@ -17,11 +20,70 @@ class SettingsViewModel with ChangeNotifier {
   static const String _kCachedWeight = 'settings_cached_weight';
   static const String _kCachedLang = 'settings_cached_language';
   static const String _kProfileCompletion = 'settings_profile_completion';
+  static const FlutterSecureStorage _secureStorage = FlutterSecureStorage();
+  static const List<String> _accountStorageKeys = <String>[
+    'pending_email',
+    'pending_password',
+    'last_route',
+    'saved_refresh_token',
+    'saved_email',
+    'saved_access_token',
+    'saved_auth_provider',
+    'token_saved_at',
+    'biometric_enabled',
+    'biometric_explicitly_enabled',
+    'biometric_persisted_session',
+    'biometric_saved_email',
+    'biometric_saved_access_token',
+    'biometric_saved_refresh_token',
+    'biometric_device_id',
+    'biometric_enabled_email',
+  ];
+  static const List<String> _accountPrefsKeys = <String>[
+    _kCachedName,
+    _kCachedEmail,
+    _kCachedPhone,
+    _kCachedAge,
+    _kCachedWeight,
+    _kCachedLang,
+    _kProfileCompletion,
+    'sahha_permission_dialog_shown',
+    'notification_permission_prompted',
+    'seen_notification_ids',
+    'seen_notification_event_keys',
+    'android_health_permission_granted',
+  ];
+  static const List<String> _accountPrefPrefixes = <String>[
+    'pending_relatives_',
+    'wearable_setup_complete_',
+    'sahha_prompt_shown_',
+  ];
 
   static Future<void> clearCachedDemographics() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_kCachedAge);
     await prefs.remove(_kCachedWeight);
+  }
+
+  static Future<void> clearLocalAccountState() async {
+    for (final key in _accountStorageKeys) {
+      await _secureStorage.delete(key: key);
+    }
+
+    final prefs = await SharedPreferences.getInstance();
+    for (final key in _accountPrefsKeys) {
+      await prefs.remove(key);
+    }
+
+    final keys = prefs.getKeys();
+    for (final key in keys) {
+      if (_accountPrefPrefixes.any(key.startsWith)) {
+        await prefs.remove(key);
+      }
+    }
+
+    await LastAuthRouteHelper.clearLastAuthRoute();
+    await LastAppRouteHelper.clearLastAppRoute();
   }
 
   String _userName = '';
@@ -329,7 +391,16 @@ class SettingsViewModel with ChangeNotifier {
     try {
       final ok = await repository.deleteAccount(user.id);
       if (ok) {
+        await clearLocalAccountState();
         await repository.signOut();
+        _userName = '';
+        _userEmail = '';
+        _userPhone = '';
+        _age = null;
+        _weight = null;
+        _twoFactorEnabled = false;
+        _profileComplete = false;
+        _loaded = false;
         return true;
       }
       return false;

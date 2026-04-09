@@ -1,6 +1,10 @@
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
+
+typedef LocalNotificationTapHandler =
+  void Function(Map<String, dynamic>? payload);
 
 class LocalNotificationService {
   LocalNotificationService._();
@@ -8,7 +12,56 @@ class LocalNotificationService {
   static final FlutterLocalNotificationsPlugin _plugin =
       FlutterLocalNotificationsPlugin();
 
+  static bool _initialized = false;
+  static LocalNotificationTapHandler? _tapHandler;
+  static Map<String, dynamic>? _pendingTapPayload;
+  static bool _hasPendingTap = false;
+
+  static void setTapHandler(LocalNotificationTapHandler handler) {
+    _tapHandler = handler;
+
+    if (_hasPendingTap) {
+      final payload = _pendingTapPayload;
+      _hasPendingTap = false;
+      _pendingTapPayload = null;
+      _dispatchTap(payload);
+    }
+  }
+
+  static void _dispatchTap(Map<String, dynamic>? payload) {
+    final handler = _tapHandler;
+    if (handler == null) {
+      _hasPendingTap = true;
+      _pendingTapPayload = payload;
+      return;
+    }
+
+    scheduleMicrotask(() => handler(payload));
+  }
+
+  static Map<String, dynamic>? _decodePayload(String? rawPayload) {
+    if (rawPayload == null || rawPayload.trim().isEmpty) {
+      return null;
+    }
+
+    try {
+      final decoded = jsonDecode(rawPayload);
+      if (decoded is Map) {
+        return Map<String, dynamic>.from(decoded);
+      }
+    } catch (_) {}
+
+    return {'rawPayload': rawPayload};
+  }
+
+  static void _handleNotificationTapResponse(NotificationResponse response) {
+    final payload = _decodePayload(response.payload);
+    _dispatchTap(payload);
+  }
+
   static Future<void> init() async {
+    if (_initialized) return;
+
     const android = AndroidInitializationSettings('@mipmap/ic_launcher');
     const ios = DarwinInitializationSettings();
 
@@ -17,8 +70,23 @@ class LocalNotificationService {
     await _plugin.initialize(
       settings,
 
-      onDidReceiveNotificationResponse: (response) {},
+      onDidReceiveNotificationResponse: _handleNotificationTapResponse,
     );
+
+    _initialized = true;
+
+    try {
+      final launchDetails = await _plugin.getNotificationAppLaunchDetails();
+      final response = launchDetails?.notificationResponse;
+      if (launchDetails?.didNotificationLaunchApp == true &&
+          response != null) {
+        _handleNotificationTapResponse(response);
+      }
+    } catch (e) {
+      if (kDebugMode) {
+        debugPrint('Failed to read launch notification details: $e');
+      }
+    }
 
     try {} catch (e) {
       if (kDebugMode) {

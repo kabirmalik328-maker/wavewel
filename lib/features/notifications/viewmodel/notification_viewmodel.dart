@@ -7,6 +7,7 @@ import 'package:afiawellness/shared/services/local_notification_service.dart';
 import 'package:afiawellness/core/utils/app_colors.dart';
 import 'package:afiawellness/core/utils/app_icons.dart';
 import 'package:afiawellness/core/utils/app_strings.dart';
+import 'package:afiawellness/core/utils/family_shared_prefs_cache_helper.dart';
 import 'package:afiawellness/features/notifications/repository/notification_repository.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
@@ -295,14 +296,22 @@ class NotificationViewModel with ChangeNotifier {
           if (isNewNotification && !item.isRead) {
             final disconnectedMemberId =
                 item.data?['memberId']?.toString() ??
+                item.data?['disconnectorId']?.toString() ??
                 item.data?['acceptorId']?.toString() ??
                 item.data?['requesterId']?.toString() ??
+                '';
+            final disconnectedMemberName =
+                item.data?['memberName']?.toString() ??
+                item.data?['disconnectorName']?.toString() ??
+                item.data?['acceptorName']?.toString() ??
+                item.data?['requesterName']?.toString() ??
                 '';
 
             await _processDisconnectedFamilyMember(
               userId,
               disconnectedMemberId,
               item.id,
+              memberName: disconnectedMemberName,
             );
 
             shouldRefreshFamily = true;
@@ -564,6 +573,10 @@ class NotificationViewModel with ChangeNotifier {
     normalizeKey('acceptorName', ['acceptor_name']);
     normalizeKey('declinerId', ['decliner_id']);
     normalizeKey('declinerName', ['decliner_name']);
+    normalizeKey('memberId', ['member_id', 'member_user_id']);
+    normalizeKey('memberName', ['member_name']);
+    normalizeKey('disconnectorId', ['disconnector_id']);
+    normalizeKey('disconnectorName', ['disconnector_name']);
 
     return data;
   }
@@ -807,13 +820,24 @@ class NotificationViewModel with ChangeNotifier {
       final data = _normalizeNotificationData(notification.data);
       final memberId =
           data['memberId']?.toString() ??
+          data['disconnectorId']?.toString() ??
           data['acceptorId']?.toString() ??
-          data['requesterId']?.toString();
+          data['requesterId']?.toString() ??
+          '';
+      final memberName =
+          data['memberName']?.toString() ??
+          data['disconnectorName']?.toString() ??
+          data['acceptorName']?.toString() ??
+          data['requesterName']?.toString() ??
+          '';
       final userId = SupabaseService.currentUser?.id;
-      if (userId != null && memberId != null && memberId.isNotEmpty) {
-        try {
-          await repository.deleteFamilyMember(userId, memberId);
-        } catch (_) {}
+      if (userId != null) {
+        await _processDisconnectedFamilyMember(
+          userId,
+          memberId,
+          notification.id,
+          memberName: memberName,
+        );
       }
       onFamilyMemberAccepted?.call();
     } else if (notification.type == NotificationType.healthSharingAccepted) {
@@ -964,14 +988,28 @@ class NotificationViewModel with ChangeNotifier {
     String userId,
     String memberId,
     String notificationId,
-  ) async {
-    if (memberId.isEmpty) return;
-
+    {
+    String? memberName,
+  }) async {
     try {
-      await repository.deleteFamilyMember(userId, memberId);
+      if (memberId.isNotEmpty) {
+        await repository.deleteFamilyMember(userId, memberId);
+      }
     } catch (_) {}
 
+    await _clearPendingRelativeCacheForUser(
+      userId: userId,
+    );
+
     // Keep notification visible until user clears all notifications manually.
+  }
+
+  Future<void> _clearPendingRelativeCacheForUser({
+    required String userId,
+  }) async {
+    try {
+      await FamilySharedPrefsCacheHelper.clearAllPendingRelativesCache();
+    } catch (_) {}
   }
 
   Future<void> _handleAcceptedFamilyMember(

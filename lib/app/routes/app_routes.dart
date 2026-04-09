@@ -20,6 +20,7 @@ class AppRoutes {
   static const relatives = '/relatives';
 
   static const profile = '/profile';
+  static const notifications = '/notifications';
   static const plans = '/plans';
   static const wearables = '/wearables';
   static const wearablesSetup = '/wearables-setup';

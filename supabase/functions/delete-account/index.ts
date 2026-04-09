@@ -105,26 +105,44 @@ serve(async (req: Request) => {
 
     // Best-effort cleanup of app tables
     const cleanupTargets = [
-      { table: "profiles", key: "id" },
-      { table: "notifications", key: "user_id" },
-      { table: "user_agreements", key: "user_id" },
-      { table: "sahha_profiles", key: "user_id" },
+      { table: "profiles", keys: ["id"] },
+      { table: "notifications", keys: ["user_id"] },
+      { table: "user_agreements", keys: ["user_id", "requester_id"] },
+      { table: "family_members", keys: ["user_id", "member_user_id"] },
+      { table: "asu_watch_devices", keys: ["user_id"] },
+      { table: "asu_watch_health_data", keys: ["user_id"] },
+      { table: "sahha_profiles", keys: ["user_id"] },
+      { table: "sahha_responses", keys: ["user_id"] },
+      { table: "sahha_score", keys: ["user_id"] },
+      { table: "sahha_biomarkers", keys: ["user_id"] },
+      { table: "sahha_archetypes", keys: ["user_id"] },
+      { table: "sahha_insight_trend", keys: ["user_id"] },
+      { table: "sahha_insight_comparison", keys: ["user_id"] },
+      { table: "sahha_fetch_logs", keys: ["user_id"] },
     ];
 
     for (const target of cleanupTargets) {
-      try {
-        const { error: deleteError } = await adminClient
-          .from(target.table)
-          .delete()
-          .eq(target.key, user.id);
-        
-        if (deleteError) {
-          console.warn(`Failed to delete from ${target.table}:`, deleteError.message);
-        } else {
-          console.log(`Successfully deleted from ${target.table}`);
+      for (const key of target.keys) {
+        try {
+          const { error: deleteError } = await adminClient
+            .from(target.table)
+            .delete()
+            .eq(key, user.id);
+
+          if (deleteError) {
+            console.warn(
+              `Failed to delete from ${target.table} using ${key}:`,
+              deleteError.message,
+            );
+          } else {
+            console.log(`Successfully deleted from ${target.table} using ${key}`);
+          }
+        } catch (e) {
+          console.warn(
+            `Table ${target.table} cleanup failed for ${key} (table may not exist):`,
+            e,
+          );
         }
-      } catch (e) {
-        console.warn(`Table ${target.table} cleanup failed (table may not exist):`, e);
       }
     }
 

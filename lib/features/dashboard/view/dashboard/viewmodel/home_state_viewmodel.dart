@@ -641,6 +641,8 @@ class HomeProvider extends HomeViewModel {
       // Show only outgoing pending requests (requests I sent).
       // Incoming requests should be handled from notification actions, not as
       // pending cards in Family Circle.
+      final activeOutgoingPendingTargetIds = <String>{};
+      var hasLoadedOutgoingPendingTargets = false;
       try {
         // Avoid duplicates: build existing member set to skip pending insertions
         final existingMemberIds = resolvedMembers
@@ -666,6 +668,7 @@ class HomeProvider extends HomeViewModel {
             .eq('requester_id', user.id)
             .eq('accepted', false)
             .order('created_at', ascending: false);
+        hasLoadedOutgoingPendingTargets = true;
 
         for (final ag in List<Map<String, dynamic>>.from(outgoingAgreements)) {
           final targetUserId = ag['user_id']?.toString() ?? '';
@@ -678,6 +681,8 @@ class HomeProvider extends HomeViewModel {
             (m) => m.memberUserId == targetUserId,
           );
           if (exists) continue;
+
+          activeOutgoingPendingTargetIds.add(targetUserId);
 
           var name = 'Relative';
           String? avatar;
@@ -805,6 +810,15 @@ class HomeProvider extends HomeViewModel {
               if (p is! Map<String, dynamic>) continue;
               final fm = FamilyMember.fromJson(p);
               final memberUserId = (p['member_user_id'] ?? '').toString();
+
+              // If this cached pending entry is no longer backed by an
+              // outgoing pending agreement, treat it as stale and clear it.
+              if (hasLoadedOutgoingPendingTargets &&
+                  (memberUserId.isEmpty ||
+                      !activeOutgoingPendingTargetIds.contains(memberUserId))) {
+                prefsChanged = true;
+                continue;
+              }
 
               // Check if already in the list (possibly updated to stable above)
               final existingIndex = resolvedMembers.indexWhere(

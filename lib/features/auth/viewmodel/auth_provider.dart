@@ -132,6 +132,89 @@ class AuthProvider extends ChangeNotifier {
 
   // ==================== Email Authentication ====================
 
+  bool _isLikelyDuplicateEmailSignupResponse(
+    AuthResponse response,
+    String email,
+  ) {
+    final normalizedEmail = email.trim().toLowerCase();
+    final user = response.user;
+    final userEmail = (user?.email ?? '').trim().toLowerCase();
+    final identities = user?.identities;
+    final isConfirmedEmail = user?.emailConfirmedAt != null;
+    final hasNoIdentities = identities == null || identities.isEmpty;
+
+    bool isOlderExistingAccount() {
+      if (user == null) return false;
+
+      try {
+        final rawCreatedAt = user.toJson()['created_at']?.toString();
+        if (rawCreatedAt == null || rawCreatedAt.trim().isEmpty) {
+          return false;
+        }
+
+        final createdAt = DateTime.tryParse(rawCreatedAt);
+        if (createdAt == null) return false;
+
+        final age = DateTime.now().toUtc().difference(createdAt.toUtc());
+        return age >= const Duration(minutes: 2);
+      } catch (_) {
+        return false;
+      }
+    }
+
+    // Supabase can return a user object with empty identities when the
+    // address is already registered and email confirmations are enabled.
+    return user != null &&
+        response.session == null &&
+        userEmail == normalizedEmail &&
+        (isConfirmedEmail || (hasNoIdentities && isOlderExistingAccount()));
+  }
+
+  String _duplicateEmailSignupMessage() {
+    return 'This email is already registered. Please sign up with another email.';
+  }
+
+  Future<bool> _isExistingEmailBySignInProbe({
+    required String email,
+    required String password,
+  }) async {
+    try {
+      final probeResponse = await _repository.signInWithEmail(
+        email: email,
+        password: password,
+      );
+
+      final probeUser = probeResponse.user ?? probeResponse.session?.user;
+      final exists = probeUser != null;
+
+      if (exists) {
+        try {
+          await SupabaseService.auth.signOut(scope: SignOutScope.local);
+        } catch (_) {}
+        return true;
+      }
+
+      return false;
+    } on AuthException catch (e) {
+      final message = e.message.toLowerCase();
+
+      if (message.contains('invalid login credentials') ||
+          message.contains('already registered') ||
+          message.contains('user already')) {
+        return true;
+      }
+
+      if (message.contains('email not confirmed') ||
+          message.contains('not confirmed')) {
+        return false;
+      }
+
+      return false;
+    } catch (_) {
+      return false;
+    }
+  }
+
   Future<bool> signUpWithEmail({
     required String email,
     required String password,
@@ -148,6 +231,27 @@ class AuthProvider extends ChangeNotifier {
         password: password,
         fullName: fullName,
       );
+
+      if (_isLikelyDuplicateEmailSignupResponse(response, email)) {
+        _errorMessage = _duplicateEmailSignupMessage();
+        _setLoading(false);
+        return false;
+      }
+
+      final requiresDuplicateProbe =
+          response.user != null && response.session == null;
+      if (requiresDuplicateProbe) {
+        final alreadyExists = await _isExistingEmailBySignInProbe(
+          email: email,
+          password: password,
+        );
+
+        if (alreadyExists) {
+          _errorMessage = _duplicateEmailSignupMessage();
+          _setLoading(false);
+          return false;
+        }
+      }
 
       _pendingCredentials = PendingCredentials(
         email: email.trim(),
@@ -175,7 +279,14 @@ class AuthProvider extends ChangeNotifier {
       _setLoading(false);
       return response.user != null;
     } on AuthException catch (e) {
-      _errorMessage = e.message;
+      final normalized = e.message.toLowerCase();
+      if (normalized.contains('already registered') ||
+          normalized.contains('already exists') ||
+          normalized.contains('user already')) {
+        _errorMessage = _duplicateEmailSignupMessage();
+      } else {
+        _errorMessage = e.message;
+      }
       _setLoading(false);
       return false;
     } catch (_) {

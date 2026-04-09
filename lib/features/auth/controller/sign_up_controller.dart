@@ -209,6 +209,8 @@ class SignUpController {
   // ==================== OAuth ====================
 
   Future<void> launchOAuth({required bool isGoogle}) async {
+    await LastAuthRouteHelper.setLastAuthRoute(AppRoutes.signup);
+
     final ok = isGoogle
         ? await authProvider.signInWithGoogle(intent: OAuthIntent.signup)
         : await authProvider.signInWithApple(intent: OAuthIntent.signup);
@@ -218,10 +220,6 @@ class SignUpController {
         _showError(authProvider.errorMessage!);
       }
       return;
-    }
-
-    if (context.mounted) {
-      context.go(AppRoutes.loading);
     }
   }
 

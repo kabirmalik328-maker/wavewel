@@ -41,16 +41,33 @@ class _AnimatedWearableListState extends State<AnimatedWearableList> {
         final deviceName = device['deviceName']?.toString().trim() ?? 'Device';
         final deviceId = device['deviceId']?.toString().trim() ?? '';
         final rawDeviceType = device['deviceType']?.toString().trim() ?? '';
-        final deviceLabel = deviceId.isNotEmpty ? deviceId : rawDeviceType;
+        final deviceLabel = rawDeviceType.isNotEmpty
+            ? rawDeviceType
+            : (deviceId.isNotEmpty ? deviceId : 'Device');
+        final rawBattery = device['battery'];
+        int? batteryPercent;
+        if (rawBattery is int) {
+          batteryPercent = rawBattery;
+        } else if (rawBattery is num) {
+          batteryPercent = rawBattery.round();
+        } else {
+          batteryPercent = int.tryParse('${device['battery']}');
+        }
+        if (batteryPercent != null &&
+            (batteryPercent < 0 || batteryPercent > 100)) {
+          batteryPercent = null;
+        }
+        final rawLastSync = device['lastSync']?.toString().trim() ?? '';
+        final lastSync = rawLastSync.isEmpty
+            ? AppStrings.unknown.tr()
+            : rawLastSync;
 
         return WearableCard(
           deviceName: deviceName,
           deviceType: deviceLabel,
           connected: device['connected'] == true,
-          battery: (device['battery'] is int)
-              ? device['battery'] as int
-              : int.tryParse('${device['battery']}') ?? 100,
-          lastSync: device['lastSync']?.toString() ?? '',
+          battery: batteryPercent,
+          lastSync: lastSync,
           onDelete: () => widget.onDelete(index),
         );
       },

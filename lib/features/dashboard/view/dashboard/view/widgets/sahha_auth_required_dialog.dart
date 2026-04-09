@@ -80,7 +80,7 @@ class _SahhaAuthRequiredDialog extends StatelessWidget {
                     onPressed: () async {
                       // Open platform settings for health/sensor permissions
                       await SahhaSensorsService.openAppSettings();
-                      if (context.mounted) Navigator.pop(context);
+                      if (context.mounted) Navigator.pop(context, true);
                     },
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.primaryGreen,

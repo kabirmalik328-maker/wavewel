@@ -234,6 +234,8 @@ class AuthViewModel extends ChangeNotifier {
   }
 
   Future<AuthActionResult> handleOAuth({required bool isGoogle}) async {
+    await LastAuthRouteHelper.setLastAuthRoute(AppRoutes.signin);
+
     final ok = isGoogle
         ? await authProvider.signInWithGoogle(intent: OAuthIntent.signin)
         : await authProvider.signInWithApple(intent: OAuthIntent.signin);
@@ -245,7 +247,7 @@ class AuthViewModel extends ChangeNotifier {
       );
     }
 
-    return AuthActionResult(success: true, navigateTo: AppRoutes.loading);
+    return AuthActionResult(success: true);
   }
 
   Future<bool> canShowBiometricButton() async {

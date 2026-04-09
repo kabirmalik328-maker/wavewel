@@ -7,6 +7,7 @@ import 'package:afiawellness/shared/services/sahha_sensors_service.dart';
 import 'package:afiawellness/core/utils/wearable_setup_helper.dart';
 import 'package:afiawellness/core/utils/app_strings.dart';
 import 'package:afiawellness/features/dashboard/view/wearables/viewmodel/wearables_viewmodel.dart';
+import 'package:afiawellness/features/dashboard/view/wearables/view/widgets/delete_device_confirm_dialog.dart';
 import 'package:afiawellness/features/dashboard/view/wearables/view/widgets/wearables_consent_dialog.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
@@ -35,6 +36,27 @@ class WearablesController {
     return AppStrings.devices.tr();
   }
 
+  int? _resolveBatteryPercent(dynamic rawBattery) {
+    if (rawBattery is int) {
+      if (rawBattery < 0) return 0;
+      if (rawBattery > 100) return 100;
+      return rawBattery;
+    }
+
+    if (rawBattery is num) {
+      final rounded = rawBattery.round();
+      if (rounded < 0) return 0;
+      if (rounded > 100) return 100;
+      return rounded;
+    }
+
+    final parsed = int.tryParse(rawBattery?.toString() ?? '');
+    if (parsed == null) return null;
+    if (parsed < 0) return 0;
+    if (parsed > 100) return 100;
+    return parsed;
+  }
+
   Future<void> _notifyConnectedDevice({
     required String deviceId,
     required String deviceName,
@@ -49,6 +71,15 @@ class WearablesController {
         context,
         '${AppStrings.deviceConnected.tr()}: $label',
       );
+    }
+
+    final sentToWearable = await viewModel.sendConnectedWearableMessage(
+      deviceId: deviceId,
+      deviceName: deviceName,
+    );
+
+    if (sentToWearable) {
+      return;
     }
 
     try {
@@ -68,19 +99,38 @@ class WearablesController {
     }
   }
 
-  Future<void> _showSahhaSetupDialogIfNeeded() async {
+  Future<bool> _showSahhaSetupDialogIfNeeded({
+    bool forceShow = false,
+  }) async {
     final prefs = await SharedPreferences.getInstance();
     const key = 'sahha_permission_dialog_shown';
-    if (prefs.getBool(key) == true) return;
 
-    final needsSetup = await SahhaSensorsService.needsHealthConnectSetup(
-      SahhaSensorsService.trackedSensors,
-    );
+    if (!forceShow && prefs.getBool(key) == true) {
+      return true;
+    }
 
-    if (!needsSetup || !context.mounted) return;
+    if (!forceShow) {
+      final needsSetup = await SahhaSensorsService.needsHealthConnectSetup(
+        SahhaSensorsService.trackedSensors,
+      );
 
-    await showSahhaAuthRequiredDialog(context);
-    await prefs.setBool(key, true);
+      if (!needsSetup || !context.mounted) {
+        return true;
+      }
+    }
+
+    if (!context.mounted) return false;
+
+    final agreed = await showSahhaAuthRequiredDialog(context);
+    final accepted = agreed == true;
+
+    // Persist once accepted so Home screen does not re-show this dialog
+    // immediately after returning from setup flow.
+    if (accepted) {
+      await prefs.setBool(key, true);
+    }
+
+    return accepted;
   }
 
   Future<bool> handleConnectDevice({
@@ -117,16 +167,24 @@ class WearablesController {
           final deviceName =
               scannedDevice?['name']?.toString() ?? deviceTemplate.deviceName;
           final deviceType = deviceTemplate.deviceType;
+          final batteryPercent = _resolveBatteryPercent(scannedDevice?['battery']);
+            final rawRssi = scannedDevice?['rssi'];
+            final rssi = rawRssi is num
+              ? rawRssi.round()
+              : int.tryParse(rawRssi?.toString() ?? '');
 
           final upsertPayload = {
             'user_id': user.id,
             'bluetooth_device_id': dbId,
             'device_name': deviceName,
             'device_type': deviceType,
-            'battery_percent': 100,
-            'rssi': scannedDevice?['rssi'] ?? -50,
+            'battery_percent': batteryPercent,
+            'rssi': rssi,
             'last_sync': DateTime.now().toIso8601String(),
-            'meta': {'source': 'controller_refactor'},
+            'meta': {
+              'source': 'controller_refactor',
+              'last_connection_message_sent_at': DateTime.now().toIso8601String(),
+            },
           };
 
           if (kDebugMode) {
@@ -146,7 +204,10 @@ class WearablesController {
               'deviceName': deviceName,
               'deviceType': deviceType,
               'connected': true,
-              'battery': 100,
+              'battery': batteryPercent,
+              'batteryRaw': batteryPercent,
+              'rssi': rssi,
+              'lastSyncIso': DateTime.now().toIso8601String(),
               'lastSync': AppStrings.justNow.tr(),
             };
 
@@ -156,18 +217,23 @@ class WearablesController {
 
             await viewModel.addDevice(newDevice);
 
-            await _showSahhaSetupDialogIfNeeded();
+            if (!navigateToDashboardOnSuccess) {
+              final accepted = await _showSahhaSetupDialogIfNeeded();
+              if (!accepted) {
+                return;
+              }
 
-            final authorized = await HealthDataService().requestPermissions();
+              final authorized = await HealthDataService().requestPermissions();
 
-            if (authorized) {
-              await WearableSetupHelper.markSetupComplete(user.id);
-              setupCompleted = true;
-            } else if (context.mounted) {
-              NotificationService.show(
-                context,
-                AppStrings.healthPermissionsRequired.tr(),
-              );
+              if (authorized) {
+                await WearableSetupHelper.markSetupComplete(user.id);
+                setupCompleted = true;
+              } else if (context.mounted) {
+                NotificationService.show(
+                  context,
+                  AppStrings.healthPermissionsRequired.tr(),
+                );
+              }
             }
 
             await _notifyConnectedDevice(
@@ -201,6 +267,21 @@ class WearablesController {
   }
 
   Future<void> handleDeleteDevice(int index) async {
+    if (!context.mounted) return;
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      barrierDismissible: true,
+      builder: (ctx) => DeleteDeviceConfirmDialog(
+        onCancel: () => Navigator.pop(ctx, false),
+        onDelete: () => Navigator.pop(ctx, true),
+      ),
+    );
+
+    if (confirmed != true) {
+      return;
+    }
+
     final ok = await viewModel.deleteDevice(index);
     if (ok) {
       if (context.mounted) {
@@ -217,7 +298,10 @@ class WearablesController {
     final user = SupabaseService.currentUser;
     if (user == null) return false;
 
-    await _showSahhaSetupDialogIfNeeded();
+    final accepted = await _showSahhaSetupDialogIfNeeded(forceShow: true);
+    if (!accepted) {
+      return false;
+    }
 
     final authorized = await HealthDataService().requestPermissions();
     if (!authorized) {

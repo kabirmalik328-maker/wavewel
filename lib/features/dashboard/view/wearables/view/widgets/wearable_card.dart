@@ -10,7 +10,7 @@ class WearableCard extends StatelessWidget {
   final String deviceName;
   final String deviceType;
   final bool connected;
-  final int battery;
+  final int? battery;
   final String lastSync;
   final IconData deviceIcon;
   final Color iconBackground;
@@ -53,6 +53,17 @@ class WearableCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final hasBattery = battery != null && battery! >= 0 && battery! <= 100;
+    final batteryText = hasBattery
+      ? '${battery!}%'
+      : AppStrings.unknown.tr();
+    final batteryColor = hasBattery
+      ? AppColors.wearableGreen
+      : AppColors.textSecondary;
+    final batteryBg = hasBattery
+      ? const Color(0xFFEAF7F1)
+      : const Color(0xFFF2F4F7);
+
     return InkWell(
       borderRadius: BorderRadius.circular(20.r),
       onTap: onTap,
@@ -172,7 +183,7 @@ class WearableCard extends StatelessWidget {
                                   vertical: 6,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFFEAF7F1),
+                                  color: batteryBg,
                                   borderRadius: BorderRadius.circular(20.r),
                                 ),
                                 child: Row(
@@ -181,16 +192,16 @@ class WearableCard extends StatelessWidget {
                                       AppImages.battery,
                                       width: 16.w,
                                       height: 16.h,
-                                      colorFilter: const ColorFilter.mode(
-                                        AppColors.wearableGreen,
+                                      colorFilter: ColorFilter.mode(
+                                        batteryColor,
                                         BlendMode.srcIn,
                                       ),
                                     ),
                                     const SizedBox(width: 6),
                                     Text(
-                                      '$battery%',
-                                      style: const TextStyle(
-                                        color: AppColors.wearableGreen,
+                                      batteryText,
+                                      style: TextStyle(
+                                        color: batteryColor,
                                         fontWeight: FontWeight.w600,
                                         fontSize: 11.5,
                                       ),

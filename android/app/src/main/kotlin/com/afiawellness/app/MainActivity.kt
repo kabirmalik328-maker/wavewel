@@ -1,15 +1,17 @@
 package com.afiawellness.app
 
 import android.Manifest
-import android.bluetooth.BluetoothManager
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import android.bluetooth.BluetoothManager
 import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
 import android.util.Log
 import android.view.WindowManager
+import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
 import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -18,6 +20,7 @@ import androidx.core.content.ContextCompat
 class MainActivity : FlutterFragmentActivity() {
     companion object {
         private const val BLUETOOTH_METHOD_CHANNEL = "afiawellness/bluetooth"
+        private const val WEARABLE_CONNECTION_CHANNEL = "wearable_connection_channel"
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -36,6 +39,14 @@ class MainActivity : FlutterFragmentActivity() {
             val channel = NotificationChannel(channelId, channelName, importance)
             val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
             manager.createNotificationChannel(channel)
+
+            val wearableChannel = NotificationChannel(
+                WEARABLE_CONNECTION_CHANNEL,
+                "Wearable Connection",
+                NotificationManager.IMPORTANCE_HIGH,
+            )
+            wearableChannel.description = "Wearable connection status messages"
+            manager.createNotificationChannel(wearableChannel)
         }
     }
 
@@ -80,9 +91,58 @@ class MainActivity : FlutterFragmentActivity() {
             .setMethodCallHandler { call, result ->
                 when (call.method) {
                     "getBondedDevices" -> result.success(getBondedDevices())
+                    "notifyConnectedWearable" -> {
+                        val args = call.arguments as? Map<*, *>
+                        result.success(notifyConnectedWearable(args))
+                    }
                     else -> result.notImplemented()
                 }
             }
+    }
+
+    private fun notifyConnectedWearable(args: Map<*, *>?): Boolean {
+        return try {
+            val deviceId = args?.get("deviceId")?.toString()?.trim().orEmpty()
+            val title = args?.get("title")?.toString()?.trim().takeUnless { it.isNullOrEmpty() }
+                ?: "Device Connected"
+            val message = args?.get("message")?.toString()?.trim().takeUnless { it.isNullOrEmpty() }
+                ?: "A wearable device has been connected."
+
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                val granted = ContextCompat.checkSelfPermission(
+                    this,
+                    Manifest.permission.POST_NOTIFICATIONS,
+                ) == PackageManager.PERMISSION_GRANTED
+                if (!granted) {
+                    return false
+                }
+            }
+
+            val notificationId = (if (deviceId.isNotEmpty()) {
+                "wearable_connected_$deviceId"
+            } else {
+                "wearable_connected_$message"
+            }).hashCode()
+
+            val notification = NotificationCompat.Builder(this, WEARABLE_CONNECTION_CHANNEL)
+                .setSmallIcon(R.mipmap.ic_launcher)
+                .setContentTitle(title)
+                .setContentText(message)
+                .setStyle(NotificationCompat.BigTextStyle().bigText(message))
+                .setPriority(NotificationCompat.PRIORITY_MAX)
+                .setCategory(NotificationCompat.CATEGORY_MESSAGE)
+                .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+                .setAutoCancel(true)
+                .setOnlyAlertOnce(true)
+                .setLocalOnly(false)
+                .build()
+
+            NotificationManagerCompat.from(this).notify(notificationId, notification)
+            true
+        } catch (e: Throwable) {
+            Log.w("AffiaWellness", "Failed to notify connected wearable", e)
+            false
+        }
     }
 
     private fun getBondedDevices(): List<Map<String, Any?>> {

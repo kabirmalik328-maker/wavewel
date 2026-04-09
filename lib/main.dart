@@ -20,6 +20,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:afiawellness/app/routes/app_router.dart';
+import 'package:afiawellness/app/routes/app_routes.dart';
 import 'package:afiawellness/features/auth/viewmodel/auth_provider.dart';
 import 'package:afiawellness/features/auth/viewmodel/language_provider.dart';
 import 'package:afiawellness/features/auth/viewmodel/onboarding_provider.dart';
@@ -372,6 +373,19 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+
+    LocalNotificationService.setTapHandler((_) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final currentUser =
+            SupabaseService.currentUser ?? SupabaseService.auth.currentSession?.user;
+        if (currentUser == null) {
+          AppRouter.router.go(AppRoutes.signin);
+          return;
+        }
+
+        AppRouter.router.go(AppRoutes.notifications);
+      });
+    });
 
     // Initialize Sahha SDK early to match demo app implementation
     SahhaDataService.configure()

@@ -6,6 +6,7 @@ import 'package:afiawellness/shared/services/supabase_service.dart';
 import 'package:afiawellness/core/utils/app_colors.dart';
 import 'package:afiawellness/core/utils/app_images.dart';
 import 'package:afiawellness/core/utils/app_strings.dart';
+import 'package:afiawellness/core/utils/family_shared_prefs_cache_helper.dart';
 import 'package:afiawellness/core/utils/validation_utils.dart';
 import 'package:afiawellness/features/dashboard/view/relatives/model/family_member.dart';
 import 'package:afiawellness/features/dashboard/view/widgets/app_bottom_navigation.dart';
@@ -316,6 +317,10 @@ class _RelativesScreenState extends State<RelativesScreen>
     final updated = <Map<String, dynamic>>[];
     var changed = false;
 
+    final normalizedId = id?.trim() ?? '';
+    final normalizedMemberUserId = memberUserId?.trim() ?? '';
+    final normalizedMemberName = memberName?.trim().toLowerCase() ?? '';
+
     for (final entry in decoded) {
       if (entry is! Map) {
         changed = true;
@@ -323,15 +328,22 @@ class _RelativesScreenState extends State<RelativesScreen>
       }
 
       final pendingMember = Map<String, dynamic>.from(entry);
-      final sameId = id != null && id.isNotEmpty && pendingMember['id'] == id;
+      final pendingId = pendingMember['id']?.toString().trim() ?? '';
+      final pendingMemberUserId =
+          pendingMember['member_user_id']?.toString().trim() ?? '';
+      final pendingMemberName =
+          pendingMember['member_name']?.toString().trim().toLowerCase() ?? '';
+
+      final sameId =
+          normalizedId.isNotEmpty && pendingId.isNotEmpty && pendingId == normalizedId;
       final sameMemberUserId =
-          memberUserId != null &&
-          memberUserId.isNotEmpty &&
-          pendingMember['member_user_id']?.toString() == memberUserId;
+          normalizedMemberUserId.isNotEmpty &&
+          pendingMemberUserId.isNotEmpty &&
+          pendingMemberUserId == normalizedMemberUserId;
       final sameMemberName =
-          memberName != null &&
-          memberName.isNotEmpty &&
-          pendingMember['member_name']?.toString() == memberName;
+          normalizedMemberName.isNotEmpty &&
+          pendingMemberName.isNotEmpty &&
+          pendingMemberName == normalizedMemberName;
 
       if (sameId || sameMemberUserId || sameMemberName) {
         changed = true;
@@ -342,7 +354,11 @@ class _RelativesScreenState extends State<RelativesScreen>
     }
 
     if (!changed) return;
-    await prefs.setString(key, jsonEncode(updated));
+    if (updated.isEmpty) {
+      await prefs.remove(key);
+    } else {
+      await prefs.setString(key, jsonEncode(updated));
+    }
   }
 
   HomeProvider? _tryReadHomeProvider(BuildContext context) {
@@ -357,9 +373,12 @@ class _RelativesScreenState extends State<RelativesScreen>
     BuildContext context, {
     required String id,
     String? memberUserId,
+    String? memberName,
   }) async {
     final homeProvider = _tryReadHomeProvider(context);
     if (homeProvider == null) return;
+
+    final normalizedName = (memberName ?? '').trim().toLowerCase();
 
     final nextMembers = homeProvider.familyMembers.where((member) {
       final sameId = member.id == id;
@@ -367,7 +386,10 @@ class _RelativesScreenState extends State<RelativesScreen>
           memberUserId != null &&
           memberUserId.isNotEmpty &&
           member.memberUserId == memberUserId;
-      return !sameId && !sameMemberUser;
+      final sameName =
+          normalizedName.isNotEmpty &&
+          member.name.trim().toLowerCase() == normalizedName;
+      return !sameId && !sameMemberUser && !sameName;
     }).toList();
 
     if (nextMembers.length != homeProvider.familyMembers.length) {
@@ -1686,11 +1708,8 @@ class _RelativesScreenState extends State<RelativesScreen>
                                             .currentUser;
 
                                         if (id.toString().startsWith('temp_')) {
-                                          await _removePendingRelativeCache(
-                                            id: id,
-                                            memberUserId: memberUserId,
-                                            memberName: name,
-                                          );
+                                          await FamilySharedPrefsCacheHelper
+                                              .clearAllPendingRelativesCache();
 
                                           if (mounted) {
                                             relativesProvider.removeWhere(
@@ -1707,6 +1726,7 @@ class _RelativesScreenState extends State<RelativesScreen>
                                               context,
                                               id: id,
                                               memberUserId: memberUserId,
+                                              memberName: name,
                                             );
                                           }
 
@@ -1719,11 +1739,20 @@ class _RelativesScreenState extends State<RelativesScreen>
                                           return;
                                         }
 
-                                        await SupabaseService.client
-                                            .from('family_members')
-                                            .delete()
-                                            .eq('id', id)
-                                            .eq('user_id', user.id);
+                                        if (memberUserId != null &&
+                                            memberUserId.isNotEmpty) {
+                                          await SupabaseService.client
+                                              .from('family_members')
+                                              .delete()
+                                              .eq('user_id', user.id)
+                                              .eq('member_user_id', memberUserId);
+                                        } else {
+                                          await SupabaseService.client
+                                              .from('family_members')
+                                              .delete()
+                                              .eq('id', id)
+                                              .eq('user_id', user.id);
+                                        }
 
                                         if (memberUserId != null &&
                                             memberUserId.isNotEmpty) {
@@ -1837,11 +1866,8 @@ class _RelativesScreenState extends State<RelativesScreen>
                                           } catch (_) {}
                                         }
 
-                                        await _removePendingRelativeCache(
-                                          id: id,
-                                          memberUserId: memberUserId,
-                                          memberName: name,
-                                        );
+                                        await FamilySharedPrefsCacheHelper
+                                            .clearAllPendingRelativesCache();
 
                                         if (mounted) {
                                           relativesProvider.removeWhere(
@@ -1870,6 +1896,7 @@ class _RelativesScreenState extends State<RelativesScreen>
                                             context,
                                             id: id,
                                             memberUserId: memberUserId,
+                                            memberName: name,
                                           );
                                         }
                                         if (!mounted) return;

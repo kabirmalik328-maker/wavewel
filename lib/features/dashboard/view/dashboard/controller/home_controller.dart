@@ -68,7 +68,7 @@ class HomeController {
         endDate: fmt(end),
       );
 
-      await loadData();
+      await viewModel.loadSahhaData();
 
       if (context.mounted) {
         NotificationService.show(

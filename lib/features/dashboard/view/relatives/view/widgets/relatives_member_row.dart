@@ -191,7 +191,7 @@ class RelativesMemberRow extends StatelessWidget {
                 TextSpan(text: displayName),
                 if (normalizedRelationship.isNotEmpty)
                   TextSpan(
-                    text: '  (${normalizedRelationship})',
+                    text: '  ($normalizedRelationship)',
                     style: TextStyle(
                       fontSize: 14.sp,
                       color: RelativesUi.nameMuted,

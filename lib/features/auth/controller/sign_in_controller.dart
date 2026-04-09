@@ -124,6 +124,8 @@ class SignInController {
   // ==================== OAuth Authentication ====================
 
   Future<void> launchOAuth({required bool isGoogle}) async {
+    await LastAuthRouteHelper.setLastAuthRoute(AppRoutes.signin);
+
     final ok = isGoogle
         ? await authProvider.signInWithGoogle(intent: OAuthIntent.signin)
         : await authProvider.signInWithApple(intent: OAuthIntent.signin);
@@ -134,8 +136,6 @@ class SignInController {
       }
       return;
     }
-
-    context.go(AppRoutes.loading);
   }
 
   // ==================== Email Sign In ====================

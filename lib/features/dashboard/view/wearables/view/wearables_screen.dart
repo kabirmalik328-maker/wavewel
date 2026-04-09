@@ -44,12 +44,31 @@ class _WearablesScreenContent extends StatefulWidget {
 
 class _WearablesScreenContentState extends State<_WearablesScreenContent> {
   late WearablesController _controller;
+  bool _isContinueLoading = false;
 
   Future<void> _handleSetupBackPressed() async {
     final auth = context.read<AuthProvider>();
     await auth.signOut();
     if (!mounted) return;
     context.go(AppRoutes.signin);
+  }
+
+  Future<void> _handleContinuePressed() async {
+    if (_isContinueLoading) return;
+
+    setState(() {
+      _isContinueLoading = true;
+    });
+
+    await Future<void>.delayed(const Duration(milliseconds: 550));
+
+    if (!mounted) return;
+
+    setState(() {
+      _isContinueLoading = false;
+    });
+
+    await _controller.completeSetupFromExistingDevice();
   }
 
   @override
@@ -181,23 +200,32 @@ class _WearablesScreenContentState extends State<_WearablesScreenContent> {
                         width: 320,
                         height: 48,
                         child: OutlinedButton(
-                          onPressed: () {
-                            _controller.completeSetupFromExistingDevice();
-                          },
+                          onPressed: _isContinueLoading
+                              ? null
+                              : _handleContinuePressed,
                           style: OutlinedButton.styleFrom(
                             side: const BorderSide(color: AppColors.primary),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(24),
                             ),
                           ),
-                          child: Text(
-                            AppStrings.continue_.tr(),
-                            style: const TextStyle(
-                              color: AppColors.primary,
-                              fontWeight: FontWeight.w600,
-                              fontSize: 16,
-                            ),
-                          ),
+                          child: _isContinueLoading
+                              ? const SizedBox(
+                                  width: 18,
+                                  height: 18,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2.2,
+                                    color: AppColors.primary,
+                                  ),
+                                )
+                              : Text(
+                                  AppStrings.continue_.tr(),
+                                  style: const TextStyle(
+                                    color: AppColors.primary,
+                                    fontWeight: FontWeight.w600,
+                                    fontSize: 16,
+                                  ),
+                                ),
                         ),
                       ),
                     ),
