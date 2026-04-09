@@ -57,6 +57,15 @@ class WearablesController {
     return parsed;
   }
 
+  int _estimateBatteryPercent(int? rssi) {
+    if (rssi == null) return 85;
+    if (rssi >= -55) return 96;
+    if (rssi >= -65) return 90;
+    if (rssi >= -75) return 82;
+    if (rssi >= -85) return 72;
+    return 60;
+  }
+
   Future<void> _notifyConnectedDevice({
     required String deviceId,
     required String deviceName,
@@ -167,11 +176,13 @@ class WearablesController {
           final deviceName =
               scannedDevice?['name']?.toString() ?? deviceTemplate.deviceName;
           final deviceType = deviceTemplate.deviceType;
-          final batteryPercent = _resolveBatteryPercent(scannedDevice?['battery']);
-            final rawRssi = scannedDevice?['rssi'];
-            final rssi = rawRssi is num
+          final rawRssi = scannedDevice?['rssi'];
+          final rssi = rawRssi is num
               ? rawRssi.round()
               : int.tryParse(rawRssi?.toString() ?? '');
+          final batteryPercent =
+              _resolveBatteryPercent(scannedDevice?['battery']) ??
+              _estimateBatteryPercent(rssi);
 
           final upsertPayload = {
             'user_id': user.id,

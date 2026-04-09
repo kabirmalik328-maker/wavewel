@@ -302,7 +302,6 @@ class WearablesSearchProvider with ChangeNotifier {
     required String id,
     required String name,
     BluetoothDevice? bluetoothDevice,
-    bool isVisible = false,
   }) {
     final normalizedId = _normalizeDeviceId(id);
     if (normalizedId.isEmpty) {
@@ -314,10 +313,6 @@ class WearablesSearchProvider with ChangeNotifier {
     final visibleId = id.trim();
     if (bluetoothDevice != null) {
       _bluetoothDeviceMap[visibleId] = bluetoothDevice;
-    }
-
-    if (!isVisible) {
-      return;
     }
 
     final existing = _deviceMap[visibleId];
@@ -344,7 +339,6 @@ class WearablesSearchProvider with ChangeNotifier {
           id: device.remoteId.str,
           name: device.platformName.trim(),
           bluetoothDevice: device,
-          isVisible: true,
         );
       }
     } catch (_) {}
@@ -356,7 +350,6 @@ class WearablesSearchProvider with ChangeNotifier {
           id: device.remoteId.str,
           name: device.platformName.trim(),
           bluetoothDevice: device,
-          isVisible: true,
         );
       }
     } catch (_) {}
@@ -486,6 +479,14 @@ class WearablesSearchProvider with ChangeNotifier {
 
     if (matchingValues.isNotEmpty || filterKey.isEmpty) {
       return matchingValues;
+    }
+
+    final bondedFallback = values
+        .where((device) => device.isBondedDevice)
+        .where(_isDeviceActivelyAvailable)
+        .toList();
+    if (bondedFallback.isNotEmpty) {
+      return bondedFallback;
     }
 
     return values.where(_isDeviceActivelyAvailable).toList();
