@@ -39,11 +39,11 @@ class WearablesViewModel with ChangeNotifier {
   static const MethodChannel _bluetoothChannel = MethodChannel(
     'afiawellness/bluetooth',
   );
-  static const Duration _statusRefreshInterval = Duration(seconds: 8);
-  static const Duration _presenceScanInterval = Duration(seconds: 8);
+  static const Duration _statusRefreshInterval = Duration(seconds: 3);
+  static const Duration _presenceScanInterval = Duration(seconds: 6);
   static const Duration _presenceScanTimeout = Duration(seconds: 4);
   static const Duration _presenceSeenWindow = Duration(seconds: 14);
-  static const Duration _liveBatteryRefreshInterval = Duration(seconds: 15);
+  static const Duration _liveBatteryRefreshInterval = Duration(seconds: 6);
   static const Duration _recentSyncWindow = Duration(minutes: 8);
 
   String _normalizedDeviceId(String? raw) {
@@ -63,6 +63,9 @@ class WearablesViewModel with ChangeNotifier {
   bool _applyConnectionState(String normalizedDeviceId, bool connected) {
     var changed = false;
 
+    final target = _deviceByNormalizedId(normalizedDeviceId);
+    final wasConnected = target != null && target['connected'] == true;
+
     if (connected) {
       if (_liveConnectedDeviceIds.add(normalizedDeviceId)) {
         changed = true;
@@ -71,10 +74,19 @@ class WearablesViewModel with ChangeNotifier {
       changed = true;
     }
 
-    final target = _deviceByNormalizedId(normalizedDeviceId);
     if (target != null && target['connected'] != connected) {
       target['connected'] = connected;
       changed = true;
+    }
+
+    if (connected && !wasConnected) {
+      final t = _deviceByNormalizedId(normalizedDeviceId);
+      if (t != null) {
+        final nowIso = DateTime.now().toIso8601String();
+        t['lastSyncIso'] = nowIso;
+        t['lastSync'] = _formatLastSync(nowIso);
+        changed = true;
+      }
     }
 
     if (changed) {
@@ -95,17 +107,21 @@ class WearablesViewModel with ChangeNotifier {
 
     final target = _deviceByNormalizedId(normalizedDeviceId);
     if (target != null) {
+      final nowIso = DateTime.now().toIso8601String();
+      target['lastSyncIso'] = nowIso;
+      target['lastSync'] = _formatLastSync(nowIso);
+
       if (target['batteryRaw'] != battery) {
         target['batteryRaw'] = battery;
         changed = true;
       }
 
-      final lastSyncIso = _normalizedIso(target['lastSyncIso']);
-      final nextBattery = _applyBatteryDecay(battery, lastSyncIso);
-      if (target['battery'] != nextBattery) {
-        target['battery'] = nextBattery;
+      // Live GATT read: show actual level (no RSSI decay heuristics).
+      if (target['battery'] != battery) {
+        target['battery'] = battery;
         changed = true;
       }
+      changed = true;
     }
 
     return changed;
@@ -236,6 +252,16 @@ class WearablesViewModel with ChangeNotifier {
       return null;
     }
     return value;
+  }
+
+  /// Keeps the newer of local (e.g. live BLE) vs remote (DB) last-sync timestamps.
+  String? _newerLastSyncIso(String? local, String? remote) {
+    final l = DateTime.tryParse(local ?? '');
+    final r = DateTime.tryParse(remote ?? '');
+    if (l != null && r != null) {
+      return l.isAfter(r) ? local : remote;
+    }
+    return local ?? remote;
   }
 
   int? _parseBatteryPercent(dynamic primary, [dynamic fallback]) {
@@ -584,7 +610,7 @@ class WearablesViewModel with ChangeNotifier {
           _isRecentlySeen(normalizedDeviceId!);
     }
     if (_hasLiveSignal(rawRssi)) return true;
-    return _isRecentlySynced(lastSyncIso);
+    return false;
   }
 
   Map<String, dynamic>? _resolveDeviceRow({
@@ -624,14 +650,36 @@ class WearablesViewModel with ChangeNotifier {
         changed = true;
       }
 
-      final baseBattery = _resolveBatteryPercent(
-        primary: liveBattery ?? device['batteryRaw'],
-        fallback: device['battery'],
-        rawRssi: rawRssi,
-      );
+      final isLiveConn = normalizedDeviceId.isNotEmpty &&
+          _liveConnectedDeviceIds.contains(normalizedDeviceId);
 
-      final battery =
-          liveBattery ?? _applyBatteryDecay(baseBattery, lastSyncIso);
+      final int battery;
+      if (liveBattery != null) {
+        battery = liveBattery;
+      } else if (isLiveConn) {
+        final parsed = _parseBatteryPercent(
+          device['batteryRaw'],
+          device['battery'],
+        );
+        final rawStored = device['battery'];
+        final int? stored = rawStored is int
+            ? rawStored
+            : rawStored is num
+            ? rawStored.round()
+            : int.tryParse(rawStored?.toString() ?? '');
+        battery = parsed ??
+            _parseBatteryPercent(device['battery'], null) ??
+            stored ??
+            0;
+      } else {
+        final baseBattery = _resolveBatteryPercent(
+          primary: device['batteryRaw'],
+          fallback: device['battery'],
+          rawRssi: rawRssi,
+        );
+        battery =
+            _applyBatteryDecay(baseBattery, lastSyncIso) ?? baseBattery;
+      }
       final connected = _computeConnectedState(
         rawRssi: rawRssi,
         lastSyncIso: lastSyncIso,
@@ -715,6 +763,9 @@ class WearablesViewModel with ChangeNotifier {
     });
   }
 
+  /// Pull-to-refresh / manual sync: BLE snapshot + DB without clearing devices.
+  Future<void> refreshWearableStatuses() => _refreshDeviceStatusesSilently();
+
   Future<void> _refreshDeviceStatusesSilently() async {
     _watchLiveBluetoothStateForKnownDevices();
     await _syncBluetoothAdapterState();
@@ -788,11 +839,22 @@ class WearablesViewModel with ChangeNotifier {
             _normalizedIso(meta['last_sync']) ??
             _normalizedIso(device['lastSyncIso']);
 
-        final batteryRaw = _resolveBatteryPercent(
-          primary: rawBattery,
-          fallback: device['batteryRaw'] ?? device['battery'],
-          rawRssi: rawRssi,
-        );
+        final isLiveConn = normalizedDeviceId.isNotEmpty &&
+            _liveConnectedDeviceIds.contains(normalizedDeviceId);
+        final int batteryRaw;
+        if (liveBattery != null) {
+          batteryRaw = liveBattery;
+        } else if (isLiveConn) {
+          batteryRaw = _parseBatteryPercent(rawBattery, device['batteryRaw']) ??
+              _parseBatteryPercent(device['batteryRaw'], device['battery']) ??
+              0;
+        } else {
+          batteryRaw = _resolveBatteryPercent(
+            primary: rawBattery,
+            fallback: device['batteryRaw'] ?? device['battery'],
+            rawRssi: rawRssi,
+          );
+        }
 
         if (device['batteryRaw'] != batteryRaw) {
           device['batteryRaw'] = batteryRaw;
@@ -804,8 +866,12 @@ class WearablesViewModel with ChangeNotifier {
           modelChanged = true;
         }
 
-        if (device['lastSyncIso'] != rawLastSync) {
-          device['lastSyncIso'] = rawLastSync;
+        final mergedLastSync = _newerLastSyncIso(
+          device['lastSyncIso']?.toString(),
+          rawLastSync,
+        );
+        if (device['lastSyncIso'] != mergedLastSync) {
+          device['lastSyncIso'] = mergedLastSync;
           modelChanged = true;
         }
       }
@@ -901,13 +967,30 @@ class WearablesViewModel with ChangeNotifier {
         final liveBattery = normalizedId.isEmpty
             ? null
             : _liveBatteryByDeviceId[normalizedId];
-        final batteryRaw = _resolveBatteryPercent(
-          primary: liveBattery ?? row['battery_percent'],
-          fallback: meta['battery'],
-          rawRssi: rawRssi,
-        );
-        final battery =
-            liveBattery ?? _applyBatteryDecay(batteryRaw, lastSyncIso);
+        final isLiveConn = normalizedId.isNotEmpty &&
+            _liveConnectedDeviceIds.contains(normalizedId);
+        final int batteryRaw;
+        final int battery;
+        if (liveBattery != null) {
+          batteryRaw = liveBattery;
+          battery = liveBattery;
+        } else if (isLiveConn) {
+          batteryRaw = _parseBatteryPercent(
+                row['battery_percent'],
+                meta['battery'],
+              ) ??
+              _parseBatteryPercent(meta['battery'], null) ??
+              0;
+          battery = batteryRaw;
+        } else {
+          batteryRaw = _resolveBatteryPercent(
+            primary: liveBattery ?? row['battery_percent'],
+            fallback: meta['battery'],
+            rawRssi: rawRssi,
+          );
+          battery =
+              _applyBatteryDecay(batteryRaw, lastSyncIso) ?? batteryRaw;
+        }
         final connected = _computeConnectedState(
           rawRssi: rawRssi,
           lastSyncIso: lastSyncIso,

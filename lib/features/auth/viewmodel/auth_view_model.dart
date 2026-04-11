@@ -247,7 +247,10 @@ class AuthViewModel extends ChangeNotifier {
       );
     }
 
-    return AuthActionResult(success: true);
+    return AuthActionResult(
+      success: true,
+      navigateTo: AppRoutes.loading,
+    );
   }
 
   Future<bool> canShowBiometricButton() async {

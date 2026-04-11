@@ -25,7 +25,7 @@ class _AuthRefresh extends ChangeNotifier {
   Timer? _startupPollTimer;
   String? _lastUserId;
   int _startupPollTicks = 0;
-  static const int _maxStartupPollTicks = 12;
+  static const int _maxStartupPollTicks = 8;
 
   _AuthRefresh() {
     _lastUserId = _currentAuthUserId();
@@ -43,13 +43,15 @@ class _AuthRefresh extends ChangeNotifier {
       final uid = _currentAuthUserId();
       if (uid != _lastUserId) {
         _lastUserId = uid;
+        _startupPollTimer?.cancel();
+        _startupPollTimer = null;
         notifyListeners();
       }
     } catch (_) {}
   }
 
   void _startStartupPolling() {
-    _startupPollTimer ??= Timer.periodic(const Duration(milliseconds: 500), (
+    _startupPollTimer ??= Timer.periodic(const Duration(milliseconds: 200), (
       timer,
     ) {
       _onPotentialAuthChange();
@@ -164,6 +166,12 @@ class AppRouter {
   static Future<bool> _restoreSessionIfPossible() async {
     if (_activeUser() != null) {
       return true;
+    }
+
+    if (_startupSessionRestoreAttempted && kDebugMode) {
+      // If we already tried restoring and still have no user, 
+      // don't keep blocking redirects with async calls.
+      return false;
     }
 
     if (!_startupSessionRestoreAttempted) {

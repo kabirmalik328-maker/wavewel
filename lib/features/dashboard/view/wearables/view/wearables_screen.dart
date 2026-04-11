@@ -145,112 +145,123 @@ class _WearablesScreenContentState extends State<_WearablesScreenContent> {
                 : const WearablesAppBar(),
             drawer: widget.isSetupFlow ? null : const MenuDrawer(),
             backgroundColor: AppColors.backgroundColor,
-            body: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (widget.isSetupFlow) ...[
-                  const SizedBox(height: 16),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20.0),
-                    child: SizedBox(
-                      width: double.infinity,
-                      child: Text(
-                        AppStrings.monitorYourHealth.tr(),
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          fontWeight: FontWeight.w700,
-                          fontSize: 22,
-                          color: AppColors.black,
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20.0),
-                    child: SizedBox(
-                      width: double.infinity,
-                      child: Text(
-                        AppStrings.monitorYourHealthDesc.tr(),
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          fontSize: 14,
-                          color: Color(0xFF667085),
-                          height: 1.4,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-                const SizedBox(height: 16),
-                Center(
-                  child: LinkWearableButton(
-                    onPressed: () {
-                      _controller.handleConnectDevice(
-                        navigateToDashboardOnSuccess: widget.isSetupFlow,
-                      );
-                    },
-                  ),
-                ),
-                if (widget.isSetupFlow) ...[
-                  const SizedBox(height: 12),
-                  if (hasDevices)
-                    Center(
-                      child: SizedBox(
-                        width: 320,
-                        height: 48,
-                        child: OutlinedButton(
-                          onPressed: _isContinueLoading
-                              ? null
-                              : _handleContinuePressed,
-                          style: OutlinedButton.styleFrom(
-                            side: const BorderSide(color: AppColors.primary),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(24),
+            body: RefreshIndicator(
+              onRefresh: () => viewModel.refreshWearableStatuses(),
+              child: CustomScrollView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                slivers: [
+                  SliverToBoxAdapter(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        if (widget.isSetupFlow) ...[
+                          const SizedBox(height: 16),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                            child: SizedBox(
+                              width: double.infinity,
+                              child: Text(
+                                AppStrings.monitorYourHealth.tr(),
+                                textAlign: TextAlign.center,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 22,
+                                  color: AppColors.black,
+                                ),
+                              ),
                             ),
                           ),
-                          child: _isContinueLoading
-                              ? const SizedBox(
-                                  width: 18,
-                                  height: 18,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2.2,
-                                    color: AppColors.primary,
-                                  ),
-                                )
-                              : Text(
-                                  AppStrings.continue_.tr(),
-                                  style: const TextStyle(
-                                    color: AppColors.primary,
-                                    fontWeight: FontWeight.w600,
-                                    fontSize: 16,
-                                  ),
+                          const SizedBox(height: 8),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                            child: SizedBox(
+                              width: double.infinity,
+                              child: Text(
+                                AppStrings.monitorYourHealthDesc.tr(),
+                                textAlign: TextAlign.center,
+                                style: const TextStyle(
+                                  fontSize: 14,
+                                  color: Color(0xFF667085),
+                                  height: 1.4,
                                 ),
+                              ),
+                            ),
+                          ),
+                        ],
+                        const SizedBox(height: 16),
+                        Center(
+                          child: LinkWearableButton(
+                            onPressed: () {
+                              _controller.handleConnectDevice(
+                                navigateToDashboardOnSuccess: widget.isSetupFlow,
+                              );
+                            },
+                          ),
                         ),
-                      ),
-                    ),
-                ],
-                const SizedBox(height: 24),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20.0),
-                  child: Text(
-                    AppStrings.yourDevices.tr(),
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w700,
-                      fontSize: 18,
-                      color: AppColors.black,
+                        if (widget.isSetupFlow) ...[
+                          const SizedBox(height: 12),
+                          if (hasDevices)
+                            Center(
+                              child: SizedBox(
+                                width: 320,
+                                height: 48,
+                                child: OutlinedButton(
+                                  onPressed: _isContinueLoading
+                                      ? null
+                                      : _handleContinuePressed,
+                                  style: OutlinedButton.styleFrom(
+                                    side: const BorderSide(
+                                      color: AppColors.primary,
+                                    ),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(24),
+                                    ),
+                                  ),
+                                  child: _isContinueLoading
+                                      ? const SizedBox(
+                                          width: 18,
+                                          height: 18,
+                                          child: CircularProgressIndicator(
+                                            strokeWidth: 2.2,
+                                            color: AppColors.primary,
+                                          ),
+                                        )
+                                      : Text(
+                                          AppStrings.continue_.tr(),
+                                          style: const TextStyle(
+                                            color: AppColors.primary,
+                                            fontWeight: FontWeight.w600,
+                                            fontSize: 16,
+                                          ),
+                                        ),
+                                ),
+                              ),
+                            ),
+                        ],
+                        const SizedBox(height: 24),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                          child: Text(
+                            AppStrings.yourDevices.tr(),
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w700,
+                              fontSize: 18,
+                              color: AppColors.black,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                      ],
                     ),
                   ),
-                ),
-                const SizedBox(height: 12),
-                Expanded(
-                  child: AnimatedWearableList(
+                  AnimatedWearableList(
+                    asSliver: true,
                     devices: viewModel.devices,
                     onDelete: (index) => _controller.handleDeleteDevice(index),
                     isLoading: viewModel.isLoading,
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
             bottomNavigationBar: widget.isSetupFlow
                 ? null

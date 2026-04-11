@@ -15,6 +15,10 @@ class ScannedBluetoothDevice {
   final bool hasMeasuredSignal;
   final bool isBondedDevice;
   final bool isCurrentlyConnected;
+  /// Bluetooth SIG company identifiers from advertisement manufacturer data.
+  final Set<int> manufacturerIds;
+  /// BLE appearance value when provided by the stack (e.g. wristwatch = 192).
+  final int? appearance;
 
   const ScannedBluetoothDevice({
     required this.id,
@@ -25,6 +29,8 @@ class ScannedBluetoothDevice {
     this.hasMeasuredSignal = true,
     this.isBondedDevice = false,
     this.isCurrentlyConnected = false,
+    this.manufacturerIds = const {},
+    this.appearance,
   });
 }
 
@@ -43,8 +49,8 @@ class WearablesSearchProvider with ChangeNotifier {
   String? _error;
   String? _selectedDeviceId;
   bool _isDisposed = false;
-  static const Duration _activeSignalWindow = Duration(seconds: 25);
-  static const Duration _removeGoneFromScanAfter = Duration(seconds: 10);
+  static const Duration _activeSignalWindow = Duration(seconds: 12);
+  static const Duration _removeGoneFromScanAfter = Duration(seconds: 8);
   static const Duration _scanRetryDelay = Duration(seconds: 2);
   static const int _maxTransientScanRetries = 3;
   int _activeScanSessionId = 0;
@@ -58,6 +64,59 @@ class WearablesSearchProvider with ChangeNotifier {
   final Map<String, BluetoothDevice> _bluetoothDeviceMap =
       <String, BluetoothDevice>{};
   final Map<String, int> _batteryByDeviceId = <String, int>{};
+
+  /// Bluetooth SIG company IDs commonly seen on watches / bands.
+  /// https://www.bluetooth.com/specifications/assigned-numbers/company-identifiers/
+  static const Set<int> _watchlikeManufacturerCompanyIds = {
+    0x004c, // 76   Apple
+    0x0075, // 117  Samsung Electronics
+    0x0087, // 135  Garmin International
+    0x006b, // 107  Polar Electro Oy
+    0x0157, // 343  Anhui Huami (Amazfit / Zepp / Xiaomi ecosystem)
+    0x00e0, // 224  Google
+    0x012d, // 301  Fossil Group
+    0x0171, // 369  OnePlus Technology
+    0x0198, // 408  Montblanc Simplo
+    0x02e6, // 742  Huawei Technologies (also uses 16-bit aliases below)
+    0xfd9c, // 64924 Huawei
+    0xfd9d, // 64925 Huawei
+    0xfdd0, // 64976 Huawei
+    0xfdd1, // 64977 Huawei
+    0xfe35, // 65077 Huawei
+    0xfe36, // 65078 Huawei
+    0xfe86, // 65158 Huawei
+    0xfdab, // 64939 Xiaomi Inc.
+    0xfdac, // 64940 Xiaomi Inc.
+    0xfdaa, // 64938 Xiaomi Inc.
+  };
+
+  /// Wristwatch / watch appearance range (Bluetooth assigned appearance).
+  static const int _appearanceWristwatchMin = 192;
+  static const int _appearanceWristwatchMax = 199;
+
+  /// Unnamed devices must be very close to reduce random BLE peripherals.
+  static const int _unnamedWatchMinRssi = -70;
+
+  static final Set<String> _nonWatchNameHints = {
+    'tv',
+    'printer',
+    'keyboard',
+    'speaker',
+    'headphones',
+    'headset',
+    'airpods',
+    'airpod',
+    'earbuds',
+    'sonos',
+    'laptop',
+    'chrome',
+    'chromecast',
+    'mouse',
+    'buds',
+    'jbl',
+    'bose',
+    'vehicle',
+  };
 
   WearablesSearchProvider() {
     _adapterStateSubscription = _bluetoothService.adapterStateStream.listen((
@@ -90,33 +149,162 @@ class WearablesSearchProvider with ChangeNotifier {
     return (deviceName ?? '').trim().toLowerCase();
   }
 
-  bool _matchesWatchName(String name) {
-    // REVOLED: Over-strict filtering causes obscure brand names (T800 Ultra,
-    // HW22, Y68) to be skipped. Just accept any non-empty name as a potential watch.
-    return name.trim().isNotEmpty && name.trim() != 'unknown device';
+  /// True when [filterKey] is only smart-watch or smart-ring setup (strict list).
+  bool _isStrictWearableTypeFilter(String filterKey) {
+    final k = filterKey.toLowerCase();
+    return k.contains('watch') || k.contains('ring');
   }
 
   bool _matchesRingName(String name) {
-    // Rings are much more specialized, but let's still keep it broad
-    if (name.contains('ring') ||
-        name.contains('oura') ||
-        name.contains('ringconn') ||
-        name.contains('ultrahuman') ||
-        name.contains('circular')) {
+    final n = name.toLowerCase().trim();
+    if (n.isEmpty || n == 'unknown device') return false;
+    // Avoid substring false positives (e.g. "during", "buffering").
+    if (RegExp(r'\bring\b').hasMatch(n)) return true;
+    return n.contains('oura') ||
+        n.contains('ringconn') ||
+        n.contains('ultrahuman') ||
+        n.contains('circular');
+  }
+
+  bool _matchesWatchName(String name) {
+    final n = name.toLowerCase().trim();
+    if (n.isEmpty || n == 'unknown device') return false;
+    if (_matchesRingName(name)) return false;
+
+    if (n.contains('watch')) return true;
+    if (RegExp(r'\bband\b').hasMatch(n)) return true;
+    if (n.contains('galaxy')) return true;
+    if (n.contains('garmin')) return true;
+    if (n.contains('fitbit')) return true;
+    if (n.contains('amazfit')) return true;
+    if (n.contains('zepp')) return true;
+    if (n.contains('polar')) return true;
+    if (n.contains('coros')) return true;
+    if (n.contains('suunto')) return true;
+    if (n.contains('ticwatch')) return true;
+    if (n.contains('wear')) return true;
+    if (n.contains('gts') || n.contains('gtr')) return true;
+    if (n.contains('huawei') || n.contains('honor')) return true;
+    if (n.contains('fossil') || n.contains('skagen')) return true;
+    if (n.contains('michael kors') || n.contains('diesel')) return true;
+    if (n.contains('casio') || n.contains('citizen')) return true;
+    // Common no-name BLE watch chips / clones
+    if (RegExp(
+      r'\b(hw\d+|t800|y68|dtno|w\d+|smart\s*watch)\b',
+      caseSensitive: false,
+    ).hasMatch(n)) {
       return true;
     }
-    return name.trim().isNotEmpty && name.trim() != 'unknown device';
+    return false;
+  }
+
+  Set<int> _manufacturerIdsFromAdvertisement(AdvertisementData adv) {
+    return adv.manufacturerData.keys.toSet();
+  }
+
+  bool _isWatchLikeAppearance(int? appearance) {
+    if (appearance == null) return false;
+    return appearance >= _appearanceWristwatchMin &&
+        appearance <= _appearanceWristwatchMax;
+  }
+
+  bool _hasWatchlikeManufacturer(Set<int> ids) {
+    for (final id in ids) {
+      if (_watchlikeManufacturerCompanyIds.contains(id)) return true;
+    }
+    return false;
+  }
+
+  bool _nameHintsNonWatch(String nameLower) {
+    for (final hint in _nonWatchNameHints) {
+      if (nameLower.contains(hint)) return true;
+    }
+    return false;
+  }
+
+  bool _looksLikeMacAddress(String raw) {
+    final s = raw.trim();
+    final compact = s.replaceAll(RegExp(r'[:-]'), '');
+    if (compact.length == 12 &&
+        RegExp(r'^[0-9A-Fa-f]{12}$', caseSensitive: false).hasMatch(compact)) {
+      return true;
+    }
+    return RegExp(
+      r'^([0-9A-Fa-f]{2}[:-]){5}([0-9A-Fa-f]{2})$',
+      caseSensitive: false,
+    ).hasMatch(s);
+  }
+
+  bool _isLikelyUnnamedNearbyWatch(ScannedBluetoothDevice d) {
+    if (!d.hasMeasuredSignal || d.rssi < _unnamedWatchMinRssi) return false;
+    final n = d.name.toLowerCase();
+    if (_nameHintsNonWatch(n)) return false;
+    if (_matchesRingName(d.name)) return false;
+    if (n.contains('unknown')) return true;
+    if (_looksLikeMacAddress(d.id)) return true;
+    final paren = RegExp(
+      r'\(([0-9A-Fa-f:]{11,})\)',
+      caseSensitive: false,
+    ).firstMatch(n);
+    if (paren != null && _looksLikeMacAddress(paren.group(1)!)) {
+      return true;
+    }
+    return false;
+  }
+
+  bool _matchesWatchDevice(ScannedBluetoothDevice device) {
+    if (_matchesRingName(device.name)) return false;
+    if (_matchesWatchName(device.name)) return true;
+    if (_hasWatchlikeManufacturer(device.manufacturerIds)) return true;
+    if (_isWatchLikeAppearance(device.appearance)) return true;
+    return _isLikelyUnnamedNearbyWatch(device);
+  }
+
+  bool _matchesRingDevice(ScannedBluetoothDevice device) {
+    return _matchesRingName(device.name);
+  }
+
+  bool _deviceMatchesFilter(ScannedBluetoothDevice device, String filterKey) {
+    final fk = filterKey.toLowerCase();
+    if (fk.contains('watch')) {
+      return _matchesWatchDevice(device);
+    }
+    if (fk.contains('ring')) {
+      return _matchesRingDevice(device);
+    }
+
+    final name = device.name.toLowerCase();
+    if (fk.contains('phone') || fk.contains('smartphone')) {
+      return name.contains('phone') ||
+          name.contains('pixel') ||
+          name.contains('iphone') ||
+          name.contains('android');
+    }
+    if (fk.contains('fitness') || fk.contains('tracker')) {
+      return name.contains('fitness') ||
+          name.contains('tracker') ||
+          name.contains('band');
+    }
+    return true;
   }
 
   bool _isDeviceActivelyAvailable(ScannedBluetoothDevice device) {
-    // OS-bonded devices MUST always be shown.
-    // Watches paired via Samsung / Xiaomi / Garmin companion apps are already
-    // connected to the companion app, so they are NOT advertising BLE. That
-    // means hasMeasuredSignal=false and isCurrentlyConnected=false, which
-    // would silently hide them. Skip the signal check entirely for bonded
-    // devices — the user explicitly paired them at the OS level.
+    // Phone Bluetooth is on (scan only runs in that state). A peripheral must
+    // be actively connected to this phone or currently advertising — we cannot
+    // read the watch's own Bluetooth toggle, but no advertisement implies it
+    // is off or out of range.
     if (device.isBondedDevice) {
-      return true;
+      if (device.isCurrentlyConnected) {
+        return true;
+      }
+      if (device.hasMeasuredSignal) {
+        if (device.rssi == 0 || device.rssi <= -95) {
+          return false;
+        }
+        final age = DateTime.now().difference(device.lastSeenAt);
+        return age <= _activeSignalWindow;
+      }
+      return false;
     }
 
     if (!device.hasMeasuredSignal) {
@@ -128,7 +316,7 @@ class WearablesSearchProvider with ChangeNotifier {
       return age <= _activeSignalWindow;
     }
 
-    if (device.rssi == 0 || device.rssi <= -100) {
+    if (device.rssi == 0 || device.rssi <= -95) {
       return false;
     }
 
@@ -226,6 +414,8 @@ class WearablesSearchProvider with ChangeNotifier {
             hasMeasuredSignal: existing.hasMeasuredSignal,
             isBondedDevice: existing.isBondedDevice,
             isCurrentlyConnected: isConnected,
+            manufacturerIds: existing.manufacturerIds,
+            appearance: existing.appearance,
           );
           _safeNotifyListeners();
         });
@@ -270,7 +460,7 @@ class WearablesSearchProvider with ChangeNotifier {
             return age > _activeSignalWindow;
           }
 
-          if (device.rssi == 0 || device.rssi <= -100) {
+          if (device.rssi == 0 || device.rssi <= -95) {
             return true;
           }
 
@@ -329,31 +519,6 @@ class WearablesSearchProvider with ChangeNotifier {
     _clearConnectionStateListeners();
     _error = AppStrings.makeSureBluetoothEnabled;
     _safeNotifyListeners();
-  }
-
-  bool _matchesFilter({required String name, required String filterKey}) {
-    if (filterKey.contains('watch')) {
-      return _matchesWatchName(name);
-    }
-
-    if (filterKey.contains('ring')) {
-      return _matchesRingName(name);
-    }
-
-    if (filterKey.contains('phone') || filterKey.contains('smartphone')) {
-      return name.contains('phone') ||
-          name.contains('pixel') ||
-          name.contains('iphone') ||
-          name.contains('android');
-    }
-
-    if (filterKey.contains('fitness') || filterKey.contains('tracker')) {
-      return name.contains('fitness') ||
-          name.contains('tracker') ||
-          name.contains('band');
-    }
-
-    return true;
   }
 
   int _sortDevices(ScannedBluetoothDevice a, ScannedBluetoothDevice b) {
@@ -416,15 +581,38 @@ class WearablesSearchProvider with ChangeNotifier {
       isBondedDevice: true,
       isCurrentlyConnected:
           isCurrentlyConnected || existing?.isCurrentlyConnected == true,
+      manufacturerIds: existing?.manufacturerIds ?? const {},
+      appearance: existing?.appearance,
     );
   }
 
-  Future<void> _seedPairedDevices() async {
+  Future<bool> _isGattConnected(BluetoothDevice device) async {
+    try {
+      final state = await device.connectionState.first.timeout(
+        const Duration(milliseconds: 900),
+        onTimeout: () => BluetoothConnectionState.disconnected,
+      );
+      return state == BluetoothConnectionState.connected;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Seeds OS-paired devices. When [strictWearablePairing] is true (smart watch /
+  /// ring add flow), only devices with a **live GATT connected** state are listed —
+  /// no bonded-only or system-cache entries (they stay visible when the wearable
+  /// radio is off).
+  Future<void> _seedPairedDevices({
+    required bool strictWearablePairing,
+  }) async {
     await _bluetoothService.rememberConnectedAndSystemDevices();
 
     try {
       final connectedDevices = FlutterBluePlus.connectedDevices;
       for (final device in connectedDevices) {
+        if (!await _isGattConnected(device)) {
+          continue;
+        }
         _bluetoothService.rememberDevice(device);
         _registerPairedDevice(
           id: device.remoteId.str,
@@ -436,6 +624,16 @@ class WearablesSearchProvider with ChangeNotifier {
       }
     } catch (_) {}
 
+    if (strictWearablePairing) {
+      if (kDebugMode) {
+        debugPrint(
+          '[wearables] strict pairing: skipping systemDevices + bonded seed',
+        );
+      }
+      _safeNotifyListeners();
+      return;
+    }
+
     try {
       final systemDevices = await FlutterBluePlus.systemDevices(<Guid>[
         Guid('180d'), // Heart Rate
@@ -446,6 +644,9 @@ class WearablesSearchProvider with ChangeNotifier {
         Guid('fee7'), // Tencent
       ]);
       for (final device in systemDevices) {
+        if (!await _isGattConnected(device)) {
+          continue;
+        }
         _bluetoothService.rememberDevice(device);
         _registerPairedDevice(
           id: device.remoteId.str,
@@ -477,8 +678,6 @@ class WearablesSearchProvider with ChangeNotifier {
       }
 
       if (bondedCount > 0) {
-        // Immediately show bonded devices in the dialog without waiting for
-        // the full BLE scan to complete.
         if (kDebugMode) {
           debugPrint(
             '[wearables] seeded $bondedCount OS-bonded device(s) — notifying UI',
@@ -563,26 +762,27 @@ class WearablesSearchProvider with ChangeNotifier {
 
     final allActive = values.where(_isDeviceActivelyAvailable).toList();
 
+    final strictType = _isStrictWearableTypeFilter(filterKey);
+
     final matchingValues = allActive.where((device) {
-      if (device.isBondedDevice) {
-        return true; // OS-bonded devices ALWAYS match
+      if (!strictType && device.isBondedDevice) {
+        return true;
       }
-      final normalizedName = device.name.toLowerCase();
-      return _matchesFilter(name: normalizedName, filterKey: filterKey);
-    }).toList();
+      return _deviceMatchesFilter(device, filterKey);
+    }).toList()..sort(_sortDevices);
+
+    if (strictType) {
+      // Smart watch / smart ring flows: list only that category (no TVs, phones, etc.).
+      return matchingValues;
+    }
 
     final nonMatchingValues = allActive.where((device) {
       if (device.isBondedDevice) {
         return false;
       }
-      final normalizedName = device.name.toLowerCase();
-      return !_matchesFilter(name: normalizedName, filterKey: filterKey);
-    }).toList();
+      return !_deviceMatchesFilter(device, filterKey);
+    }).toList()..sort(_sortDevices);
 
-    // Show everything, but prioritize matched/bonded devices at the very top.
-    // This solves the problem where a user's unbranded watch (e.g. "T800 Ultra")
-    // is completely hidden from the dialog just because a neighbor's "Smart TV"
-    // triggered the watch filter.
     return [...matchingValues, ...nonMatchingValues];
   }
 
@@ -640,6 +840,8 @@ class WearablesSearchProvider with ChangeNotifier {
           hasMeasuredSignal: existing.hasMeasuredSignal,
           isBondedDevice: existing.isBondedDevice,
           isCurrentlyConnected: true,
+          manufacturerIds: existing.manufacturerIds,
+          appearance: existing.appearance,
         );
       }
 
@@ -752,11 +954,9 @@ class WearablesSearchProvider with ChangeNotifier {
     _isScanning = true;
     _error = null;
     _selectedDeviceId = null;
-    _deviceMap.clear();
-    _pairedDeviceIds.clear();
-    _bluetoothDeviceMap.clear();
-    _batteryByDeviceId.clear();
-    _safeNotifyListeners();
+    // We purposely don't clear the map here to avoid UI flickering 
+    // when 'Scan Again' is pressed. FlutterBluePlus provides a full list 
+    // of results on each broadcast, and our filtering logic handles updates.
 
     try {
       final scanEnvironment = await _bluetoothService.ensureScanEnvironment();
@@ -765,7 +965,9 @@ class WearablesSearchProvider with ChangeNotifier {
         return;
       }
 
-      await _seedPairedDevices();
+      await _seedPairedDevices(
+        strictWearablePairing: _isStrictWearableTypeFilter(filterKey),
+      );
       _safeNotifyListeners();
 
       _scanSubscription = _bluetoothService.scanResultsStream.listen(
@@ -785,7 +987,7 @@ class WearablesSearchProvider with ChangeNotifier {
             final lastSeenAt = result.timeStamp;
             final currentState = _bluetoothService.lastConnectionState(id);
 
-            if (result.rssi == 0 || result.rssi <= -100) {
+            if (result.rssi == 0 || result.rssi <= -95) {
               continue;
             }
 
@@ -800,10 +1002,19 @@ class WearablesSearchProvider with ChangeNotifier {
                 : (existing?.name ?? 'Unknown Device ($id)');
 
             if (kDebugMode) {
+              final adv = result.advertisementData;
               debugPrint(
-                'RAW DEVICE: $platformName | $advName | id=$id | rssi=${result.rssi}',
+                'RAW DEVICE: $platformName | $advName | id=$id | rssi=${result.rssi} '
+                '| mfg=${adv.manufacturerData.keys.toList()} | ap=${adv.appearance}',
               );
             }
+
+            final adv = result.advertisementData;
+            final mergedMfg = {
+              ...?existing?.manufacturerIds,
+              ..._manufacturerIdsFromAdvertisement(adv),
+            };
+            final mergedAppearance = adv.appearance ?? existing?.appearance;
 
             _deviceMap[id] = ScannedBluetoothDevice(
               id: id,
@@ -816,6 +1027,8 @@ class WearablesSearchProvider with ChangeNotifier {
               isCurrentlyConnected:
                   currentState == BluetoothConnectionState.connected ||
                   existing?.isCurrentlyConnected == true,
+              manufacturerIds: mergedMfg,
+              appearance: mergedAppearance,
             );
             _bluetoothDeviceMap[id] = result.device;
           }

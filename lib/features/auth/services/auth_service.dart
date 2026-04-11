@@ -117,6 +117,9 @@ class AuthService {
     }
 
     await _repository.saveTokens(tokenData);
+    // Keep secure biometric vault in sync after Google/OAuth or any token refresh
+    // so biometric unlock does not rely on a stale persisted session.
+    await _refreshBiometricSnapshot(session);
   }
 
   Future<TokenData?> _getStoredBiometricTokenData() async {
@@ -151,8 +154,14 @@ class AuthService {
     try {
       final storage = const FlutterSecureStorage();
       final isEnabled = await storage.read(key: 'biometric_enabled') == 'true';
-      if (!isEnabled) {
-        if (kDebugMode) debugPrint('Biometrics disabled, skipping snapshot refresh');
+      final isExplicit =
+          await storage.read(key: 'biometric_explicitly_enabled') == 'true';
+      if (!isEnabled || !isExplicit) {
+        if (kDebugMode) {
+          debugPrint(
+            'Biometrics not fully enabled, skipping snapshot refresh',
+          );
+        }
         return;
       }
       
