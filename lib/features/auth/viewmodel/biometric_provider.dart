@@ -34,8 +34,21 @@ class BiometricProvider extends ChangeNotifier {
 
   BiometricProvider() {
     _load();
-    _authSubscription = SupabaseService.auth.onAuthStateChange.listen((_) {
-      _load();
+    _authSubscription = SupabaseService.auth.onAuthStateChange.listen((data) async {
+      if ((data.event == AuthChangeEvent.tokenRefreshed || data.event == AuthChangeEvent.signedIn) && data.session != null) {
+        if (_enabled) {
+          final user = data.session!.user;
+          final email = _resolveEmail() ?? user.email ?? user.userMetadata?['email'] ?? '';
+          if (email.isNotEmpty) {
+            await saveCredentials(
+              email: email,
+              accessToken: data.session!.accessToken,
+              refreshToken: data.session!.refreshToken,
+            );
+          }
+        }
+      }
+      await _load();
     });
   }
 

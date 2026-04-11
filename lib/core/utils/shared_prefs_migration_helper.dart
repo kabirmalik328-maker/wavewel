@@ -3,7 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 class SharedPrefsMigrationHelper {
   // Increase this when you need to force a one-time migration on app updates.
-  static const int _currentSchemaVersion = 3;
+  static const int _currentSchemaVersion = 4;
   static const String _schemaVersionKey = 'prefs_schema_version';
 
   static Future<void> runMigrationsOnStartup() async {
@@ -30,6 +30,10 @@ class SharedPrefsMigrationHelper {
 
     if (savedVersion < 3) {
       await _migrateToV3(prefs);
+    }
+
+    if (savedVersion < 4) {
+      await _migrateToV4(prefs);
     }
 
     await prefs.setInt(_schemaVersionKey, _currentSchemaVersion);
@@ -101,6 +105,38 @@ class SharedPrefsMigrationHelper {
         'wearable_device_id_',
         'wearable_device_ids_',
         'connected_device_id_',
+      ],
+    );
+  }
+
+  static Future<void> _migrateToV4(SharedPreferences prefs) async {
+    const keysToRemove = <String>{
+      'connected_device_id',
+      'connected_device_name',
+      'connected_device_type',
+      'last_connected_device_id',
+      'last_connected_bluetooth_device_id',
+      'paired_bluetooth_devices',
+      'wearable_device_cache',
+      'wearable_device_id',
+      'wearable_device_ids',
+    };
+
+    for (final key in keysToRemove) {
+      await prefs.remove(key);
+    }
+
+    await _removeByPrefixes(
+      prefs,
+      const <String>[
+        'connected_device_id_',
+        'connected_device_',
+        'last_connected_device_',
+        'paired_device_',
+        'paired_bluetooth_',
+        'bluetooth_device_cache_',
+        'wearable_device_id_',
+        'wearable_device_ids_',
       ],
     );
   }

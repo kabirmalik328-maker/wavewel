@@ -150,6 +150,12 @@ class AuthService {
   Future<void> _refreshBiometricSnapshot(Session session) async {
     try {
       final storage = const FlutterSecureStorage();
+      final isEnabled = await storage.read(key: 'biometric_enabled') == 'true';
+      if (!isEnabled) {
+        if (kDebugMode) debugPrint('Biometrics disabled, skipping snapshot refresh');
+        return;
+      }
+      
       final email = _extractEmailFromUser(session.user);
       final accessToken = session.accessToken.trim();
       final refreshToken = session.refreshToken?.trim();

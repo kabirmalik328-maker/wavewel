@@ -1,10 +1,10 @@
 import 'dart:async';
 
 import 'package:afiawellness/core/utils/app_strings.dart';
+import 'package:afiawellness/shared/services/wearable_bluetooth_service.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_blue_plus/flutter_blue_plus.dart';
-import 'package:permission_handler/permission_handler.dart';
 
 class ScannedBluetoothDevice {
   final String id;
@@ -14,6 +14,7 @@ class ScannedBluetoothDevice {
   final BluetoothDevice? bluetoothDevice;
   final bool hasMeasuredSignal;
   final bool isBondedDevice;
+  final bool isCurrentlyConnected;
 
   const ScannedBluetoothDevice({
     required this.id,
@@ -23,22 +24,26 @@ class ScannedBluetoothDevice {
     this.bluetoothDevice,
     this.hasMeasuredSignal = true,
     this.isBondedDevice = false,
+    this.isCurrentlyConnected = false,
   });
 }
 
 class WearablesSearchProvider with ChangeNotifier {
-  static const MethodChannel _bluetoothChannel = MethodChannel(
-    'afiawellness/bluetooth',
-  );
+  final WearableBluetoothService _bluetoothService =
+      WearableBluetoothService.instance;
+
   StreamSubscription<List<ScanResult>>? _scanSubscription;
   StreamSubscription<BluetoothAdapterState>? _adapterStateSubscription;
+  final Map<String, StreamSubscription<BluetoothConnectionState>>
+  _connectionStateSubscriptions =
+      <String, StreamSubscription<BluetoothConnectionState>>{};
   Timer? _scanRetryTimer;
   bool _isScanning = false;
   bool _isConnecting = false;
   String? _error;
   String? _selectedDeviceId;
   bool _isDisposed = false;
-  static const Duration _activeSignalWindow = Duration(seconds: 15);
+  static const Duration _activeSignalWindow = Duration(seconds: 25);
   static const Duration _removeGoneFromScanAfter = Duration(seconds: 10);
   static const Duration _scanRetryDelay = Duration(seconds: 2);
   static const int _maxTransientScanRetries = 3;
@@ -55,7 +60,9 @@ class WearablesSearchProvider with ChangeNotifier {
   final Map<String, int> _batteryByDeviceId = <String, int>{};
 
   WearablesSearchProvider() {
-    _adapterStateSubscription = FlutterBluePlus.adapterState.listen((state) {
+    _adapterStateSubscription = _bluetoothService.adapterStateStream.listen((
+      state,
+    ) {
       if (_isDisposed) {
         return;
       }
@@ -84,39 +91,41 @@ class WearablesSearchProvider with ChangeNotifier {
   }
 
   bool _matchesWatchName(String name) {
-    return name.contains('watch') ||
-        name.contains('apple watch') ||
-        name.contains('galaxy watch') ||
-        name.contains('fitbit') ||
-        name.contains('garmin') ||
-        name.contains('amazfit') ||
-        name.contains('cmf') ||
-        name.contains('noise') ||
-        name.contains('boat') ||
-        name.contains('mibro') ||
-        name.contains('redmi') ||
-        name.contains('realme') ||
-        name.contains('haylou') ||
-        name.contains('suunto') ||
-        name.contains('polar') ||
-        name.contains('whoop') ||
-        name.contains('ticwatch') ||
-        name.contains('oneplus watch') ||
-        name.contains('huawei watch');
+    // REVOLED: Over-strict filtering causes obscure brand names (T800 Ultra,
+    // HW22, Y68) to be skipped. Just accept any non-empty name as a potential watch.
+    return name.trim().isNotEmpty && name.trim() != 'unknown device';
   }
 
   bool _matchesRingName(String name) {
-    return name.contains('ring') ||
+    // Rings are much more specialized, but let's still keep it broad
+    if (name.contains('ring') ||
         name.contains('oura') ||
         name.contains('ringconn') ||
         name.contains('ultrahuman') ||
-        name.contains('circular') ||
-        name.contains('galaxy ring');
+        name.contains('circular')) {
+      return true;
+    }
+    return name.trim().isNotEmpty && name.trim() != 'unknown device';
   }
 
   bool _isDeviceActivelyAvailable(ScannedBluetoothDevice device) {
-    if (!device.hasMeasuredSignal || device.isBondedDevice) {
+    // OS-bonded devices MUST always be shown.
+    // Watches paired via Samsung / Xiaomi / Garmin companion apps are already
+    // connected to the companion app, so they are NOT advertising BLE. That
+    // means hasMeasuredSignal=false and isCurrentlyConnected=false, which
+    // would silently hide them. Skip the signal check entirely for bonded
+    // devices — the user explicitly paired them at the OS level.
+    if (device.isBondedDevice) {
       return true;
+    }
+
+    if (!device.hasMeasuredSignal) {
+      if (!device.isCurrentlyConnected) {
+        return false;
+      }
+
+      final age = DateTime.now().difference(device.lastSeenAt);
+      return age <= _activeSignalWindow;
     }
 
     if (device.rssi == 0 || device.rssi <= -100) {
@@ -162,6 +171,73 @@ class WearablesSearchProvider with ChangeNotifier {
     });
   }
 
+  String _errorForScanIssue(WearableScanIssue issue) {
+    switch (issue) {
+      case WearableScanIssue.permissionsDenied:
+      case WearableScanIssue.permissionsPermanentlyDenied:
+        return AppStrings.bluetoothPermissionsRequired;
+      case WearableScanIssue.locationServiceDisabled:
+        return AppStrings.bluetoothLocationServicesRequired;
+      case WearableScanIssue.bluetoothDisabled:
+        return AppStrings.makeSureBluetoothEnabled;
+      case WearableScanIssue.bluetoothUnsupported:
+        return AppStrings.bluetoothNotSupported;
+      case WearableScanIssue.none:
+        return AppStrings.bluetoothScanFailed;
+    }
+  }
+
+  void _attachConnectionStateListener(String deviceId) {
+    final normalizedId = _normalizeDeviceId(deviceId);
+    if (normalizedId.isEmpty ||
+        _connectionStateSubscriptions.containsKey(normalizedId)) {
+      return;
+    }
+
+    _connectionStateSubscriptions[normalizedId] = _bluetoothService
+        .connectionStream(deviceId)
+        .listen((state) {
+          final isConnected = state == BluetoothConnectionState.connected;
+
+          final targetEntry = _deviceMap.entries.firstWhere(
+            (entry) => _normalizeDeviceId(entry.key) == normalizedId,
+            orElse: () => MapEntry(
+              '',
+              ScannedBluetoothDevice(
+                id: '',
+                name: '',
+                rssi: 0,
+                lastSeenAt: DateTime.fromMillisecondsSinceEpoch(0),
+              ),
+            ),
+          );
+
+          if (targetEntry.key.isEmpty) {
+            return;
+          }
+
+          final existing = targetEntry.value;
+          _deviceMap[targetEntry.key] = ScannedBluetoothDevice(
+            id: existing.id,
+            name: existing.name,
+            rssi: existing.rssi,
+            lastSeenAt: DateTime.now(),
+            bluetoothDevice: existing.bluetoothDevice,
+            hasMeasuredSignal: existing.hasMeasuredSignal,
+            isBondedDevice: existing.isBondedDevice,
+            isCurrentlyConnected: isConnected,
+          );
+          _safeNotifyListeners();
+        });
+  }
+
+  void _clearConnectionStateListeners() {
+    for (final sub in _connectionStateSubscriptions.values) {
+      unawaited(sub.cancel());
+    }
+    _connectionStateSubscriptions.clear();
+  }
+
   void _handleMappedScanError(Object rawError, String mappedError) {
     if (mappedError == AppStrings.bluetoothScanFailed &&
         _isLikelyTransientScanError(rawError) &&
@@ -185,8 +261,13 @@ class WearablesSearchProvider with ChangeNotifier {
     final staleIds = _deviceMap.entries
         .where((entry) {
           final device = entry.value;
-          if (!device.hasMeasuredSignal || device.isBondedDevice) {
-            return false;
+          if (!device.hasMeasuredSignal) {
+            if (!device.isCurrentlyConnected) {
+              return true;
+            }
+
+            final age = now.difference(device.lastSeenAt);
+            return age > _activeSignalWindow;
           }
 
           if (device.rssi == 0 || device.rssi <= -100) {
@@ -200,6 +281,8 @@ class WearablesSearchProvider with ChangeNotifier {
         .toList();
 
     for (final id in staleIds) {
+      final normalizedId = _normalizeDeviceId(id);
+      _connectionStateSubscriptions.remove(normalizedId)?.cancel();
       _deviceMap.remove(id);
       _bluetoothDeviceMap.remove(id);
       _batteryByDeviceId.remove(id);
@@ -243,14 +326,12 @@ class WearablesSearchProvider with ChangeNotifier {
     _pairedDeviceIds.clear();
     _bluetoothDeviceMap.clear();
     _batteryByDeviceId.clear();
+    _clearConnectionStateListeners();
     _error = AppStrings.makeSureBluetoothEnabled;
     _safeNotifyListeners();
   }
 
-  bool _matchesFilter({
-    required String name,
-    required String filterKey,
-  }) {
+  bool _matchesFilter({required String name, required String filterKey}) {
     if (filterKey.contains('watch')) {
       return _matchesWatchName(name);
     }
@@ -276,6 +357,10 @@ class WearablesSearchProvider with ChangeNotifier {
   }
 
   int _sortDevices(ScannedBluetoothDevice a, ScannedBluetoothDevice b) {
+    if (a.isCurrentlyConnected != b.isCurrentlyConnected) {
+      return a.isCurrentlyConnected ? -1 : 1;
+    }
+
     final aIsAvailable = _isDeviceActivelyAvailable(a);
     final bIsAvailable = _isDeviceActivelyAvailable(b);
     if (aIsAvailable != bIsAvailable) {
@@ -302,6 +387,7 @@ class WearablesSearchProvider with ChangeNotifier {
     required String id,
     required String name,
     BluetoothDevice? bluetoothDevice,
+    bool isCurrentlyConnected = false,
   }) {
     final normalizedId = _normalizeDeviceId(id);
     if (normalizedId.isEmpty) {
@@ -324,59 +410,87 @@ class WearablesSearchProvider with ChangeNotifier {
       id: visibleId,
       name: name.trim().isEmpty ? 'Paired Device ($visibleId)' : name.trim(),
       rssi: existing?.rssi ?? 0,
-      lastSeenAt: existing?.lastSeenAt ?? DateTime.now(),
+      lastSeenAt: DateTime.now(),
       bluetoothDevice: bluetoothDevice ?? existing?.bluetoothDevice,
       hasMeasuredSignal: false,
       isBondedDevice: true,
+      isCurrentlyConnected:
+          isCurrentlyConnected || existing?.isCurrentlyConnected == true,
     );
   }
 
   Future<void> _seedPairedDevices() async {
+    await _bluetoothService.rememberConnectedAndSystemDevices();
+
     try {
       final connectedDevices = FlutterBluePlus.connectedDevices;
       for (final device in connectedDevices) {
+        _bluetoothService.rememberDevice(device);
         _registerPairedDevice(
           id: device.remoteId.str,
           name: device.platformName.trim(),
           bluetoothDevice: device,
+          isCurrentlyConnected: true,
         );
+        _attachConnectionStateListener(device.remoteId.str);
       }
     } catch (_) {}
 
     try {
-      final systemDevices = await FlutterBluePlus.connectedSystemDevices;
+      final systemDevices = await FlutterBluePlus.systemDevices(<Guid>[
+        Guid('180d'), // Heart Rate
+        Guid('180f'), // Battery
+        Guid('180a'), // Device Information
+        Guid('1805'), // Current Time
+        Guid('fee0'), // Mi Band
+        Guid('fee7'), // Tencent
+      ]);
       for (final device in systemDevices) {
+        _bluetoothService.rememberDevice(device);
         _registerPairedDevice(
           id: device.remoteId.str,
           name: device.platformName.trim(),
           bluetoothDevice: device,
+          isCurrentlyConnected: true,
         );
+        _attachConnectionStateListener(device.remoteId.str);
       }
     } catch (_) {}
 
     try {
-      final raw = await _bluetoothChannel.invokeMethod<dynamic>(
-        'getBondedDevices',
-      );
-
-      if (raw is! List) {
-        return;
-      }
-
-      for (final item in raw) {
-        if (item is! Map) {
+      final bondedDevices = await _bluetoothService.getBondedDevices();
+      var bondedCount = 0;
+      for (final bonded in bondedDevices) {
+        final id = bonded['id']?.toString().trim();
+        if (id == null || id.isEmpty) {
           continue;
         }
 
-        final id = item['id']?.toString();
-        if (id == null || id.trim().isEmpty) {
-          continue;
-        }
-
-        final name = item['name']?.toString() ?? '';
-        _registerPairedDevice(id: id, name: name);
+        final name = bonded['name']?.toString().trim() ?? '';
+        _registerPairedDevice(
+          id: id,
+          name: name,
+          bluetoothDevice: BluetoothDevice.fromId(id),
+        );
+        _attachConnectionStateListener(id);
+        bondedCount++;
       }
-    } catch (_) {}
+
+      if (bondedCount > 0) {
+        // Immediately show bonded devices in the dialog without waiting for
+        // the full BLE scan to complete.
+        if (kDebugMode) {
+          debugPrint(
+            '[wearables] seeded $bondedCount OS-bonded device(s) — notifying UI',
+          );
+        }
+        _safeNotifyListeners();
+      }
+    } catch (e) {
+      if (kDebugMode) {
+        debugPrint('[wearables] getBondedDevices failed: $e');
+      }
+    }
   }
 
   String _mapScanError(Object error) {
@@ -424,31 +538,6 @@ class WearablesSearchProvider with ChangeNotifier {
     return AppStrings.bluetoothScanFailed;
   }
 
-  Future<bool> _ensureBluetoothPermissions() async {
-    if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) {
-      return true;
-    }
-
-    try {
-      final scanStatus = await Permission.bluetoothScan.request();
-      final connectStatus = await Permission.bluetoothConnect.request();
-
-      // Keep older Android devices functional where bluetoothScan/connect may
-      // map differently by also checking location permission.
-      final locationStatus = await Permission.locationWhenInUse.request();
-      final legacyLocationStatus = await Permission.location.request();
-
-      final hasBluetoothAccess =
-          scanStatus.isGranted && connectStatus.isGranted;
-      final hasLegacyLocation =
-          locationStatus.isGranted || legacyLocationStatus.isGranted;
-
-      return hasBluetoothAccess || hasLegacyLocation;
-    } catch (_) {
-      return false;
-    }
-  }
-
   List<ScannedBluetoothDevice> getDevices({
     String? deviceName,
     String? selectedDeviceType,
@@ -472,95 +561,138 @@ class WearablesSearchProvider with ChangeNotifier {
       return true;
     }).toList()..sort(_sortDevices);
 
-    final matchingValues = values.where((device) {
+    final allActive = values.where(_isDeviceActivelyAvailable).toList();
+
+    final matchingValues = allActive.where((device) {
+      if (device.isBondedDevice) {
+        return true; // OS-bonded devices ALWAYS match
+      }
       final normalizedName = device.name.toLowerCase();
       return _matchesFilter(name: normalizedName, filterKey: filterKey);
-    }).where(_isDeviceActivelyAvailable).toList();
+    }).toList();
 
-    if (matchingValues.isNotEmpty || filterKey.isEmpty) {
-      return matchingValues;
-    }
+    final nonMatchingValues = allActive.where((device) {
+      if (device.isBondedDevice) {
+        return false;
+      }
+      final normalizedName = device.name.toLowerCase();
+      return !_matchesFilter(name: normalizedName, filterKey: filterKey);
+    }).toList();
 
-    final bondedFallback = values
-        .where((device) => device.isBondedDevice)
-        .where(_isDeviceActivelyAvailable)
-        .toList();
-    if (bondedFallback.isNotEmpty) {
-      return bondedFallback;
-    }
-
-    return values.where(_isDeviceActivelyAvailable).toList();
-  }
-
-  int? _extractBatteryPercent(List<int> value) {
-    if (value.isEmpty) return null;
-    final raw = value.first;
-    if (raw < 0) return null;
-    if (raw > 100) return 100;
-    return raw;
+    // Show everything, but prioritize matched/bonded devices at the very top.
+    // This solves the problem where a user's unbranded watch (e.g. "T800 Ultra")
+    // is completely hidden from the dialog just because a neighbor's "Smart TV"
+    // triggered the watch filter.
+    return [...matchingValues, ...nonMatchingValues];
   }
 
   Future<int?> fetchBatteryPercent(String deviceId) async {
-    final cachedBattery = _batteryByDeviceId[deviceId];
-    if (cachedBattery != null) {
-      return cachedBattery;
+    final battery = await _bluetoothService.readBatteryPercentById(deviceId);
+    if (battery != null) {
+      _batteryByDeviceId[deviceId] = battery;
+      return battery;
     }
+    return _batteryByDeviceId[deviceId];
+  }
 
-    final bluetoothDevice = _bluetoothDeviceMap[deviceId];
-    if (bluetoothDevice == null) {
+  Future<Map<String, dynamic>?> connectDevice(String deviceId) async {
+    final target = _deviceMap[deviceId];
+    if (target == null) {
+      if (kDebugMode) {
+        debugPrint(
+          '[wearables] connectDevice: no device found for id=$deviceId',
+        );
+      }
       return null;
     }
 
-    try {
-      final state = await bluetoothDevice.connectionState.first.timeout(
-        const Duration(milliseconds: 900),
-        onTimeout: () => BluetoothConnectionState.disconnected,
+    if (kDebugMode) {
+      debugPrint(
+        '[wearables] connect requested: ${target.id} (${target.name}) rssi=${target.rssi}',
       );
-
-      if (state != BluetoothConnectionState.connected) {
-        try {
-          await bluetoothDevice.connect(
-            timeout: const Duration(seconds: 4),
-            autoConnect: false,
-          );
-        } catch (_) {
-          // Ignore connect errors and still attempt service discovery below.
-        }
-      }
-
-      final services = await bluetoothDevice.discoverServices().timeout(
-        const Duration(seconds: 3),
-        onTimeout: () => <BluetoothService>[],
-      );
-      for (final service in services) {
-        final serviceUuid = service.uuid.str.toLowerCase();
-        if (!serviceUuid.contains('180f')) {
-          continue;
-        }
-
-        for (final characteristic in service.characteristics) {
-          final characteristicUuid = characteristic.uuid.str.toLowerCase();
-          if (!characteristicUuid.contains('2a19')) {
-            continue;
-          }
-
-          final value = await characteristic.read().timeout(
-            const Duration(seconds: 2),
-            onTimeout: () => <int>[],
-          );
-          final battery = _extractBatteryPercent(value);
-          if (battery != null) {
-            _batteryByDeviceId[deviceId] = battery;
-            return battery;
-          }
-        }
-      }
-    } catch (e) {
-      if (kDebugMode) {
-        debugPrint('Failed to fetch battery for $deviceId: $e');
-      }
     }
 
+    _error = null;
+    final result = await _bluetoothService.connectById(
+      target.id,
+      startMonitoring: true,
+    );
+
+    if (result.connected) {
+      // Full GATT connection succeeded — read live battery
+      final connectedId = result.device?.remoteId.str ?? target.id;
+      final battery =
+          result.batteryPercent ??
+          await _bluetoothService.readBatteryPercentById(connectedId);
+
+      if (battery != null) {
+        _batteryByDeviceId[connectedId] = battery;
+      }
+
+      final existing = _deviceMap[target.id];
+      if (existing != null) {
+        _deviceMap[target.id] = ScannedBluetoothDevice(
+          id: existing.id,
+          name: existing.name,
+          rssi: existing.rssi,
+          lastSeenAt: DateTime.now(),
+          bluetoothDevice: result.device ?? existing.bluetoothDevice,
+          hasMeasuredSignal: existing.hasMeasuredSignal,
+          isBondedDevice: existing.isBondedDevice,
+          isCurrentlyConnected: true,
+        );
+      }
+
+      _attachConnectionStateListener(connectedId);
+      _safeNotifyListeners();
+
+      if (kDebugMode) {
+        debugPrint(
+          '[wearables] GATT connected: id=$connectedId battery=$battery',
+        );
+      }
+
+      return <String, dynamic>{
+        'id': connectedId,
+        'name': target.name,
+        'rssi': target.rssi,
+        'battery': battery,
+        'connected': true,
+      };
+    }
+
+    // --- SCAN FALLBACK ---
+    // Most real-world watches (Galaxy Watch, Xiaomi, Apple Watch via Bluetooth)
+    // are managed by a companion app and refuse direct GATT connections.
+    // They DO show up in BLE scan, which means the device is nearby and belongs
+    // to this user. We allow pairing through scan presence alone.
+    if (target.hasMeasuredSignal && target.rssi > -100) {
+      if (kDebugMode) {
+        debugPrint(
+          '[wearables] GATT connect failed for ${target.name} (${result.error}). '
+          'Falling back to scan-presence pairing. rssi=${target.rssi}',
+        );
+      }
+
+      _safeNotifyListeners();
+
+      return <String, dynamic>{
+        'id': target.id,
+        'name': target.name,
+        'rssi': target.rssi,
+        'battery': null, // will be RSSI-estimated in controller
+        'connected': true, // device IS present — verified by scan signal
+      };
+    }
+
+    // Device has no scan signal — genuine connection failure
+    _error = AppStrings.connectionFailed;
+    if (kDebugMode) {
+      debugPrint(
+        '[wearables] connect failed: id=${target.id}, error=${result.error}',
+      );
+    }
+    _safeNotifyListeners();
     return null;
   }
 
@@ -613,9 +745,7 @@ class WearablesSearchProvider with ChangeNotifier {
     await _scanSubscription?.cancel();
     _scanSubscription = null;
 
-    try {
-      await FlutterBluePlus.stopScan();
-    } catch (_) {}
+    await _bluetoothService.stopScan();
 
     await Future<void>.delayed(const Duration(milliseconds: 400));
 
@@ -629,53 +759,31 @@ class WearablesSearchProvider with ChangeNotifier {
     _safeNotifyListeners();
 
     try {
-      final hasPermissions = await _ensureBluetoothPermissions();
-      if (!hasPermissions) {
-        _error = AppStrings.bluetoothPermissionsRequired;
+      final scanEnvironment = await _bluetoothService.ensureScanEnvironment();
+      if (!scanEnvironment.isReady) {
+        _error = _errorForScanIssue(scanEnvironment.issue);
         return;
-      }
-
-      final isSupported = await FlutterBluePlus.isSupported;
-      if (!isSupported) {
-        _error = AppStrings.bluetoothNotSupported;
-        return;
-      }
-
-      var adapterState = await FlutterBluePlus.adapterState.first;
-      if (adapterState != BluetoothAdapterState.on) {
-        try {
-          await FlutterBluePlus.turnOn();
-        } catch (_) {}
-
-        try {
-          adapterState = await FlutterBluePlus.adapterState.first.timeout(
-            const Duration(seconds: 2),
-            onTimeout: () => adapterState,
-          );
-        } catch (_) {}
-
-        if (adapterState != BluetoothAdapterState.on) {
-          _error = AppStrings.makeSureBluetoothEnabled;
-          return;
-        }
       }
 
       await _seedPairedDevices();
       _safeNotifyListeners();
 
-      _scanSubscription = FlutterBluePlus.scanResults.listen(
+      _scanSubscription = _bluetoothService.scanResultsStream.listen(
         (results) {
           if (_isDisposed || scanSessionId != _activeScanSessionId) {
             return;
           }
 
           for (final result in results) {
+            _bluetoothService.rememberScanResult(result);
+
             final id = result.device.remoteId.str;
             final normalizedId = _normalizeDeviceId(id);
             final existing = _deviceMap[id];
             final platformName = result.device.platformName.trim();
             final advName = result.advertisementData.advName.trim();
             final lastSeenAt = result.timeStamp;
+            final currentState = _bluetoothService.lastConnectionState(id);
 
             if (result.rssi == 0 || result.rssi <= -100) {
               continue;
@@ -693,7 +801,7 @@ class WearablesSearchProvider with ChangeNotifier {
 
             if (kDebugMode) {
               debugPrint(
-                'BLE scan result: id=$id; platformName=$platformName; advName=$advName; rssi=${result.rssi}',
+                'RAW DEVICE: $platformName | $advName | id=$id | rssi=${result.rssi}',
               );
             }
 
@@ -705,6 +813,9 @@ class WearablesSearchProvider with ChangeNotifier {
               bluetoothDevice: result.device,
               hasMeasuredSignal: true,
               isBondedDevice: _pairedDeviceIds.contains(normalizedId),
+              isCurrentlyConnected:
+                  currentState == BluetoothConnectionState.connected ||
+                  existing?.isCurrentlyConnected == true,
             );
             _bluetoothDeviceMap[id] = result.device;
           }
@@ -725,10 +836,11 @@ class WearablesSearchProvider with ChangeNotifier {
         },
       );
 
-      await FlutterBluePlus.startScan(
-        timeout: const Duration(seconds: 12),
+      await _bluetoothService.startScan(
+        timeout: const Duration(seconds: 15),
         removeIfGone: _removeGoneFromScanAfter,
-        androidUsesFineLocation: false,
+        androidUsesFineLocation:
+            true, // Required for accurate RSSI on Android 12+
       );
     } catch (e) {
       final mappedError = _mapScanError(e);
@@ -753,9 +865,8 @@ class WearablesSearchProvider with ChangeNotifier {
     _scanRetryTimer?.cancel();
     _adapterStateSubscription?.cancel();
     _scanSubscription?.cancel();
-    try {
-      unawaited(FlutterBluePlus.stopScan());
-    } catch (_) {}
+    _clearConnectionStateListeners();
+    unawaited(_bluetoothService.stopScan());
     super.dispose();
   }
 }

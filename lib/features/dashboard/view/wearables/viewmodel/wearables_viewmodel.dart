@@ -4,6 +4,7 @@ import 'package:afiawellness/core/utils/app_strings.dart';
 import 'package:afiawellness/features/dashboard/view/wearables/repository/wearables_repository.dart';
 import 'package:afiawellness/shared/services/health_data_service.dart';
 import 'package:afiawellness/shared/services/supabase_service.dart';
+import 'package:afiawellness/shared/services/wearable_bluetooth_service.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -11,6 +12,8 @@ import 'package:flutter_blue_plus/flutter_blue_plus.dart';
 
 class WearablesViewModel with ChangeNotifier {
   final WearablesRepository repository;
+  final WearableBluetoothService _bluetoothService =
+      WearableBluetoothService.instance;
 
   WearablesViewModel({required this.repository});
 
@@ -18,18 +21,186 @@ class WearablesViewModel with ChangeNotifier {
   bool _isLoading = false;
   final Map<String, Timer> _simulationTimers = {};
   Timer? _statusRefreshTimer;
+  Timer? _presenceScanTimer;
   StreamSubscription<BluetoothAdapterState>? _bluetoothAdapterSub;
+  StreamSubscription<List<ScanResult>>? _presenceScanResultsSub;
   bool _isBluetoothAdapterOn = true;
+  bool _presenceScanInFlight = false;
+  final Set<String> _liveConnectedDeviceIds = <String>{};
+  final Map<String, int> _liveBatteryByDeviceId = <String, int>{};
+  final Map<String, DateTime> _lastBatteryReadAt = <String, DateTime>{};
+  final Map<String, DateTime> _lastSeenByDeviceId = <String, DateTime>{};
+  final Map<String, StreamSubscription<BluetoothConnectionState>>
+  _connectionStateSubscriptions =
+      <String, StreamSubscription<BluetoothConnectionState>>{};
+  final Map<String, StreamSubscription<int?>> _batterySubscriptions =
+      <String, StreamSubscription<int?>>{};
 
   static const MethodChannel _bluetoothChannel = MethodChannel(
     'afiawellness/bluetooth',
   );
-  static const Duration _statusRefreshInterval = Duration(seconds: 30);
+  static const Duration _statusRefreshInterval = Duration(seconds: 8);
+  static const Duration _presenceScanInterval = Duration(seconds: 8);
+  static const Duration _presenceScanTimeout = Duration(seconds: 4);
+  static const Duration _presenceSeenWindow = Duration(seconds: 14);
+  static const Duration _liveBatteryRefreshInterval = Duration(seconds: 15);
   static const Duration _recentSyncWindow = Duration(minutes: 8);
 
   String _normalizedDeviceId(String? raw) {
     if (raw == null) return '';
     return raw.trim().toLowerCase();
+  }
+
+  Map<String, dynamic>? _deviceByNormalizedId(String normalizedId) {
+    for (final device in _devices) {
+      if (_normalizedDeviceId(device['deviceId']?.toString()) == normalizedId) {
+        return device;
+      }
+    }
+    return null;
+  }
+
+  bool _applyConnectionState(String normalizedDeviceId, bool connected) {
+    var changed = false;
+
+    if (connected) {
+      if (_liveConnectedDeviceIds.add(normalizedDeviceId)) {
+        changed = true;
+      }
+    } else if (_liveConnectedDeviceIds.remove(normalizedDeviceId)) {
+      changed = true;
+    }
+
+    final target = _deviceByNormalizedId(normalizedDeviceId);
+    if (target != null && target['connected'] != connected) {
+      target['connected'] = connected;
+      changed = true;
+    }
+
+    if (changed) {
+      _recomputeDynamicStatuses(notify: false);
+    }
+
+    return changed;
+  }
+
+  bool _applyBatteryState(String normalizedDeviceId, int battery) {
+    var changed = false;
+
+    if (_liveBatteryByDeviceId[normalizedDeviceId] != battery) {
+      _liveBatteryByDeviceId[normalizedDeviceId] = battery;
+      changed = true;
+    }
+    _lastBatteryReadAt[normalizedDeviceId] = DateTime.now();
+
+    final target = _deviceByNormalizedId(normalizedDeviceId);
+    if (target != null) {
+      if (target['batteryRaw'] != battery) {
+        target['batteryRaw'] = battery;
+        changed = true;
+      }
+
+      final lastSyncIso = _normalizedIso(target['lastSyncIso']);
+      final nextBattery = _applyBatteryDecay(battery, lastSyncIso);
+      if (target['battery'] != nextBattery) {
+        target['battery'] = nextBattery;
+        changed = true;
+      }
+    }
+
+    return changed;
+  }
+
+  void _watchLiveBluetoothStateForDevice(String rawDeviceId) {
+    final normalizedDeviceId = _normalizedDeviceId(rawDeviceId);
+    if (normalizedDeviceId.isEmpty) {
+      return;
+    }
+
+    _bluetoothService.beginMonitoring(rawDeviceId);
+
+    _connectionStateSubscriptions.putIfAbsent(normalizedDeviceId, () {
+      return _bluetoothService.connectionStream(rawDeviceId).listen((state) {
+        final changed = _applyConnectionState(
+          normalizedDeviceId,
+          state == BluetoothConnectionState.connected,
+        );
+        if (changed) {
+          notifyListeners();
+        }
+      });
+    });
+
+    _batterySubscriptions.putIfAbsent(normalizedDeviceId, () {
+      return _bluetoothService.batteryStream(rawDeviceId).listen((battery) {
+        if (battery == null) {
+          return;
+        }
+
+        final changed = _applyBatteryState(normalizedDeviceId, battery);
+        if (changed) {
+          notifyListeners();
+        }
+      });
+    });
+
+    final initialConnection = _bluetoothService.lastConnectionState(
+      rawDeviceId,
+    );
+    if (initialConnection != null) {
+      final changed = _applyConnectionState(
+        normalizedDeviceId,
+        initialConnection == BluetoothConnectionState.connected,
+      );
+      if (changed) {
+        notifyListeners();
+      }
+    }
+
+    final initialBattery = _bluetoothService.lastBatteryPercent(rawDeviceId);
+    if (initialBattery != null) {
+      final changed = _applyBatteryState(normalizedDeviceId, initialBattery);
+      if (changed) {
+        notifyListeners();
+      }
+    }
+  }
+
+  void _watchLiveBluetoothStateForKnownDevices() {
+    for (final device in _devices) {
+      final rawId = device['deviceId']?.toString() ?? '';
+      if (rawId.trim().isEmpty) {
+        continue;
+      }
+      _watchLiveBluetoothStateForDevice(rawId);
+    }
+  }
+
+  void _unwatchLiveBluetoothStateForDevice(
+    String normalizedDeviceId, {
+    bool stopMonitoring = true,
+  }) {
+    final normalized = _normalizedDeviceId(normalizedDeviceId);
+    if (normalized.isEmpty) {
+      return;
+    }
+
+    _connectionStateSubscriptions.remove(normalized)?.cancel();
+    _batterySubscriptions.remove(normalized)?.cancel();
+
+    if (stopMonitoring) {
+      unawaited(_bluetoothService.stopMonitoring(normalized));
+    }
+  }
+
+  void _disposeLiveBluetoothWatchers() {
+    for (final key in _connectionStateSubscriptions.keys.toList()) {
+      _unwatchLiveBluetoothStateForDevice(key);
+    }
+
+    for (final key in _batterySubscriptions.keys.toList()) {
+      _batterySubscriptions.remove(key)?.cancel();
+    }
   }
 
   List<Map<String, dynamic>> get devices => _devices;
@@ -50,6 +221,7 @@ class WearablesViewModel with ChangeNotifier {
       return AppStrings.justNow.tr();
     }
     if (diff.inMinutes < 60) {
+      if (diff.inMinutes < 1) return AppStrings.justNow.tr();
       return AppStrings.minutesAgo.tr(args: [diff.inMinutes.toString()]);
     }
     if (diff.inHours < 24) {
@@ -100,6 +272,264 @@ class WearablesViewModel with ChangeNotifier {
         _estimateBatteryPercent(rawRssi);
   }
 
+  int? _extractBatteryPercent(List<int> value) {
+    if (value.isEmpty) return null;
+    final raw = value.first;
+    if (raw < 0) return null;
+    if (raw > 100) return 100;
+    return raw;
+  }
+
+  bool _shouldRefreshLiveBattery(String normalizedDeviceId) {
+    final lastRead = _lastBatteryReadAt[normalizedDeviceId];
+    if (lastRead == null) {
+      return true;
+    }
+
+    final diff = DateTime.now().difference(lastRead);
+    return diff >= _liveBatteryRefreshInterval;
+  }
+
+  Future<int?> _readBatteryPercent(BluetoothDevice bluetoothDevice) async {
+    try {
+      final services = await bluetoothDevice.discoverServices().timeout(
+        const Duration(seconds: 2),
+        onTimeout: () => <BluetoothService>[],
+      );
+
+      for (final service in services) {
+        final serviceUuid = service.uuid.str.toLowerCase();
+        if (!serviceUuid.contains('180f')) {
+          continue;
+        }
+
+        for (final characteristic in service.characteristics) {
+          final characteristicUuid = characteristic.uuid.str.toLowerCase();
+          if (!characteristicUuid.contains('2a19')) {
+            continue;
+          }
+
+          final value = await characteristic.read().timeout(
+            const Duration(seconds: 2),
+            onTimeout: () => <int>[],
+          );
+          return _extractBatteryPercent(value);
+        }
+      }
+    } catch (_) {
+      // Keep previously known battery if the device blocks battery reads.
+    }
+
+    return null;
+  }
+
+  Future<bool> _refreshLiveBluetoothSnapshot() async {
+    var changed = false;
+
+    await _bluetoothService.rememberConnectedAndSystemDevices();
+
+    if (!_isBluetoothAdapterOn) {
+      if (_liveConnectedDeviceIds.isNotEmpty ||
+          _liveBatteryByDeviceId.isNotEmpty ||
+          _lastBatteryReadAt.isNotEmpty ||
+          _lastSeenByDeviceId.isNotEmpty) {
+        _liveConnectedDeviceIds.clear();
+        _liveBatteryByDeviceId.clear();
+        _lastBatteryReadAt.clear();
+        _lastSeenByDeviceId.clear();
+        changed = true;
+      }
+
+      return changed;
+    }
+
+    final connectedById = <String, BluetoothDevice>{};
+
+    try {
+      for (final device in FlutterBluePlus.connectedDevices) {
+        _bluetoothService.rememberDevice(device);
+        final id = _normalizedDeviceId(device.remoteId.str);
+        if (id.isNotEmpty) {
+          connectedById[id] = device;
+        }
+      }
+    } catch (_) {
+      // Ignore transient platform errors and continue with best effort data.
+    }
+
+    try {
+      final systemDevices = await FlutterBluePlus.systemDevices(<Guid>[
+        Guid('180d'), // Heart Rate
+        Guid('180f'), // Battery
+        Guid('180a'), // Device Information
+        Guid('1805'), // Current Time
+        Guid('fee0'), // Mi Band
+        Guid('fee7'), // Tencent (Xiaomi)
+      ]);
+      for (final device in systemDevices) {
+        _bluetoothService.rememberDevice(device);
+        final id = _normalizedDeviceId(device.remoteId.str);
+        if (id.isNotEmpty) {
+          connectedById.putIfAbsent(id, () => device);
+        }
+      }
+    } catch (_) {
+      // Ignore transient platform errors and continue with best effort data.
+    }
+
+    final nextConnectedIds = connectedById.keys.toSet();
+    if (!setEquals(_liveConnectedDeviceIds, nextConnectedIds)) {
+      _liveConnectedDeviceIds
+        ..clear()
+        ..addAll(nextConnectedIds);
+      changed = true;
+    }
+
+    final staleBatteryIds = _liveBatteryByDeviceId.keys
+        .where((id) => !nextConnectedIds.contains(id))
+        .toList();
+    if (staleBatteryIds.isNotEmpty) {
+      for (final id in staleBatteryIds) {
+        _liveBatteryByDeviceId.remove(id);
+        _lastBatteryReadAt.remove(id);
+      }
+      changed = true;
+    }
+
+    for (final entry in connectedById.entries) {
+      final id = entry.key;
+      final device = entry.value;
+
+      if (!_shouldRefreshLiveBattery(id)) {
+        continue;
+      }
+
+      final battery = await _readBatteryPercent(device);
+      _lastBatteryReadAt[id] = DateTime.now();
+      if (battery != null && _liveBatteryByDeviceId[id] != battery) {
+        _liveBatteryByDeviceId[id] = battery;
+        changed = true;
+      }
+    }
+
+    if (_pruneSeenDevices()) {
+      changed = true;
+    }
+
+    return changed;
+  }
+
+  Set<String> _knownNormalizedDeviceIds() {
+    return _devices
+        .map((device) => _normalizedDeviceId(device['deviceId']?.toString()))
+        .where((id) => id.isNotEmpty)
+        .toSet();
+  }
+
+  bool _isRecentlySeen(String normalizedDeviceId) {
+    final seenAt = _lastSeenByDeviceId[normalizedDeviceId];
+    if (seenAt == null) {
+      return false;
+    }
+
+    return DateTime.now().difference(seenAt) <= _presenceSeenWindow;
+  }
+
+  bool _pruneSeenDevices() {
+    if (_lastSeenByDeviceId.isEmpty) {
+      return false;
+    }
+
+    var changed = false;
+    final now = DateTime.now();
+    final knownIds = _knownNormalizedDeviceIds();
+    final staleIds = _lastSeenByDeviceId.entries
+        .where((entry) {
+          if (!knownIds.contains(entry.key)) {
+            return true;
+          }
+
+          final age = now.difference(entry.value);
+          return age > const Duration(seconds: 60);
+        })
+        .map((entry) => entry.key)
+        .toList();
+
+    for (final id in staleIds) {
+      _lastSeenByDeviceId.remove(id);
+      changed = true;
+    }
+
+    return changed;
+  }
+
+  Future<void> _triggerPresenceScanIfNeeded() async {
+    if (_presenceScanInFlight || !_isBluetoothAdapterOn) {
+      return;
+    }
+
+    if (_knownNormalizedDeviceIds().isEmpty) {
+      return;
+    }
+
+    _presenceScanInFlight = true;
+    try {
+      await FlutterBluePlus.startScan(
+        timeout: _presenceScanTimeout,
+        removeIfGone: _presenceScanTimeout,
+        androidUsesFineLocation: false,
+      );
+    } catch (_) {
+      // Ignore scan collisions (for example with the pairing dialog scan).
+    } finally {
+      _presenceScanInFlight = false;
+    }
+  }
+
+  void _ensurePresenceScanning() {
+    _presenceScanResultsSub ??= FlutterBluePlus.scanResults.listen((results) {
+      if (!_isBluetoothAdapterOn || _devices.isEmpty) {
+        return;
+      }
+
+      final knownIds = _knownNormalizedDeviceIds();
+      if (knownIds.isEmpty) {
+        return;
+      }
+
+      var seenChanged = false;
+      final now = DateTime.now();
+
+      for (final result in results) {
+        final normalizedId = _normalizedDeviceId(result.device.remoteId.str);
+        if (!knownIds.contains(normalizedId)) {
+          continue;
+        }
+
+        if (result.rssi == 0 || result.rssi <= -95) {
+          continue;
+        }
+
+        _lastSeenByDeviceId[normalizedId] = now;
+        seenChanged = true;
+      }
+
+      if (_pruneSeenDevices()) {
+        seenChanged = true;
+      }
+
+      if (seenChanged) {
+        _recomputeDynamicStatuses();
+      }
+    });
+
+    _presenceScanTimer ??= Timer.periodic(_presenceScanInterval, (_) {
+      unawaited(_triggerPresenceScanIfNeeded());
+    });
+
+    unawaited(_triggerPresenceScanIfNeeded());
+  }
+
   bool _hasLiveSignal(dynamic rawRssi) {
     if (rawRssi == null) return false;
     final parsed = int.tryParse(rawRssi.toString());
@@ -146,8 +576,13 @@ class WearablesViewModel with ChangeNotifier {
   bool _computeConnectedState({
     required dynamic rawRssi,
     required String? lastSyncIso,
+    String? normalizedDeviceId,
   }) {
     if (!_isBluetoothAdapterOn) return false;
+    if ((normalizedDeviceId ?? '').isNotEmpty) {
+      return _liveConnectedDeviceIds.contains(normalizedDeviceId) ||
+          _isRecentlySeen(normalizedDeviceId!);
+    }
     if (_hasLiveSignal(rawRssi)) return true;
     return _isRecentlySynced(lastSyncIso);
   }
@@ -175,18 +610,34 @@ class WearablesViewModel with ChangeNotifier {
     var changed = false;
 
     for (final device in _devices) {
+      final normalizedDeviceId = _normalizedDeviceId(
+        device['deviceId']?.toString(),
+      );
       final lastSyncIso = _normalizedIso(device['lastSyncIso']);
       final rawRssi = device['rssi'];
+      final liveBattery = normalizedDeviceId.isEmpty
+          ? null
+          : _liveBatteryByDeviceId[normalizedDeviceId];
+
+      if (liveBattery != null && device['batteryRaw'] != liveBattery) {
+        device['batteryRaw'] = liveBattery;
+        changed = true;
+      }
+
       final baseBattery = _resolveBatteryPercent(
-        primary: device['batteryRaw'],
+        primary: liveBattery ?? device['batteryRaw'],
         fallback: device['battery'],
         rawRssi: rawRssi,
       );
 
-      final battery = _applyBatteryDecay(baseBattery, lastSyncIso);
+      final battery =
+          liveBattery ?? _applyBatteryDecay(baseBattery, lastSyncIso);
       final connected = _computeConnectedState(
         rawRssi: rawRssi,
         lastSyncIso: lastSyncIso,
+        normalizedDeviceId: normalizedDeviceId.isEmpty
+            ? null
+            : normalizedDeviceId,
       );
       final lastSyncLabel = _formatLastSync(lastSyncIso);
 
@@ -217,8 +668,7 @@ class WearablesViewModel with ChangeNotifier {
     try {
       final state = await FlutterBluePlus.adapterState.first.timeout(
         const Duration(seconds: 2),
-        onTimeout: () =>
-            _isBluetoothAdapterOn
+        onTimeout: () => _isBluetoothAdapterOn
             ? BluetoothAdapterState.on
             : BluetoothAdapterState.off,
       );
@@ -229,8 +679,21 @@ class WearablesViewModel with ChangeNotifier {
       }
 
       _isBluetoothAdapterOn = nextIsOn;
+      var liveStateChanged = false;
+      if (!nextIsOn) {
+        liveStateChanged =
+            _liveConnectedDeviceIds.isNotEmpty ||
+            _liveBatteryByDeviceId.isNotEmpty ||
+            _lastBatteryReadAt.isNotEmpty ||
+            _lastSeenByDeviceId.isNotEmpty;
+        _liveConnectedDeviceIds.clear();
+        _liveBatteryByDeviceId.clear();
+        _lastBatteryReadAt.clear();
+        _lastSeenByDeviceId.clear();
+      }
+
       final changed = _recomputeDynamicStatuses(notify: false);
-      if (changed || notify) {
+      if (changed || liveStateChanged || notify) {
         notifyListeners();
       }
     } catch (_) {
@@ -239,32 +702,35 @@ class WearablesViewModel with ChangeNotifier {
   }
 
   void _ensureDynamicStatusTracking() {
-    unawaited(_syncBluetoothAdapterState());
+    _ensurePresenceScanning();
+    _watchLiveBluetoothStateForKnownDevices();
+    unawaited(_refreshDeviceStatusesSilently());
 
     _statusRefreshTimer ??= Timer.periodic(_statusRefreshInterval, (_) {
       unawaited(_refreshDeviceStatusesSilently());
     });
 
-    _bluetoothAdapterSub ??= FlutterBluePlus.adapterState.listen((state) {
-      final nextIsOn = state == BluetoothAdapterState.on;
-      if (_isBluetoothAdapterOn == nextIsOn) return;
-
-      _isBluetoothAdapterOn = nextIsOn;
-      _recomputeDynamicStatuses();
+    _bluetoothAdapterSub ??= FlutterBluePlus.adapterState.listen((_) {
+      unawaited(_refreshDeviceStatusesSilently());
     });
   }
 
   Future<void> _refreshDeviceStatusesSilently() async {
+    _watchLiveBluetoothStateForKnownDevices();
     await _syncBluetoothAdapterState();
+    final liveChanged = await _refreshLiveBluetoothSnapshot();
 
     final user = SupabaseService.currentUser;
     if (_devices.isEmpty) {
+      if (liveChanged) {
+        notifyListeners();
+      }
       return;
     }
 
     if (user == null) {
       final changed = _recomputeDynamicStatuses(notify: false);
-      if (changed) {
+      if (changed || liveChanged) {
         notifyListeners();
       }
       return;
@@ -307,9 +773,18 @@ class WearablesViewModel with ChangeNotifier {
             ? Map<String, dynamic>.from(row['meta'] as Map)
             : <String, dynamic>{};
 
-        final rawBattery = row['battery_percent'] ?? meta['battery'];
+        final normalizedDeviceId = _normalizedDeviceId(
+          device['deviceId']?.toString(),
+        );
+        final liveBattery = normalizedDeviceId.isEmpty
+            ? null
+            : _liveBatteryByDeviceId[normalizedDeviceId];
+
+        final rawBattery =
+            liveBattery ?? row['battery_percent'] ?? meta['battery'];
         final rawRssi = row['rssi'] ?? meta['rssi'];
-        final rawLastSync = _normalizedIso(row['last_sync']) ??
+        final rawLastSync =
+            _normalizedIso(row['last_sync']) ??
             _normalizedIso(meta['last_sync']) ??
             _normalizedIso(device['lastSyncIso']);
 
@@ -336,7 +811,7 @@ class WearablesViewModel with ChangeNotifier {
       }
 
       final statusChanged = _recomputeDynamicStatuses(notify: false);
-      if (modelChanged || statusChanged) {
+      if (modelChanged || statusChanged || liveChanged) {
         notifyListeners();
       }
     } catch (e) {
@@ -345,7 +820,7 @@ class WearablesViewModel with ChangeNotifier {
       }
 
       final changed = _recomputeDynamicStatuses(notify: false);
-      if (changed) {
+      if (changed || liveChanged) {
         notifyListeners();
       }
     }
@@ -366,15 +841,13 @@ class WearablesViewModel with ChangeNotifier {
         : (trimmedId.isNotEmpty ? trimmedId : AppStrings.devices.tr());
 
     try {
-      final sent = await _bluetoothChannel.invokeMethod<bool>(
-        'notifyConnectedWearable',
-        <String, dynamic>{
-          'deviceId': trimmedId,
-          'deviceName': trimmedName,
-          'title': AppStrings.deviceConnected.tr(),
-          'message': '${AppStrings.deviceConnected.tr()}: $label',
-        },
-      );
+      final sent = await _bluetoothChannel
+          .invokeMethod<bool>('notifyConnectedWearable', <String, dynamic>{
+            'deviceId': trimmedId,
+            'deviceName': trimmedName,
+            'title': AppStrings.deviceConnected.tr(),
+            'message': '${AppStrings.deviceConnected.tr()}: $label',
+          });
 
       return sent == true;
     } catch (e) {
@@ -402,6 +875,9 @@ class WearablesViewModel with ChangeNotifier {
       final rows = await repository.fetchDevices(user.id);
       final seenDeviceIds = <String>{};
 
+      await _syncBluetoothAdapterState();
+      await _refreshLiveBluetoothSnapshot();
+
       _devices.clear();
       for (final row in rows) {
         final meta = row['meta'] is Map
@@ -419,17 +895,23 @@ class WearablesViewModel with ChangeNotifier {
           seenDeviceIds.add(normalizedId);
         }
         final lastSyncIso =
-            _normalizedIso(row['last_sync']) ?? _normalizedIso(meta['last_sync']);
+            _normalizedIso(row['last_sync']) ??
+            _normalizedIso(meta['last_sync']);
         final rawRssi = row['rssi'] ?? meta['rssi'];
+        final liveBattery = normalizedId.isEmpty
+            ? null
+            : _liveBatteryByDeviceId[normalizedId];
         final batteryRaw = _resolveBatteryPercent(
-          primary: row['battery_percent'],
+          primary: liveBattery ?? row['battery_percent'],
           fallback: meta['battery'],
           rawRssi: rawRssi,
         );
-        final battery = _applyBatteryDecay(batteryRaw, lastSyncIso);
+        final battery =
+            liveBattery ?? _applyBatteryDecay(batteryRaw, lastSyncIso);
         final connected = _computeConnectedState(
           rawRssi: rawRssi,
           lastSyncIso: lastSyncIso,
+          normalizedDeviceId: normalizedId.isEmpty ? null : normalizedId,
         );
 
         final resolvedName =
@@ -458,6 +940,7 @@ class WearablesViewModel with ChangeNotifier {
 
       _ensureDynamicStatusTracking();
       _recomputeDynamicStatuses(notify: false);
+      _watchLiveBluetoothStateForKnownDevices();
 
       for (final device in _devices) {
         await startSimulatedDataStream(device);
@@ -545,14 +1028,15 @@ class WearablesViewModel with ChangeNotifier {
         final idx = _devices.indexWhere((d) => d['dbId'] == dbId);
         if (idx != -1) {
           final nowIso = DateTime.now().toIso8601String();
+          final normalizedDeviceId = _normalizedDeviceId(
+            _devices[idx]['deviceId']?.toString(),
+          );
           final currentBattery = _resolveBatteryPercent(
             primary: _devices[idx]['batteryRaw'],
             fallback: _devices[idx]['battery'],
             rawRssi: _devices[idx]['rssi'],
           );
-          final int? nextBatteryRaw = currentBattery == null
-              ? null
-              : (currentBattery > 0 ? currentBattery - 1 : 0);
+          final nextBatteryRaw = (currentBattery > 0 ? currentBattery - 1 : 0);
 
           _devices[idx]['batteryRaw'] = nextBatteryRaw;
           _devices[idx]['lastSyncIso'] = nowIso;
@@ -560,11 +1044,11 @@ class WearablesViewModel with ChangeNotifier {
           _devices[idx]['connected'] = _computeConnectedState(
             rawRssi: _devices[idx]['rssi'],
             lastSyncIso: nowIso,
+            normalizedDeviceId: normalizedDeviceId.isEmpty
+                ? null
+                : normalizedDeviceId,
           );
-          _devices[idx]['battery'] = _applyBatteryDecay(
-            nextBatteryRaw,
-            nowIso,
-          );
+          _devices[idx]['battery'] = _applyBatteryDecay(nextBatteryRaw, nowIso);
           notifyListeners();
         }
       } catch (e, st) {
@@ -589,11 +1073,19 @@ class WearablesViewModel with ChangeNotifier {
     final dbId = device['dbId']?.toString();
     if (dbId == null) return;
 
+    await _syncBluetoothAdapterState();
+    await _refreshLiveBluetoothSnapshot();
+
     final normalizedDevice = Map<String, dynamic>.from(device);
+    final incomingId = _normalizedDeviceId(device['deviceId']?.toString());
     final nowIso = DateTime.now().toIso8601String();
-    final lastSyncIso = _normalizedIso(normalizedDevice['lastSyncIso']) ?? nowIso;
+    final lastSyncIso =
+        _normalizedIso(normalizedDevice['lastSyncIso']) ?? nowIso;
+    final liveBattery = incomingId.isEmpty
+        ? null
+        : _liveBatteryByDeviceId[incomingId];
     final batteryRaw = _resolveBatteryPercent(
-      primary: normalizedDevice['batteryRaw'],
+      primary: liveBattery ?? normalizedDevice['batteryRaw'],
       fallback: normalizedDevice['battery'],
       rawRssi: normalizedDevice['rssi'],
     );
@@ -604,14 +1096,16 @@ class WearablesViewModel with ChangeNotifier {
     normalizedDevice['connected'] = _computeConnectedState(
       rawRssi: normalizedDevice['rssi'],
       lastSyncIso: lastSyncIso,
+      normalizedDeviceId: incomingId.isEmpty ? null : incomingId,
     );
-    normalizedDevice['battery'] = _applyBatteryDecay(batteryRaw, lastSyncIso);
+    normalizedDevice['battery'] =
+        liveBattery ?? _applyBatteryDecay(batteryRaw, lastSyncIso);
 
-    final incomingId = _normalizedDeviceId(device['deviceId']?.toString());
     if (incomingId.isNotEmpty) {
       _devices.removeWhere(
         (d) => _normalizedDeviceId(d['deviceId']?.toString()) == incomingId,
       );
+      _watchLiveBluetoothStateForDevice(incomingId);
     }
 
     _devices.insert(0, normalizedDevice);
@@ -624,12 +1118,22 @@ class WearablesViewModel with ChangeNotifier {
 
   Future<bool> deleteDevice(int index) async {
     if (index < 0 || index >= _devices.length) return false;
+    final normalizedDeviceId = _normalizedDeviceId(
+      _devices[index]['deviceId']?.toString(),
+    );
     final dbId = _devices[index]['dbId']?.toString();
     if (dbId != null) {
       _simulationTimers[dbId]?.cancel();
       _simulationTimers.remove(dbId);
       final ok = await repository.deleteDevice(dbId);
       if (ok) {
+        if (normalizedDeviceId.isNotEmpty) {
+          _unwatchLiveBluetoothStateForDevice(normalizedDeviceId);
+          _liveConnectedDeviceIds.remove(normalizedDeviceId);
+          _liveBatteryByDeviceId.remove(normalizedDeviceId);
+          _lastBatteryReadAt.remove(normalizedDeviceId);
+          _lastSeenByDeviceId.remove(normalizedDeviceId);
+        }
         _devices.removeAt(index);
         notifyListeners();
         return true;
@@ -644,7 +1148,10 @@ class WearablesViewModel with ChangeNotifier {
       timer.cancel();
     }
     _statusRefreshTimer?.cancel();
+    _presenceScanTimer?.cancel();
     _bluetoothAdapterSub?.cancel();
+    _presenceScanResultsSub?.cancel();
+    _disposeLiveBluetoothWatchers();
     super.dispose();
   }
 }

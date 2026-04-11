@@ -4,6 +4,7 @@ import 'package:afiawellness/shared/services/local_notification_service.dart';
 import 'package:afiawellness/shared/services/notification_service.dart';
 import 'package:afiawellness/shared/services/supabase_service.dart';
 import 'package:afiawellness/shared/services/sahha_sensors_service.dart';
+import 'package:afiawellness/shared/services/sahha_service.dart';
 import 'package:afiawellness/core/utils/wearable_setup_helper.dart';
 import 'package:afiawellness/core/utils/app_strings.dart';
 import 'package:afiawellness/features/dashboard/view/wearables/viewmodel/wearables_viewmodel.dart';
@@ -167,6 +168,20 @@ class WearablesController {
             debugPrint('[wearables] scanned device response: $scannedDevice');
           }
 
+          final connected = scannedDevice?['connected'] == true;
+          if (!connected) {
+            if (kDebugMode) {
+              debugPrint('[wearables] connect callback returned disconnected state');
+            }
+            if (context.mounted) {
+              NotificationService.showError(
+                context,
+                AppStrings.connectionFailed.tr(),
+              );
+            }
+            return;
+          }
+
           final user = SupabaseService.currentUser;
           if (user == null) return;
 
@@ -238,12 +253,27 @@ class WearablesController {
 
               if (authorized) {
                 await WearableSetupHelper.markSetupComplete(user.id);
+                try {
+                  await SahhaDataService.syncLiveData();
+                } catch (e) {
+                  if (kDebugMode) {
+                    debugPrint('[wearables] Sahha sync after connect failed: $e');
+                  }
+                }
                 setupCompleted = true;
               } else if (context.mounted) {
                 NotificationService.show(
                   context,
                   AppStrings.healthPermissionsRequired.tr(),
                 );
+              }
+            } else {
+              try {
+                await SahhaDataService.syncLiveData();
+              } catch (e) {
+                if (kDebugMode) {
+                  debugPrint('[wearables] Sahha sync after connect failed: $e');
+                }
               }
             }
 

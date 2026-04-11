@@ -49,23 +49,52 @@ class WearablesSearchProvider with ChangeNotifier {
   }
 
   bool _matchesWatchName(String name) {
-    return name.contains('watch') ||
-        name.contains('apple watch') ||
-        name.contains('galaxy watch') ||
-        name.contains('fitbit') ||
-        name.contains('garmin') ||
-        name.contains('amazfit') ||
-        name.contains('ticwatch') ||
-        name.contains('oneplus watch') ||
-        name.contains('huawei watch');
+    // Strongly exclude known non-watch device types
+    if (name.contains('ring') || 
+        name.contains('oura') || 
+        name.contains('evie') || 
+        name.contains('circular') || 
+        name.contains('ultrahuman') ||
+        name.contains('desktop') ||
+        name.contains('laptop') ||
+        name.contains('macbook') ||
+        name.contains('imac') ||
+        name.contains('mac mini') ||
+        name.contains('surface') ||
+        name.contains('tablet') ||
+        name.contains('ipad') ||
+        name.contains('iphone') ||
+        name.contains('android') ||
+        name.contains('pc') ||
+        name.contains('windows') ||
+        name.contains('linux') ||
+        name.contains('smart tv') ||
+        name.contains('tv ') ||
+        name.contains('speaker') ||
+        name.contains('audio') ||
+        name.contains('headphone') ||
+        name.contains('earbud') ||
+        name.contains('airpods') ||
+        name.contains('bose') ||
+        name.contains('echo') ||
+        name.contains('hub')) {
+      return false;
+    }
+    
+    // Accept anything else that has a valid name (fixes obscure Chinese watches like T800 Ultra missing).
+    return name.trim().isNotEmpty && !name.startsWith('unknown device');
   }
 
   bool _matchesRingName(String name) {
+    if (name.contains('watch') || name.contains('band') || name.contains('tracker')) {
+      return false; // Strongly exclude known watch keywords
+    }
     return name.contains('ring') ||
         name.contains('oura') ||
         name.contains('ringconn') ||
         name.contains('ultrahuman') ||
         name.contains('circular') ||
+        name.contains('evie') ||
         name.contains('galaxy ring');
   }
 
@@ -260,51 +289,9 @@ class WearablesSearchProvider with ChangeNotifier {
         } catch (_) {}
       }
 
-      // Always try to populate already paired/connected devices first.
-      // This keeps the flow usable even if active BLE scan cannot start.
-
-      try {
-        final connectedDevices = FlutterBluePlus.connectedDevices;
-        for (final d in connectedDevices) {
-          try {
-            final id = d.remoteId.str;
-            final platformName = d.platformName.trim();
-            final name = platformName.isNotEmpty
-                ? platformName
-                : 'Connected Device ($id)';
-            if (!_deviceMap.containsKey(id)) {
-              _deviceMap[id] = ScannedBluetoothDevice(
-                id: id,
-                name: name,
-                rssi: 1,
-              );
-            }
-          } catch (_) {}
-        }
-      } catch (_) {}
-
-      try {
-        final dynamic raw = await _bluetoothChannel.invokeMethod(
-          'getBondedDevices',
-        );
-        if (raw is List) {
-          for (final item in raw) {
-            if (item is! Map) continue;
-            final id = item['id']?.toString();
-            if (id == null || id.trim().isEmpty) continue;
-            final name = item['name']?.toString().trim();
-            if (!_deviceMap.containsKey(id)) {
-              _deviceMap[id] = ScannedBluetoothDevice(
-                id: id,
-                name: (name == null || name.isEmpty)
-                    ? 'Paired Device ($id)'
-                    : name,
-                rssi: 0,
-              );
-            }
-          }
-        }
-      } catch (_) {}
+      // Excluded bonded & pre-connected devices population.
+      // This enforces that only actively broadcasting (BLE active and in-range)
+      // devices appear in the search results, preventing offline devices from showing up.
 
       final locationServiceEnabled = await _isLocationServiceEnabled();
       if (!locationServiceEnabled) {

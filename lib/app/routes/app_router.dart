@@ -88,6 +88,10 @@ class AppRouter {
   static const String _pendingEmailKey = 'pending_email';
   static const String _pendingPasswordKey = 'pending_password';
   static bool _startupSessionRestoreAttempted = false;
+  static const Duration _wearablesSetupAuthGraceDuration = Duration(
+    seconds: 12,
+  );
+  static DateTime? _wearablesSetupAuthGraceUntil;
   static const Duration _routeTransitionDuration = Duration(milliseconds: 320);
   static const Duration _routeReverseTransitionDuration = Duration(
     milliseconds: 240,
@@ -235,6 +239,25 @@ class AppRouter {
     }
   }
 
+  static void _activateWearablesSetupAuthGrace() {
+    _wearablesSetupAuthGraceUntil = DateTime.now().add(
+      _wearablesSetupAuthGraceDuration,
+    );
+  }
+
+  static bool _isWearablesSetupAuthGraceActive() {
+    final until = _wearablesSetupAuthGraceUntil;
+    if (until == null) {
+      return false;
+    }
+
+    final active = DateTime.now().isBefore(until);
+    if (!active) {
+      _wearablesSetupAuthGraceUntil = null;
+    }
+    return active;
+  }
+
   static final GoRouter router = GoRouter(
     initialLocation: '/',
     refreshListenable: _authRefresh,
@@ -256,6 +279,13 @@ class AppRouter {
           if (isAuthenticated) {
             final lastAppRoute = await _getRestorableRoute();
             return lastAppRoute ?? AppRoutes.home;
+          }
+
+          final hasPendingSignupCredentials =
+              await _hasPendingSignupCredentials();
+          if (hasPendingSignupCredentials && _hasAuthRedirectPayload(state.uri)) {
+            _activateWearablesSetupAuthGrace();
+            return AppRoutes.wearablesSetup;
           }
 
           final seen = await LanguageScreenHelper.hasSeenLanguageScreen();
@@ -423,10 +453,18 @@ class AppRouter {
           uri.scheme.toLowerCase() == 'afiawellness' &&
           uri.host.toLowerCase() == 'wearables-setup';
 
+        final hasAuthPayload = _hasAuthRedirectPayload(uri);
+
       final hasPendingSignupCredentials =
-          currentPath == AppRoutes.wearablesSetup
+          currentPath == AppRoutes.wearablesSetup ||
+            currentPath == AppRoutes.signin
           ? await _hasPendingSignupCredentials()
           : false;
+
+        if (hasPendingSignupCredentials &&
+          (hasAuthPayload || isCustomWearablesSetupDeepLink)) {
+        _activateWearablesSetupAuthGrace();
+        }
 
       var user = _activeUser();
       var isAuthenticated = user != null;
@@ -442,10 +480,18 @@ class AppRouter {
       if (currentPath == AppRoutes.loginCallback ||
           currentPath == AppRoutes.loading ||
           (currentPath == AppRoutes.wearablesSetup &&
-            (_hasAuthRedirectPayload(uri) ||
+            (hasAuthPayload ||
               hasPendingSignupCredentials ||
-              isCustomWearablesSetupDeepLink))) {
+              isCustomWearablesSetupDeepLink ||
+              _isWearablesSetupAuthGraceActive()))) {
         return null;
+      }
+
+      if (!isAuthenticated &&
+          currentPath == AppRoutes.signin &&
+          hasPendingSignupCredentials &&
+          _isWearablesSetupAuthGraceActive()) {
+        return AppRoutes.wearablesSetup;
       }
 
       if (isAuthenticated && _isRestorableRoute(currentPath)) {
@@ -478,6 +524,7 @@ class AppRouter {
       }
 
       if (isAuthenticated) {
+        _wearablesSetupAuthGraceUntil = null;
         final provider = (user!.appMetadata['provider']?.toString() ?? '')
             .toLowerCase();
         final isEmailProvider = provider.isEmpty || provider == 'email';

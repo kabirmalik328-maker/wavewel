@@ -4,6 +4,7 @@ import 'package:afiawellness/core/utils/app_images.dart';
 import 'package:afiawellness/core/utils/app_strings.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:afiawellness/core/utils/app_colors.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
@@ -946,16 +947,29 @@ class _SearchingDialogState extends State<_SearchingDialog> {
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: 20.0,
                                 ),
-                                child: Align(
-                                  alignment: Alignment.centerLeft,
-                                  child: Text(
-                                    AppStrings.noNearbyDevices.tr(),
-                                    style: const TextStyle(
-                                      color: Color(0xFF667085),
-                                      fontSize: 13,
-                                    ),
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        AppStrings.noNearbyDevices.tr(),
+                                        style: const TextStyle(
+                                          color: Color(0xFF667085),
+                                          fontSize: 13,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 4),
+                                      const Text(
+                                        "Tip: Make sure your watch is paired with its official app (like Samsung Wearable or Xiaomi Zepp) and its screen is ON.",
+                                        style: TextStyle(
+                                          color: Color(0xFF667085),
+                                          fontSize: 12,
+                                          fontStyle: FontStyle.italic,
+                                        ),
+                                      ),
+                                    ],
                                   ),
-                                ),
                               )
                             else
                               (useScrollableDeviceList
@@ -1213,34 +1227,60 @@ class _SearchingDialogState extends State<_SearchingDialog> {
                                 model.setConnecting(true);
 
                                 try {
-                                  final detectedBattery = await model
-                                      .fetchBatteryPercent(chosenDevice.id)
+                                  var connectedPayload = await model
+                                      .connectDevice(chosenDevice.id)
                                       .timeout(
-                                        const Duration(seconds: 3),
+                                        const Duration(seconds: 10),
                                         onTimeout: () => null,
                                       );
+
+                                  // Fallback: if GATT timed out but device was
+                                  // visibly scanned, use its scan data.
+                                  if (connectedPayload == null &&
+                                      chosenDevice.hasMeasuredSignal &&
+                                      chosenDevice.rssi > -100) {
+                                    if (kDebugMode) {
+                                      debugPrint(
+                                        '[wearables] connect timed out for '
+                                        '${chosenDevice.name} — using scan fallback',
+                                      );
+                                    }
+                                    connectedPayload = <String, dynamic>{
+                                      'id': chosenDevice.id,
+                                      'name': chosenDevice.name,
+                                      'rssi': chosenDevice.rssi,
+                                      'battery': null,
+                                      'connected': true,
+                                    };
+                                  }
+
+                                  if (connectedPayload == null) {
+                                    return;
+                                  }
 
                                   if (mounted) {
                                     navigator.pop();
                                   }
 
-                                  final isWatch = chosenDevice.name
+                                  final connectedName =
+                                      connectedPayload['name']?.toString() ??
+                                      chosenDevice.name;
+                                  final isWatch = connectedName
                                       .toLowerCase()
                                       .contains('watch');
-                                  debugPrint(
-                                    'Connect button pressed:\n'
-                                    '  selectedDevice.id=${chosenDevice.id}\n'
-                                    '  selectedDevice.name=${chosenDevice.name}\n'
-                                    '  selectedDevice.rssi=${chosenDevice.rssi}\n'
-                                    '  isWatch=$isWatch',
-                                  );
+                                  if (kDebugMode) {
+                                    debugPrint(
+                                      'Connect button pressed:\n'
+                                      '  selectedDevice.id=${connectedPayload['id']}\n'
+                                      '  selectedDevice.name=$connectedName\n'
+                                      '  selectedDevice.rssi=${connectedPayload['rssi'] ?? chosenDevice.rssi}\n'
+                                      '  isWatch=$isWatch',
+                                    );
+                                  }
 
                                   await widget.onSimulateConnected({
-                                    'id': chosenDevice.id,
-                                    'name': chosenDevice.name,
-                                    'rssi': chosenDevice.rssi,
+                                    ...connectedPayload,
                                     'isWatch': isWatch,
-                                    'battery': detectedBattery,
                                   });
                                 } catch (e, st) {
                                   debugPrint(

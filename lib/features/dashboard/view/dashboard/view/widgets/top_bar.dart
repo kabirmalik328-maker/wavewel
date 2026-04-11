@@ -8,16 +8,13 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
 import 'package:afiawellness/core/utils/app_colors.dart';
 import 'package:afiawellness/features/auth/viewmodel/auth_provider.dart';
-
 // import '../../viewmodel/home_provider.dart';
 import 'package:go_router/go_router.dart';
 
 class TopBar extends StatelessWidget {
   final VoidCallback? onMenuTap;
   final VoidCallback? onNotificationTap;
-
   const TopBar({super.key, this.onMenuTap, this.onNotificationTap});
-
   @override
   Widget build(BuildContext context) {
     return OrientationBuilder(
@@ -68,7 +65,7 @@ class TopBar extends StatelessWidget {
                       final hasNotifications =
                           notifProvider.notifications.isNotEmpty;
 
-                      return Stack(
+                      return Stack( 
                         children: [
                           IconButton(
                             icon: SvgPicture.asset(
