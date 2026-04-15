@@ -15,7 +15,9 @@ class WearablesViewModel with ChangeNotifier {
   final WearableBluetoothService _bluetoothService =
       WearableBluetoothService.instance;
 
-  WearablesViewModel({required this.repository});
+  WearablesViewModel({required this.repository}) {
+    unawaited(_syncBluetoothAdapterState(notify: false));
+  }
 
   final List<Map<String, dynamic>> _devices = [];
   bool _isLoading = false;
@@ -24,7 +26,7 @@ class WearablesViewModel with ChangeNotifier {
   Timer? _presenceScanTimer;
   StreamSubscription<BluetoothAdapterState>? _bluetoothAdapterSub;
   StreamSubscription<List<ScanResult>>? _presenceScanResultsSub;
-  bool _isBluetoothAdapterOn = true;
+  bool _isBluetoothAdapterOn = false;
   bool _presenceScanInFlight = false;
   final Set<String> _liveConnectedDeviceIds = <String>{};
   final Map<String, int> _liveBatteryByDeviceId = <String, int>{};
@@ -489,6 +491,27 @@ class WearablesViewModel with ChangeNotifier {
     return changed;
   }
 
+  bool _clearRssiForUnseenDevices(Set<String> seenIds) {
+    var changed = false;
+    for (final device in _devices) {
+      final normalizedId = _normalizedDeviceId(device['deviceId']?.toString());
+      if (normalizedId.isEmpty) {
+        continue;
+      }
+      if (seenIds.contains(normalizedId)) {
+        continue;
+      }
+      if (_liveConnectedDeviceIds.contains(normalizedId)) {
+        continue;
+      }
+      if (device['rssi'] != null) {
+        device['rssi'] = null;
+        changed = true;
+      }
+    }
+    return changed;
+  }
+
   Future<void> _triggerPresenceScanIfNeeded() async {
     if (_presenceScanInFlight || !_isBluetoothAdapterOn) {
       return;
@@ -525,6 +548,7 @@ class WearablesViewModel with ChangeNotifier {
 
       var seenChanged = false;
       final now = DateTime.now();
+      final seenIds = <String>{};
 
       for (final result in results) {
         final normalizedId = _normalizedDeviceId(result.device.remoteId.str);
@@ -537,10 +561,15 @@ class WearablesViewModel with ChangeNotifier {
         }
 
         _lastSeenByDeviceId[normalizedId] = now;
+        seenIds.add(normalizedId);
         seenChanged = true;
       }
 
       if (_pruneSeenDevices()) {
+        seenChanged = true;
+      }
+
+      if (_clearRssiForUnseenDevices(seenIds)) {
         seenChanged = true;
       }
 

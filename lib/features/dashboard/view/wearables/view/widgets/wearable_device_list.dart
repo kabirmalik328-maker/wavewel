@@ -34,7 +34,7 @@ class WearableDeviceList extends StatelessWidget {
                 battery: device['battery'],
                 lastSync: device['lastSync'],
                 onDelete: () {
-                  provider.removeDeviceAt(index);
+                  provider.removeDevice(device['id']?.toString() ?? '');
                 },
               );
             },

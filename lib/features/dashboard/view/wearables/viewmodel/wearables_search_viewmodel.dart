@@ -100,6 +100,7 @@ class WearablesSearchProvider with ChangeNotifier {
   String? _error;
   String? _selectedDeviceId;
   bool _isDisposed = false;
+  bool _isBluetoothAdapterOn = true;
 
   // ── Track which device is already connected ──
   // Only ONE watch can be connected at a time.
@@ -123,9 +124,10 @@ class WearablesSearchProvider with ChangeNotifier {
   final Map<String, List<int>> _heartRateHistoryByDeviceId = {};
 
   // Constants
-  static const Duration _activeSignalWindow = Duration(seconds: 30);
-  static const Duration _removeGoneFromScanAfter = Duration(seconds: 20);
-  static const Duration _scanRetryDelay = Duration(seconds: 3);
+  static const Duration _activeSignalWindow = Duration(seconds: 60);
+  static const Duration _selectedDeviceGraceWindow = Duration(seconds: 60);
+  static const Duration _removeGoneFromScanAfter = Duration(seconds: 35);
+  static const Duration _scanRetryDelay = Duration(seconds: 10);
   static const Duration _batteryPollInterval = Duration(minutes: 5);
   static const int _maxTransientScanRetries = 5;
   static const int _minRssiThreshold = -100;
@@ -302,10 +304,17 @@ class WearablesSearchProvider with ChangeNotifier {
 
   bool _isAvailable(ScannedBluetoothDevice d) {
     if (d.isCurrentlyConnected) return true;
-    if (d.isBondedDevice) return true;
+    if (d.id == _selectedDeviceId) {
+      final age = DateTime.now().difference(d.lastSeenAt);
+      if (age <= _selectedDeviceGraceWindow) {
+        return true;
+      }
+    }
+    if (!d.hasMeasuredSignal) return false;
+
     final age = DateTime.now().difference(d.lastSeenAt);
     if (age > _activeSignalWindow) return false;
-    if (!d.hasMeasuredSignal) return true;
+
     return d.rssi > _minRssiThreshold;
   }
 
@@ -314,11 +323,15 @@ class WearablesSearchProvider with ChangeNotifier {
   // ─────────────────────────────────────────────
 
   void _pruneInactiveDevices() {
+    if (!_isBluetoothAdapterOn) return;
     final now = DateTime.now();
     final stale = _deviceMap.entries.where((e) {
       final d = e.value;
       if (d.isCurrentlyConnected) return false;
-      if (d.isBondedDevice) return false;
+      if (d.id == _selectedDeviceId) {
+        final age = now.difference(d.lastSeenAt);
+        if (age <= _selectedDeviceGraceWindow) return false;
+      }
       final age = now.difference(d.lastSeenAt);
       if (age <= _activeSignalWindow) return false;
       if (d.hasMeasuredSignal && age <= const Duration(seconds: 45)) {
@@ -726,6 +739,8 @@ class WearablesSearchProvider with ChangeNotifier {
       BluetoothAdapterState state) async {
     if (_isDisposed) return;
 
+    _isBluetoothAdapterOn = state == BluetoothAdapterState.on;
+
     if (state == BluetoothAdapterState.on) {
       if (_hasRequestedScan &&
           !_isScanning &&
@@ -749,17 +764,18 @@ class WearablesSearchProvider with ChangeNotifier {
     await _scanSubscription?.cancel();
     _scanSubscription = null;
     _isScanning = false;
-    _selectedDeviceId = null;
     _connectedDeviceId = null;
-    _deviceMap.clear();
-    _pairedDeviceIds.clear();
-    _bluetoothDeviceMap.clear();
-    _batteryByDeviceId.clear();
-    _heartRateByDeviceId.clear();
-    _heartRateHistoryByDeviceId.clear();
     _clearConnectionStateListeners();
     _stopAllLiveStreams();
     _error = AppStrings.makeSureBluetoothEnabled;
+
+    for (final entry in _deviceMap.entries) {
+      _deviceMap[entry.key] = entry.value.copyWith(
+        isCurrentlyConnected: false,
+        isLiveStreaming: false,
+      );
+    }
+
     _safeNotifyListeners();
   }
 
@@ -852,12 +868,20 @@ class WearablesSearchProvider with ChangeNotifier {
     String? deviceName,
     String? selectedDeviceType,
   }) {
-    _pruneInactiveDevices();
-
     final filterKey = _resolveFilterKey(
       deviceName: deviceName,
       selectedDeviceType: selectedDeviceType,
     );
+
+    if (!_isBluetoothAdapterOn) {
+      final result = _deviceMap.values
+          .where((d) => _isWantedWearable(d, filterKey))
+          .toList()
+        ..sort(_sortDevices);
+      return result;
+    }
+
+    _pruneInactiveDevices();
 
     final result = _deviceMap.values
         .where((d) => _isAvailable(d) && _isWantedWearable(d, filterKey))
@@ -1109,18 +1133,39 @@ class WearablesSearchProvider with ChangeNotifier {
       debugPrint('[wearables] startScan filter="$filterKey"');
     }
 
+    final adapterState = await FlutterBluePlus.adapterState.first;
+    if (adapterState != BluetoothAdapterState.on) {
+      _scanSubscription?.cancel();
+      _scanSubscription = null;
+      _error = AppStrings.makeSureBluetoothEnabled;
+      _isScanning = false;
+      _safeNotifyListeners();
+      return;
+    }
+
     await _scanSubscription?.cancel();
     _scanSubscription = null;
     try {
       await FlutterBluePlus.stopScan();
     } catch (_) {}
 
-    await Future<void>.delayed(const Duration(milliseconds: 500));
+    final selectedId = _selectedDeviceId;
+    final selectedDevice = selectedId != null ? _deviceMap[selectedId] : null;
+    final selectedBluetoothDevice =
+        selectedId != null ? _bluetoothDeviceMap[selectedId] : null;
+    final selectedBattery = selectedId != null ? _batteryByDeviceId[selectedId] : null;
+    final selectedHeartRate =
+        selectedId != null ? _heartRateByDeviceId[selectedId] : null;
+    final selectedHeartRateHistory =
+        selectedId != null ? _heartRateHistoryByDeviceId[selectedId] : null;
+
+    _error = null;
+    _safeNotifyListeners();
+
+    await Future<void>.delayed(const Duration(milliseconds: 400));
     if (_isDisposed || scanSessionId != _activeScanSessionId) return;
 
     _isScanning = true;
-    _error = null;
-    _selectedDeviceId = null;
     _safeNotifyListeners();
 
     try {
@@ -1142,17 +1187,19 @@ class WearablesSearchProvider with ChangeNotifier {
         return;
       }
 
-      await _seedPairedDevices()
-          .timeout(const Duration(seconds: 5), onTimeout: () {});
-      _safeNotifyListeners();
-
+      // Prevent old or seeded Bluetooth results from auto-populating.
+      final scanStartAt = DateTime.now();
       if (_isDisposed || scanSessionId != _activeScanSessionId) return;
 
-      _scanSubscription = FlutterBluePlus.onScanResults.listen(
+      _scanSubscription = _bluetoothService.scanResultsStream.listen(
         (results) {
           if (_isDisposed || scanSessionId != _activeScanSessionId) return;
 
           for (final result in results) {
+            if (result.timeStamp.isBefore(scanStartAt)) {
+              continue;
+            }
+
             try {
               _bluetoothService.rememberScanResult(result);
             } catch (_) {}
@@ -1242,6 +1289,7 @@ class WearablesSearchProvider with ChangeNotifier {
       await FlutterBluePlus.startScan(
         timeout: const Duration(seconds: 30),
         removeIfGone: _removeGoneFromScanAfter,
+        continuousUpdates: true,
         androidUsesFineLocation: true,
       );
 
