@@ -268,7 +268,8 @@ class AppStrings {
   static const String profile = 'profile';
   static const String learning = 'learning';
   static const String exercise = 'exercise';
-
+static const String anotherDeviceAlreadyConnected =
+    'Another device is already connected. Please disconnect it first.';
   static const String emailVerificationNote =
       'Click the link in the email to reset your password';
 

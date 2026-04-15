@@ -226,17 +226,23 @@ class WearableBluetoothService {
       onTimeout: () => BluetoothAdapterState.unknown,
     );
 
+    // If stream is stale, try reading again or use current state if available.
+    if (adapterState == BluetoothAdapterState.unknown) {
+      adapterState = await FlutterBluePlus.adapterState.first;
+    }
+
     if (adapterState != BluetoothAdapterState.on && attemptTurnOn) {
       try {
         await FlutterBluePlus.turnOn();
+        // Wait a small window for state change
+        await Future.delayed(const Duration(milliseconds: 500));
+        adapterState = await FlutterBluePlus.adapterState.first.timeout(
+          _connectStateReadTimeout,
+          onTimeout: () => adapterState,
+        );
       } catch (_) {
         // Ignore if platform disallows app-driven toggle.
       }
-
-      adapterState = await FlutterBluePlus.adapterState.first.timeout(
-        _connectStateReadTimeout,
-        onTimeout: () => adapterState,
-      );
     }
 
     if (adapterState != BluetoothAdapterState.on) {
@@ -281,12 +287,12 @@ class WearableBluetoothService {
           Guid('1805'), // Current Time
           Guid('fee0'), // Mi Band
           Guid('fee7'), // Tencent
-        ]);
+        ]).timeout(const Duration(seconds: 2));
         for (final device in systemDevices) {
           rememberDevice(device);
         }
       } catch (_) {
-        // Ignore transient platform errors.
+        // Ignore transient platform errors or timeouts.
       }
     } finally {
       _isSeedingKnownDevices = false;
@@ -309,7 +315,7 @@ class WearableBluetoothService {
     try {
       final dynamic raw = await _bluetoothChannel.invokeMethod(
         'getBondedDevices',
-      );
+      ).timeout(const Duration(seconds: 2), onTimeout: () => null);
       if (raw is! List) {
         return const <Map<String, dynamic>>[];
       }
