@@ -1,35 +1,70 @@
-class AppRoutes {
-  static const splash = '/';
-  static const language = '/language';
-  static const loading = '/loading';
-  static const onboarding = '/onboarding';
+import 'package:flutter/material.dart';
 
-  static const signin = '/signin';
-  static const signup = '/signup';
+import '../../features/drawing/view/drawing_screen.dart';
+import '../../features/home/view/home_screen.dart';
+import '../../features/levels/view/level_screen.dart';
+import '../../features/privacy/view/privacy_screen.dart';
+import '../../features/skins/view/skins_screen.dart';
+import '../../features/settings/view/settings_screen.dart';
+import '../../features/splash/view/splash_screen.dart';
 
-  static const forgotPassword = '/forgot-password';
-  static const updatePassword = '/update-password';
-  static const checkYourEmail = '/check-your-email';
+abstract final class AppRoutes {
+  static const String splash = '/';
+  static const String home = '/home';
+  static const String drawing = '/drawing';
+  static const String levels = '/levels';
+  static const String skins = '/skins';
+  static const String settings = '/settings';
+  static const String privacy = '/privacy';
 
-  static const emailVerification = '/email-verification';
-  static const loginCallback = '/login-callback';
+  static Route<dynamic> onGenerateRoute(RouteSettings settings) {
+    switch (settings.name) {
+      case splash:
+        return MaterialPageRoute<void>(
+          builder: (_) => const SplashScreen(),
+        );
+      case home:
+        return MaterialPageRoute<void>(
+          builder: (_) => const HomeScreen(),
+        );
+      case drawing:
+        final args = settings.arguments;
+        if (args is DrawingRouteArgs) {
+          return MaterialPageRoute<void>(
+            builder: (_) => DrawingScreen(levelId: args.levelId),
+          );
+        }
+        return MaterialPageRoute<void>(
+          builder: (_) => const HomeScreen(),
+        );
+      case levels:
+        return MaterialPageRoute<void>(
+          builder: (_) => const LevelScreen(),
+        );
+      case AppRoutes.skins:
+        return MaterialPageRoute<void>(
+          builder: (_) => const SkinsScreen(),
+        );
+      case AppRoutes.settings:
+        return MaterialPageRoute<void>(
+          builder: (_) => const SettingsScreen(),
+        );
+      case AppRoutes.privacy:
+        return MaterialPageRoute<void>(
+          builder: (_) => const PrivacyScreen(),
+        );
+      default:
+        return MaterialPageRoute<void>(
+          builder: (_) => const SplashScreen(),
+        );
+    }
+  }
+}
 
-  static const home = '/home';
-  static const exercise = '/exercise';
+class DrawingRouteArgs {
+  const DrawingRouteArgs({
+    required this.levelId,
+  });
 
-  static const relatives = '/relatives';
-
-  static const profile = '/profile';
-  static const notifications = '/notifications';
-  static const plans = '/plans';
-  static const wearables = '/wearables';
-  static const wearablesSetup = '/wearables-setup';
-  static const demographics = '/demographics';
-  static const sensors = '/sensors';
-  static const samples = '/samples';
-  static const stats = '/stats';
-  static const biomarkers = '/biomarkers';
-  static const scores = '/scores';
-  static const webhooks = '/webhooks';
-  static const sahhaProfileDemo = '/sahha-profile-demo';
+  final String levelId;
 }

@@ -1,30 +1,25 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
+import '../core/di/providers.dart';
+import 'config/app_config.dart';
+import 'routes/app_routes.dart';
 import 'theme/app_theme.dart';
 
-class AfiaApp extends StatelessWidget {
-  final RouterConfig<Object> routerConfig;
-  final Locale? locale;
-  final Iterable<Locale> supportedLocales;
-  final Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates;
-
-  const AfiaApp({
-    super.key,
-    required this.routerConfig,
-    this.locale,
-    this.supportedLocales = const [Locale('en'), Locale('ar')],
-    this.localizationsDelegates,
-  });
+class AsmrDrawingApp extends StatelessWidget {
+  const AsmrDrawingApp({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp.router(
-      debugShowCheckedModeBanner: false,
-      routerConfig: routerConfig,
-      locale: locale,
-      supportedLocales: supportedLocales,
-      localizationsDelegates: localizationsDelegates,
-      theme: AppTheme.light(),
+    return MultiProvider(
+      providers: buildAppProviders(),
+      child: MaterialApp(
+        debugShowCheckedModeBanner: false,
+        title: AppConfig.appTitle,
+        theme: AppTheme.light(),
+        initialRoute: AppRoutes.splash,
+        onGenerateRoute: AppRoutes.onGenerateRoute,
+      ),
     );
   }
 }

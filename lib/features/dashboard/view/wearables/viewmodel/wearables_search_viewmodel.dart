@@ -248,7 +248,9 @@ class WearablesSearchProvider with ChangeNotifier {
       r'fenix|forerunner|vivoactive|vivosmart|instinct|epix|'
       r'gt\s*\d|gt2|gt3|gt4|runner|health|ble\s*watch|smart\s*watch|fitness)\b',
       caseSensitive: false,
-    ).hasMatch(n)) return true;
+    ).hasMatch(n)) {
+      return true;
+    }
 
     return false;
   }

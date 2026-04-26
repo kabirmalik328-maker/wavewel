@@ -1,39 +1,102 @@
-import 'package:afiawellness/core/utils/app_colors.dart';
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 
-class AppTheme {
-  AppTheme._();
+import '../../core/constants/app_colors.dart';
 
+abstract final class AppTheme {
   static ThemeData light() {
-    return ThemeData(
-      fontFamily: 'Inter',
+    final base = ThemeData(
       useMaterial3: true,
-      elevatedButtonTheme: ElevatedButtonThemeData(
-        style: ButtonStyle(
-          elevation: const WidgetStatePropertyAll(0),
-          shadowColor: const WidgetStatePropertyAll(Colors.transparent),
-          backgroundColor: const WidgetStatePropertyAll(Colors.transparent),
-          foregroundColor: const WidgetStatePropertyAll(Colors.white),
-          backgroundBuilder: (context, states, child) {
-            if (states.contains(WidgetState.disabled)) {
-              return ColoredBox(
-                color: AppColors.backgroundLight,
-                child: child ?? const SizedBox.shrink(),
-              );
-            }
+      fontFamily: GoogleFonts.balooBhai2().fontFamily,
+      colorScheme: ColorScheme.fromSeed(
+        seedColor: AppColors.rose,
+        brightness: Brightness.light,
+      ),
+    );
 
-            return DecoratedBox(
-              decoration: const BoxDecoration(
-                gradient: AppColors.signInGradient,
-              ),
-              child: child ?? const SizedBox.shrink(),
-            );
-          },
+    final textTheme = GoogleFonts.balooBhai2TextTheme(base.textTheme).copyWith(
+      headlineLarge: base.textTheme.headlineLarge?.copyWith(
+        color: AppColors.ink,
+        fontWeight: FontWeight.w800,
+        letterSpacing: -0.8,
+      ),
+      headlineSmall: base.textTheme.headlineSmall?.copyWith(
+        color: AppColors.ink,
+        fontWeight: FontWeight.w700,
+      ),
+      titleLarge: base.textTheme.titleLarge?.copyWith(
+        color: AppColors.ink,
+        fontWeight: FontWeight.w700,
+      ),
+      titleMedium: base.textTheme.titleMedium?.copyWith(
+        color: AppColors.ink,
+        fontWeight: FontWeight.w600,
+      ),
+      bodyLarge: base.textTheme.bodyLarge?.copyWith(
+        color: AppColors.ink,
+      ),
+      bodyMedium: base.textTheme.bodyMedium?.copyWith(
+        color: AppColors.warmGrey,
+        height: 1.4,
+      ),
+    );
+
+    return base.copyWith(
+      scaffoldBackgroundColor: AppColors.shell,
+      textTheme: textTheme,
+      primaryTextTheme: textTheme,
+      appBarTheme: const AppBarTheme(
+        centerTitle: false,
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        foregroundColor: AppColors.ink,
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(24),
+          ),
+          textStyle: textTheme.titleMedium?.copyWith(
+            fontWeight: FontWeight.w900,
+          ),
         ),
       ),
-      textTheme: const TextTheme(
-        titleMedium: TextStyle(fontSize: 15, fontWeight: FontWeight.w400),
-        titleSmall: TextStyle(fontSize: 14, fontWeight: FontWeight.w400),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          textStyle: textTheme.titleMedium?.copyWith(
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+      ),
+      elevatedButtonTheme: ElevatedButtonThemeData(
+        style: ElevatedButton.styleFrom(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(22),
+          ),
+          textStyle: textTheme.titleMedium?.copyWith(
+            fontWeight: FontWeight.w900,
+          ),
+        ),
+      ),
+      cardTheme: CardThemeData(
+        elevation: 0,
+        color: Colors.white.withOpacity(0.84),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(24),
+        ),
+      ),
+      chipTheme: base.chipTheme.copyWith(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+        ),
+      ),
+      iconTheme: const IconThemeData(color: AppColors.ink),
+      snackBarTheme: SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: AppColors.ink,
+        contentTextStyle: base.textTheme.bodyMedium?.copyWith(
+          color: Colors.white,
+        ),
       ),
     );
   }
